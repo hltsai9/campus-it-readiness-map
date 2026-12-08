@@ -1636,7 +1636,7 @@ class Component extends DCLogic {
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'orbit') {
-      this.setState({ view: Object.assign({}, this.state.view, { rot: v.rot + dx * 0.35, tilt: clamp(v.tilt - dy * 0.3, 0, 78) }) });
+      this.setState({ view: Object.assign({}, this.state.view, { rot: v.rot - dx * 0.35, tilt: clamp(v.tilt - dy * 0.3, 0, 78) }) });
     } else if (dr.kind === 'pan') {
       this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx, panY: v.panY + dy }) });
     } else if (dr.kind === 'move') {
