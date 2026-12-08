@@ -1,0 +1,1955 @@
+{
+  "sample": false,
+  "updatedAt": "2026-12-08T23:39:03.053Z",
+  "templates": [
+    {
+      "id": "t-fab",
+      "name": "Fab / cleanroom",
+      "steps": [
+        {
+          "id": "s1",
+          "name": "IT room design and layout approved",
+          "links": []
+        },
+        {
+          "id": "s2",
+          "name": "MDF / IDF rooms handed over by facility",
+          "links": []
+        },
+        {
+          "id": "s3",
+          "name": "Power and UPS circuits energized",
+          "links": []
+        },
+        {
+          "id": "s4",
+          "name": "Racks and cabinets installed",
+          "links": []
+        },
+        {
+          "id": "s5",
+          "name": "Grounding and bonding verified",
+          "links": []
+        },
+        {
+          "id": "s6",
+          "name": "Backbone fiber pulled and terminated (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s7",
+          "name": "Horizontal copper cabling certified (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s8",
+          "name": "In-rack patching and cable management",
+          "links": []
+        },
+        {
+          "id": "s9",
+          "name": "Network switches installed and configured",
+          "links": []
+        },
+        {
+          "id": "s10",
+          "name": "Servers and compute installed",
+          "links": []
+        },
+        {
+          "id": "s11",
+          "name": "Wi-Fi access points deployed and surveyed",
+          "links": []
+        },
+        {
+          "id": "s15",
+          "name": "Tool hookup network (equipment LAN) ready",
+          "links": []
+        },
+        {
+          "id": "s12",
+          "name": "Security network ready (CCTV, access control)",
+          "links": []
+        },
+        {
+          "id": "s13",
+          "name": "Acceptance testing and as-built documents",
+          "links": []
+        },
+        {
+          "id": "s14",
+          "name": "IT handover / go-live",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "t-office",
+      "name": "Office building",
+      "steps": [
+        {
+          "id": "s1",
+          "name": "IT room design and layout approved",
+          "links": []
+        },
+        {
+          "id": "s2",
+          "name": "MDF / IDF rooms handed over by facility",
+          "links": []
+        },
+        {
+          "id": "s3",
+          "name": "Power and UPS circuits energized",
+          "links": []
+        },
+        {
+          "id": "s4",
+          "name": "Racks and cabinets installed",
+          "links": []
+        },
+        {
+          "id": "s5",
+          "name": "Grounding and bonding verified",
+          "links": []
+        },
+        {
+          "id": "s6",
+          "name": "Backbone fiber pulled and terminated (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s7",
+          "name": "Horizontal copper cabling certified (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s8",
+          "name": "In-rack patching and cable management",
+          "links": []
+        },
+        {
+          "id": "s9",
+          "name": "Network switches installed and configured",
+          "links": []
+        },
+        {
+          "id": "s11",
+          "name": "Wi-Fi access points deployed and surveyed",
+          "links": []
+        },
+        {
+          "id": "s12",
+          "name": "Security network ready (CCTV, access control)",
+          "links": []
+        },
+        {
+          "id": "s13",
+          "name": "Acceptance testing and as-built documents",
+          "links": []
+        },
+        {
+          "id": "s14",
+          "name": "IT handover / go-live",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "t-util",
+      "name": "Utility / support",
+      "steps": [
+        {
+          "id": "s1",
+          "name": "IT room design and layout approved",
+          "links": []
+        },
+        {
+          "id": "s2",
+          "name": "MDF / IDF rooms handed over by facility",
+          "links": []
+        },
+        {
+          "id": "s3",
+          "name": "Power and UPS circuits energized",
+          "links": []
+        },
+        {
+          "id": "s4",
+          "name": "Racks and cabinets installed",
+          "links": []
+        },
+        {
+          "id": "s5",
+          "name": "Grounding and bonding verified",
+          "links": []
+        },
+        {
+          "id": "s6",
+          "name": "Backbone fiber pulled and terminated (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s7",
+          "name": "Horizontal copper cabling certified (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s8",
+          "name": "In-rack patching and cable management",
+          "links": []
+        },
+        {
+          "id": "s9",
+          "name": "Network switches installed and configured",
+          "links": []
+        },
+        {
+          "id": "s12",
+          "name": "Security network ready (CCTV, access control)",
+          "links": []
+        },
+        {
+          "id": "s13",
+          "name": "Acceptance testing and as-built documents",
+          "links": []
+        },
+        {
+          "id": "s14",
+          "name": "IT handover / go-live",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "t-dc",
+      "name": "Data center",
+      "steps": [
+        {
+          "id": "s1",
+          "name": "IT room design and layout approved",
+          "links": []
+        },
+        {
+          "id": "s2",
+          "name": "MDF / IDF rooms handed over by facility",
+          "links": []
+        },
+        {
+          "id": "s3",
+          "name": "Power and UPS circuits energized",
+          "links": []
+        },
+        {
+          "id": "s17",
+          "name": "Redundant A/B power paths tested",
+          "links": []
+        },
+        {
+          "id": "s4",
+          "name": "Racks and cabinets installed",
+          "links": []
+        },
+        {
+          "id": "s5",
+          "name": "Grounding and bonding verified",
+          "links": []
+        },
+        {
+          "id": "s16",
+          "name": "Cooling and environmental monitoring online",
+          "links": []
+        },
+        {
+          "id": "s6",
+          "name": "Backbone fiber pulled and terminated (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s7",
+          "name": "Horizontal copper cabling certified (out-of-rack)",
+          "links": []
+        },
+        {
+          "id": "s8",
+          "name": "In-rack patching and cable management",
+          "links": []
+        },
+        {
+          "id": "s9",
+          "name": "Network switches installed and configured",
+          "links": []
+        },
+        {
+          "id": "s10",
+          "name": "Servers and compute installed",
+          "links": []
+        },
+        {
+          "id": "s11",
+          "name": "Wi-Fi access points deployed and surveyed",
+          "links": []
+        },
+        {
+          "id": "s12",
+          "name": "Security network ready (CCTV, access control)",
+          "links": []
+        },
+        {
+          "id": "s13",
+          "name": "Acceptance testing and as-built documents",
+          "links": []
+        },
+        {
+          "id": "s14",
+          "name": "IT handover / go-live",
+          "links": []
+        }
+      ]
+    }
+  ],
+  "activeMapId": "m1",
+  "maps": [
+    {
+      "id": "m1",
+      "name": "Main campus",
+      "mapW": 1400,
+      "mapD": 900,
+      "buildings": [
+        {
+          "id": "b1",
+          "code": "FAB-1",
+          "name": "Fab 1",
+          "type": "Fab",
+          "x": 330,
+          "y": 260,
+          "w": 380,
+          "d": 220,
+          "floors": 4,
+          "templateId": "t-fab",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s10",
+              "name": "Servers and compute installed",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s15",
+              "name": "Tool hookup network (equipment LAN) ready",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8",
+            "s9",
+            "s10",
+            "s11",
+            "s15",
+            "s12",
+            "s13",
+            "s14"
+          ],
+          "target": "",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": []
+        },
+        {
+          "id": "b2",
+          "code": "FAB-2",
+          "name": "Fab 2",
+          "type": "Fab",
+          "x": 330,
+          "y": 690,
+          "w": 380,
+          "d": 220,
+          "floors": 4,
+          "templateId": "t-fab",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s10",
+              "name": "Servers and compute installed",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s15",
+              "name": "Tool hookup network (equipment LAN) ready",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "target": "2027-03-31",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m21",
+              "name": "IT rooms handed over",
+              "date": "2026-10-15",
+              "stepId": "s2",
+              "done": false
+            },
+            {
+              "id": "m22",
+              "name": "Cabling complete",
+              "date": "2026-12-20",
+              "stepId": "s7",
+              "done": false
+            },
+            {
+              "id": "m23",
+              "name": "Network live",
+              "date": "2027-01-31",
+              "stepId": "s9",
+              "done": false
+            },
+            {
+              "id": "m24",
+              "name": "IT go-live",
+              "date": "2027-03-31",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "code": "CUP",
+          "name": "Central Utility Plant",
+          "type": "Utility",
+          "x": 610,
+          "y": 265,
+          "w": 120,
+          "d": 150,
+          "floors": 3,
+          "templateId": "t-util",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8",
+            "s9",
+            "s12",
+            "s13",
+            "s14"
+          ],
+          "target": "",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": []
+        },
+        {
+          "id": "b4",
+          "code": "DC",
+          "name": "Data Center",
+          "type": "Data center",
+          "x": 840,
+          "y": 260,
+          "w": 150,
+          "d": 120,
+          "floors": 2,
+          "templateId": "t-dc",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s17",
+              "name": "Redundant A/B power paths tested",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s16",
+              "name": "Cooling and environmental monitoring online",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s10",
+              "name": "Servers and compute installed",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s17",
+            "s4",
+            "s5",
+            "s16",
+            "s6",
+            "s7",
+            "s8",
+            "s9",
+            "s10",
+            "s11",
+            "s12",
+            "s13",
+            "s14"
+          ],
+          "target": "",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": []
+        },
+        {
+          "id": "b5",
+          "code": "ADM",
+          "name": "Main Admin Building",
+          "type": "Office",
+          "x": 1050,
+          "y": 255,
+          "w": 220,
+          "d": 140,
+          "floors": 6,
+          "templateId": "t-office",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5"
+          ],
+          "target": "2027-01-29",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m51",
+              "name": "Racks installed",
+              "date": "2026-11-20",
+              "stepId": "s4",
+              "done": false
+            },
+            {
+              "id": "m52",
+              "name": "Network live",
+              "date": "2027-01-08",
+              "stepId": "s9",
+              "done": false
+            },
+            {
+              "id": "m53",
+              "name": "IT go-live",
+              "date": "2027-01-29",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b6",
+          "code": "OB-2",
+          "name": "Office Building 2",
+          "type": "Office",
+          "x": 1290,
+          "y": 255,
+          "w": 150,
+          "d": 120,
+          "floors": 5,
+          "templateId": "t-office",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2"
+          ],
+          "target": "2027-02-26",
+          "owner": "IT Infrastructure",
+          "blocked": true,
+          "blockNote": "UPS circuits not energized; waiting on the facility power schedule.",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m61",
+              "name": "Power and UPS ready",
+              "date": "2026-11-30",
+              "stepId": "s3",
+              "done": false
+            },
+            {
+              "id": "m62",
+              "name": "Network live",
+              "date": "2027-02-05",
+              "stepId": "s9",
+              "done": false
+            },
+            {
+              "id": "m63",
+              "name": "IT go-live",
+              "date": "2027-02-26",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b7",
+          "code": "PRB",
+          "name": "Probe and Test",
+          "type": "Lab / test",
+          "x": 900,
+          "y": 680,
+          "w": 180,
+          "d": 160,
+          "floors": 3,
+          "templateId": "t-fab",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s10",
+              "name": "Servers and compute installed",
+              "links": []
+            },
+            {
+              "id": "s11",
+              "name": "Wi-Fi access points deployed and surveyed",
+              "links": []
+            },
+            {
+              "id": "s15",
+              "name": "Tool hookup network (equipment LAN) ready",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6"
+          ],
+          "target": "2027-02-12",
+          "owner": "IT Infrastructure",
+          "blocked": true,
+          "blockNote": "Cable tray route not yet released by construction.",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m71",
+              "name": "Cabling complete",
+              "date": "2026-12-05",
+              "stepId": "s7",
+              "done": false
+            },
+            {
+              "id": "m72",
+              "name": "Network live",
+              "date": "2027-01-15",
+              "stepId": "s9",
+              "done": false
+            },
+            {
+              "id": "m73",
+              "name": "IT go-live",
+              "date": "2027-02-12",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b8",
+          "code": "GAS",
+          "name": "Bulk Gas and Chemical",
+          "type": "Support",
+          "x": 610,
+          "y": 690,
+          "w": 110,
+          "d": 140,
+          "floors": 1,
+          "templateId": "t-util",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "target": "2027-04-30",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m81",
+              "name": "Racks installed",
+              "date": "2027-01-20",
+              "stepId": "s4",
+              "done": false
+            },
+            {
+              "id": "m82",
+              "name": "IT go-live",
+              "date": "2027-04-30",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b9",
+          "code": "WH",
+          "name": "Warehouse and Logistics",
+          "type": "Warehouse",
+          "x": 1290,
+          "y": 690,
+          "w": 180,
+          "d": 190,
+          "floors": 2,
+          "templateId": "t-util",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [],
+          "target": "2027-06-30",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": [
+            {
+              "id": "m91",
+              "name": "IT room design approved",
+              "date": "2027-01-10",
+              "stepId": "s1",
+              "done": false
+            },
+            {
+              "id": "m92",
+              "name": "IT go-live",
+              "date": "2027-06-30",
+              "stepId": "s14",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "b10",
+          "code": "WWT",
+          "name": "Wastewater Treatment",
+          "type": "Utility",
+          "x": 1060,
+          "y": 805,
+          "w": 120,
+          "d": 80,
+          "floors": 1,
+          "templateId": "t-util",
+          "steps": [
+            {
+              "id": "s1",
+              "name": "IT room design and layout approved",
+              "links": []
+            },
+            {
+              "id": "s2",
+              "name": "MDF / IDF rooms handed over by facility",
+              "links": []
+            },
+            {
+              "id": "s3",
+              "name": "Power and UPS circuits energized",
+              "links": []
+            },
+            {
+              "id": "s4",
+              "name": "Racks and cabinets installed",
+              "links": []
+            },
+            {
+              "id": "s5",
+              "name": "Grounding and bonding verified",
+              "links": []
+            },
+            {
+              "id": "s6",
+              "name": "Backbone fiber pulled and terminated (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s7",
+              "name": "Horizontal copper cabling certified (out-of-rack)",
+              "links": []
+            },
+            {
+              "id": "s8",
+              "name": "In-rack patching and cable management",
+              "links": []
+            },
+            {
+              "id": "s9",
+              "name": "Network switches installed and configured",
+              "links": []
+            },
+            {
+              "id": "s12",
+              "name": "Security network ready (CCTV, access control)",
+              "links": []
+            },
+            {
+              "id": "s13",
+              "name": "Acceptance testing and as-built documents",
+              "links": []
+            },
+            {
+              "id": "s14",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [],
+          "target": "2027-06-30",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": []
+        },
+        {
+          "id": "b11",
+          "code": "SEC",
+          "name": "Main Security Gate",
+          "type": "Support",
+          "x": 70,
+          "y": 545,
+          "w": 70,
+          "d": 50,
+          "floors": 1,
+          "templateId": "",
+          "steps": [
+            {
+              "id": "c1",
+              "name": "Guard house network drop installed",
+              "links": []
+            },
+            {
+              "id": "c2",
+              "name": "Access-control panel online",
+              "links": []
+            },
+            {
+              "id": "c3",
+              "name": "CCTV uplink to security network",
+              "links": []
+            },
+            {
+              "id": "c4",
+              "name": "IT handover / go-live",
+              "links": []
+            }
+          ],
+          "done": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "target": "",
+          "owner": "IT Infrastructure",
+          "blocked": false,
+          "blockNote": "",
+          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "milestones": []
+        }
+      ],
+      "roads": [
+        {
+          "id": "r1",
+          "x": 700,
+          "y": 470,
+          "w": 1400,
+          "d": 36
+        },
+        {
+          "id": "r2",
+          "x": 700,
+          "y": 450,
+          "w": 36,
+          "d": 900
+        },
+        {
+          "id": "r3",
+          "x": 1150,
+          "y": 685,
+          "w": 28,
+          "d": 430
+        },
+        {
+          "id": "r4",
+          "x": 1050,
+          "y": 140,
+          "w": 700,
+          "d": 24
+        }
+      ],
+      "greens": [
+        {
+          "id": "g1",
+          "kind": "tree",
+          "x": 60,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g2",
+          "kind": "tree",
+          "x": 140,
+          "y": 428,
+          "s": 1.02
+        },
+        {
+          "id": "g3",
+          "kind": "tree",
+          "x": 220,
+          "y": 428,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g4",
+          "kind": "tree",
+          "x": 300,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g5",
+          "kind": "tree",
+          "x": 380,
+          "y": 428,
+          "s": 1.02
+        },
+        {
+          "id": "g6",
+          "kind": "tree",
+          "x": 460,
+          "y": 428,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g7",
+          "kind": "tree",
+          "x": 540,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g8",
+          "kind": "tree",
+          "x": 620,
+          "y": 428,
+          "s": 1.02
+        },
+        {
+          "id": "g9",
+          "kind": "tree",
+          "x": 780,
+          "y": 428,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g10",
+          "kind": "tree",
+          "x": 860,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g11",
+          "kind": "tree",
+          "x": 940,
+          "y": 428,
+          "s": 1.02
+        },
+        {
+          "id": "g12",
+          "kind": "tree",
+          "x": 1020,
+          "y": 428,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g13",
+          "kind": "tree",
+          "x": 1100,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g14",
+          "kind": "tree",
+          "x": 1180,
+          "y": 428,
+          "s": 1.02
+        },
+        {
+          "id": "g15",
+          "kind": "tree",
+          "x": 1260,
+          "y": 428,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g16",
+          "kind": "tree",
+          "x": 1340,
+          "y": 428,
+          "s": 0.9
+        },
+        {
+          "id": "g17",
+          "kind": "tree",
+          "x": 140,
+          "y": 514,
+          "s": 1.02
+        },
+        {
+          "id": "g18",
+          "kind": "tree",
+          "x": 220,
+          "y": 514,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g19",
+          "kind": "tree",
+          "x": 300,
+          "y": 514,
+          "s": 0.9
+        },
+        {
+          "id": "g20",
+          "kind": "tree",
+          "x": 380,
+          "y": 514,
+          "s": 1.02
+        },
+        {
+          "id": "g21",
+          "kind": "tree",
+          "x": 460,
+          "y": 514,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g22",
+          "kind": "tree",
+          "x": 540,
+          "y": 514,
+          "s": 0.9
+        },
+        {
+          "id": "g23",
+          "kind": "tree",
+          "x": 620,
+          "y": 514,
+          "s": 1.02
+        },
+        {
+          "id": "g24",
+          "kind": "tree",
+          "x": 780,
+          "y": 514,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g25",
+          "kind": "tree",
+          "x": 860,
+          "y": 514,
+          "s": 0.9
+        },
+        {
+          "id": "g26",
+          "kind": "tree",
+          "x": 940,
+          "y": 514,
+          "s": 1.02
+        },
+        {
+          "id": "g27",
+          "kind": "tree",
+          "x": 1020,
+          "y": 514,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g28",
+          "kind": "tree",
+          "x": 1100,
+          "y": 514,
+          "s": 0.9
+        },
+        {
+          "id": "g29",
+          "kind": "tree",
+          "x": 1260,
+          "y": 514,
+          "s": 1.02
+        },
+        {
+          "id": "g30",
+          "kind": "tree",
+          "x": 1340,
+          "y": 514,
+          "s": 1.1400000000000001
+        },
+        {
+          "id": "g31",
+          "kind": "tree",
+          "x": 40,
+          "y": 160,
+          "s": 1
+        },
+        {
+          "id": "g32",
+          "kind": "tree",
+          "x": 40,
+          "y": 230,
+          "s": 1
+        },
+        {
+          "id": "g33",
+          "kind": "tree",
+          "x": 40,
+          "y": 300,
+          "s": 1
+        },
+        {
+          "id": "g34",
+          "kind": "tree",
+          "x": 40,
+          "y": 370,
+          "s": 1
+        },
+        {
+          "id": "g35",
+          "kind": "tree",
+          "x": 40,
+          "y": 610,
+          "s": 1.05
+        },
+        {
+          "id": "g36",
+          "kind": "tree",
+          "x": 40,
+          "y": 680,
+          "s": 1.05
+        },
+        {
+          "id": "g37",
+          "kind": "tree",
+          "x": 40,
+          "y": 750,
+          "s": 1.05
+        },
+        {
+          "id": "g38",
+          "kind": "tree",
+          "x": 40,
+          "y": 820,
+          "s": 1.05
+        },
+        {
+          "id": "g39",
+          "kind": "tree",
+          "x": 170,
+          "y": 70,
+          "s": 0.95
+        },
+        {
+          "id": "g40",
+          "kind": "tree",
+          "x": 255,
+          "y": 70,
+          "s": 0.95
+        },
+        {
+          "id": "g41",
+          "kind": "tree",
+          "x": 340,
+          "y": 70,
+          "s": 0.95
+        },
+        {
+          "id": "g42",
+          "kind": "tree",
+          "x": 425,
+          "y": 70,
+          "s": 0.95
+        },
+        {
+          "id": "g43",
+          "kind": "tree",
+          "x": 510,
+          "y": 70,
+          "s": 0.95
+        },
+        {
+          "id": "g44",
+          "kind": "tree",
+          "x": 770,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g45",
+          "kind": "tree",
+          "x": 860,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g46",
+          "kind": "tree",
+          "x": 950,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g47",
+          "kind": "tree",
+          "x": 1040,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g48",
+          "kind": "tree",
+          "x": 1130,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g49",
+          "kind": "tree",
+          "x": 1220,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g50",
+          "kind": "tree",
+          "x": 1310,
+          "y": 60,
+          "s": 1
+        },
+        {
+          "id": "g51",
+          "kind": "plant",
+          "x": 960,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g52",
+          "kind": "plant",
+          "x": 990,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g53",
+          "kind": "plant",
+          "x": 1020,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g54",
+          "kind": "plant",
+          "x": 1080,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g55",
+          "kind": "plant",
+          "x": 1110,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g56",
+          "kind": "plant",
+          "x": 1140,
+          "y": 348,
+          "s": 1
+        },
+        {
+          "id": "g57",
+          "kind": "plant",
+          "x": 790,
+          "y": 342,
+          "s": 1
+        },
+        {
+          "id": "g58",
+          "kind": "plant",
+          "x": 890,
+          "y": 342,
+          "s": 1
+        },
+        {
+          "id": "g59",
+          "kind": "plant",
+          "x": 1230,
+          "y": 338,
+          "s": 1
+        },
+        {
+          "id": "g60",
+          "kind": "plant",
+          "x": 1350,
+          "y": 338,
+          "s": 1
+        },
+        {
+          "id": "g61",
+          "kind": "plant",
+          "x": 128,
+          "y": 528,
+          "s": 1
+        },
+        {
+          "id": "g62",
+          "kind": "plant",
+          "x": 128,
+          "y": 562,
+          "s": 1
+        },
+        {
+          "id": "g63",
+          "kind": "plant",
+          "x": 560,
+          "y": 388,
+          "s": 1
+        },
+        {
+          "id": "g64",
+          "kind": "plant",
+          "x": 655,
+          "y": 388,
+          "s": 1
+        }
+      ],
+      "skybridges": [
+        {
+          "id": "k1",
+          "a": "b1",
+          "b": "b3",
+          "level": 2,
+          "w": 14
+        },
+        {
+          "id": "k2",
+          "a": "b1",
+          "b": "b2",
+          "level": 3,
+          "w": 16
+        },
+        {
+          "id": "k3",
+          "a": "b5",
+          "b": "b6",
+          "level": 3,
+          "w": 12
+        }
+      ]
+    }
+  ]
+}

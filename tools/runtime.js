@@ -56,5 +56,33 @@ function dcMount(Comp) {
     var out = dcChildren(DC_TEMPLATE, vals, []);
     return preact.h(preact.Fragment, null, out);
   };
-  preact.render(preact.h(Comp, DC_PROPS), document.getElementById('app'));
+  dcLoadDemo(function () {
+    preact.render(preact.h(Comp, DC_PROPS), document.getElementById('app'));
+  });
+}
+
+// Standalone-only: start from demomap/<name>.json (default "map", or ?map=<name>)
+// in place of the built-in sample data. The file uses the same JSON as Export/Import.
+// Edits saved in this browser still take priority, as before.
+function dcLoadDemo(done) {
+  var name = 'map';
+  try { name = new URLSearchParams(location.search).get('map') || 'map'; } catch (e) {}
+  name = String(name).replace(/[^A-Za-z0-9_-]/g, '') || 'map';
+  var finished = false;
+  var finish = function () { if (!finished) { finished = true; done(); } };
+  if (typeof fetch !== 'function' || location.protocol === 'file:') { finish(); return; }
+  setTimeout(finish, 4000);
+  fetch('demomap/' + name + '.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (json) {
+      if (json && typeof normalize === 'function' && normalize(json)) {
+        var text = JSON.stringify(json);
+        sampleData = function () { var d = normalize(JSON.parse(text)); d.sample = false; return d; };
+        if (typeof LS_KEY === 'string' && name !== 'map') LS_KEY = LS_KEY + ':' + name;
+      } else if (json) {
+        console.warn('demomap/' + name + '.json is not map data exported from this page; using the built-in sample.');
+      }
+    })
+    .catch(function () {})
+    .then(finish);
 }
