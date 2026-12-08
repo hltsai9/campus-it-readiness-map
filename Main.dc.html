@@ -1,0 +1,2169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus IT Readiness Map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&amp;family=Source+Sans+3:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1B2E4B}a:hover{color:#0E1726}
+button,input,select,textarea{font:inherit;color:inherit}
+.font-claude{font-family:'Anthropic Sans','Hanken Grotesk',system-ui,'Segoe UI',sans-serif}
+.font-claude .hd{font-family:'Anthropic Serif','Source Serif 4',Georgia,serif;font-weight:500;letter-spacing:0}
+.font-source{font-family:'Source Sans 3',system-ui,'Segoe UI',sans-serif}
+.font-source .hd{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:0}
+.font-plex{font-family:'IBM Plex Sans',system-ui,'Segoe UI',sans-serif}
+.font-inter{font-family:'Inter',system-ui,'Segoe UI',sans-serif}
+.font-system{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1,'cv11' 1;letter-spacing:.01em}
+.viewport{cursor:grab}
+.mode-track [data-obj^="b:"]{cursor:pointer}
+.mode-edit [data-obj]{cursor:move}
+.ground{position:absolute;transform-style:preserve-3d;background-color:#E3E6EA;background-image:linear-gradient(rgba(30,45,70,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(30,45,70,.06) 1px,transparent 1px);background-size:50px 50px;box-shadow:inset 0 0 0 1px rgba(30,45,70,.18)}
+.mode-edit .ground{background-image:linear-gradient(rgba(27,46,75,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(27,46,75,.12) 1px,transparent 1px);background-size:25px 25px}
+.slab{position:absolute;left:0;top:0;transform-origin:0 0;background:#C3C9D1}
+.bld{position:absolute;transform-style:preserve-3d}
+.foot{position:absolute;inset:0;background:rgba(14,23,38,.16);filter:blur(6px)}
+.face{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:inset 0 0 0 1px rgba(14,23,38,.14);background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 9px,rgba(255,255,255,0) 9px 14px)}
+.face.v{background-image:repeating-linear-gradient(to right,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 9px,rgba(255,255,255,0) 9px 14px)}
+.roof{position:absolute;inset:0;border:2px solid}
+.rtop{position:absolute;inset:12%;border:1px solid rgba(255,255,255,.45)}
+.rtop.ty-fab{inset:8%;border:0;background-image:radial-gradient(circle,rgba(255,255,255,.6) 0 4px,rgba(14,23,38,.16) 4px 5px,transparent 5.5px);background-size:26px 26px}
+.rtop.ty-util{inset:10%;border:0;background-image:radial-gradient(circle,rgba(14,23,38,.2) 0 7px,rgba(255,255,255,.55) 7px 9px,transparent 9.5px);background-size:32px 32px}
+.rtop.ty-dc{inset:10%;border:0;background-image:repeating-linear-gradient(to bottom,rgba(14,23,38,.2) 0 5px,transparent 5px 11px)}
+.rtop.ty-wh{inset:0;border:0;background-image:repeating-linear-gradient(to right,rgba(255,255,255,.25) 0 2px,transparent 2px 9px)}
+.face.ty-fab{background-image:repeating-linear-gradient(to right,rgba(20,30,50,.14) 0 1px,transparent 1px 34px),linear-gradient(to bottom,transparent 0 80%,rgba(20,30,50,.12) 80% 100%)}
+.face.v.ty-fab{background-image:repeating-linear-gradient(to bottom,rgba(20,30,50,.14) 0 1px,transparent 1px 34px),linear-gradient(to right,transparent 0 80%,rgba(20,30,50,.12) 80% 100%)}
+.face.ty-office{background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.45) 0 2px,transparent 2px 14px),repeating-linear-gradient(to right,rgba(15,30,60,.24) 0 1px,transparent 1px 9px)}
+.face.v.ty-office{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.45) 0 2px,transparent 2px 14px),repeating-linear-gradient(to bottom,rgba(15,30,60,.24) 0 1px,transparent 1px 9px)}
+.face.ty-util{background-image:repeating-linear-gradient(to right,rgba(0,0,0,.1) 0 2px,transparent 2px 6px),linear-gradient(to bottom,transparent 0 55%,rgba(20,30,50,.18) 55% 63%,transparent 63%)}
+.face.v.ty-util{background-image:repeating-linear-gradient(to bottom,rgba(0,0,0,.1) 0 2px,transparent 2px 6px),linear-gradient(to right,transparent 0 55%,rgba(20,30,50,.18) 55% 63%,transparent 63%)}
+.face.ty-dc{background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 2px,transparent 2px 6px)}
+.face.v.ty-dc{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.12) 0 2px,transparent 2px 6px)}
+.face.ty-wh{background-image:repeating-linear-gradient(to right,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(to right,transparent 0 24px,rgba(40,50,70,.38) 24px 42px,transparent 42px 66px);background-size:auto,auto 60%;background-repeat:repeat,repeat-x}
+.face.v.ty-wh{background-image:repeating-linear-gradient(to bottom,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(to bottom,transparent 0 24px,rgba(40,50,70,.38) 24px 42px,transparent 42px 66px);background-size:auto,60% auto;background-repeat:repeat,repeat-y}
+.face.ty-lab{background-image:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(30,55,95,.4) 4px 8px,transparent 8px 14px)}
+.face.v.ty-lab{background-image:repeating-linear-gradient(to right,transparent 0 4px,rgba(30,55,95,.4) 4px 8px,transparent 8px 14px)}
+.kb{position:absolute;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0}
+.kf{position:absolute;left:0;transform-origin:0 0;box-shadow:inset 0 0 0 1px rgba(14,23,38,.18)}
+.kf.side{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.5) 0 1px,transparent 1px 7px),linear-gradient(to bottom,rgba(20,40,70,.25) 0 2px,transparent 2px)}
+.kf.top.sel{box-shadow:0 0 0 3px #0E1726}
+.mode-edit [data-obj^="k:"]{cursor:pointer}
+.tysw{display:inline-block;width:26px;height:18px;flex:none;border:1px solid rgba(14,23,38,.2);background-color:#D9DCE1;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 6px)}
+.tysw.ty-fab{background-color:#E2DFDA;background-image:repeating-linear-gradient(to right,rgba(20,30,50,.18) 0 1px,transparent 1px 8px)}
+.tysw.ty-office{background-color:#A9BDD3;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 1px,transparent 1px 5px),repeating-linear-gradient(to right,rgba(15,30,60,.3) 0 1px,transparent 1px 4px)}
+.tysw.ty-util{background-color:#BFC4CB;background-image:repeating-linear-gradient(to right,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.tysw.ty-dc{background-color:#4B5566;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.18) 0 1px,transparent 1px 3px)}
+.tysw.ty-wh{background-color:#D4CEC2;background-image:repeating-linear-gradient(to right,transparent 0 5px,rgba(40,50,70,.4) 5px 10px,transparent 10px 14px)}
+.tysw.ty-lab{background-color:#C9D1D6;background-image:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(30,55,95,.45) 2px 4px,transparent 4px 6px)}
+.tysw.ty-sup{background-color:#E0D8CC}
+.dd{position:relative}
+.ddbtn{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:1px solid #C9CFD8;border-radius:2px;background:#FFFFFF;font-size:14px;color:#0E1726;text-align:left;cursor:pointer}
+.ddbtn:hover{border-color:#8B95A5}
+.ddbtn:focus-visible{outline:2px solid #1B2E4B;outline-offset:-1px}
+.ddbtn.open{border-color:#1B2E4B;box-shadow:0 0 0 1px #1B2E4B}
+.ddval{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddchev{flex:none;color:#475467}
+.ddscrim{position:fixed;inset:0;z-index:30}
+.ddlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:31;background:#FFFFFF;border:1px solid #C9CFD8;box-shadow:0 10px 28px rgba(14,23,38,.14);padding:4px 0;max-height:320px;overflow-y:auto}
+.ddopt{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;background:#FFFFFF;text-align:left;font-size:13.5px;color:#0E1726;cursor:pointer}
+.ddopt:hover{background:#F2F4F7}
+.ddopt.on{background:#EEF2F8;font-weight:600}
+.ddtext{display:flex;flex-direction:column;flex:1;min-width:0}
+.ddhint{font-size:12px;font-weight:400;color:#475467}
+.ddcheck{flex:none;color:#1B2E4B}
+.ms{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;border-bottom:1px solid #EEF0F3}
+.ms:last-child{border-bottom:0}
+.msdot{width:12px;height:12px;margin-top:3px;border:2px solid #A7AFBA;background:#FFFFFF;border-radius:50%}
+.msdot.done{background:#4E9A7C;border-color:#3A7F64}
+.msdot.late{border-color:#B42318;background:#FDECEA}
+.msdot.next{border-color:#285A99;background:#E6EDF6}
+.msname{font-size:13.5px;font-weight:600;color:#0E1726}
+.msmeta{grid-column:2 / span 2;font-size:12px;color:#475467}
+.msdate{font-size:12.5px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.msed{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;padding:10px 0;border-bottom:1px solid #EEF0F3}
+.msed .row2{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.3fr);gap:6px}
+.selwrap{position:relative}
+.selwrap select{appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer}
+.selwrap svg{position:absolute;right:9px;top:50%;margin-top:-8px;pointer-events:none;color:#475467}
+.lbl-ms{margin-top:3px;font-size:11px;color:#475467;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.lbl-ms.late{color:#B42318;font-weight:600}
+.roof.sel{box-shadow:0 0 0 3px #0E1726,0 0 0 7px rgba(255,255,255,.9)}
+.mode-track .bld:hover .roof,.mode-edit .bld:hover .roof{filter:brightness(1.07)}
+.road{position:absolute;background:#5B6370;box-shadow:inset 0 0 0 2px #6C7480}
+.dash-h{position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
+.dash-v{position:absolute;top:8px;bottom:8px;left:50%;width:2px;margin-left:-1px;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
+.selbox{position:absolute;inset:-6px;border:2px dashed #1B2E4B}
+.guide-v{position:absolute;top:0;width:0;border-left:2px dashed #D9344F;transform:translateZ(3px);pointer-events:none}
+.guide-h{position:absolute;left:0;height:0;border-top:2px dashed #D9344F;transform:translateZ(3px);pointer-events:none}
+.viewport:focus{outline:none}
+.viewport:focus-visible{outline:2px solid #1B2E4B;outline-offset:-2px}
+.align-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.align-grid .btn{padding:0 8px;font-size:12.5px}
+.btn:disabled{opacity:.4;cursor:default}
+.ckrow{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13.5px;cursor:pointer}
+.ckrow input{width:17px;height:17px;margin:0;accent-color:#1B2E4B}
+.gwrap{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.gshadow{position:absolute;left:-12px;top:-5px;width:24px;height:10px;border-radius:50%;background:rgba(14,23,38,.15)}
+.bill{position:absolute;left:0;top:0;width:0;height:0}
+.bill-in{position:absolute;left:0;bottom:0;transform:translateX(-50%);line-height:0}
+.gsel{position:absolute;left:50%;bottom:-6px;width:40px;height:40px;margin-left:-20px;border:2px dashed #1B2E4B}
+.lblpos{position:absolute;width:0;height:0}
+.lbl{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.lbl-card{background:#FFFFFF;padding:5px 9px 6px;border:1px solid #C9CFD8;box-shadow:0 1px 2px rgba(14,23,38,.1);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-start}
+.lbl.sel .lbl-card{border-color:#0E1726;box-shadow:0 0 0 1px #0E1726}
+.lbl-top{display:flex;align-items:baseline;gap:7px}
+.lbl-code{font-weight:700;font-size:12px;color:#0E1726;font-variant-numeric:tabular-nums}
+.lbl-name{color:#475467;font-size:11.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+.lbl-status{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;font-weight:500;color:#344054}
+.lbl-pct{font-weight:600;color:#0E1726;font-variant-numeric:tabular-nums}
+.lbl-stem{width:1px;height:14px;background:#8B95A5}
+.seg{display:inline-flex;align-items:center;gap:7px;padding:0 14px;height:36px;border:0;border-radius:2px;background:transparent;color:#C3CCD9;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.seg:hover{color:#FFFFFF;background:rgba(255,255,255,.06)}
+.seg.on{background:#FFFFFF;color:#0F1E33;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #D0D5DD;box-shadow:0 1px 2px rgba(14,23,38,.06)}
+.kicker{margin:0;font-size:13px;color:#0E1726;font-weight:600}
+.tile{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid #D5DAE1;background:#FFFFFF;cursor:pointer;text-align:left;font-size:12.5px;color:#344054}
+.tile:hover{border-color:#98A2B3}
+.tile.on{border-color:#0F1E33;box-shadow:inset 0 0 0 1px #0F1E33}
+.tile.off{opacity:.5}
+.tile-n{margin-left:auto;font-weight:700;font-size:15px;color:#0E1726;font-variant-numeric:tabular-nums}
+.sw{width:10px;height:10px;flex:none}
+.vc{display:flex;flex-direction:column;overflow:hidden}
+.vc button{width:44px;height:44px;border:0;border-top:1px solid #E4E7EC;background:#FFFFFF;display:grid;place-items:center;color:#344054;cursor:pointer}
+.vc button:first-child{border-top:0}
+.vc button:hover{background:#F2F4F7;color:#0E1726}
+.panel{flex:1 1 360px;min-width:0;max-width:440px;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto}
+.brow{display:block;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #E4E7EC;background:#FFFFFF;cursor:pointer;text-align:left}
+.brow:hover{background:#F7F8FA}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#344054;white-space:nowrap}
+.bar{position:relative;display:block;flex:1;height:6px;background:#E4E7EC;overflow:hidden}
+.bar-fill{position:absolute;left:0;top:0;bottom:0}
+.link-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px;border:0;background:transparent;color:#1B2E4B;font-size:13px;font-weight:600;cursor:pointer;border-radius:2px}
+.link-btn:hover{background:#EEF1F5}
+.step{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid #EEF0F3;cursor:pointer;font-size:13.5px;color:#0E1726}
+.step:hover{background:#F7F8FA}
+.step input{width:17px;height:17px;margin:0;accent-color:#1E6B4E;cursor:pointer}
+.step.done .sname{color:#475467}
+.sname{display:block;min-width:0}
+.slinks{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px}
+.slinks a{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#285A99;text-decoration:underline;text-underline-offset:2px}
+.slinks a:hover{color:#0E1726}
+.inp.sm{height:34px;font-size:13px;padding:0 8px}
+.inp.bad{border-color:#D9344F}
+.ibtn.sm{width:34px;min-height:34px}
+.maptabs{display:flex;align-items:stretch;padding:0 12px;background:#16273F;border-bottom:1px solid #0A1626;overflow-x:auto}
+.maptab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:#C3CCD9;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.maptab:hover{color:#FFFFFF}
+.maptab.on{color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:600}
+.mt-n{font-size:12px;font-weight:500;color:#8FA0B6;font-variant-numeric:tabular-nums}
+.maptab.on .mt-n{color:#C3CCD9}
+.maptab.add{color:#A9B6C8;margin-left:4px}
+.tplpick{display:flex;flex-direction:column;border:1px solid #D5DAE1}
+.tplbtn,.tplrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:42px;padding:6px 12px;border:0;border-bottom:1px solid #E4E7EC;background:#FFFFFF;text-align:left;font-size:13.5px;color:#0E1726;cursor:pointer}
+.tplbtn:last-child,.tplrow:last-child{border-bottom:0}
+.tplbtn:hover,.tplrow:hover{background:#F7F8FA}
+.tplbtn.on,.tplrow.on{background:#EEF2F8;font-weight:600}
+.mt-n2{font-size:12px;font-weight:400;color:#475467;white-space:nowrap}
+.subh{margin:0;font-size:13px;font-weight:600;color:#0E1726}
+.step.next{background:#F3F6FA}
+.step.stuck{background:#FBF1EB}
+.snum{font-size:12px;color:#475467}
+.stag{font-size:12px;font-weight:500;white-space:nowrap}
+.blockbox{padding:12px 14px;border:1px solid #E4E7EC}
+.blockbox.on{border-color:#E3B9A3;background:#FBF4EF}
+.sh{margin:0 0 10px;font-size:13.5px;color:#0E1726;font-weight:600}
+.muted{margin:0;font-size:13px;line-height:1.5;color:#475467}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475467;font-weight:500;min-width:0}
+.inp{width:100%;height:40px;border:1px solid #C9CFD8;border-radius:2px;padding:0 10px;font-size:14px;color:#0E1726;background:#FFFFFF}
+.inp:focus{outline:2px solid #1B2E4B;outline-offset:-1px;border-color:#1B2E4B}
+textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:2px;border:1px solid #C9CFD8;background:#FFFFFF;font-size:13px;font-weight:600;cursor:pointer;color:#0E1726}
+.btn:hover{border-color:#8B95A5;background:#F7F8FA}
+.btn.primary{background:#1B2E4B;border-color:#1B2E4B;color:#FFFFFF}
+.btn.primary:hover{background:#13233B}
+.btn.danger{color:#B42318;border-color:#EBC3BE}
+.btn.danger:hover{background:#FEF3F2}
+.ibtn{width:40px;min-height:40px;padding:0}
+.ibtn:disabled{opacity:.35;cursor:default}
+.tabs{display:flex;border-bottom:1px solid #D5DAE1}
+.tab{flex:1;height:40px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;font-size:13px;font-weight:600;color:#475467;cursor:pointer}
+.tab.on{color:#0E1726;border-bottom-color:#1B2E4B}
+.backbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;background:#0F1E33;color:#FFFFFF;border:0;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(14,23,38,.18)}
+.backbtn:hover{background:#1B2E4B}
+.modal-bg{position:fixed;inset:0;background:rgba(14,23,38,.45);display:grid;place-items:center;padding:20px;z-index:50}
+.modal{width:min(640px,100%);background:#FFFFFF;padding:24px;box-shadow:0 30px 80px rgba(14,23,38,.3);display:flex;flex-direction:column;gap:14px}
+@media (max-width: 900px){
+  .main{height:auto !important;flex-direction:column}
+  .viewport{flex:none !important;height:72vh}
+  .panel{max-width:none;border-left:0;border-top:1px solid #D5DAE1;overflow:visible}
+  .kpi{width:240px !important}
+  .attn{display:none}
+}
+</style>
+</helmet>
+<div class="app mode-{{ mode }} {{ fontCls }}" style="min-height: 100vh; display: flex; flex-direction: column; background: #F2F4F7; color: #0E1726">
+
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; background: #0F1E33; border-bottom: 1px solid #0A1626">
+  <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+    <div style="width: 36px; height: 36px; background: #1B2E4B; border: 1px solid rgba(255,255,255,.22); color: #FFFFFF; display: grid; place-items: center; flex: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></svg>
+    </div>
+    <div style="min-width: 0">
+      <h1 class="hd" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Campus IT Readiness</h1>
+      <p style="margin: 2px 0 0; font-size: 12.5px; color: #A9B6C8">{{ mapName }} · IT infrastructure build-out against the construction SOP · {{ nBuildings }} buildings · {{ nTemplates }} SOP templates</p>
+    </div>
+  </div>
+  <nav aria-label="Map mode" style="display: flex; gap: 2px; padding: 3px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12)">
+    <button type="button" class="{{ segPresent }}" aria-pressed="{{ isPresent }}" onClick="{{ setPresent }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
+      Presentation
+    </button>
+    <button type="button" class="{{ segTrack }}" aria-pressed="{{ isTrack }}" onClick="{{ setTrack }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"></rect><path d="M9 2h6v4H9zM9 13l2 2 4-4"></path></svg>
+      Tracking
+    </button>
+    <button type="button" class="{{ segEdit }}" aria-pressed="{{ isEdit }}" onClick="{{ setEdit }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+      Edit
+    </button>
+  </nav>
+  <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #A9B6C8">
+    <sc-if value="{{ isSample }}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 12px; color: #E6D3A3; padding: 2px 8px; border: 1px solid rgba(230,211,163,.4)">Sample data</span>
+    </sc-if>
+    <span>Updated {{ updatedText }}</span>
+  </div>
+</header>
+
+<div class="maptabs" role="tablist" aria-label="Maps">
+  <sc-for list="{{ mapTabs }}" as="mt" hint-placeholder-count="1">
+    <button type="button" role="tab" class="{{ mt.cls }}" aria-selected="{{ mt.on }}" onClick="{{ mt.pick }}">{{ mt.name }}<span class="mt-n">{{ mt.pct }}%</span></button>
+  </sc-for>
+  <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="maptab add" onClick="{{ addMapBlank }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New map</button>
+  </sc-if>
+</div>
+
+<div class="main" style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0; height: calc(100vh - 106px)">
+
+  <div class="viewport" data-viewport="1" tabIndex="0" aria-label="3D campus map" onKeyDown="{{ onKey }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onContextMenu="{{ noMenu }}" style="position: relative; flex: 999 1 560px; min-width: 0; min-height: 480px; overflow: hidden; perspective: 2200px; touch-action: none; user-select: none; background: linear-gradient(180deg, #F5F6F8 0%, #E7EAEE 100%)">
+
+    <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ camTf }}">
+      <div class="ground" style="left: {{ gLeft }}px; top: {{ gTop }}px; width: {{ mapW }}px; height: {{ mapD }}px; background-size: {{ gridBg }}px {{ gridBg }}px">
+        <div class="slab" style="top: {{ mapD }}px; width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg); background: #B2B9C3"></div>
+        <div class="slab" style="width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg)"></div>
+        <div class="slab" style="width: 16px; height: {{ mapD }}px; transform: rotateY(90deg)"></div>
+        <div class="slab" style="left: {{ mapW }}px; width: 16px; height: {{ mapD }}px; transform: rotateY(90deg); background: #A7AFBA"></div>
+
+        <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
+          <div class="road" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ(0.6px)">
+            <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
+            <sc-if value="{{ r.vert }}" hint-placeholder-val="{{ false }}"><div class="dash-v"></div></sc-if>
+            <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ blds }}" as="b" hint-placeholder-count="8">
+          <div class="bld" data-obj="b:{{ b.id }}" style="left: {{ b.left }}px; top: {{ b.top }}px; width: {{ b.w }}px; height: {{ b.d }}px">
+            <div class="foot" style="transform: translate(9px, 12px) translateZ(1px); opacity: {{ b.op }}"></div>
+            <div class="{{ b.fcls }}" style="width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cN }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.fvcls }}" style="width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cW }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.fvcls }}" style="left: {{ b.w }}px; width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cE }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><div class="{{ b.rtop }}"></div></div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ bridges }}" as="k" hint-placeholder-count="0">
+          <div class="kb" data-obj="k:{{ k.id }}" style="left: {{ k.x }}px; top: {{ k.y }}px; transform: translateZ({{ k.z }}px) rotateZ({{ k.ang }}deg)">
+            <div class="kf" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.w }}px; background-color: {{ k.cBot }}; opacity: {{ k.op }}"></div>
+            <div class="kf side" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.t }}px; transform: rotateX(90deg); background-color: {{ k.c1 }}; opacity: {{ k.op }}"></div>
+            <div class="kf side" style="top: {{ k.y1 }}px; width: {{ k.len }}px; height: {{ k.t }}px; transform: rotateX(90deg); background-color: {{ k.c2 }}; opacity: {{ k.op }}"></div>
+            <div class="{{ k.topCls }}" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.w }}px; transform: translateZ({{ k.t }}px); background-color: {{ k.cTop }}; opacity: {{ k.op }}"></div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ greens }}" as="g" hint-placeholder-count="12">
+          <div class="gwrap" data-obj="g:{{ g.id }}" style="left: {{ g.x }}px; top: {{ g.y }}px">
+            <sc-if value="{{ g.isTree }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(0.8px)"></div></sc-if>
+            <div class="bill" style="transform: {{ g.tf }}">
+              <div class="bill-in">
+                <sc-if value="{{ g.sel }}" hint-placeholder-val="{{ false }}"><div class="gsel"></div></sc-if>
+                <sc-if value="{{ g.isTree }}" hint-placeholder-val="{{ true }}">
+                  <svg width="28" height="42" viewBox="0 0 28 42" aria-hidden="true"><rect x="12.5" y="26" width="3" height="16" fill="#6E6457"></rect><circle cx="14" cy="16" r="12.5" fill="#62806E"></circle><circle cx="10.5" cy="12" r="7" fill="#7C9A88"></circle></svg>
+                </sc-if>
+                <sc-if value="{{ g.isPlant }}" hint-placeholder-val="{{ false }}">
+                  <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><ellipse cx="13" cy="10" rx="12" ry="6" fill="#6C8A77"></ellipse><ellipse cx="9" cy="8" rx="6.5" ry="4.5" fill="#8AA696"></ellipse></svg>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ guidesX }}" as="gv" hint-placeholder-count="0">
+          <div class="guide-v" style="left: {{ gv.x }}px; height: {{ gv.h }}px"></div>
+        </sc-for>
+        <sc-for list="{{ guidesY }}" as="gh" hint-placeholder-count="0">
+          <div class="guide-h" style="top: {{ gh.y }}px; width: {{ gh.w }}px"></div>
+        </sc-for>
+
+        <sc-for list="{{ labels }}" as="l" hint-placeholder-count="8">
+          <div class="lblpos" data-obj="b:{{ l.id }}" style="left: {{ l.cx }}px; top: {{ l.cy }}px; transform: {{ l.tf }}">
+            <div class="{{ l.cls }}">
+              <div class="lbl-card">
+                <div class="lbl-top">
+                  <span class="lbl-code">{{ l.code }}</span>
+                  <sc-if value="{{ l.showName }}" hint-placeholder-val="{{ true }}"><span class="lbl-name">{{ l.name }}</span></sc-if>
+                </div>
+                <div class="lbl-status">
+                  <span class="sw" style="background: {{ l.roof }}"></span>
+                  <span>{{ l.statusLabel }}</span>
+                  <span class="lbl-pct">{{ l.pct }}%</span>
+                </div>
+                <sc-if value="{{ l.hasMs }}" hint-placeholder-val="{{ false }}"><div class="{{ l.msCls }}">{{ l.msText }}</div></sc-if>
+              </div>
+              <div class="lbl-stem"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ showKpi }}" hint-placeholder-val="{{ true }}">
+      <div class="card kpi" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; width: 300px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: default">
+        <p class="kicker">Campus IT readiness</p>
+        <div style="display: flex; align-items: baseline; gap: 8px; margin-top: -4px">
+          <span class="hd mono" style="font-size: 42px; font-weight: 600; line-height: 1">{{ readiness }}%</span>
+          <span style="font-size: 13px; color: #475467">of SOP steps complete</span>
+        </div>
+        <div style="display: flex; height: 6px; overflow: hidden; gap: 2px; background: #E4E7EC">
+          <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="4">
+            <span style="display: block; width: {{ sg.w }}%; background: {{ sg.color }}"></span>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+            <button type="button" class="{{ t.cls }}" aria-pressed="{{ t.on }}" onClick="{{ t.toggle }}">
+              <span class="sw" style="background: {{ t.color }}"></span>
+              <span>{{ t.label }}</span>
+              <span class="tile-n">{{ t.count }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #475467">{{ filterHint }}</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+      <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px">
+        <button type="button" class="backbtn" onClick="{{ backToCampus }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Back to campus view</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+      <div class="card" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; max-width: 340px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; cursor: default">
+                <p class="muted" style="color: #0E1726"><strong style="font-weight: 600">Edit mode.</strong> Drag buildings, roads and greenery to move them. Click one to edit its details in the side panel.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showAttention }}" hint-placeholder-val="{{ true }}">
+      <div class="card attn" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; bottom: 16px; width: 300px; max-height: 42%; overflow-y: auto; padding: 14px 16px; cursor: default">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <p class="kicker">Needs attention</p>
+          <span class="mono" style="margin-left: auto; font-size: 12px; font-weight: 600; color: #475467">{{ attnCount }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px">
+          <sc-for list="{{ attention }}" as="a" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid #E4E7EC">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="mono" style="font-size: 12.5px; font-weight: 700">{{ a.code }}</span>
+                <span style="font-size: 13px; color: #344054; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.name }}</span>
+                <span class="chip" style="margin-left: auto"><span class="sw" style="background: {{ a.sw }}"></span>{{ a.tag }}</span>
+              </div>
+              <span style="font-size: 12.5px; color: #344054">{{ a.line }}</span>
+              <sc-if value="{{ a.hasNote }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12.5px; color: #475467; line-height: 1.45">{{ a.note }}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <button type="button" class="card" aria-label="Map controls help" aria-expanded="{{ hintOpen }}" onClick="{{ toggleHint }}" style="width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #344054">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
+      </button>
+      <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; color: #344054; white-space: pre-line; cursor: default">{{ hint }}</div>
+      </sc-if>
+    </div>
+
+    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <button type="button" class="card" aria-label="Face north" onClick="{{ faceNorth }}" style="width: 46px; height: 46px; display: grid; place-items: center; cursor: pointer; padding: 0">
+        <span style="display: block; width: 28px; height: 28px; transform: {{ compassTf }}">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l4.5 11h-9z" fill="#1B2E4B"></path><path d="M14 25l-4.5-11h9z" fill="#B7BEC8"></path><text x="14" y="9.2" text-anchor="middle" font-size="5.5" font-weight="700" fill="#FFFFFF" font-family="Inter, sans-serif">N</text></svg>
+        </span>
+      </button>
+      <div class="card vc">
+        <button type="button" aria-label="Zoom in" onClick="{{ zoomIn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        <button type="button" aria-label="Zoom out" onClick="{{ zoomOut }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+        <button type="button" aria-label="Top-down view" onClick="{{ topView }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"></rect><path d="M4 12h16M12 4v16"></path></svg></button>
+        <button type="button" aria-label="Reset 3D view" onClick="{{ resetView }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ false }}">
+    <aside class="panel" aria-label="{{ panelLabel }}">
+
+      <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 20px 20px 8px">
+          <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
+          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its SOP progress. Stuck items are listed first.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
+          <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">
+            <button type="button" class="brow" onClick="{{ row.pick }}">
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                  <span class="mono" style="font-weight: 700; font-size: 13px">{{ row.code }}</span>
+                  <span style="font-size: 13px; color: #344054; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.name }}</span>
+                </span>
+                <span class="chip"><span class="sw" style="background: {{ row.roof }}"></span>{{ row.statusLabel }}</span>
+              </span>
+              <span style="display: flex; align-items: center; gap: 10px; margin-top: 9px">
+                <span class="bar"><span class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.roof }}"></span></span>
+                <span class="mono" style="font-size: 12px; font-weight: 600; color: #344054; width: 38px; text-align: right">{{ row.pct }}%</span>
+              </span>
+              <sc-if value="{{ row.hasMs }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; color: {{ row.msColor }}">{{ row.msText }}</span></sc-if>
+              <sc-if value="{{ row.hasNote }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; line-height: 1.4; color: #A4461C">{{ row.note }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ trackDetail }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+          <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span class="mono" style="font-size: 13px; font-weight: 700; color: #475467">{{ selB.code }}</span>
+              <span class="chip"><span class="sw" style="background: {{ selB.roof }}"></span>{{ selB.statusLabel }}</span>
+            </div>
+            <h2 class="hd" style="margin: 6px 0 0; font-size: 24px; font-weight: 600">{{ selB.name }}</h2>
+            <p class="muted" style="margin-top: 2px">{{ selB.type }} · {{ selB.floors }} floors</p>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px">
+              <span>{{ selB.doneN }} of {{ selB.nSteps }} SOP steps complete</span>
+              <span class="mono" style="font-weight: 600">{{ selB.pct }}%</span>
+            </div>
+            <span class="bar" style="margin-top: 8px; height: 8px"><span class="bar-fill" style="width: {{ selB.pct }}%; background: {{ selB.roof }}"></span></span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 0; border-top: 1px solid #E4E7EC; border-bottom: 1px solid #E4E7EC">
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Target date</span><span style="font-size: 13px; font-weight: 500; color: {{ selB.targetColor }}">{{ selB.targetText }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Owner</span><span style="font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis">{{ selB.ownerText }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Last update</span><span style="font-size: 13px; font-weight: 500">{{ selB.updatedText }}</span></div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">Milestones</h3>
+              <button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button>
+            </div>
+            <sc-if value="{{ ms.summary }}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ ms.summaryText }}</p></sc-if>
+            <sc-if value="{{ ms.viewing }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet. Choose Edit to add target dates, such as rooms handed over, network live or go-live.</p></sc-if>
+              <div style="display: flex; flex-direction: column; margin-top: 6px">
+                <sc-for list="{{ ms.rows }}" as="m" hint-placeholder-count="3">
+                  <div class="ms">
+                    <span class="{{ m.dotCls }}"></span>
+                    <span class="msname">{{ m.name }}</span>
+                    <span class="msdate" style="color: {{ m.color }}">{{ m.dateText }}</span>
+                    <span class="msmeta"><span style="color: {{ m.color }}; font-weight: 500">{{ m.state }}</span> · {{ m.basis }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ ms.editing }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; margin-top: 6px; border-top: 1px solid #EEF0F3">
+                <sc-for list="{{ ms.edRows }}" as="m" hint-placeholder-count="2">
+                  <div class="msed">
+                    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                      <input class="inp sm" type="text" placeholder="Milestone name" aria-label="Milestone name" value="{{ m.name }}" onChange="{{ m.setName }}">
+                      <div class="row2">
+                        <input class="inp sm" type="date" aria-label="Milestone date" value="{{ m.date }}" onChange="{{ m.setDate }}">
+                        <div class="selwrap">
+                          <select class="inp sm" aria-label="Milestone reached when" value="{{ m.stepId }}" onChange="{{ m.setStep }}">
+                            <option value="">Mark reached by hand</option>
+                            <sc-for list="{{ ms.stepOpts }}" as="o" hint-placeholder-count="5">
+                              <option value="{{ o.id }}">{{ o.label }}</option>
+                            </sc-for>
+                          </select>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                        </div>
+                      </div>
+                      <sc-if value="{{ m.manual }}" hint-placeholder-val="{{ false }}">
+                        <label class="ckrow" style="min-height: 28px; font-size: 13px"><input type="checkbox" checked="{{ m.done }}" onChange="{{ m.toggleDone }}">Reached</label>
+                      </sc-if>
+                    </div>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove milestone" onClick="{{ m.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ ms.add }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add milestone</button></div>
+              <p class="muted" style="font-size: 12px; margin-top: 8px">Link a milestone to an SOP step and it is reached automatically when that step is ticked.</p>
+            </sc-if>
+          </div>
+          <div class="{{ selB.blockCls }}">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; font-weight: 500; cursor: pointer">
+              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
+              Flag as blocked
+            </label>
+            <sc-if value="{{ selB.blocked }}" hint-placeholder-val="{{ false }}">
+              <label class="fld" style="margin-top: 10px">
+                <span>What is blocking progress?</span>
+                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}"></textarea>
+              </label>
+            </sc-if>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">SOP checklist</h3>
+              <div style="display: flex; gap: 2px">
+                <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
+                  <button type="button" class="link-btn" onClick="{{ tr.none }}">Clear</button>
+                </sc-if>
+                <button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button>
+              </div>
+            </div>
+            <p class="muted" style="font-size: 12.5px; margin-top: 2px">Template: <span style="color: #0E1726; font-weight: 600">{{ selB.tplLabel }}</span> · {{ selB.tplNote }}</p>
+            <sc-if value="{{ stepEdit }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px">
+              <p class="subh">Start from a template</p>
+              <div class="tplpick">
+                <sc-for list="{{ tplChoices }}" as="tc" hint-placeholder-count="3">
+                  <button type="button" class="{{ tc.cls }}" onClick="{{ tc.pick }}"><span>{{ tc.name }}</span><span class="mt-n2">{{ tc.n }} steps</span></button>
+                </sc-for>
+                <button type="button" class="{{ blankCls }}" onClick="{{ pickBlank }}"><span>Blank, no template</span><span class="mt-n2">0 steps</span></button>
+              </div>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Choosing one replaces this building’s steps with a fresh copy. Ticks on steps that exist in both are kept.</p>
+              <p class="subh" style="margin-top: 8px">Steps for this building</p>
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #EEF0F3">
+              <sc-for list="{{ bsRows }}" as="sr" hint-placeholder-count="10">
+                <div style="padding: 10px 0; border-bottom: 1px solid #EEF0F3">
+                <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 40px 40px; align-items: center; gap: 6px">
+                  <span class="mono" style="font-size: 12px; color: #475467">{{ sr.n }}</span>
+                  <input class="inp" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <button type="button" class="btn ibtn danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 28px">
+                  <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                      <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                      <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                      <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    </div>
+                  </sc-for>
+                  <div><button type="button" class="link-btn" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                </div>
+                </div>
+              </sc-for>
+            </div>
+            <div><button type="button" class="btn" onClick="{{ addBStep }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step</button></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no SOP steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
+            <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #EEF0F3">
+              <sc-for list="{{ selSteps }}" as="st" hint-placeholder-count="10">
+                <label class="{{ st.cls }}">
+                  <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}">
+                  <span class="snum mono">{{ st.n }}</span>
+                  <span class="sname">{{ st.name }}
+                    <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">
+                      <span class="slinks">
+                        <sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="1">
+                          <a href="{{ lk.href }}" target="_blank" rel="noopener noreferrer">{{ lk.text }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></a>
+                        </sc-for>
+                      </span>
+                    </sc-if>
+                  </span>
+                  <span class="stag" style="color: {{ st.tagColor }}">{{ st.tag }}</span>
+                </label>
+              </sc-for>
+            </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 8px 20px 0">
+          <div class="tabs" role="tablist" aria-label="Edit sections">
+            <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map layout</button>
+            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">SOP templates</button>
+          </div>
+        </div>
+
+        <sc-if value="{{ tabIsLayout }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">This map</h3>
+              <label class="fld"><span>Map name</span><input class="inp" type="text" value="{{ mapName }}" onChange="{{ renameMap }}"></label>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px">
+                <button type="button" class="btn" onClick="{{ addMapBlank }}">New blank map</button>
+                <button type="button" class="btn" onClick="{{ addMapDup }}">Duplicate map</button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+                <sc-if value="{{ canAskDelMap }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ askDelMap }}" style="color: #B42318">Delete this map</button>
+                </sc-if>
+                <sc-if value="{{ confirmDelMap }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; color: #B42318">Delete “{{ mapName }}” and its buildings?</span>
+                  <button type="button" class="btn danger" onClick="{{ doDelMap }}">Delete</button>
+                  <button type="button" class="btn" onClick="{{ cancelDelMap }}">Cancel</button>
+                </sc-if>
+                <sc-if value="{{ onlyOneMap }}" hint-placeholder-val="{{ false }}">
+                  <span class="muted" style="font-size: 12.5px">This is the only map, so it can’t be deleted.</span>
+                </sc-if>
+              </div>
+            </section>
+
+            <section>
+              <h3 class="sh">Add to map</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button type="button" class="btn" onClick="{{ addBuilding }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
+                <button type="button" class="btn" onClick="{{ addRoad }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
+                <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
+                <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
+                <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
+              </div>
+              <sc-if value="{{ bridgeHint }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Shift-click two buildings on the map, then choose Sky bridge to connect them.</p></sc-if>
+            </section>
+
+            <section>
+              <h3 class="sh">Alignment</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end">
+                <div class="fld"><span id="lbl-snap">Snap to grid</span>
+                  <div class="dd">
+                    <button type="button" class="{{ snapBtnCls }}" aria-haspopup="listbox" aria-expanded="{{ ddSnapOpen }}" aria-labelledby="lbl-snap" onClick="{{ toggleDDSnap }}">
+                      <span class="ddval">{{ snapLabel }}</span>
+                      <svg class="ddchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                    <sc-if value="{{ ddSnapOpen }}" hint-placeholder-val="{{ false }}">
+                      <div class="ddscrim" onClick="{{ closeDD }}"></div>
+                      <div class="ddlist" role="listbox" aria-labelledby="lbl-snap">
+                        <sc-for list="{{ snapOpts }}" as="so" hint-placeholder-count="5">
+                          <button type="button" role="option" aria-selected="{{ so.on }}" class="{{ so.cls }}" onClick="{{ so.pick }}">
+                            <span class="ddtext">{{ so.label }}</span>
+                            <sc-if value="{{ so.on }}" hint-placeholder-val="{{ false }}"><svg class="ddcheck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+                <button type="button" class="btn" onClick="{{ topView }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"></rect><path d="M4 12h16M12 4v16"></path></svg>Plan view</button>
+              </div>
+              <label class="ckrow" style="margin-top: 8px"><input type="checkbox" checked="{{ smartOn }}" onChange="{{ toggleSmart }}">Snap to edges and centres of other objects</label>
+              <p class="muted" style="margin-top: 6px; font-size: 12.5px">Shift-click to select several objects, then line them up below. Arrow keys nudge the selection by one grid step; hold Shift for ten.</p>
+            </section>
+
+            <section>
+              <h3 class="sh">Selected</h3>
+              <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
+                <p class="muted">Click a building, road, tree or plant on the map to edit it. New items appear in the middle of the map.</p>
+              </sc-if>
+              <sc-if value="{{ selMulti }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px">{{ selCount }} objects selected</p>
+                <sc-if value="{{ canBridge }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-bottom: 14px"><button type="button" class="btn primary" onClick="{{ addBridge }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Connect with sky bridge</button></div>
+                </sc-if>
+                <p class="muted" style="font-size: 12.5px; margin-bottom: 6px">Align</p>
+                <div class="align-grid">
+                  <button type="button" class="btn" onClick="{{ al.left }}">Left edges</button>
+                  <button type="button" class="btn" onClick="{{ al.hcenter }}">Centres ↔</button>
+                  <button type="button" class="btn" onClick="{{ al.right }}">Right edges</button>
+                  <button type="button" class="btn" onClick="{{ al.top }}">Top edges</button>
+                  <button type="button" class="btn" onClick="{{ al.vmiddle }}">Centres ↕</button>
+                  <button type="button" class="btn" onClick="{{ al.bottom }}">Bottom edges</button>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin: 12px 0 6px">Spacing and size</p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                  <button type="button" class="btn" disabled="{{ cantDist }}" onClick="{{ al.hdist }}">Space evenly ↔</button>
+                  <button type="button" class="btn" disabled="{{ cantDist }}" onClick="{{ al.vdist }}">Space evenly ↕</button>
+                  <button type="button" class="btn" onClick="{{ al.samew }}">Match width</button>
+                  <button type="button" class="btn" onClick="{{ al.samed }}">Match depth</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 8px">Edges are measured from the outer bounds of the selection. Match width and depth copy the first object you selected.</p>
+                <div style="display: flex; margin-top: 14px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete selected</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selSingle }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px">
+                  <label class="fld"><span>Centre X (E–W)</span><input class="inp" type="number" step="5" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
+                  <label class="fld"><span>Centre Y (N–S)</span><input class="inp" type="number" step="5" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsB }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <label class="fld"><span>Code</span><input class="inp mono" type="text" value="{{ edB.code }}" onChange="{{ ed.code }}"></label>
+                  <label class="fld"><span>Floors</span><input class="inp" type="number" min="1" max="40" value="{{ edB.floors }}" onChange="{{ ed.floors }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Name</span><input class="inp" type="text" value="{{ edB.name }}" onChange="{{ ed.name }}"></label>
+                  <div class="fld" style="grid-column: span 2"><span id="lbl-type">Type</span>
+                    <div class="dd">
+                      <button type="button" class="{{ typeBtnCls }}" aria-haspopup="listbox" aria-expanded="{{ ddTypeOpen }}" aria-labelledby="lbl-type" onClick="{{ toggleDDType }}">
+                        <span class="{{ edTypeSw }}"></span>
+                        <span class="ddval">{{ edB.type }}</span>
+                        <svg class="ddchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                      </button>
+                      <sc-if value="{{ ddTypeOpen }}" hint-placeholder-val="{{ false }}">
+                        <div class="ddscrim" onClick="{{ closeDD }}"></div>
+                        <div class="ddlist" role="listbox" aria-labelledby="lbl-type">
+                          <sc-for list="{{ typeOpts }}" as="to" hint-placeholder-count="7">
+                            <button type="button" role="option" aria-selected="{{ to.on }}" class="{{ to.cls }}" onClick="{{ to.pick }}">
+                              <span class="{{ to.sw }}"></span>
+                              <span class="ddtext"><span>{{ to.label }}</span><span class="ddhint">{{ to.hint }}</span></span>
+                              <sc-if value="{{ to.on }}" hint-placeholder-val="{{ false }}"><svg class="ddcheck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+                            </button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.w }}" onChange="{{ ed.w }}"></label>
+                  <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.d }}" onChange="{{ ed.d }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Owner</span><input class="inp" type="text" value="{{ edB.owner }}" onChange="{{ ed.owner }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Target date</span><input class="inp" type="date" value="{{ edB.target }}" onChange="{{ ed.target }}"></label>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 14px">
+                  <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete building</button>
+                </div>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
+                  <p class="subh">SOP template</p>
+                  <p class="muted" style="font-size: 12.5px">{{ tgtSum.tplLabel }} · {{ tgtSum.tplNote }} · {{ tgtStepCount }} steps</p>
+                  <sc-if value="{{ showTplPick }}" hint-placeholder-val="{{ false }}">
+              <div class="tplpick">
+                <sc-for list="{{ tplChoices }}" as="tc" hint-placeholder-count="3">
+                  <button type="button" class="{{ tc.cls }}" onClick="{{ tc.pick }}"><span>{{ tc.name }}</span><span class="mt-n2">{{ tc.n }} steps</span></button>
+                </sc-for>
+                <button type="button" class="{{ blankCls }}" onClick="{{ pickBlank }}"><span>Blank, no template</span><span class="mt-n2">0 steps</span></button>
+              </div>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Choosing one replaces this building’s steps with a fresh copy. Ticks on steps that exist in both are kept.</p>
+                  </sc-if>
+                  <sc-if value="{{ notShowTplPick }}" hint-placeholder-val="{{ true }}">
+                    <div><button type="button" class="btn" onClick="{{ toggleTplPick }}">Choose template</button></div>
+                  </sc-if>
+                  <p class="muted" style="font-size: 12px">To change individual steps, open this building in Tracking mode and choose Customize steps.</p>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsR }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label>
+                  <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 14px">
+                  <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete road</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsG }}" hint-placeholder-val="{{ false }}">
+                <label class="fld"><span>{{ edG.kindLabel }} size · {{ edG.sText }}</span><input type="range" min="0.5" max="2" step="0.1" value="{{ edG.s }}" onChange="{{ edGreen.s }}" style="accent-color: #1B2E4B; height: 32px"></label>
+                <div style="display: flex; margin-top: 12px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edG.kindLower }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsK }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px">Sky bridge between <span style="font-weight: 600">{{ edK.aName }}</span> and <span style="font-weight: 600">{{ edK.bName }}</span></p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <label class="fld"><span>Floor level (1–{{ edK.maxLevel }})</span><input class="inp" type="number" min="1" max="{{ edK.maxLevel }}" value="{{ edK.level }}" onChange="{{ edBridge.level }}"></label>
+                  <label class="fld"><span>Width</span><input class="inp" type="number" min="6" max="60" step="2" value="{{ edK.w }}" onChange="{{ edBridge.w }}"></label>
+                </div>
+                <div style="display: flex; margin-top: 14px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete sky bridge</button>
+                </div>
+              </sc-if>
+            </section>
+
+            <section>
+              <h3 class="sh">Map size</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="400" max="4000" step="50" value="{{ mapW }}" onChange="{{ setMapW }}"></label>
+                <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="400" max="4000" step="50" value="{{ mapD }}" onChange="{{ setMapD }}"></label>
+              </div>
+              <div style="margin-top: 10px"><button type="button" class="link-btn" onClick="{{ resetView }}">Fit map to view</button></div>
+            </section>
+
+            <section>
+              <h3 class="sh">Data</h3>
+              <p class="muted">Changes save automatically in this browser. Export the data to back it up or hand it to a teammate.</p>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px">
+                <button type="button" class="btn" onClick="{{ openExport }}">Export JSON</button>
+                <button type="button" class="btn" onClick="{{ openImport }}">Import JSON</button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px">
+                <sc-if value="{{ notConfirming }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ askReset }}" style="color: #B42318">Reset to sample data</button>
+                </sc-if>
+                <sc-if value="{{ confirmReset }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; color: #B42318">Replace all map data with the sample?</span>
+                  <button type="button" class="btn danger" onClick="{{ doReset }}">Reset</button>
+                  <button type="button" class="btn" onClick="{{ cancelReset }}">Cancel</button>
+                </sc-if>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabIsSop }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+            <p class="muted">Templates are starting points. A building that starts from a template gets its own copy of the steps, which it can then customize. Changing a template only affects buildings that start from it afterwards.</p>
+            <div class="tplpick">
+              <sc-for list="{{ tplRows }}" as="tr2" hint-placeholder-count="3">
+                <button type="button" class="{{ tr2.cls }}" onClick="{{ tr2.pick }}"><span>{{ tr2.name }}</span><span class="mt-n2">{{ tr2.n }} steps · {{ tr2.used }} buildings</span></button>
+              </sc-for>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" class="btn" onClick="{{ newTpl }}">New template</button>
+              <button type="button" class="btn" onClick="{{ dupTpl }}">Duplicate</button>
+            </div>
+            <sc-if value="{{ noTpl }}" hint-placeholder-val="{{ false }}"><p class="muted">No templates yet. Create one to get started.</p></sc-if>
+            <sc-if value="{{ hasTpl }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid #E4E7EC">
+                <label class="fld"><span>Template name</span><input class="inp" type="text" value="{{ tplEd.name }}" onChange="{{ renameTpl }}"></label>
+                <p class="subh">Steps</p>
+            <div style="display: flex; flex-direction: column; border-top: 1px solid #EEF0F3">
+              <sc-for list="{{ sopRows }}" as="sr" hint-placeholder-count="10">
+                <div style="padding: 10px 0; border-bottom: 1px solid #EEF0F3">
+                <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 40px 40px; align-items: center; gap: 6px">
+                  <span class="mono" style="font-size: 12px; color: #475467">{{ sr.n }}</span>
+                  <input class="inp" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                  <button type="button" class="btn ibtn danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 28px">
+                  <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                      <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                      <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                      <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    </div>
+                  </sc-for>
+                  <div><button type="button" class="link-btn" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                </div>
+                </div>
+              </sc-for>
+            </div>
+            <div><button type="button" class="btn" onClick="{{ addStep }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step</button></div>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                  <sc-if value="{{ canAskDelTpl }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" class="link-btn" onClick="{{ askDelTpl }}" style="color: #B42318">Delete this template</button>
+                  </sc-if>
+                  <sc-if value="{{ confirmDelTpl }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 13px; color: #B42318">Delete “{{ tplEd.name }}”? Buildings keep their steps.</span>
+                    <button type="button" class="btn danger" onClick="{{ doDelTpl }}">Delete</button>
+                    <button type="button" class="btn" onClick="{{ cancelDelTpl }}">Cancel</button>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </sc-if>
+    </aside>
+  </sc-if>
+</div>
+
+<sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
+  <div class="modal-bg" onClick="{{ closeModal }}">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick="{{ stop }}">
+      <sc-if value="{{ modalExport }}" hint-placeholder-val="{{ true }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Export map data</h2>
+        <p class="muted">Copy this JSON to back up the map, or paste it into Import in another browser.</p>
+        <textarea class="inp mono" rows="14" value="{{ exportText }}" onChange="{{ noop }}" style="font-size: 12px"></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Close</button>
+          <button type="button" class="btn primary" onClick="{{ copyExport }}">{{ copyLabel }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ modalImport }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Import map data</h2>
+        <p class="muted">Paste JSON exported from this map. It replaces all maps and SOP templates.</p>
+        <textarea class="inp mono" rows="14" value="{{ importText }}" onChange="{{ setImportText }}" style="font-size: 12px"></textarea>
+        <sc-if value="{{ hasImportErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B42318">{{ importErr }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button>
+          <button type="button" class="btn primary" onClick="{{ applyImport }}">Replace map data</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;typeface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claude-like&quot;,&quot;Source Sans + Serif&quot;,&quot;IBM Plex Sans&quot;,&quot;Inter&quot;,&quot;System UI&quot;],&quot;default&quot;:&quot;Claude-like&quot;,&quot;section&quot;:&quot;Type&quot;},&quot;labelScale&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.6,&quot;max&quot;:1.6,&quot;step&quot;:0.05,&quot;default&quot;:0.6,&quot;section&quot;:&quot;Map&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+var FLOOR_H = 14;
+var LS_KEY = 'campus-it-readiness:v1';
+var STAT = {
+  ready:    { label: 'IT ready',    text: '#1E6B4E', soft: '#E6F0EB', roof: '#4E9A7C', edge: '#3A7F64' },
+  progress: { label: 'In progress', text: '#285A99', soft: '#E6EDF6', roof: '#6F95C6', edge: '#5379AD' },
+  blocked:  { label: 'Blocked',     text: '#A4461C', soft: '#F7EAE2', roof: '#D4774A', edge: '#B85E33' },
+  none:     { label: 'Not started', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', edge: '#A7AFBA' }
+};
+var STAT_ORDER = ['ready', 'progress', 'blocked', 'none'];
+var TYPE_KEY = { 'Fab': 'fab', 'Office': 'office', 'Utility': 'util', 'Data center': 'dc', 'Warehouse': 'wh', 'Lab / test': 'lab', 'Support': 'sup' };
+var TYPE_TONE = { fab: [30, 7, 5], office: [208, 30, -9], util: [210, 7, -7], dc: [218, 16, -36], wh: [38, 12, -3], lab: [195, 10, -1], sup: [32, 14, 2] };
+var TYPE_LIST = [
+  { label: 'Fab', hint: 'Windowless panels, rooftop exhaust fans' },
+  { label: 'Office', hint: 'Glass curtain wall' },
+  { label: 'Utility', hint: 'Corrugated metal, cooling towers' },
+  { label: 'Data center', hint: 'Dark louvred walls, rooftop units' },
+  { label: 'Warehouse', hint: 'Ribbed roof, loading doors' },
+  { label: 'Lab / test', hint: 'Ribbon windows' },
+  { label: 'Support', hint: 'Plain walls, small windows' }
+];
+var SNAP_LIST = [[0, 'Off'], [5, 'Every 5 m'], [10, 'Every 10 m'], [25, 'Every 25 m'], [50, 'Every 50 m']];
+var SORT_RANK = { blocked: 0, progress: 1, none: 2, ready: 3 };
+var DEFAULT_STEPS = [
+  'IT room design and layout approved',
+  'MDF / IDF rooms handed over by facility',
+  'Power and UPS circuits energized',
+  'Racks and cabinets installed',
+  'Grounding and bonding verified',
+  'Backbone fiber pulled and terminated (out-of-rack)',
+  'Horizontal copper cabling certified (out-of-rack)',
+  'In-rack patching and cable management',
+  'Network switches installed and configured',
+  'Servers and compute installed',
+  'Wi-Fi access points deployed and surveyed',
+  'Security network ready (CCTV, access control)',
+  'Acceptance testing and as-built documents',
+  'IT handover / go-live'
+];
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function r1(v) { return Math.round(v * 10) / 10; }
+function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function todayStr() {
+  var t = new Date();
+  var m = String(t.getMonth() + 1); if (m.length < 2) m = '0' + m;
+  var d = String(t.getDate()); if (d.length < 2) d = '0' + d;
+  return t.getFullYear() + '-' + m + '-' + d;
+}
+function fmtStamp(iso) {
+  try {
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return '—';
+    return dt.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  } catch (e) { return '—'; }
+}
+function daysBetween(a, b) {
+  var p = function (x) { var q = String(x).split('-'); return Date.UTC(+q[0], +q[1] - 1, +q[2]); };
+  return Math.round((p(b) - p(a)) / 86400000);
+}
+function shortDay(s) {
+  if (!s) return '';
+  var p = String(s).split('-'); if (p.length !== 3) return String(s);
+  var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+  return isNaN(dt.getTime()) ? String(s) : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function fmtDay(s) {
+  if (!s) return 'Not set';
+  var p = String(s).split('-');
+  if (p.length !== 3) return String(s);
+  var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+  if (isNaN(dt.getTime())) return String(s);
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function sampleData() {
+  var S = DEFAULT_STEPS.map(function (n, i) { return { id: 's' + (i + 1), name: n, links: [] }; });
+  S.push({ id: 's15', name: 'Tool hookup network (equipment LAN) ready', links: [] });
+  S.push({ id: 's16', name: 'Cooling and environmental monitoring online', links: [] });
+  S.push({ id: 's17', name: 'Redundant A/B power paths tested', links: [] });
+  var pick = function (nums) { return nums.map(function (k) { return JSON.parse(JSON.stringify(S[k - 1])); }); };
+  var templates = [
+    { id: 't-fab', name: 'Fab / cleanroom', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14]) },
+    { id: 't-office', name: 'Office building', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) },
+    { id: 't-util', name: 'Utility / support', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14]) },
+    { id: 't-dc', name: 'Data center', steps: pick([1, 2, 3, 17, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14]) }
+  ];
+  var tpl = {}; templates.forEach(function (t) { tpl[t.id] = t; });
+  var now = new Date().toISOString();
+  var B = function (id, code, name, type, x, y, w, d, floors, tid, doneK, target, blocked, note) {
+    var steps = JSON.parse(JSON.stringify(tpl[tid].steps));
+    var k = doneK === 'all' ? steps.length : doneK;
+    return { id: id, code: code, name: name, type: type, x: x, y: y, w: w, d: d, floors: floors, templateId: tid, steps: steps, done: steps.slice(0, k).map(function (st) { return st.id; }), target: target || '', owner: 'IT Infrastructure', blocked: !!blocked, blockNote: note || '', updatedAt: now };
+  };
+  var gate = B('b11', 'SEC', 'Main Security Gate', 'Support', 70, 545, 70, 50, 1, 't-util', 0, '');
+  gate.templateId = '';
+  gate.steps = [
+    { id: 'c1', name: 'Guard house network drop installed', links: [] },
+    { id: 'c2', name: 'Access-control panel online', links: [] },
+    { id: 'c3', name: 'CCTV uplink to security network', links: [] },
+    { id: 'c4', name: 'IT handover / go-live', links: [] }
+  ];
+  gate.done = ['c1', 'c2', 'c3', 'c4'];
+  var M = function (id, name, date, stepId) { return { id: id, name: name, date: date, stepId: stepId || '', done: false }; };
+  var buildings = [
+    B('b1', 'FAB-1', 'Fab 1', 'Fab', 330, 260, 380, 220, 4, 't-fab', 'all', ''),
+    B('b2', 'FAB-2', 'Fab 2', 'Fab', 330, 690, 380, 220, 4, 't-fab', 8, '2027-03-31'),
+    B('b3', 'CUP', 'Central Utility Plant', 'Utility', 610, 265, 120, 150, 3, 't-util', 'all', ''),
+    B('b4', 'DC', 'Data Center', 'Data center', 840, 260, 150, 120, 2, 't-dc', 'all', ''),
+    B('b5', 'ADM', 'Main Admin Building', 'Office', 1050, 255, 220, 140, 6, 't-office', 5, '2027-01-29'),
+    B('b6', 'OB-2', 'Office Building 2', 'Office', 1290, 255, 150, 120, 5, 't-office', 2, '2027-02-26', true, 'UPS circuits not energized; waiting on the facility power schedule.'),
+    B('b7', 'PRB', 'Probe and Test', 'Lab / test', 900, 680, 180, 160, 3, 't-fab', 6, '2027-02-12', true, 'Cable tray route not yet released by construction.'),
+    B('b8', 'GAS', 'Bulk Gas and Chemical', 'Support', 610, 690, 110, 140, 1, 't-util', 3, '2027-04-30'),
+    B('b9', 'WH', 'Warehouse and Logistics', 'Warehouse', 1290, 690, 180, 190, 2, 't-util', 0, '2027-06-30'),
+    B('b10', 'WWT', 'Wastewater Treatment', 'Utility', 1060, 805, 120, 80, 1, 't-util', 0, '2027-06-30'),
+    gate
+  ];
+  var msBy = {
+    b2: [M('m21', 'IT rooms handed over', '2026-10-15', 's2'), M('m22', 'Cabling complete', '2026-12-20', 's7'), M('m23', 'Network live', '2027-01-31', 's9'), M('m24', 'IT go-live', '2027-03-31', 's14')],
+    b5: [M('m51', 'Racks installed', '2026-11-20', 's4'), M('m52', 'Network live', '2027-01-08', 's9'), M('m53', 'IT go-live', '2027-01-29', 's14')],
+    b6: [M('m61', 'Power and UPS ready', '2026-11-30', 's3'), M('m62', 'Network live', '2027-02-05', 's9'), M('m63', 'IT go-live', '2027-02-26', 's14')],
+    b7: [M('m71', 'Cabling complete', '2026-12-05', 's7'), M('m72', 'Network live', '2027-01-15', 's9'), M('m73', 'IT go-live', '2027-02-12', 's14')],
+    b8: [M('m81', 'Racks installed', '2027-01-20', 's4'), M('m82', 'IT go-live', '2027-04-30', 's14')],
+    b9: [M('m91', 'IT room design approved', '2027-01-10', 's1'), M('m92', 'IT go-live', '2027-06-30', 's14')]
+  };
+  buildings.forEach(function (b) { b.milestones = msBy[b.id] || []; });
+  var skybridges = [
+    { id: 'k1', a: 'b1', b: 'b3', level: 2, w: 14 },
+    { id: 'k2', a: 'b1', b: 'b2', level: 3, w: 16 },
+    { id: 'k3', a: 'b5', b: 'b6', level: 3, w: 12 }
+  ];
+  var roads = [
+    { id: 'r1', x: 700, y: 470, w: 1400, d: 36 },
+    { id: 'r2', x: 700, y: 450, w: 36, d: 900 },
+    { id: 'r3', x: 1150, y: 685, w: 28, d: 430 },
+    { id: 'r4', x: 1050, y: 140, w: 700, d: 24 }
+  ];
+  var greens = [];
+  var n = 0;
+  var add = function (kind, x, y, s) { n++; greens.push({ id: 'g' + n, kind: kind, x: x, y: y, s: s || 1 }); };
+  var x;
+  for (x = 60; x <= 1360; x += 80) { if (Math.abs(x - 700) < 50) continue; add('tree', x, 428, 0.9 + (n % 3) * 0.12); }
+  for (x = 140; x <= 1360; x += 80) { if (Math.abs(x - 700) < 50 || Math.abs(x - 1150) < 50) continue; add('tree', x, 514, 0.9 + (n % 3) * 0.12); }
+  for (var y = 160; y <= 380; y += 70) add('tree', 40, y, 1);
+  for (y = 610; y <= 860; y += 70) add('tree', 40, y, 1.05);
+  for (x = 170; x <= 520; x += 85) add('tree', x, 70, 0.95);
+  for (x = 770; x <= 1360; x += 90) add('tree', x, 60, 1);
+  [960, 990, 1020, 1080, 1110, 1140].forEach(function (px) { add('plant', px, 348, 1); });
+  [[790, 342], [890, 342], [1230, 338], [1350, 338], [128, 528], [128, 562], [560, 388], [655, 388]].forEach(function (p) { add('plant', p[0], p[1], 1); });
+  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges }] });
+}
+
+function unpack(p) {
+  var a = null;
+  p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
+  if (!a) a = p.maps[0];
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [] });
+}
+function pack(d) {
+  return {
+    sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, activeMapId: d.activeMapId,
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [] } : m; })
+  };
+}
+function safeUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  return /^(https?:|mailto:)/i.test(u) ? u : '';
+}
+function linkText(l) {
+  if (l.label && String(l.label).trim()) return String(l.label).trim();
+  var h = safeUrl(l.url);
+  try { return new URL(h).hostname || h; } catch (e) { return h; }
+}
+
+function normSteps(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(function (s) { return s && s.id; }).map(function (s) {
+    return {
+      id: String(s.id), name: String(s.name || 'Untitled step'),
+      links: (Array.isArray(s.links) ? s.links : []).filter(function (l) { return l && l.id; }).map(function (l) { return { id: String(l.id), label: String(l.label || ''), url: String(l.url || '') }; })
+    };
+  });
+}
+function normalize(d) {
+  if (!d || typeof d !== 'object') return null;
+  var legacy = null, templates;
+  if (Array.isArray(d.templates)) {
+    templates = d.templates.filter(function (t) { return t && t.id; }).map(function (t) { return { id: String(t.id), name: String(t.name || 'Untitled template'), steps: normSteps(t.steps) }; });
+  } else if (Array.isArray(d.steps)) {
+    legacy = normSteps(d.steps);
+    templates = [{ id: 't1', name: 'Standard SOP', steps: legacy }];
+  } else return null;
+  var maps = null;
+  if (Array.isArray(d.maps) && d.maps.length) maps = d.maps.map(function (m) { return normMap(m, legacy); }).filter(function (m) { return !!m; });
+  else if (Array.isArray(d.buildings)) maps = [normMap(Object.assign({}, d, { id: 'm1', name: 'Main campus' }), legacy)];
+  if (!maps || !maps.length) return null;
+  return unpack({
+    sample: !!d.sample,
+    updatedAt: d.updatedAt || new Date().toISOString(),
+    activeMapId: String(d.activeMapId || maps[0].id),
+    maps: maps,
+    templates: templates
+  });
+}
+function normMap(d, legacy) {
+  if (!d || typeof d !== 'object' || !d.id) return null;
+  var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
+  return {
+    id: String(d.id),
+    name: String(d.name || 'Untitled map'),
+    mapW: clamp(num(d.mapW, 1400), 400, 4000),
+    mapD: clamp(num(d.mapD, 900), 400, 4000),
+    buildings: (Array.isArray(d.buildings) ? d.buildings : []).filter(function (b) { return b && b.id; }).map(function (b) {
+      return {
+        id: String(b.id), code: String(b.code || ''), name: String(b.name || ''), type: String(b.type || 'Office'),
+        x: num(b.x, 200), y: num(b.y, 200), w: num(b.w, 120), d: num(b.d, 90), floors: num(b.floors, 2),
+        done: Array.isArray(b.done) ? b.done.map(String) : [], target: String(b.target || ''), owner: String(b.owner || ''),
+        blocked: !!b.blocked, blockNote: String(b.blockNote || ''), updatedAt: b.updatedAt || '',
+        milestones: (Array.isArray(b.milestones) ? b.milestones : []).filter(function (m) { return m && m.id; }).map(function (m) { return { id: String(m.id), name: String(m.name || ''), date: String(m.date || ''), stepId: String(m.stepId || ''), done: !!m.done }; }),
+        steps: Array.isArray(b.steps) ? normSteps(b.steps) : (legacy ? JSON.parse(JSON.stringify(legacy)) : []),
+        templateId: b.templateId ? String(b.templateId) : (legacy && !Array.isArray(b.steps) ? 't1' : '')
+      };
+    }),
+    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), d: num(r.d, 30) }; }),
+    skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14) }; }),
+    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: g.kind === 'plant' ? 'plant' : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
+  };
+}
+
+class Component extends DCLogic {
+  constructor() {
+    super(...arguments);
+    this.state = Object.assign({}, this.state || {}, {
+      mode: 'present',
+      data: sampleData(),
+      view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
+      sel: null,
+      extra: [],
+      snap: 10,
+      smart: true,
+      guides: null,
+      filter: null,
+      editTab: 'layout',
+      modal: null,
+      importText: '',
+      importErr: '',
+      confirmReset: false,
+      confirmDelMap: false,
+      tplSel: null,
+      bridgeHint: false,
+      dd: null,
+      confirmDelTpl: false,
+      stepEdit: false,
+      msEdit: false,
+      showTplPick: false,
+      copied: false
+    });
+    this.drag = null;
+    this.onDown = this.onDown.bind(this);
+    this.onMove = this.onMove.bind(this);
+    this.onUp = this.onUp.bind(this);
+    this.onWheel = this.onWheel.bind(this);
+    this.onKey = this.onKey.bind(this);
+  }
+
+  componentDidMount() {
+    var saved = null;
+    try {
+      var raw = window.localStorage.getItem(LS_KEY);
+      if (raw) saved = normalize(JSON.parse(raw));
+    } catch (e) { saved = null; }
+    if (saved) this.setState({ data: saved });
+    this.attachWheel();
+    var self = this;
+    requestAnimationFrame(function () { self.fitView(null, true); });
+  }
+  componentDidUpdate() { this.attachWheel(); }
+  componentWillUnmount() {
+    if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
+    clearTimeout(this._saveT);
+    cancelAnimationFrame(this._anim);
+  }
+
+  animateTo(target, dur) {
+    var self = this;
+    cancelAnimationFrame(this._anim);
+    var from = Object.assign({}, this.state.view);
+    var dRot = target.rot - from.rot;
+    dRot = ((dRot % 360) + 540) % 360 - 180;
+    var t0 = performance.now(), D = dur || 700;
+    var step = function (now) {
+      var k = clamp((now - t0) / D, 0, 1);
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      self.setState({ view: {
+        rot: from.rot + dRot * e,
+        tilt: from.tilt + (target.tilt - from.tilt) * e,
+        zoom: from.zoom * Math.pow(target.zoom / from.zoom, e),
+        panX: from.panX + (target.panX - from.panX) * e,
+        panY: from.panY + (target.panY - from.panY) * e
+      } });
+      if (k < 1) self._anim = requestAnimationFrame(step);
+    };
+    this._anim = requestAnimationFrame(step);
+  }
+
+  focusBuilding(id) {
+    var b = this.findObj({ t: 'b', id: id });
+    if (!b) return;
+    this.setState({ sel: { t: 'b', id: id }, filter: null, stepEdit: false, msEdit: false, showTplPick: false });
+    var el = this._wheelEl;
+    var vw = el ? el.clientWidth : 1000, vh = el ? el.clientHeight : 800;
+    var d = this.state.data, v = this.state.view;
+    var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
+    var h = clamp(Math.round(Number(b.floors) || 1), 1, 40) * FLOOR_H;
+    var rot = v.rot, tilt = 50;
+    var zoom = clamp(Math.min(vw, vh) * 0.42 / Math.max(w, dd, 120), 0.7, 2.6);
+    var r = rot * Math.PI / 180, t = tilt * Math.PI / 180;
+    var gx = b.x - clamp(d.mapW, 400, 4000) / 2, gy = b.y - clamp(d.mapD, 400, 4000) / 2;
+    var px = gx * Math.cos(r) - gy * Math.sin(r);
+    var py = gx * Math.sin(r) + gy * Math.cos(r);
+    var sy = py * Math.cos(t) - (h * 0.5) * Math.sin(t);
+    this.animateTo({ rot: rot, tilt: tilt, zoom: zoom, panX: -px * zoom, panY: -sy * zoom + 70 }, 800);
+  }
+
+  backToCampus() {
+    this.setState({ sel: null });
+    var self = this;
+    requestAnimationFrame(function () { self.fitView(null, false, 'track'); });
+  }
+
+  attachWheel() {
+    var el = null;
+    try { el = document.querySelector('[data-viewport]'); } catch (e) { el = null; }
+    if (el && el !== this._wheelEl) {
+      if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
+      el.addEventListener('wheel', this.onWheel, { passive: false });
+      this._wheelEl = el;
+    }
+  }
+
+  fitView(angles, instant, modeHint) {
+    var el = this._wheelEl;
+    var vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800;
+    var d = this.state.data;
+    var a = angles || { rot: -28, tilt: 56 };
+    var r = a.rot * Math.PI / 180, t = a.tilt * Math.PI / 180;
+    var ex = Math.abs(d.mapW * Math.cos(r)) + Math.abs(d.mapD * Math.sin(r));
+    var ey = (Math.abs(d.mapW * Math.sin(r)) + Math.abs(d.mapD * Math.cos(r))) * Math.cos(t) + 140 * Math.sin(t);
+    var m = modeHint || this.state.mode;
+    var side = (m !== 'edit' && vw > 900) ? 330 : 0;
+    var zoom = clamp(0.84 * Math.min((vw - side - 40) / ex, (vh - 80) / ey), 0.15, 3);
+    var target = { rot: a.rot, tilt: a.tilt, zoom: zoom, panX: side / 2, panY: a.tilt > 0 ? 30 : 0 };
+    if (instant) this.setState({ view: target });
+    else this.animateTo(target, 650);
+  }
+
+  queueSave() {
+    var self = this;
+    clearTimeout(this._saveT);
+    this._saveT = setTimeout(function () {
+      try { window.localStorage.setItem(LS_KEY, JSON.stringify(pack(self.state.data))); } catch (e) {}
+    }, 300);
+  }
+  setData(fn) {
+    this.setState(function (s) {
+      var nd = fn(s.data);
+      if (!nd || nd === s.data) return null;
+      return { data: Object.assign({}, nd, { updatedAt: new Date().toISOString() }) };
+    });
+    this.queueSave();
+  }
+  listKey(t) { return t === 'b' ? 'buildings' : t === 'r' ? 'roads' : t === 'k' ? 'skybridges' : 'greens'; }
+  findObj(obj) {
+    if (!obj) return null;
+    var arr = this.state.data[this.listKey(obj.t)] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === obj.id) return arr[i];
+    return null;
+  }
+  patchObj(t, id, patch, touch) {
+    var key = this.listKey(t);
+    this.setData(function (d) {
+      var out = Object.assign({}, d);
+      out[key] = d[key].map(function (o) {
+        if (o.id !== id) return o;
+        var n = Object.assign({}, o, patch);
+        if (touch) n.updatedAt = new Date().toISOString();
+        return n;
+      });
+      return out;
+    });
+  }
+
+  toggleStep(bid, sid) {
+    var b = this.findObj({ t: 'b', id: bid });
+    if (!b) return;
+    var has = b.done.indexOf(sid) >= 0;
+    this.patchObj('b', bid, { done: has ? b.done.filter(function (x) { return x !== sid; }) : b.done.concat([sid]) }, true);
+  }
+  setAllSteps(bid, on) {
+    var b = this.findObj({ t: 'b', id: bid });
+    var ids = on && b ? (b.steps || []).map(function (s) { return s.id; }) : [];
+    this.patchObj('b', bid, { done: ids }, true);
+  }
+
+  selList() {
+    var s = this.state;
+    if (!s.sel) return [];
+    var self = this;
+    var list = s.mode === 'edit' ? [s.sel].concat(s.extra || []) : [s.sel];
+    return list.filter(function (o) { return !!self.findObj(o); });
+  }
+  isInSel(list, t, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].t === t && list[i].id === id) return true;
+    return false;
+  }
+  ext(t, it) {
+    if (t === 'g') return { hw: 0, hd: 0 };
+    var lo = t === 'b' ? 20 : 10, hi = t === 'b' ? 1200 : 4000;
+    return { hw: clamp(Number(it.w) || 30, lo, hi) / 2, hd: clamp(Number(it.d) || 30, lo, hi) / 2 };
+  }
+  toggleSel(obj) {
+    var list = this.selList();
+    if (this.isInSel(list, obj.t, obj.id)) {
+      var rest = list.filter(function (o) { return !(o.t === obj.t && o.id === obj.id); });
+      this.setState({ sel: rest[0] || null, extra: rest.slice(1) });
+    } else if (!list.length) {
+      this.setState({ sel: obj, extra: [] });
+    } else {
+      this.setState({ sel: list[0], extra: list.slice(1).concat([obj]) });
+    }
+  }
+  applyUpdates(upd) {
+    this.setData(function (d) {
+      var o = Object.assign({}, d);
+      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g']].forEach(function (kv) {
+        o[kv[0]] = d[kv[0]].map(function (it) { var u = upd[kv[1] + ':' + it.id]; return u ? Object.assign({}, it, u) : it; });
+      });
+      return o;
+    });
+  }
+  alignSel(kind) {
+    var self = this, list = this.selList();
+    if (list.length < 2) return;
+    list = list.filter(function (o) { return o.t !== 'k'; });
+    var items = list.map(function (o) { var it = self.findObj(o), e = self.ext(o.t, it); return { t: o.t, id: o.id, x: Number(it.x), y: Number(it.y), hw: e.hw, hd: e.hd, w: it.w, d: it.d }; });
+    var L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    items.forEach(function (i) { L = Math.min(L, i.x - i.hw); R = Math.max(R, i.x + i.hw); T = Math.min(T, i.y - i.hd); B = Math.max(B, i.y + i.hd); });
+    var upd = {}, put = function (i, p) { upd[i.t + ':' + i.id] = Object.assign(upd[i.t + ':' + i.id] || {}, p); };
+    var prim = items[0];
+    items.forEach(function (i) {
+      if (kind === 'left') put(i, { x: r1(L + i.hw) });
+      if (kind === 'hcenter') put(i, { x: r1((L + R) / 2) });
+      if (kind === 'right') put(i, { x: r1(R - i.hw) });
+      if (kind === 'top') put(i, { y: r1(T + i.hd) });
+      if (kind === 'vmiddle') put(i, { y: r1((T + B) / 2) });
+      if (kind === 'bottom') put(i, { y: r1(B - i.hd) });
+      if (kind === 'samew' && i !== prim && i.t !== 'g' && prim.t !== 'g') put(i, { w: prim.w });
+      if (kind === 'samed' && i !== prim && i.t !== 'g' && prim.t !== 'g') put(i, { d: prim.d });
+    });
+    if ((kind === 'hdist' || kind === 'vdist') && items.length >= 3) {
+      var hz = kind === 'hdist';
+      var sorted = items.slice().sort(function (a, b) { return hz ? a.x - b.x : a.y - b.y; });
+      var sum = 0; sorted.forEach(function (i) { sum += 2 * (hz ? i.hw : i.hd); });
+      var gap = ((hz ? R - L : B - T) - sum) / (sorted.length - 1);
+      var cur = hz ? L : T;
+      sorted.forEach(function (i) {
+        var half = hz ? i.hw : i.hd;
+        if (hz) put(i, { x: r1(cur + half) }); else put(i, { y: r1(cur + half) });
+        cur += 2 * half + gap;
+      });
+    }
+    this.applyUpdates(upd);
+  }
+  nudge(dx, dy) {
+    var self = this, d = this.state.data, upd = {};
+    this.selList().forEach(function (o) {
+      if (o.t === 'k') return;
+      var it = self.findObj(o);
+      upd[o.t + ':' + o.id] = { x: clamp(r1(Number(it.x) + dx), 0, d.mapW), y: clamp(r1(Number(it.y) + dy), 0, d.mapD) };
+    });
+    this.applyUpdates(upd);
+  }
+  onKey(e) {
+    if (this.state.mode !== 'edit') return;
+    var tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    var list = this.selList();
+    var k = e.key;
+    if (k === 'Escape') { this.setState({ sel: null, extra: [] }); return; }
+    if (!list.length) return;
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); this.deleteSel(); return; }
+    var step = (this.state.snap || 1) * (e.shiftKey ? 10 : 1);
+    var mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[k];
+    if (mv) { e.preventDefault(); this.nudge(mv[0], mv[1]); }
+  }
+
+  addObj(kind) {
+    var d = this.state.data;
+    var cx = Math.round(d.mapW / 2 / 5) * 5 + 40, cy = Math.round(d.mapD / 2 / 5) * 5 + 40;
+    var obj, t;
+    if (kind === 'building') {
+      t = 'b';
+      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, templateId: '', steps: [], milestones: [], done: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
+    } else if (kind === 'road') {
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28 };
+    } else {
+      t = 'g'; obj = { id: uid('g'), kind: kind, x: cx, y: cy, s: 1 };
+    }
+    var key = this.listKey(t);
+    this.setData(function (dd) { var o = Object.assign({}, dd); o[key] = dd[key].concat([obj]); return o; });
+    this.setState({ sel: { t: t, id: obj.id }, extra: [], showTplPick: t === 'b', bridgeHint: false });
+  }
+  deleteSel() {
+    var list = this.selList();
+    if (!list.length) return;
+    var self = this;
+    this.setData(function (d) {
+      var o = Object.assign({}, d);
+      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['skybridges', 'k']].forEach(function (kv) {
+        o[kv[0]] = (d[kv[0]] || []).filter(function (x) { return !self.isInSel(list, kv[1], x.id); });
+      });
+      o.skybridges = o.skybridges.filter(function (k) { return !self.isInSel(list, 'b', k.a) && !self.isInSel(list, 'b', k.b); });
+      return o;
+    });
+    this.setState({ sel: null, extra: [] });
+  }
+  addBridge() {
+    var bs = this.selList().filter(function (o) { return o.t === 'b'; });
+    if (bs.length !== 2 || this.selList().length !== 2) { this.setState({ bridgeHint: true }); return; }
+    var A = this.findObj(bs[0]), B = this.findObj(bs[1]);
+    var maxL = Math.max(1, Math.min(Math.round(Number(A.floors) || 1), Math.round(Number(B.floors) || 1)));
+    var k = { id: uid('k'), a: A.id, b: B.id, level: Math.min(2, maxL), w: 14 };
+    this.setData(function (d) { return Object.assign({}, d, { skybridges: (d.skybridges || []).concat([k]) }); });
+    this.setState({ sel: { t: 'k', id: k.id }, extra: [], bridgeHint: false });
+  }
+  rotateSel() {
+    var sel = this.state.sel, o = this.findObj(sel);
+    if (!o || sel.t === 'g' || sel.t === 'k') return;
+    this.patchObj(sel.t, sel.id, { w: o.d, d: o.w });
+  }
+  setMap(field, val) {
+    var n = parseFloat(val);
+    if (!isFinite(n)) return;
+    this.setData(function (d) {
+      var o = Object.assign({}, d);
+      o[field] = n;
+      var W = field === 'mapW' ? clamp(n, 400, 4000) : d.mapW, D = field === 'mapD' ? clamp(n, 400, 4000) : d.mapD;
+      var fit = function (it) { return Object.assign({}, it, { x: clamp(it.x, 0, W), y: clamp(it.y, 0, D) }); };
+      o.buildings = d.buildings.map(fit); o.roads = d.roads.map(fit); o.greens = d.greens.map(fit);
+      return o;
+    });
+  }
+
+  // owner = { k: 't', id } for a template, { k: 'b', id } for a building on the open map
+  mutateSteps(owner, fn) {
+    if (owner.k === 't') {
+      this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.map(function (t) { return t.id === owner.id ? Object.assign({}, t, { steps: fn(t.steps || []) }) : t; }) }); });
+    } else {
+      this.setData(function (d) {
+        return Object.assign({}, d, { buildings: d.buildings.map(function (b) {
+          if (b.id !== owner.id) return b;
+          var ns = fn(b.steps || []), keep = {};
+          ns.forEach(function (st) { keep[st.id] = true; });
+          return Object.assign({}, b, { steps: ns, done: (b.done || []).filter(function (x) { return keep[x]; }), updatedAt: new Date().toISOString() });
+        }) });
+      });
+    }
+  }
+  renameStep(owner, id, name) { this.mutateSteps(owner, function (ss) { return ss.map(function (st) { return st.id === id ? Object.assign({}, st, { name: name }) : st; }); }); }
+  editLinks(owner, stepId, fn) { this.mutateSteps(owner, function (ss) { return ss.map(function (st) { return st.id === stepId ? Object.assign({}, st, { links: fn(st.links || []) }) : st; }); }); }
+  addLink(owner, stepId) { this.editLinks(owner, stepId, function (ls) { return ls.concat([{ id: uid('l'), label: '', url: '' }]); }); }
+  setLink(owner, stepId, linkId, patch) { this.editLinks(owner, stepId, function (ls) { return ls.map(function (l) { return l.id === linkId ? Object.assign({}, l, patch) : l; }); }); }
+  removeLink(owner, stepId, linkId) { this.editLinks(owner, stepId, function (ls) { return ls.filter(function (l) { return l.id !== linkId; }); }); }
+  moveStep(owner, id, dir) {
+    this.mutateSteps(owner, function (ss) {
+      var arr = ss.slice(), i = arr.findIndex(function (st) { return st.id === id; }), j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return ss;
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      return arr;
+    });
+  }
+  removeStep(owner, id) { this.mutateSteps(owner, function (ss) { return ss.filter(function (st) { return st.id !== id; }); }); }
+  addStep(owner) { this.mutateSteps(owner, function (ss) { return ss.concat([{ id: uid('s'), name: 'New step', links: [] }]); }); }
+
+  // templates
+  addTemplate(dupId) {
+    var d = this.state.data, src = null;
+    d.templates.forEach(function (t) { if (t.id === dupId) src = t; });
+    var nt = src ? { id: uid('t'), name: src.name + ' (copy)', steps: JSON.parse(JSON.stringify(src.steps)) } : { id: uid('t'), name: 'New template', steps: [] };
+    this.setData(function (dd) { return Object.assign({}, dd, { templates: dd.templates.concat([nt]) }); });
+    this.setState({ tplSel: nt.id, confirmDelTpl: false });
+  }
+  renameTemplate(id, name) { this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.map(function (t) { return t.id === id ? Object.assign({}, t, { name: name }) : t; }) }); }); }
+  deleteTemplate(id) {
+    this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.filter(function (t) { return t.id !== id; }) }); });
+    this.setState({ tplSel: null, confirmDelTpl: false });
+  }
+  editMs(bid, fn) {
+    var b = this.findObj({ t: 'b', id: bid });
+    if (!b) return;
+    this.patchObj('b', bid, { milestones: fn(b.milestones || []) }, true);
+  }
+  applyTemplate(bid, tplId) {
+    var d = this.state.data, tpl = null;
+    d.templates.forEach(function (t) { if (t.id === tplId) tpl = t; });
+    var steps = tpl ? JSON.parse(JSON.stringify(tpl.steps)) : [];
+    this.setData(function (dd) {
+      return Object.assign({}, dd, { buildings: dd.buildings.map(function (b) {
+        if (b.id !== bid) return b;
+        var keep = {}; steps.forEach(function (st) { keep[st.id] = true; });
+        return Object.assign({}, b, { templateId: tpl ? tpl.id : '', steps: steps, done: (b.done || []).filter(function (x) { return keep[x]; }), updatedAt: new Date().toISOString() });
+      }) });
+    });
+    this.setState({ showTplPick: false });
+  }
+
+  resetMapUi() {
+    var self = this;
+    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false });
+    requestAnimationFrame(function () { self.fitView(); });
+  }
+  switchMap(id) {
+    var d = this.state.data;
+    if (id === d.activeMapId) return;
+    var p = pack(d); p.activeMapId = id;
+    this.setState({ data: unpack(p) });
+    this.queueSave();
+    this.resetMapUi();
+  }
+  addMap(dup) {
+    var p = pack(this.state.data), cur = null;
+    p.maps.forEach(function (m) { if (m.id === p.activeMapId) cur = m; });
+    var nm = dup && cur
+      ? Object.assign(JSON.parse(JSON.stringify(cur)), { id: uid('m'), name: cur.name + ' (copy)' })
+      : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [] };
+    p.maps = p.maps.concat([nm]); p.activeMapId = nm.id; p.updatedAt = new Date().toISOString();
+    this.setState({ data: unpack(p) });
+    this.queueSave();
+    this.resetMapUi();
+  }
+  renameMap(name) {
+    this.setData(function (d) { return Object.assign({}, d, { maps: d.maps.map(function (m) { return m.id === d.activeMapId ? Object.assign({}, m, { name: name }) : m; }) }); });
+  }
+  deleteMap() {
+    var p = pack(this.state.data);
+    if (p.maps.length < 2) return;
+    p.maps = p.maps.filter(function (m) { return m.id !== p.activeMapId; });
+    p.activeMapId = p.maps[0].id; p.updatedAt = new Date().toISOString();
+    this.setState({ data: unpack(p) });
+    this.queueSave();
+    this.resetMapUi();
+  }
+
+  setMode(m) {
+    var prev = this.state.mode, sel = this.state.sel;
+    var wasFocused = prev === 'track' && sel && sel.t === 'b';
+    if (m === 'present') sel = null;
+    if (m === 'track') sel = null;
+    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false });
+    if (wasFocused && m !== 'track') {
+      var self = this;
+      requestAnimationFrame(function () { self.fitView(null, false, m); });
+    }
+  }
+
+  onDown(e) {
+    if (e.button === 2 || e.button === 1) e.preventDefault();
+    var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
+    var obj = null;
+    if (tgt) {
+      var raw = tgt.getAttribute('data-obj') || '';
+      var k = raw.indexOf(':');
+      if (k > 0) obj = { t: raw.slice(0, k), id: raw.slice(k + 1) };
+    }
+    var isEdit = this.state.mode === 'edit';
+    if (isEdit) { try { e.currentTarget.focus({ preventScroll: true }); } catch (err) {} }
+    var multiKey = e.shiftKey || e.metaKey || e.ctrlKey;
+    if (isEdit && obj && obj.t !== 'k' && multiKey && e.button === 0 && this.findObj(obj)) {
+      this.toggleSel(obj);
+      return;
+    }
+    var pan = e.shiftKey || e.button === 1 || e.button === 2;
+    var kind = pan ? 'pan' : (isEdit && obj ? 'move' : 'orbit');
+    var dr = { kind: kind, x0: e.clientX, y0: e.clientY, obj: obj, moved: false, view: Object.assign({}, this.state.view) };
+    if (kind === 'move' && obj.t === 'k') { dr.kind = 'orbit'; dr.pickK = true; }
+    if (dr.kind === 'move') {
+      var self = this;
+      if (!this.findObj(obj)) dr.kind = 'orbit';
+      else {
+        var list = this.selList();
+        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
+        dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
+        var gl = Infinity, gr = -Infinity, gt = Infinity, gb = -Infinity;
+        dr.group.forEach(function (g) { gl = Math.min(gl, g.ox - g.hw); gr = Math.max(gr, g.ox + g.hw); gt = Math.min(gt, g.oy - g.hd); gb = Math.max(gb, g.oy + g.hd); });
+        dr.gb = { l: gl, r: gr, t: gt, b: gb };
+        var d0 = this.state.data, xs = [0, d0.mapW / 2, d0.mapW], ys = [0, d0.mapD / 2, d0.mapD];
+        [['buildings', 'b'], ['roads', 'r'], ['greens', 'g']].forEach(function (kv) {
+          d0[kv[0]].forEach(function (it) {
+            if (self.isInSel(list, kv[1], it.id)) return;
+            var ex = self.ext(kv[1], it), x = Number(it.x), y = Number(it.y);
+            if (kv[1] === 'g') { xs.push(x); ys.push(y); return; }
+            xs.push(x - ex.hw, x, x + ex.hw); ys.push(y - ex.hd, y, y + ex.hd);
+          });
+        });
+        dr.snapXs = xs; dr.snapYs = ys;
+      }
+    }
+    cancelAnimationFrame(this._anim);
+    this.drag = dr;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  onMove(e) {
+    var dr = this.drag;
+    if (!dr) return;
+    var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
+    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    dr.moved = true;
+    var v = dr.view;
+    if (dr.kind === 'orbit') {
+      this.setState({ view: Object.assign({}, this.state.view, { rot: v.rot + dx * 0.35, tilt: clamp(v.tilt - dy * 0.3, 0, 78) }) });
+    } else if (dr.kind === 'pan') {
+      this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx, panY: v.panY + dy }) });
+    } else if (dr.kind === 'move') {
+      var cur = this.state.view, d = this.state.data;
+      var t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
+      var sx = dx / cur.zoom, sy = dy / (cur.zoom * Math.max(0.25, Math.cos(t)));
+      var gx = sx * Math.cos(r) + sy * Math.sin(r);
+      var gy = -sx * Math.sin(r) + sy * Math.cos(r);
+      var grid = this.state.snap || 0, thr = 8 / Math.max(cur.zoom, 0.2);
+      var best = function (moving, cands) {
+        var bd = null, bc = null;
+        moving.forEach(function (m) { cands.forEach(function (c) { var df = c - m; if (Math.abs(df) <= thr && (bd === null || Math.abs(df) < Math.abs(bd))) { bd = df; bc = c; } }); });
+        return bd === null ? null : { d: bd, c: bc };
+      };
+      var gb = dr.gb, p0 = dr.group[0], guideX = null, guideY = null;
+      var sxr = this.state.smart ? best([gb.l + gx, (gb.l + gb.r) / 2 + gx, gb.r + gx], dr.snapXs) : null;
+      if (sxr) { gx += sxr.d; guideX = sxr.c; }
+      else if (grid > 0) gx = Math.round((p0.ox + gx) / grid) * grid - p0.ox;
+      else gx = Math.round(gx);
+      var syr = this.state.smart ? best([gb.t + gy, (gb.t + gb.b) / 2 + gy, gb.b + gy], dr.snapYs) : null;
+      if (syr) { gy += syr.d; guideY = syr.c; }
+      else if (grid > 0) gy = Math.round((p0.oy + gy) / grid) * grid - p0.oy;
+      else gy = Math.round(gy);
+      var upd = {};
+      dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: clamp(r1(g.ox + gx), 0, d.mapW), y: clamp(r1(g.oy + gy), 0, d.mapD) }; });
+      this.applyUpdates(upd);
+      this.setState({ guides: { x: guideX, y: guideY } });
+    }
+  }
+  onUp(e) {
+    var dr = this.drag;
+    this.drag = null;
+    if (!dr) return;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (this.state.guides) this.setState({ guides: null });
+    if (dr.moved) return;
+    var m = this.state.mode;
+    if (m === 'track' && dr.obj && dr.obj.t === 'b') this.focusBuilding(dr.obj.id);
+    else if (m === 'edit' && dr.pickK) this.setState({ sel: dr.obj, extra: [] });
+    else if (m === 'edit' && !dr.obj) this.setState({ sel: null, extra: [] });
+  }
+  onWheel(e) {
+    if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
+    e.preventDefault();
+    var v = this.state.view;
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.15, 3) }) });
+  }
+  zoomBy(f) {
+    var v = this.state.view;
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.15, 3) }) });
+  }
+
+  info(b, today) {
+    var steps = b.steps || [];
+    var set = {};
+    (b.done || []).forEach(function (id) { set[id] = true; });
+    var doneN = 0, first = -1;
+    steps.forEach(function (st, i) { if (set[st.id]) doneN++; else if (first < 0) first = i; });
+    var n = steps.length;
+    var pct = n ? Math.round(doneN / n * 100) : 0;
+    var status = (n && doneN === n) ? 'ready' : b.blocked ? 'blocked' : doneN > 0 ? 'progress' : 'none';
+    var overdue = !!(b.target && b.target < today && status !== 'ready');
+    var stepIdx = {}; steps.forEach(function (st, i) { stepIdx[st.id] = i; });
+    var ms = (b.milestones || []).map(function (m) {
+      var linked = !!m.stepId && stepIdx[m.stepId] !== undefined;
+      var reached = linked ? !!set[m.stepId] : !!m.done;
+      return { m: m, linked: linked, stepN: linked ? stepIdx[m.stepId] + 1 : 0, stepName: linked ? steps[stepIdx[m.stepId]].name : '', reached: reached, late: !reached && !!m.date && m.date < today };
+    }).sort(function (a, c) { return (a.m.date || '9999') < (c.m.date || '9999') ? -1 : (a.m.date || '9999') > (c.m.date || '9999') ? 1 : 0; });
+    var nextMs = null, lateN = 0;
+    ms.forEach(function (x) { if (!x.reached) { if (!nextMs) nextMs = x; if (x.late) lateN++; } });
+    return { b: b, set: set, doneN: doneN, pct: pct, status: status, first: first, overdue: overdue, ms: ms, nextMs: nextMs, lateMs: lateN };
+  }
+
+  tplSummary(b, tplById) {
+    var t = b.templateId ? tplById[b.templateId] : null;
+    var sig = function (list) { return (list || []).map(function (st) { return st.id + '|' + st.name; }).join('~'); };
+    var customized = !!t && sig(t.steps) !== sig(b.steps);
+    return {
+      tplLabel: t ? t.name : (b.templateId ? 'Template deleted' : 'No template'),
+      customized: customized,
+      tplNote: t ? (customized ? 'Steps customized for this building' : 'Same steps as the template') : 'Steps set up for this building only'
+    };
+  }
+
+  renderVals() {
+    var self = this, s = this.state, d = s.data, v = s.view;
+    var mode = s.mode, isPresent = mode === 'present', isTrack = mode === 'track', isEdit = mode === 'edit';
+    var templates = d.templates || [];
+    var tplById = {}; templates.forEach(function (t) { tplById[t.id] = t; });
+    var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
+    var lsProp = Number(this.props.labelScale ?? 0.6);
+    var showNames = this.props.showNames ?? true;
+    var FONT_CLS = { 'Claude-like': 'font-claude', 'Source Sans + Serif': 'font-source', 'IBM Plex Sans': 'font-plex', 'Inter': 'font-inter', 'System UI': 'font-system' };
+    var fontCls = FONT_CLS[this.props.typeface ?? 'Claude-like'] || 'font-claude';
+    var today = todayStr();
+    var sel = s.sel;
+
+    var rr = v.rot * Math.PI / 180;
+    var shade = function (nx, ny, tone) {
+      tone = tone || [216, 12, 0];
+      var rx = nx * Math.cos(rr) - ny * Math.sin(rr), ry = nx * Math.sin(rr) + ny * Math.cos(rr);
+      var L = clamp(80 + (rx * -0.55 + ry * 0.83) * 11 + tone[2], 18, 96);
+      return 'hsl(' + tone[0] + ', ' + tone[1] + '%, ' + L.toFixed(1) + '%)';
+    };
+
+    var infos = d.buildings.map(function (b) { return self.info(b, today); });
+    var focusId = (isTrack && sel && sel.t === 'b') ? sel.id : null;
+    var selL = this.selList();
+    var mapName = '';
+    var mapTabs = d.maps.map(function (m) {
+      var on = m.id === d.activeMapId;
+      if (on) mapName = m.name;
+      var bs = on ? d.buildings : m.buildings, tot = 0;
+      bs.forEach(function (b) { tot += self.info(b, today).pct; });
+      return { name: m.name || 'Untitled map', on: on, cls: 'maptab' + (on ? ' on' : ''), pct: bs.length ? Math.round(tot / bs.length) : 0, pick: function () { self.switchMap(m.id); } };
+    });
+    var inSel = function (t, id) { return self.isInSel(selL, t, id); };
+    var billTf = 'rotateZ(' + r1(-v.rot) + 'deg) rotateX(' + r1(-v.tilt) + 'deg)';
+    var lblScale = clamp(lsProp, 0.6, 1.6) / Math.max(v.zoom, 0.15);
+
+    var blds = [], labels = [];
+    infos.forEach(function (it) {
+      var b = it.b, st = STAT[it.status];
+      var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
+      var fl = clamp(Math.round(Number(b.floors) || 1), 1, 40), h = fl * FLOOR_H;
+      var isSel = !isPresent && inSel('b', b.id);
+      var dim = focusId ? b.id !== focusId : !!(s.filter && s.filter !== it.status);
+      var tk = TYPE_KEY[b.type] || 'sup', tone = TYPE_TONE[tk];
+      blds.push({ id: b.id, left: r1(b.x - w / 2), top: r1(b.y - dd / 2), w: w, d: dd, h: h,
+        cN: shade(0, -1, tone), cS: shade(0, 1, tone), cW: shade(-1, 0, tone), cE: shade(1, 0, tone),
+        fcls: 'face ty-' + tk, fvcls: 'face v ty-' + tk, rtop: 'rtop ty-' + tk, roof: st.roof, edge: st.edge, op: dim ? (focusId ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof' });
+      if (!dim) {
+        labels.push({
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: st.text, soft: st.soft, roof: st.roof, statusLabel: st.label, pct: it.pct,
+          hasMs: !!it.nextMs && it.status !== 'ready',
+          msCls: 'lbl-ms' + (it.nextMs && it.nextMs.late ? ' late' : ''),
+          msText: it.nextMs ? (it.nextMs.late ? 'Late: ' : 'Next: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '',
+          isReady: it.status === 'ready', isProgress: it.status === 'progress', isBlocked: it.status === 'blocked', isNone: it.status === 'none'
+        });
+      }
+    });
+
+    var bIndex = {}, bDim = {};
+    d.buildings.forEach(function (b) { bIndex[b.id] = b; });
+    blds.forEach(function (bb) { bDim[bb.id] = bb.op; });
+    var bridges = [];
+    (d.skybridges || []).forEach(function (k) {
+      var A = bIndex[k.a], B = bIndex[k.b];
+      if (!A || !B) return;
+      var ax = A.x, ay = A.y, bx = B.x, by = B.y;
+      var ahd = (Number(A.d) || 80) / 2, bhd = (Number(B.d) || 80) / 2, ahw = (Number(A.w) || 100) / 2, bhw = (Number(B.w) || 100) / 2;
+      var oy0 = Math.max(A.y - ahd, B.y - bhd), oy1 = Math.min(A.y + ahd, B.y + bhd);
+      var ox0 = Math.max(A.x - ahw, B.x - bhw), ox1 = Math.min(A.x + ahw, B.x + bhw);
+      if (oy1 - oy0 > 20) { ay = by = (oy0 + oy1) / 2; }
+      else if (ox1 - ox0 > 20) { ax = bx = (ox0 + ox1) / 2; }
+      var dx = bx - ax, dy = by - ay, full = Math.sqrt(dx * dx + dy * dy);
+      if (full < 1) return;
+      var ux = dx / full, uy = dy / full;
+      var exitT = function (hw, hd) {
+        var tx = Math.abs(ux) > 1e-6 ? hw / Math.abs(ux) : Infinity, ty = Math.abs(uy) > 1e-6 ? hd / Math.abs(uy) : Infinity;
+        return Math.min(tx, ty);
+      };
+      var tA = exitT(ahw, ahd), tB = exitT(bhw, bhd);
+      var len = full - tA - tB;
+      if (len < 2) return;
+      ax = ax + ux * tA; ay = ay + uy * tA;
+      var ang = Math.atan2(dy, dx), deg = ang * 180 / Math.PI;
+      var maxL = Math.max(1, Math.min(Math.round(Number(A.floors) || 1), Math.round(Number(B.floors) || 1)));
+      var lvl = clamp(Math.round(Number(k.level) || 1), 1, maxL);
+      var kw = clamp(Number(k.w) || 14, 6, 60), kt = FLOOR_H - 4;
+      var glass = [205, 22, -6];
+      var sd = function (nx, ny) { return shade(nx * Math.cos(ang) - ny * Math.sin(ang), nx * Math.sin(ang) + ny * Math.cos(ang), glass); };
+      var isSelK = isEdit && inSel('k', k.id);
+      bridges.push({
+        id: k.id, x: r1(ax), y: r1(ay), z: (lvl - 1) * FLOOR_H + 2, ang: r1(deg), len: r1(len), w: kw, t: kt,
+        y0: -kw / 2, y1: kw / 2, op: Math.min(bDim[k.a] ?? 1, bDim[k.b] ?? 1),
+        c1: sd(0, -1), c2: sd(0, 1), cTop: shade(0, 0, [210, 10, 4]), cBot: shade(0, 0, [210, 10, -20]),
+        topCls: 'kf top' + (isSelK ? ' sel' : '')
+      });
+    });
+
+    var roads = d.roads.map(function (r) {
+      var w = clamp(Number(r.w) || 30, 10, 4000), dd = clamp(Number(r.d) || 30, 10, 4000);
+      return { id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, horiz: w >= dd, vert: w < dd, sel: isEdit && inSel('r', r.id) };
+    });
+    var greens = d.greens.map(function (g) {
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind !== 'plant', isPlant: g.kind === 'plant', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
+    });
+
+    // KPIs
+    var counts = { ready: 0, progress: 0, blocked: 0, none: 0 }, sum = 0;
+    infos.forEach(function (it) { counts[it.status]++; sum += it.pct; });
+    var total = infos.length;
+    var readiness = total ? Math.round(sum / total) : 0;
+    var segs = STAT_ORDER.filter(function (k) { return counts[k] > 0; }).map(function (k) { return { w: r1(counts[k] / total * 100), color: STAT[k].roof }; });
+    var tiles = STAT_ORDER.map(function (k) {
+      var on = s.filter === k;
+      return {
+        label: STAT[k].label, count: counts[k], color: STAT[k].roof, on: on,
+        cls: 'tile' + (on ? ' on' : '') + (s.filter && !on ? ' off' : ''),
+        toggle: function () { self.setState({ filter: self.state.filter === k ? null : k }); }
+      };
+    });
+
+    // Needs attention
+    var attention = [];
+    infos.forEach(function (it) {
+      var b = it.b;
+      if (it.status === 'blocked') {
+        var stp = it.first >= 0 ? b.steps[it.first] : null;
+        attention.push({ rank: 0, code: b.code, name: b.name, tag: 'Blocked', sw: STAT.blocked.roof, text: STAT.blocked.text, soft: STAT.blocked.soft, line: stp ? 'Stuck at step ' + (it.first + 1) + ': ' + stp.name : 'Flagged as blocked', note: b.blockNote, hasNote: !!b.blockNote });
+      } else if (it.lateMs > 0) {
+        var lm = it.nextMs;
+        attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Milestone late', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: (lm.m.name || 'Milestone') + ' was due ' + fmtDay(lm.m.date) + (it.lateMs > 1 ? ' (+' + (it.lateMs - 1) + ' more late)' : ''), note: '', hasNote: false });
+      } else if (it.overdue) {
+        attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Past target', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: 'Target ' + fmtDay(b.target) + ' · ' + it.pct + '% complete', note: '', hasNote: false });
+      }
+    });
+    attention.sort(function (a, b) { return a.rank - b.rank; });
+
+    // Tracking list
+    var listRows = infos.slice().sort(function (a, b) {
+      return (SORT_RANK[a.status] - SORT_RANK[b.status]) || String(a.b.code).localeCompare(String(b.b.code));
+    }).map(function (it) {
+      var st = STAT[it.status], b = it.b;
+      return { code: b.code, name: b.name, pct: it.pct, text: st.text, soft: st.soft, roof: st.roof, statusLabel: st.label, hasNote: it.status === 'blocked' && !!b.blockNote, note: b.blockNote, pick: function () { self.focusBuilding(b.id); },
+        hasMs: !!it.nextMs, msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#475467',
+        msText: it.nextMs ? (it.nextMs.late ? 'Late milestone: ' : 'Next milestone: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : '' };
+    });
+
+    // Selected building (tracking)
+    var selInfo = null;
+    if (sel && sel.t === 'b') infos.forEach(function (it) { if (it.b.id === sel.id) selInfo = it; });
+    var selB = { nSteps: 0, noSteps: true, tplLabel: '', customized: false, code: '', name: '', type: '', floors: 0, statusLabel: '', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', pct: 0, doneN: 0, targetText: '', targetColor: '#0E1726', ownerText: '', updatedText: '', blocked: false, blockNote: '', blockCls: 'blockbox' };
+    var selSteps = [], tr = {}, ms = { rows: [], edRows: [], stepOpts: [], viewing: true, editing: false, empty: true, summary: false, summaryText: '', editLabel: 'Edit' };
+    if (selInfo) {
+      var sb = selInfo.b, sst = STAT[selInfo.status], bid = sb.id;
+      selB = {
+        code: sb.code, name: sb.name || 'Untitled building', type: sb.type, floors: clamp(Math.round(Number(sb.floors) || 1), 1, 40),
+        statusLabel: sst.label, text: sst.text, soft: sst.soft, roof: sst.roof, pct: selInfo.pct, doneN: selInfo.doneN,
+        targetText: fmtDay(sb.target) + (selInfo.overdue ? ' · past' : ''), targetColor: selInfo.overdue ? '#B42318' : '#0E1726',
+        ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(String(sb.updatedAt).slice(0, 10)) : '—',
+        blocked: !!sb.blocked, blockNote: sb.blockNote, blockCls: sb.blocked ? 'blockbox on' : 'blockbox',
+        nSteps: (sb.steps || []).length, noSteps: !(sb.steps || []).length
+      };
+      Object.assign(selB, self.tplSummary(sb, tplById));
+      selSteps = (sb.steps || []).map(function (st, i) {
+        var done = !!selInfo.set[st.id], isNext = i === selInfo.first, stuck = isNext && !!sb.blocked;
+        return {
+          n: i + 1, name: st.name, done: done,
+          cls: 'step' + (done ? ' done' : '') + (stuck ? ' stuck' : isNext ? ' next' : ''),
+          links: (st.links || []).filter(function (l) { return !!safeUrl(l.url); }).map(function (l) { return { href: safeUrl(l.url), text: linkText(l) }; }),
+          hasLinks: (st.links || []).some(function (l) { return !!safeUrl(l.url); }),
+          tag: stuck ? 'Blocked here' : isNext ? 'Next' : '', tagColor: stuck ? '#A4461C' : '#285A99',
+          toggle: function () { self.toggleStep(bid, st.id); }
+        };
+      });
+      var stepOpts = (sb.steps || []).map(function (st, i) { var nm = st.name.length > 38 ? st.name.slice(0, 37) + '…' : st.name; return { id: st.id, label: 'When step ' + (i + 1) + ' is ticked: ' + nm }; });
+      var setMs = function (mid, patch) { self.editMs(bid, function (ls) { return ls.map(function (m) { return m.id === mid ? Object.assign({}, m, patch) : m; }); }); };
+      var reachedN = selInfo.ms.filter(function (x) { return x.reached; }).length;
+      ms = {
+        editing: !!s.msEdit, viewing: !s.msEdit, editLabel: s.msEdit ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ msEdit: !self.state.msEdit }); },
+        empty: !selInfo.ms.length,
+        summary: selInfo.ms.length > 0,
+        summaryText: reachedN + ' of ' + selInfo.ms.length + ' reached' + (selInfo.nextMs ? ' · heading for ' + (selInfo.nextMs.m.name || 'next milestone') + (selInfo.nextMs.m.date ? ' by ' + fmtDay(selInfo.nextMs.m.date) : '') : ' · all milestones reached'),
+        rows: selInfo.ms.map(function (x) {
+          var isNext = x === selInfo.nextMs, dd = x.m.date ? daysBetween(today, x.m.date) : null;
+          var state = x.reached ? 'Reached' : x.late ? (-dd) + (dd === -1 ? ' day' : ' days') + ' late' : dd === null ? 'No date set' : dd === 0 ? 'Due today' : 'Due in ' + dd + (dd === 1 ? ' day' : ' days');
+          return {
+            name: x.m.name || 'Untitled milestone', dateText: x.m.date ? fmtDay(x.m.date) : '—', state: state,
+            color: x.reached ? '#1E6B4E' : x.late ? '#B42318' : isNext ? '#285A99' : '#344054',
+            dotCls: 'msdot' + (x.reached ? ' done' : x.late ? ' late' : isNext ? ' next' : ''),
+            basis: x.linked ? 'when step ' + x.stepN + ' is ticked' : 'marked by hand'
+          };
+        }),
+        edRows: (sb.milestones || []).map(function (m) {
+          return {
+            name: m.name, date: m.date, stepId: m.stepId, done: !!m.done, manual: !m.stepId,
+            setName: function (e) { setMs(m.id, { name: e.target.value }); },
+            setDate: function (e) { setMs(m.id, { date: e.target.value }); },
+            setStep: function (e) { setMs(m.id, { stepId: e.target.value }); },
+            toggleDone: function (e) { setMs(m.id, { done: !!e.target.checked }); },
+            remove: function () { self.editMs(bid, function (ls) { return ls.filter(function (x) { return x.id !== m.id; }); }); }
+          };
+        }),
+        stepOpts: stepOpts,
+        add: function () { self.editMs(bid, function (ls) { return ls.concat([{ id: uid('m'), name: '', date: '', stepId: '', done: false }]); }); }
+      };
+      tr = {
+        toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
+        note: function (e) { self.patchObj('b', bid, { blockNote: e.target.value }, true); },
+        all: function () { self.setAllSteps(bid, true); },
+        none: function () { self.setAllSteps(bid, false); }
+      };
+    }
+
+    // Edit selections
+    var selObj = isEdit && selL.length === 1 ? this.findObj(sel) : null;
+    var selMulti = isEdit && selL.length > 1;
+    var al = {};
+    ['left', 'hcenter', 'right', 'top', 'vmiddle', 'bottom', 'hdist', 'vdist', 'samew', 'samed'].forEach(function (k) { al[k] = function () { self.alignSel(k); }; });
+    var gd = s.guides, guidesX = [], guidesY = [];
+    if (isEdit && gd && gd.x !== null && gd.x !== undefined) guidesX.push({ x: gd.x - 1, h: mapD });
+    if (isEdit && gd && gd.y !== null && gd.y !== undefined) guidesY.push({ y: gd.y - 1, w: mapW });
+    var snapN = Number(s.snap) || 0;
+    var gridBg = isEdit ? (snapN >= 10 ? snapN : 25) : 50;
+    var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k';
+    var edK = { aName: '', bName: '', level: 1, w: 14, maxLevel: 1 };
+    if (selIsK) {
+      var KA = bIndex[selObj.a], KB = bIndex[selObj.b];
+      edK = {
+        aName: KA ? (KA.code || KA.name) : '?', bName: KB ? (KB.code || KB.name) : '?',
+        level: selObj.level, w: selObj.w,
+        maxLevel: Math.max(1, Math.min(KA ? Math.round(Number(KA.floors) || 1) : 1, KB ? Math.round(Number(KB.floors) || 1) : 1))
+      };
+    }
+    var ddOpen = isEdit ? s.dd : null;
+    var curType = selIsB ? selObj.type : '';
+    var typeOpts = TYPE_LIST.map(function (t) {
+      var on = t.label === curType;
+      return { label: t.label, hint: t.hint, on: on, cls: 'ddopt' + (on ? ' on' : ''), sw: 'tysw ty-' + TYPE_KEY[t.label], pick: function () { if (selIsB) self.patchObj('b', sel.id, { type: t.label }); self.setState({ dd: null }); } };
+    });
+    var snapCur = Number(s.snap) || 0, snapLabel = 'Off';
+    var snapOpts = SNAP_LIST.map(function (o) {
+      var on = o[0] === snapCur; if (on) snapLabel = o[1];
+      return { label: o[1], on: on, cls: 'ddopt' + (on ? ' on' : ''), pick: function () { self.setState({ snap: o[0], dd: null }); } };
+    });
+    var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
+    var edR = selIsR ? selObj : { w: 0, d: 0 };
+    var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
+    var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: selIsG && selObj.kind === 'plant' ? 'Plant' : 'Tree', kindLower: selIsG && selObj.kind === 'plant' ? 'plant' : 'tree' };
+    var fieldB = function (field, isNum) {
+      return function (e) {
+        if (!selIsB) return;
+        var val = e.target.value;
+        if (isNum) { var n = parseFloat(val); if (!isFinite(n)) return; val = n; }
+        var p = {}; p[field] = val;
+        self.patchObj('b', sel.id, p);
+      };
+    };
+    var fieldNum = function (t, field) {
+      return function (e) { var n = parseFloat(e.target.value); if (!isFinite(n)) return; var p = {}; p[field] = n; self.patchObj(t, sel.id, p); };
+    };
+
+    var makeRows = function (owner, list) {
+      list = list || [];
+      return list.map(function (st, i) {
+        return {
+          n: i + 1, name: st.name, first: i === 0, last: i === list.length - 1,
+          links: (st.links || []).map(function (l) {
+            var bad = !!String(l.url || '').trim() && !safeUrl(l.url);
+            return {
+              label: l.label, url: l.url, urlCls: 'inp sm' + (bad ? ' bad' : ''),
+              setLabel: function (e) { self.setLink(owner, st.id, l.id, { label: e.target.value }); },
+              setUrl: function (e) { self.setLink(owner, st.id, l.id, { url: e.target.value }); },
+              remove: function () { self.removeLink(owner, st.id, l.id); }
+            };
+          }),
+          addLink: function () { self.addLink(owner, st.id); },
+          rename: function (e) { self.renameStep(owner, st.id, e.target.value); },
+          up: function () { self.moveStep(owner, st.id, -1); },
+          down: function () { self.moveStep(owner, st.id, 1); },
+          remove: function () { self.removeStep(owner, st.id); }
+        };
+      });
+    };
+
+    // usage counts across all maps
+    var used = {};
+    pack(d).maps.forEach(function (m) { m.buildings.forEach(function (b) { if (b.templateId) used[b.templateId] = (used[b.templateId] || 0) + 1; }); });
+    var tplSelId = s.tplSel && tplById[s.tplSel] ? s.tplSel : (templates[0] ? templates[0].id : null);
+    var tplCur = tplSelId ? tplById[tplSelId] : null;
+    var tplRows = templates.map(function (t) {
+      return { name: t.name || 'Untitled template', n: (t.steps || []).length, used: used[t.id] || 0, cls: 'tplrow' + (t.id === tplSelId ? ' on' : ''), pick: function () { self.setState({ tplSel: t.id, confirmDelTpl: false }); } };
+    });
+    var sopRows = tplCur ? makeRows({ k: 't', id: tplCur.id }, tplCur.steps) : [];
+
+    // which building the template picker / step editor targets
+    var tgtB = null;
+    if (isTrack && selInfo) tgtB = selInfo.b;
+    if (isEdit && selObj && sel.t === 'b') tgtB = selObj;
+    var bsRows = tgtB ? makeRows({ k: 'b', id: tgtB.id }, tgtB.steps) : [];
+    var tplChoices = templates.map(function (t) {
+      return { name: t.name || 'Untitled template', n: (t.steps || []).length, cls: 'tplbtn' + (tgtB && tgtB.templateId === t.id ? ' on' : ''), pick: function () { if (tgtB) self.applyTemplate(tgtB.id, t.id); } };
+    });
+    var tgtSum = tgtB ? this.tplSummary(tgtB, tplById) : { tplLabel: '', customized: false };
+
+    var hint = isEdit ? 'Drag an object to move it\nShift-click to select several\nArrow keys nudge the selection\nDrag empty ground to rotate\nShift-drag to pan · Scroll to zoom'
+      : isTrack ? (focusId ? 'Click another building to jump to it\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
+      : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
+
+    return {
+      onKey: this.onKey,
+      mapName: mapName, mapTabs: mapTabs,
+      addMapBlank: function () { self.addMap(false); },
+      addMapDup: function () { self.addMap(true); },
+      renameMap: function (e) { self.renameMap(e.target.value); },
+      onlyOneMap: d.maps.length < 2, canAskDelMap: d.maps.length > 1 && !s.confirmDelMap, confirmDelMap: d.maps.length > 1 && !!s.confirmDelMap,
+      askDelMap: function () { self.setState({ confirmDelMap: true }); },
+      cancelDelMap: function () { self.setState({ confirmDelMap: false }); },
+      doDelMap: function () { self.deleteMap(); },
+      guidesX: guidesX, guidesY: guidesY, gridBg: gridBg,
+      snapVal: String(snapN), setSnap: function (e) { self.setState({ snap: Number(e.target.value) || 0 }); },
+      smartOn: !!s.smart, toggleSmart: function (e) { self.setState({ smart: !!e.target.checked }); },
+      selMulti: selMulti, selCount: selL.length, cantDist: selL.length < 3, al: al,
+      selSingle: !!selObj && sel.t !== 'k',
+      bridges: bridges, selIsK: selIsK, edK: edK,
+      edBridge: {
+        level: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { level: clamp(Math.round(n), 1, edK.maxLevel) }); },
+        w: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { w: clamp(n, 6, 60) }); }
+      },
+      addBridge: function () { self.addBridge(); },
+      bridgeHint: !!s.bridgeHint && isEdit,
+      canBridge: selL.length === 2 && selL[0].t === 'b' && selL[1].t === 'b',
+      typeOpts: typeOpts, ddTypeOpen: ddOpen === 'type', typeBtnCls: 'ddbtn' + (ddOpen === 'type' ? ' open' : ''),
+      edTypeSw: 'tysw ty-' + (TYPE_KEY[curType] || 'sup'),
+      toggleDDType: function () { self.setState({ dd: self.state.dd === 'type' ? null : 'type' }); },
+      snapOpts: snapOpts, snapLabel: snapLabel, ddSnapOpen: ddOpen === 'snap', snapBtnCls: 'ddbtn' + (ddOpen === 'snap' ? ' open' : ''),
+      toggleDDSnap: function () { self.setState({ dd: self.state.dd === 'snap' ? null : 'snap' }); },
+      closeDD: function () { self.setState({ dd: null }); },
+      selPos: selObj ? { x: selObj.x, y: selObj.y } : { x: 0, y: 0 },
+      setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
+      setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
+      mode: mode, fontCls: fontCls, isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
+      segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''), segEdit: 'seg' + (isEdit ? ' on' : ''),
+      setPresent: function () { self.setMode('present'); },
+      setTrack: function () { self.setMode('track'); },
+      setEdit: function () { self.setMode('edit'); },
+      nBuildings: total, isSample: !!d.sample, updatedText: fmtStamp(d.updatedAt),
+
+      onDown: this.onDown, onMove: this.onMove, onUp: this.onUp,
+      noMenu: function (e) { e.preventDefault(); },
+      stop: function (e) { e.stopPropagation(); },
+      noop: function () {},
+      camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ') rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
+      gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
+      roads: roads, blds: blds, greens: greens, labels: labels,
+      compassTf: 'rotate(' + r1(v.rot) + 'deg)',
+      hint: hint,
+      zoomIn: function () { self.zoomBy(1.2); },
+      backToCampus: function () { self.backToCampus(); },
+      zoomOut: function () { self.zoomBy(1 / 1.2); },
+      topView: function () { if (focusId) self.setState({ sel: null }); self.fitView({ rot: 0, tilt: 0 }); },
+      resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
+      faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
+
+      showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
+      filterHint: s.filter ? 'Showing ' + STAT[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
+      showAttention: isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
+
+      showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
+      trackList: isTrack && !selInfo, trackDetail: isTrack && !!selInfo,
+      listRows: listRows, selB: selB, selSteps: selSteps, tr: tr, ms: ms,
+      clearSel: function () { self.backToCampus(); },
+
+      tabIsLayout: s.editTab === 'layout', tabIsSop: s.editTab === 'sop',
+      tabLayoutCls: 'tab' + (s.editTab === 'layout' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
+      tabLayout: function () { self.setState({ editTab: 'layout' }); },
+      tabSop: function () { self.setState({ editTab: 'sop' }); },
+      addBuilding: function () { self.addObj('building'); },
+      addRoad: function () { self.addObj('road'); },
+      addTree: function () { self.addObj('tree'); },
+      addPlant: function () { self.addObj('plant'); },
+      selNone: !selObj && !selMulti, selIsB: selIsB, selIsR: selIsR, selIsG: selIsG,
+      edB: edB, edR: edR, edG: edG,
+      ed: { code: fieldB('code'), name: fieldB('name'), type: fieldB('type'), owner: fieldB('owner'), target: fieldB('target'), w: fieldB('w', true), d: fieldB('d', true), floors: fieldB('floors', true) },
+      edRoad: { w: fieldNum('r', 'w'), d: fieldNum('r', 'd') },
+      edGreen: { s: fieldNum('g', 's') },
+      rotateSel: function () { self.rotateSel(); },
+      deleteSel: function () { self.deleteSel(); },
+      setMapW: function (e) { self.setMap('mapW', e.target.value); },
+      setMapD: function (e) { self.setMap('mapD', e.target.value); },
+      sopRows: sopRows, tplRows: tplRows, hasTpl: !!tplCur, noTpl: !tplCur,
+      tplEd: tplCur ? { name: tplCur.name, used: used[tplCur.id] || 0 } : { name: '', used: 0 },
+      renameTpl: function (e) { if (tplCur) self.renameTemplate(tplCur.id, e.target.value); },
+      newTpl: function () { self.addTemplate(null); },
+      dupTpl: function () { if (tplCur) self.addTemplate(tplCur.id); },
+      canAskDelTpl: !!tplCur && !s.confirmDelTpl, confirmDelTpl: !!tplCur && !!s.confirmDelTpl,
+      askDelTpl: function () { self.setState({ confirmDelTpl: true }); },
+      cancelDelTpl: function () { self.setState({ confirmDelTpl: false }); },
+      doDelTpl: function () { if (tplCur) self.deleteTemplate(tplCur.id); },
+      addStep: function () { if (tplCur) self.addStep({ k: 't', id: tplCur.id }); },
+      bsRows: bsRows, tplChoices: tplChoices, tgtSum: tgtSum,
+      tgtHasSteps: !!tgtB && (tgtB.steps || []).length > 0,
+      blankCls: 'tplbtn' + (tgtB && !tgtB.templateId ? ' on' : ''),
+      pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
+      addBStep: function () { if (tgtB) self.addStep({ k: 'b', id: tgtB.id }); },
+      stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
+      notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
+      hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
+      toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
+      showTplPick: !!s.showTplPick, toggleTplPick: function () { self.setState({ showTplPick: !self.state.showTplPick }); },
+      nTemplates: templates.length,
+
+      notConfirming: !s.confirmReset, confirmReset: !!s.confirmReset,
+      askReset: function () { self.setState({ confirmReset: true }); },
+      cancelReset: function () { self.setState({ confirmReset: false }); },
+      doReset: function () { self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
+      openExport: function () { self.setState({ modal: 'export', copied: false }); },
+      openImport: function () { self.setState({ modal: 'import', importText: '', importErr: '' }); },
+      closeModal: function () { self.setState({ modal: null }); },
+      hasModal: !!s.modal, modalExport: s.modal === 'export', modalImport: s.modal === 'import',
+      exportText: s.modal === 'export' ? JSON.stringify(Object.assign(pack(d), { sample: false }), null, 2) : '',
+      copyLabel: s.copied ? 'Copied' : 'Copy to clipboard',
+      copyExport: function () {
+        try {
+          navigator.clipboard.writeText(JSON.stringify(Object.assign(pack(self.state.data), { sample: false }), null, 2)).then(function () { self.setState({ copied: true }); }, function () {});
+        } catch (e) {}
+      },
+      importText: s.importText, importErr: s.importErr, hasImportErr: !!s.importErr,
+      setImportText: function (e) { self.setState({ importText: e.target.value, importErr: '' }); },
+      applyImport: function () {
+        var parsed = null;
+        try { parsed = normalize(JSON.parse(self.state.importText)); } catch (e) { parsed = null; }
+        if (!parsed) { self.setState({ importErr: 'That does not look like map data exported from here. Check that the whole JSON was pasted.' }); return; }
+        parsed.sample = false;
+        self.setState({ data: parsed, sel: null, extra: [], modal: null });
+        self.queueSave();
+        requestAnimationFrame(function () { self.fitView(); });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
