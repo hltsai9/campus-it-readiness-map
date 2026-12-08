@@ -141,7 +141,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc button{width:44px;height:44px;border:0;border-top:1px solid #E4E7EC;background:#FFFFFF;display:grid;place-items:center;color:#344054;cursor:pointer}
 .vc button:first-child{border-top:0}
 .vc button:hover{background:#F2F4F7;color:#0E1726}
-.panel{flex:1 1 360px;min-width:0;max-width:440px;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto}
+.app{height:100vh;overflow:hidden}
+.panel{flex:0 0 400px;min-width:0;min-height:0;max-width:440px;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto;overscroll-behavior:contain}
 .brow{display:block;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #E4E7EC;background:#FFFFFF;cursor:pointer;text-align:left}
 .brow:hover{background:#F7F8FA}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#344054;white-space:nowrap}
@@ -202,7 +203,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 .modal-bg{position:fixed;inset:0;background:rgba(14,23,38,.45);display:grid;place-items:center;padding:20px;z-index:50}
 .modal{width:min(640px,100%);background:#FFFFFF;padding:24px;box-shadow:0 30px 80px rgba(14,23,38,.3);display:flex;flex-direction:column;gap:14px}
 @media (max-width: 900px){
-  .main{height:auto !important;flex-direction:column}
+  .app{height:auto;overflow:visible}
+  .main{flex-direction:column}
   .viewport{flex:none !important;height:72vh}
   .panel{max-width:none;border-left:0;border-top:1px solid #D5DAE1;overflow:visible}
   .kpi{width:240px !important}
@@ -210,7 +212,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 }
 </style>
 </helmet>
-<div class="app mode-{{ mode }} {{ fontCls }}" style="min-height: 100vh; display: flex; flex-direction: column; background: #F2F4F7; color: #0E1726">
+<div class="app mode-{{ mode }} {{ fontCls }}" style="display: flex; flex-direction: column; background: #F2F4F7; color: #0E1726">
 
 <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; background: #0F1E33; border-bottom: 1px solid #0A1626">
   <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
@@ -253,9 +255,9 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   </sc-if>
 </div>
 
-<div class="main" style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0; height: calc(100vh - 106px)">
+<div class="main" style="flex: 1 1 0; display: flex; min-height: 0">
 
-  <div class="viewport" data-viewport="1" tabIndex="0" aria-label="3D campus map" onKeyDown="{{ onKey }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onContextMenu="{{ noMenu }}" style="position: relative; flex: 999 1 560px; min-width: 0; min-height: 480px; overflow: hidden; perspective: 2200px; touch-action: none; user-select: none; background: linear-gradient(180deg, #F5F6F8 0%, #E7EAEE 100%)">
+  <div class="viewport" data-viewport="1" tabIndex="0" aria-label="3D campus map" onKeyDown="{{ onKey }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onContextMenu="{{ noMenu }}" style="position: relative; flex: 999 1 560px; min-width: 0; min-height: 0; overflow: hidden; perspective: 2200px; touch-action: none; user-select: none; background: linear-gradient(180deg, #F5F6F8 0%, #E7EAEE 100%)">
 
     <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ camTf }}">
       <div class="ground" style="left: {{ gLeft }}px; top: {{ gTop }}px; width: {{ mapW }}px; height: {{ mapD }}px; background-size: {{ gridBg }}px {{ gridBg }}px">
