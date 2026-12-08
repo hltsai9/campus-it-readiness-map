@@ -1,0 +1,107 @@
+// Builds a standalone index.html from a Claude design-canvas file (Main.dc.html).
+// Usage: node build.js <Main.dc.html> <out/index.html>
+const fs = require('fs');
+const path = require('path');
+
+const [src, out] = process.argv.slice(2);
+const html = fs.readFileSync(src, 'utf8');
+
+const helmet = html.match(/<helmet>([\s\S]*?)<\/helmet>/)[1];
+const body = html.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1];
+const scriptM = html.match(/<script type="text\/x-dc" data-dc-script data-props="([^"]*)">([\s\S]*?)<\/script>/);
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|#39);/gi, (m, e) => {
+  const map = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  if (map[e.toLowerCase()]) return map[e.toLowerCase()];
+  if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+  return m;
+});
+const propsSpec = JSON.parse(decode(scriptM[1]));
+const logic = scriptM[2];
+const defaults = {};
+for (const k of Object.keys(propsSpec)) if (k[0] !== '$' && 'default' in propsSpec[k]) defaults[k] = propsSpec[k].default;
+
+// Tiny case-preserving HTML tokenizer -> tree [tag, attrs, children] | "text"
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+function parse(s) {
+  const root = { tag: '#root', attrs: {}, children: [] };
+  const stack = [root];
+  let i = 0;
+  const top = () => stack[stack.length - 1];
+  while (i < s.length) {
+    if (s.startsWith('<!--', i)) { i = s.indexOf('-->', i) + 3; continue; }
+    if (s[i] === '<' && s[i + 1] === '/') {
+      const j = s.indexOf('>', i);
+      const name = s.slice(i + 2, j).trim();
+      while (stack.length > 1 && top().tag !== name) stack.pop();
+      if (stack.length > 1) stack.pop();
+      i = j + 1; continue;
+    }
+    if (s[i] === '<' && /[a-zA-Z]/.test(s[i + 1])) {
+      let j = i + 1;
+      while (/[^\s>\/]/.test(s[j])) j++;
+      const tag = s.slice(i + 1, j);
+      const attrs = {};
+      for (;;) {
+        while (/\s/.test(s[j])) j++;
+        if (s[j] === '>') { j++; break; }
+        if (s[j] === '/' && s[j + 1] === '>') { j += 2; attrs.__selfClose = true; break; }
+        let k = j;
+        while (/[^\s=>\/]/.test(s[k])) k++;
+        const name = s.slice(j, k);
+        j = k;
+        while (/\s/.test(s[j])) j++;
+        if (s[j] === '=') {
+          j++;
+          while (/\s/.test(s[j])) j++;
+          let val;
+          if (s[j] === '"' || s[j] === "'") { const q = s[j]; const e = s.indexOf(q, j + 1); val = s.slice(j + 1, e); j = e + 1; }
+          else { let e = j; while (/[^\s>]/.test(s[e])) e++; val = s.slice(j, e); j = e; }
+          attrs[name] = decode(val);
+        } else if (name) attrs[name] = '';
+        else j++;
+      }
+      const self = attrs.__selfClose; delete attrs.__selfClose;
+      const node = { tag, attrs, children: [] };
+      top().children.push(node);
+      if (!self && !VOID.has(tag)) stack.push(node);
+      i = j; continue;
+    }
+    let j = s.indexOf('<', i + 1);
+    if (j < 0) j = s.length;
+    const text = decode(s.slice(i, j)).replace(/\s+/g, ' ');
+    if (text) top().children.push(text);
+    i = j;
+  }
+  return root.children;
+}
+const compact = (n) => typeof n === 'string' ? n : [n.tag, n.attrs, n.children.map(compact)];
+const tree = parse(body).map(compact);
+
+const preact = fs.readFileSync(path.join(__dirname, 'node_modules/preact/dist/preact.min.umd.js'), 'utf8');
+const runtime = fs.readFileSync(path.join(__dirname, 'runtime.js'), 'utf8');
+const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || 'Map';
+
+const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+${helmet.trim()}
+</head>
+<body>
+<div id="app"></div>
+<script>/* Preact 10 (MIT License, https://preactjs.com) */
+${preact}</script>
+<script>
+var DC_TEMPLATE = ${JSON.stringify(tree)};
+var DC_PROPS = ${JSON.stringify(defaults)};
+${runtime}
+${logic.replace(/<\/script/gi, '<\\/script')}
+dcMount(Component);
+</script>
+</body>
+</html>
+`;
+fs.writeFileSync(out, page);
+console.log('wrote', out, page.length, 'bytes');

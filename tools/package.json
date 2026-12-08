@@ -1,0 +1,6 @@
+{
+  "name": "campus-it-readiness-map-build",
+  "private": true,
+  "scripts": { "build": "node build.js ../Main.dc.html ../index.html" },
+  "dependencies": { "preact": "^10" }
+}

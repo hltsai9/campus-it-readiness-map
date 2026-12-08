@@ -1,12 +1,16 @@
 # Campus IT Readiness Map
 
-Interactive map of campus buildings showing IT readiness status (IT ready, In progress, Blocked, Not started) and a 14-step readiness checklist per building.
+Interactive 3D map of campus buildings showing IT readiness status (IT ready, In progress, Blocked, Not started), with an SOP checklist, milestones and an editor for each building.
 
-Exported from the Claude design canvas "Campus IT Readiness Map".
+**Open `index.html` in any browser.** It is a single self-contained page (fonts load from Google Fonts), and it also works as a GitHub Pages site.
+
+Changes you make (ticked steps, edits, new maps) are saved in your browser's local storage. Use Export / Import in Edit mode to move data between browsers.
 
 ## Files
 
-- `Main.dc.html` – the map design source (markup, styles and logic)
-- `canvas.json` – canvas layout metadata (1440×900 board)
+- `index.html`: the standalone map page
+- `Main.dc.html`: the original design source from the Claude design canvas
+- `canvas.json`: canvas layout metadata
+- `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
 
-Note: `Main.dc.html` is in Claude's design-canvas format and loads a `support.js` runtime that is not included here, so it won't render on its own when opened directly in a browser.
+The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.
