@@ -96,6 +96,7 @@ ${preact}</script>
 <script>
 var DC_TEMPLATE = ${JSON.stringify(tree)};
 var DC_PROPS = ${JSON.stringify(defaults)};
+var DC_PROP_SPEC = ${JSON.stringify(propsSpec)};
 ${runtime}
 ${logic.replace(/<\/script/gi, '<\\/script')}
 dcMount(Component);

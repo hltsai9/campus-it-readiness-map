@@ -6,6 +6,10 @@ Interactive 3D map of campus buildings showing IT readiness status (IT ready, In
 
 Changes you make (ticked steps, edits, new maps) are saved in your browser's local storage. Use Export / Import in Edit mode to move data between browsers.
 
+## Display settings
+
+The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from the design.
+
 ## Demo map data (`demomap/`)
 
 When the page is served from a web server (GitHub Pages, or `python3 -m http.server` locally), it starts from the maps in the `demomap/` folder instead of the built-in sample data. Every map in every listed file shows up as a tab.
