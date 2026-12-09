@@ -109,6 +109,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dash-h{position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
 .dash-v{position:absolute;top:8px;bottom:8px;left:50%;width:2px;margin-left:-1px;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
 .selbox{position:absolute;inset:-6px;border:2px dashed #1B2E4B}
+.road.round{border-radius:50%;background:#5B6370;box-shadow:inset 0 0 0 2px #6C7480}
+.road.round .selbox{border-radius:50%}
+.rb-ring{position:absolute;inset:22%;border:2px dashed rgba(255,255,255,.7);border-radius:50%}
+.rb-island{position:absolute;inset:32%;border-radius:50%;background:#9DB59F;box-shadow:0 0 0 3px #D7DCE2}
+.road.lot{background:#7A828E;box-shadow:inset 0 0 0 2px #D7DCE2}
+.lot-row{position:absolute;left:4px;right:4px;height:36%}
+.lot-row.a{top:4px;border-bottom:2px solid rgba(255,255,255,.8)}
+.lot-row.b{bottom:4px;border-top:2px solid rgba(255,255,255,.8)}
+.lot-row{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.8) 0 2px,transparent 2px 13px)}
+.road.lot.tall .lot-row{left:auto;right:auto;top:4px;bottom:4px;height:auto;width:36%}
+.road.lot.tall .lot-row.a{left:4px;border-bottom:0;border-right:2px solid rgba(255,255,255,.8)}
+.road.lot.tall .lot-row.b{right:4px;border-top:0;border-left:2px solid rgba(255,255,255,.8)}
+.road.lot.tall .lot-row{background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.8) 0 2px,transparent 2px 13px)}
 .guide-v{position:absolute;top:0;width:0;border-left:2px dashed #D9344F;transform:translateZ(3px);pointer-events:none}
 .guide-h{position:absolute;left:0;height:0;border-top:2px dashed #D9344F;transform:translateZ(3px);pointer-events:none}
 .viewport:focus{outline:none}
@@ -149,7 +162,57 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc button:first-child{border-top:0}
 .vc button:hover{background:#F2F4F7;color:#0E1726}
 .app{height:100vh;overflow:hidden}
-.panel{flex:0 0 400px;min-width:0;min-height:0;max-width:440px;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto;overscroll-behavior:contain}
+.panel.wide{flex-basis:600px;max-width:640px}
+.panel.xwide{flex-basis:780px;max-width:62vw}
+.rhalf{position:absolute}
+.roofname{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.roofname span{display:block;color:#FFFFFF;font-weight:700;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(14,23,38,.55),0 0 6px rgba(14,23,38,.35)}
+.lblseg{display:flex;align-items:center;gap:2px;padding:3px}
+.lblseg span{font-size:12px;color:#475467;padding:0 6px 0 4px}
+.lblseg button{height:34px;padding:0 10px;border:0;background:transparent;font-size:12.5px;font-weight:600;color:#344054;cursor:pointer}
+.lblseg button:hover{background:#F2F4F7}
+.lblseg button.on{background:#1B2E4B;color:#FFFFFF}
+.rhalf.bv{box-shadow:inset 3px 0 0 rgba(255,255,255,.9)}
+.rhalf.bh{box-shadow:inset 0 3px 0 rgba(255,255,255,.9)}
+.lbl-parts{margin-top:2px;font-size:10.5px;color:#475467}
+.stage{border-bottom:1px solid #E4E7EC}
+.stghead{display:grid;grid-template-columns:16px 24px minmax(0,1fr) 120px auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 4px;border:0;background:transparent;text-align:left;cursor:pointer;color:#0E1726}
+.stghead:hover{background:#F7F8FA}
+.stghead.cur{background:#F3F6FA}
+.stgno{font-size:12px;font-weight:700;color:#475467;font-variant-numeric:tabular-nums}
+.stgtitle{font-size:14px;font-weight:600}
+.stgstate{font-size:12px;color:#475467;white-space:nowrap;text-align:right;min-width:70px}
+.stgsteps{padding:0 0 8px 28px}
+.stgedlist{display:flex;flex-direction:column;gap:10px}
+.stged{border:1px solid #D5DAE1;background:#FFFFFF}
+.stged-head{display:grid;grid-template-columns:26px minmax(0,1fr) auto 34px 34px 34px;gap:6px;align-items:center;padding:8px 10px;background:#F2F4F7;border-bottom:1px solid #E4E7EC}
+.stgnum{display:grid;place-items:center;width:24px;height:24px;background:#1B2E4B;color:#FFFFFF;font-size:12px;font-weight:700}
+.inp.stgname{height:34px;font-weight:600;font-size:14px}
+.stged-body{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px}
+.stedrow{padding:6px 0;border-bottom:1px solid #EEF0F3}
+.stedline{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 34px 34px;gap:6px;align-items:center}
+.stedlinks{display:flex;flex-direction:column;gap:4px;margin:4px 0 0 40px}
+.sopgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width: 1100px){.sopgrid{grid-template-columns:minmax(0,1fr)}}
+.ptable{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.ptable th{font-size:12px;font-weight:600;color:#475467;text-align:left;padding:8px 8px;border-bottom:1px solid #D5DAE1;background:#F7F8FA;white-space:nowrap}
+.ptable td{padding:8px 8px;border-bottom:1px solid #EEF0F3;vertical-align:middle}
+.ptable tbody tr:last-child td{border-bottom:0}
+.heat td.hc{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:12px;padding:8px 4px}
+.heatwrap{overflow-x:auto;border:1px solid #E4E7EC}
+.tlwrap{border:1px solid #E4E7EC;padding:12px 14px 6px}
+.tlrow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;min-height:34px}
+.tltrack{position:relative;height:28px}
+.tltrack::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid #D5DAE1}
+.tlaxis{position:relative;height:22px;margin-left:64px;border-top:1px solid #D5DAE1}
+.tlwrap{position:relative;overflow:hidden}
+.tltick{position:absolute;top:4px;transform:translateX(-50%);font-size:11px;color:#475467;white-space:nowrap}
+.tltoday{position:absolute;top:-6px;bottom:0;border-left:2px dashed #B42318;pointer-events:none}
+.msdot.tl{position:absolute;top:50%;margin:-7px 0 0 -7px;width:14px;height:14px;cursor:default}
+.cmpchip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid #D5DAE1;font-size:12.5px;font-weight:600}
+.cmpchip button{width:26px;height:26px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:#475467}
+.cmpchip button:hover{background:#F2F4F7;color:#0E1726}
+.panel{flex:0 0 400px;min-width:0;min-height:0;max-width:440px;transition:flex-basis .25s ease,max-width .25s ease;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto;overscroll-behavior:contain}
 .brow{display:block;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #E4E7EC;background:#FFFFFF;cursor:pointer;text-align:left}
 .brow:hover{background:#F7F8FA}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#344054;white-space:nowrap}
@@ -158,7 +221,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .link-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px;border:0;background:transparent;color:#1B2E4B;font-size:13px;font-weight:600;cursor:pointer;border-radius:2px}
 .link-btn:hover{background:#EEF1F5}
 .link-btn:disabled{color:#98A2B3;cursor:default;background:transparent}
-.step{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid #EEF0F3;cursor:pointer;font-size:13.5px;color:#0E1726}
+.step{display:grid;grid-template-columns:18px 30px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid #EEF0F3;cursor:pointer;font-size:13.5px;color:#0E1726}
 .step:hover{background:#F7F8FA}
 .step input{width:17px;height:17px;margin:0;accent-color:#1E6B4E;cursor:pointer}
 .step.done .sname{color:#475467}
@@ -275,9 +338,11 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <div class="slab" style="left: {{ mapW }}px; width: 16px; height: {{ mapD }}px; transform: rotateY(90deg); background: #A7AFBA"></div>
 
         <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
-          <div class="road" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ(0.6px)">
+          <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
             <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
             <sc-if value="{{ r.vert }}" hint-placeholder-val="{{ false }}"><div class="dash-v"></div></sc-if>
+            <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-ring"></div><div class="rb-island"></div></sc-if>
+            <sc-if value="{{ r.isLot }}" hint-placeholder-val="{{ false }}"><div class="lot-row a"></div><div class="lot-row b"></div></sc-if>
             <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
           </div>
         </sc-for>
@@ -289,7 +354,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"></div>
             <div class="{{ b.fvcls }}" style="width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cW }}; opacity: {{ b.op }}"></div>
             <div class="{{ b.fvcls }}" style="left: {{ b.w }}px; width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cE }}; opacity: {{ b.op }}"></div>
-            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><div class="{{ b.rtop }}"></div></div>
+            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="rhalf" style="left: 0; top: 0; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div></div>
+            <sc-if value="{{ b.showRoofName }}" hint-placeholder-val="{{ false }}">
+              <div class="roofname" style="transform: translateZ({{ b.hz }}px); opacity: {{ b.op }}"><span style="font-size: {{ b.nfs }}px; width: {{ b.nmax }}px; transform: rotate({{ b.nrot }}deg)">{{ b.rname }}</span></div>
+            </sc-if>
           </div>
         </sc-for>
 
@@ -339,6 +407,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <span>{{ l.statusLabel }}</span>
                   <span class="lbl-pct">{{ l.pct }}%</span>
                 </div>
+                <sc-if value="{{ l.hasParts }}" hint-placeholder-val="{{ false }}"><div class="lbl-parts">{{ l.partsText }}</div></sc-if>
                 <sc-if value="{{ l.hasMs }}" hint-placeholder-val="{{ false }}"><div class="{{ l.msCls }}">{{ l.msText }}</div></sc-if>
               </div>
               <div class="lbl-stem"></div>
@@ -412,6 +481,11 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </sc-if>
 
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <div class="card lblseg" role="group" aria-label="Building labels">
+        <span>Labels</span>
+        <button type="button" class="{{ lblCardsCls }}" aria-pressed="{{ lblIsCards }}" onClick="{{ setLblCards }}">Cards</button>
+        <button type="button" class="{{ lblNamesCls }}" aria-pressed="{{ lblIsNames }}" onClick="{{ setLblNames }}">Names</button>
+      </div>
       <button type="button" class="card" aria-label="Map controls help" aria-expanded="{{ hintOpen }}" onClick="{{ toggleHint }}" style="width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #344054">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
       </button>
@@ -440,12 +514,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   </div>
 
   <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ false }}">
-    <aside class="panel" aria-label="{{ panelLabel }}">
+    <aside class="{{ panelCls }}" aria-label="{{ panelLabel }}">
 
       <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
         <div style="padding: 20px 20px 8px">
           <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
-          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its SOP progress. Stuck items are listed first.</p>
+          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its SOP progress. Shift-click several to compare them. Stuck items are listed first.</p>
         </div>
         <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
           <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">
@@ -468,6 +542,82 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         </div>
       </sc-if>
 
+      <sc-if value="{{ comparing }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+          <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
+          <div>
+            <h2 class="hd" style="margin: 0; font-size: 22px; font-weight: 600">Comparing {{ cmp.count }} buildings</h2>
+            <p class="muted" style="margin-top: 4px">Shift-click buildings on the map to add or remove them. Click a building's code to open it.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+              <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                <span class="cmpchip"><span class="sw" style="background: {{ cr.roof }}"></span>{{ cr.code }}<button type="button" aria-label="Remove {{ cr.code }} from comparison" onClick="{{ cr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+              </sc-for>
+            </div>
+          </div>
+
+          <section>
+            <h3 class="sh">Progress</h3>
+            <table class="ptable">
+              <thead><tr><th scope="col" style="width: 26%">Building</th><th scope="col" style="width: 30%">Progress</th><th scope="col" style="width: 20%">Current stage</th><th scope="col" style="width: 24%">Next milestone</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                  <tr>
+                    <th scope="row" style="text-align: left; font-weight: 400"><div style="display: flex; flex-direction: column; gap: 2px"><button type="button" class="link-btn mono" style="padding: 0; min-height: 24px; justify-content: flex-start; font-weight: 700" onClick="{{ cr.focus }}">{{ cr.code }}</button><span style="font-size: 12px; color: #475467">{{ cr.name }}</span></div></th>
+                    <td><div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px"><span class="bar"><span class="bar-fill" style="width: {{ cr.pct }}%; background: {{ cr.roof }}"></span></span><span class="mono" style="font-weight: 600; width: 36px; text-align: right">{{ cr.pct }}%</span></div><sc-if value="{{ cr.hasParts }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: #475467">{{ cr.parts }}</span></sc-if></div></td>
+                    <td>{{ cr.stage }}</td>
+                    <td style="color: {{ cr.msColor }}; font-size: 12.5px">{{ cr.ms }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
+            <h3 class="sh">Progress by stage</h3>
+            <div class="heatwrap">
+              <table class="ptable heat">
+                <thead><tr><th scope="col">Building</th><sc-for list="{{ cmp.cols }}" as="cc" hint-placeholder-count="5"><th scope="col" style="text-align: center">{{ cc.name }}</th></sc-for></tr></thead>
+                <tbody>
+                  <sc-for list="{{ cmp.matrix }}" as="mr" hint-placeholder-count="2">
+                    <tr><th scope="row" class="mono" style="text-align: left">{{ mr.code }}</th><sc-for list="{{ mr.cells }}" as="mc" hint-placeholder-count="5"><td class="hc" style="background: {{ mc.bg }}; color: {{ mc.color }}">{{ mc.text }}</td></sc-for></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h3 class="sh">Milestone timeline</h3>
+            <sc-if value="{{ cmp.hasTl }}" hint-placeholder-val="{{ true }}">
+              <div class="tlwrap">
+                <sc-for list="{{ cmp.tl }}" as="tl" hint-placeholder-count="2">
+                  <div class="tlrow">
+                    <span class="mono" style="font-size: 12.5px; font-weight: 700">{{ tl.code }}</span>
+                    <div class="tltrack">
+                      <sc-for list="{{ tl.dots }}" as="dt" hint-placeholder-count="3">
+                        <span class="{{ dt.cls }}" style="left: {{ dt.left }}%" title="{{ dt.tip }}" role="img" aria-label="{{ dt.tip }}"></span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+                <div class="tlaxis">
+                  <sc-for list="{{ cmp.ticks }}" as="tk" hint-placeholder-count="4"><span class="tltick" style="left: {{ tk.left }}%">{{ tk.label }}</span></sc-for>
+                  <span class="tltoday" style="left: {{ cmp.todayLeft }}%; top: -200px" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: #475467">
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot done" style="margin: 0"></span>Reached</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot next" style="margin: 0"></span>Upcoming</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot late" style="margin: 0"></span>Late</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 0; height: 14px; border-left: 2px dashed #B42318"></span>Today</span>
+                <span>Hover a dot to see the milestone.</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ cmp.noTl }}" hint-placeholder-val="{{ false }}"><p class="muted">None of these buildings has dated milestones yet.</p></sc-if>
+          </section>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ trackDetail }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 18px">
           <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
@@ -481,10 +631,21 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </div>
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 13px">
-              <span>{{ selB.doneN }} of {{ selB.nSteps }} SOP steps complete</span>
+              <span>Overall progress</span>
               <span class="mono" style="font-weight: 600">{{ selB.pct }}%</span>
             </div>
             <span class="bar" style="margin-top: 8px; height: 8px"><span class="bar-fill" style="width: {{ selB.pct }}%; background: {{ selB.roof }}"></span></span>
+            <sc-if value="{{ selB.split }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px">
+                <sc-for list="{{ selParts }}" as="sp" hint-placeholder-count="2">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12.5px"><span style="font-weight: 600">{{ sp.name }}</span><span class="mono">{{ sp.pct }}%</span></div>
+                    <span class="bar" style="margin-top: 6px"><span class="bar-fill" style="width: {{ sp.pct }}%; background: {{ sp.roof }}"></span></span>
+                    <span style="display: block; margin-top: 4px; font-size: 12px; color: #475467">{{ sp.stage }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 0; border-top: 1px solid #E4E7EC; border-bottom: 1px solid #E4E7EC">
             <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Target date</span><span style="font-size: 13px; font-weight: 500; color: {{ selB.targetColor }}">{{ selB.targetText }}</span></div>
@@ -564,6 +725,15 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </div>
             </div>
             <p class="muted" style="font-size: 12.5px; margin-top: 2px">Template: <span style="color: #0E1726; font-weight: 600">{{ selB.tplLabel }}</span> · {{ selB.tplNote }}</p>
+            <sc-if value="{{ selB.split }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+                <div class="tabs" role="tablist" aria-label="Building part" style="margin-top: 10px">
+                  <sc-for list="{{ partTabs }}" as="pt" hint-placeholder-count="2">
+                    <button type="button" role="tab" class="{{ pt.cls }}" aria-selected="{{ pt.on }}" onClick="{{ pt.pick }}">{{ pt.name }} · {{ pt.pct }}%</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-if>
             <sc-if value="{{ stepEdit }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px">
               <p class="subh">Start from a template</p>
@@ -574,51 +744,81 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <button type="button" class="{{ blankCls }}" onClick="{{ pickBlank }}"><span>Blank, no template</span><span class="mt-n2">0 steps</span></button>
               </div>
               <p class="muted" style="font-size: 12px; margin-top: 6px">Choosing one replaces this building’s steps with a fresh copy. Ticks on steps that exist in both are kept.</p>
-              <p class="subh" style="margin-top: 8px">Steps for this building</p>
-            <div style="display: flex; flex-direction: column; border-top: 1px solid #EEF0F3">
-              <sc-for list="{{ bsRows }}" as="sr" hint-placeholder-count="10">
-                <div style="padding: 10px 0; border-bottom: 1px solid #EEF0F3">
-                <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 40px 40px; align-items: center; gap: 6px">
-                  <span class="mono" style="font-size: 12px; color: #475467">{{ sr.n }}</span>
-                  <input class="inp" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
-                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
-                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
-                  <button type="button" class="btn ibtn danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 28px">
-                  <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
-                    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
-                      <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
-                      <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
-                      <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    </div>
-                  </sc-for>
-                  <div><button type="button" class="link-btn" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
-                </div>
+              <p class="subh" style="margin-top: 8px">Stages and steps for this building</p>
+            <div class="stgedlist">
+              <sc-for list="{{ bsStages }}" as="sg" hint-placeholder-count="4">
+                <div class="stged">
+                  <div class="stged-head">
+                    <span class="stgnum">{{ sg.n }}</span>
+                    <input class="inp stgname" type="text" aria-label="Stage {{ sg.n }} name" value="{{ sg.name }}" onChange="{{ sg.rename }}">
+                    <span class="mt-n2">{{ sg.count }} steps</span>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} up" disabled="{{ sg.first }}" onClick="{{ sg.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} down" disabled="{{ sg.last }}" onClick="{{ sg.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove stage {{ sg.n }} and its steps" onClick="{{ sg.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                  <div class="stged-body">
+                    <sc-for list="{{ sg.rows }}" as="sr" hint-placeholder-count="2">
+                      <div class="stedrow">
+                        <div class="stedline">
+                          <span class="mono snum">{{ sr.n }}</span>
+                          <input class="inp sm" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                        </div>
+                        <div class="stedlinks">
+                          <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                              <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                              <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                              <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            </div>
+                          </sc-for>
+                          <div><button type="button" class="link-btn" style="font-size: 12.5px; min-height: 28px" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <div><button type="button" class="link-btn" onClick="{{ sg.addStep }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step to {{ sg.name }}</button></div>
+                  </div>
                 </div>
               </sc-for>
             </div>
-            <div><button type="button" class="btn" onClick="{{ addBStep }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step</button></div>
+            <div><button type="button" class="btn" onClick="{{ addBStage }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add stage</button></div>
               </div>
             </sc-if>
             <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
             <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no SOP steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
-            <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #EEF0F3">
-              <sc-for list="{{ selSteps }}" as="st" hint-placeholder-count="10">
-                <label class="{{ st.cls }}">
-                  <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}">
-                  <span class="snum mono">{{ st.n }}</span>
-                  <span class="sname">{{ st.name }}
-                    <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">
-                      <span class="slinks">
-                        <sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="1">
-                          <a href="{{ lk.href }}" target="_blank" rel="noopener noreferrer">{{ lk.text }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></a>
-                        </sc-for>
-                      </span>
-                    </sc-if>
-                  </span>
-                  <span class="stag" style="color: {{ st.tagColor }}">{{ st.tag }}</span>
-                </label>
+            <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #E4E7EC">
+              <sc-for list="{{ selStages }}" as="sg" hint-placeholder-count="5">
+                <div class="stage">
+                  <button type="button" class="{{ sg.headCls }}" aria-expanded="{{ sg.open }}" onClick="{{ sg.toggle }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ sg.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+                    <span class="stgno">{{ sg.n }}</span>
+                    <span class="stgtitle">{{ sg.name }}</span>
+                    <span class="bar"><span class="bar-fill" style="width: {{ sg.pct }}%; background: {{ sg.barColor }}"></span></span>
+                    <span class="stgstate">{{ sg.stateText }}</span>
+                  </button>
+                  <sc-if value="{{ sg.open }}" hint-placeholder-val="{{ true }}">
+                    <div class="stgsteps">
+                      <sc-for list="{{ sg.steps }}" as="st" hint-placeholder-count="3">
+                        <label class="{{ st.cls }}">
+                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}">
+                          <span class="snum mono">{{ st.n }}</span>
+                          <span class="sname">{{ st.name }}
+                            <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">
+                              <span class="slinks">
+                                <sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="1">
+                                  <a href="{{ lk.href }}" target="_blank" rel="noopener noreferrer">{{ lk.text }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></a>
+                                </sc-for>
+                              </span>
+                            </sc-if>
+                          </span>
+                          <span class="stag" style="color: {{ st.tagColor }}">{{ st.tag }}</span>
+                        </label>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
               </sc-for>
             </div>
             </sc-if>
@@ -663,6 +863,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
                 <button type="button" class="btn" onClick="{{ addBuilding }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
                 <button type="button" class="btn" onClick="{{ addRoad }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
+                <button type="button" class="btn" onClick="{{ addRoundabout }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
+                <button type="button" class="btn" onClick="{{ addLot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
                 <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
                 <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
                 <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
@@ -778,6 +980,20 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete building</button>
                 </div>
+                <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
+                    <p class="subh">Build-out in two parts</p>
+                    <label class="ckrow"><input type="checkbox" checked="{{ isSplit }}" onChange="{{ toggleSplit }}">Track the first half and second half separately</label>
+                    <sc-if value="{{ isSplit }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                        <sc-for list="{{ splitParts }}" as="sp" hint-placeholder-count="2">
+                          <label class="fld"><span>Part name</span><input class="inp" type="text" value="{{ sp.name }}" onChange="{{ sp.rename }}"></label>
+                        </sc-for>
+                      </div>
+                      <p class="muted" style="font-size: 12px">Each part has its own ticks against the same SOP steps. The roof shows each half in its own status colour.</p>
+                    </sc-if>
+                  </div>
+                </sc-if>
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
                   <p class="subh">SOP template</p>
                   <p class="muted" style="font-size: 12.5px">{{ tgtSum.tplLabel }} · {{ tgtSum.tplNote }} · {{ tgtStepCount }} steps</p>
@@ -797,13 +1013,26 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </div>
               </sc-if>
               <sc-if value="{{ selIsR }}" hint-placeholder-val="{{ false }}">
-                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                  <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label>
-                  <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label>
-                </div>
+                <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">{{ edR.kindLabel }}</p>
+                <sc-if value="{{ edR.isRound }}" hint-placeholder-val="{{ false }}">
+                  <label class="fld"><span>Diameter</span><input class="inp" type="number" min="40" max="600" step="5" value="{{ edR.w }}" onChange="{{ edRoad.diam }}"></label>
+                </sc-if>
+                <sc-if value="{{ edR.notRound }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <label class="fld"><span>Length</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label>
+                    <label class="fld"><span>Width</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label>
+                    <label class="fld" style="grid-column: span 2"><span>Angle (degrees, 0 = east–west)</span>
+                      <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edRoad.ccw }}">−15</button>
+                        <input class="inp" type="number" min="-180" max="180" step="1" value="{{ edR.ang }}" onChange="{{ edRoad.ang }}">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees right" onClick="{{ edRoad.cw }}">+15</button>
+                      </div>
+                    </label>
+                  </div>
+                </sc-if>
                 <div style="display: flex; gap: 8px; margin-top: 14px">
-                  <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
-                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete road</button>
+                  <sc-if value="{{ edR.notRound }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button></sc-if>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edR.kindLower }}</button>
                 </div>
               </sc-if>
               <sc-if value="{{ selIsG }}" hint-placeholder-val="{{ false }}">
@@ -856,57 +1085,81 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
         <sc-if value="{{ tabIsSop }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
-            <p class="muted">Templates are starting points. A building that starts from a template gets its own copy of the steps, which it can then customize. Changing a template only affects buildings that start from it afterwards.</p>
-            <div class="tplpick">
-              <sc-for list="{{ tplRows }}" as="tr2" hint-placeholder-count="3">
-                <button type="button" class="{{ tr2.cls }}" onClick="{{ tr2.pick }}"><span>{{ tr2.name }}</span><span class="mt-n2">{{ tr2.n }} steps · {{ tr2.used }} buildings</span></button>
-              </sc-for>
+            <div>
+              <h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">SOP template editor</h2>
+              <p class="muted" style="margin-top: 4px">A template is a list of stages, each with its own steps. Buildings that start from a template get their own copy, which they can customize. Changing a template only affects buildings that start from it afterwards.</p>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap">
-              <button type="button" class="btn" onClick="{{ newTpl }}">New template</button>
-              <button type="button" class="btn" onClick="{{ dupTpl }}">Duplicate</button>
-            </div>
-            <sc-if value="{{ noTpl }}" hint-placeholder-val="{{ false }}"><p class="muted">No templates yet. Create one to get started.</p></sc-if>
-            <sc-if value="{{ hasTpl }}" hint-placeholder-val="{{ true }}">
-              <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid #E4E7EC">
-                <label class="fld"><span>Template name</span><input class="inp" type="text" value="{{ tplEd.name }}" onChange="{{ renameTpl }}"></label>
-                <p class="subh">Steps</p>
-            <div style="display: flex; flex-direction: column; border-top: 1px solid #EEF0F3">
-              <sc-for list="{{ sopRows }}" as="sr" hint-placeholder-count="10">
-                <div style="padding: 10px 0; border-bottom: 1px solid #EEF0F3">
-                <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 40px 40px 40px; align-items: center; gap: 6px">
-                  <span class="mono" style="font-size: 12px; color: #475467">{{ sr.n }}</span>
-                  <input class="inp" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
-                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
-                  <button type="button" class="btn ibtn" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
-                  <button type="button" class="btn ibtn danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 28px">
-                  <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
-                    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
-                      <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
-                      <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
-                      <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                    </div>
+            <div class="sopgrid">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <p class="subh">Templates</p>
+                <div class="tplpick">
+                  <sc-for list="{{ tplRows }}" as="tr2" hint-placeholder-count="3">
+                    <button type="button" class="{{ tr2.cls }}" onClick="{{ tr2.pick }}" style="flex-direction: column; align-items: flex-start; gap: 2px"><span>{{ tr2.name }}</span><span class="mt-n2">{{ tr2.ns }} stages · {{ tr2.n }} steps · {{ tr2.used }} buildings</span></button>
                   </sc-for>
-                  <div><button type="button" class="link-btn" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
                 </div>
-                </div>
-              </sc-for>
-            </div>
-            <div><button type="button" class="btn" onClick="{{ addStep }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step</button></div>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
-                  <sc-if value="{{ canAskDelTpl }}" hint-placeholder-val="{{ true }}">
-                    <button type="button" class="link-btn" onClick="{{ askDelTpl }}" style="color: #B42318">Delete this template</button>
-                  </sc-if>
-                  <sc-if value="{{ confirmDelTpl }}" hint-placeholder-val="{{ false }}">
-                    <span style="font-size: 13px; color: #B42318">Delete “{{ tplEd.name }}”? Buildings keep their steps.</span>
-                    <button type="button" class="btn danger" onClick="{{ doDelTpl }}">Delete</button>
-                    <button type="button" class="btn" onClick="{{ cancelDelTpl }}">Cancel</button>
-                  </sc-if>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <button type="button" class="btn" onClick="{{ newTpl }}">New</button>
+                  <button type="button" class="btn" onClick="{{ dupTpl }}">Duplicate</button>
                 </div>
               </div>
-            </sc-if>
+              <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+                <sc-if value="{{ noTpl }}" hint-placeholder-val="{{ false }}"><p class="muted">No templates yet. Create one to get started.</p></sc-if>
+                <sc-if value="{{ hasTpl }}" hint-placeholder-val="{{ true }}">
+                  <label class="fld"><span>Template name</span><input class="inp" type="text" value="{{ tplEd.name }}" onChange="{{ renameTpl }}"></label>
+                  <p class="subh">Stages and steps</p>
+                  <div class="stgedlist">
+              <sc-for list="{{ sopStages }}" as="sg" hint-placeholder-count="4">
+                <div class="stged">
+                  <div class="stged-head">
+                    <span class="stgnum">{{ sg.n }}</span>
+                    <input class="inp stgname" type="text" aria-label="Stage {{ sg.n }} name" value="{{ sg.name }}" onChange="{{ sg.rename }}">
+                    <span class="mt-n2">{{ sg.count }} steps</span>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} up" disabled="{{ sg.first }}" onClick="{{ sg.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} down" disabled="{{ sg.last }}" onClick="{{ sg.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove stage {{ sg.n }} and its steps" onClick="{{ sg.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                  <div class="stged-body">
+                    <sc-for list="{{ sg.rows }}" as="sr" hint-placeholder-count="2">
+                      <div class="stedrow">
+                        <div class="stedline">
+                          <span class="mono snum">{{ sr.n }}</span>
+                          <input class="inp sm" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                        </div>
+                        <div class="stedlinks">
+                          <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                              <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                              <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                              <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            </div>
+                          </sc-for>
+                          <div><button type="button" class="link-btn" style="font-size: 12.5px; min-height: 28px" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <div><button type="button" class="link-btn" onClick="{{ sg.addStep }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step to {{ sg.name }}</button></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div><button type="button" class="btn" onClick="{{ addTplStage }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add stage</button></div>
+
+                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #E4E7EC">
+                    <sc-if value="{{ canAskDelTpl }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" class="link-btn" onClick="{{ askDelTpl }}" style="color: #B42318">Delete this template</button>
+                    </sc-if>
+                    <sc-if value="{{ confirmDelTpl }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 13px; color: #B42318">Delete “{{ tplEd.name }}”? Buildings keep their steps.</span>
+                      <button type="button" class="btn danger" onClick="{{ doDelTpl }}">Delete</button>
+                      <button type="button" class="btn" onClick="{{ cancelDelTpl }}">Cancel</button>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
           </div>
         </sc-if>
       </sc-if>
@@ -942,7 +1195,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;typeface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claude-like&quot;,&quot;Source Sans + Serif&quot;,&quot;IBM Plex Sans&quot;,&quot;Inter&quot;,&quot;System UI&quot;],&quot;default&quot;:&quot;Claude-like&quot;,&quot;section&quot;:&quot;Type&quot;},&quot;labelScale&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.6,&quot;max&quot;:1.6,&quot;step&quot;:0.05,&quot;default&quot;:0.6,&quot;section&quot;:&quot;Map&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;typeface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claude-like&quot;,&quot;Source Sans + Serif&quot;,&quot;IBM Plex Sans&quot;,&quot;Inter&quot;,&quot;System UI&quot;],&quot;default&quot;:&quot;Claude-like&quot;,&quot;section&quot;:&quot;Type&quot;},&quot;labelScale&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.6,&quot;max&quot;:1.6,&quot;step&quot;:0.05,&quot;default&quot;:0.65,&quot;section&quot;:&quot;Map&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 var FLOOR_H = 14;
 var LS_KEY = 'campus-it-readiness:v1';
 var STAT = {
@@ -963,6 +1216,16 @@ var TYPE_LIST = [
   { label: 'Lab / test', hint: 'Ribbon windows' },
   { label: 'Support', hint: 'Plain walls, small windows' }
 ];
+var DEFAULT_STAGES = [['pl', 'Planning'], ['bu', 'Budgeting'], ['bi', 'Bidding'], ['po', 'Purchase ordering'], ['co', 'Construction'], ['de', 'Deployment'], ['op', 'Operation']];
+// steps in stage order, each with its stage and a "stage.step" number
+function orderSteps(stages, steps) {
+  var out = [];
+  (stages || []).forEach(function (sg, si) {
+    var k = 0;
+    (steps || []).forEach(function (st) { if (st.stageId === sg.id) { k++; out.push({ st: st, stage: sg, si: si, num: (si + 1) + '.' + k }); } });
+  });
+  return out;
+}
 var SNAP_LIST = [[0, 'Off'], [5, 'Every 5 m'], [10, 'Every 10 m'], [25, 'Every 25 m'], [50, 'Every 50 m']];
 var SORT_RANK = { blocked: 0, progress: 1, none: 2, ready: 3 };
 var DEFAULT_STEPS = [
@@ -1022,39 +1285,48 @@ function sampleData() {
   S.push({ id: 's15', name: 'Tool hookup network (equipment LAN) ready', links: [] });
   S.push({ id: 's16', name: 'Cooling and environmental monitoring online', links: [] });
   S.push({ id: 's17', name: 'Redundant A/B power paths tested', links: [] });
-  var pick = function (nums) { return nums.map(function (k) { return JSON.parse(JSON.stringify(S[k - 1])); }); };
+  S.push({ id: 's18', name: 'IT budget approved', links: [] });
+  S.push({ id: 's19', name: 'Vendor bids evaluated and awarded', links: [] });
+  S.push({ id: 's20', name: 'Purchase orders issued (racks, cabling, network gear)', links: [] });
+  S.push({ id: 's21', name: 'Handover to operations support (monitoring, on-call)', links: [] });
+  var STG = { 1: 'pl', 18: 'bu', 19: 'bi', 20: 'po', 2: 'co', 3: 'co', 17: 'co', 4: 'co', 5: 'co', 16: 'co', 6: 'co', 7: 'co', 8: 'co', 9: 'de', 10: 'de', 11: 'de', 15: 'de', 12: 'de', 13: 'de', 14: 'op', 21: 'op' };
+  var stages = function () { return DEFAULT_STAGES.map(function (x) { return { id: x[0], name: x[1] }; }); };
+  var pick = function (nums) { return nums.map(function (k) { return Object.assign(JSON.parse(JSON.stringify(S[k - 1])), { stageId: STG[k] }); }); };
   var templates = [
-    { id: 't-fab', name: 'Fab / cleanroom', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14]) },
-    { id: 't-office', name: 'Office building', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14]) },
-    { id: 't-util', name: 'Utility / support', steps: pick([1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14]) },
-    { id: 't-dc', name: 'Data center', steps: pick([1, 2, 3, 17, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14]) }
+    { id: 't-fab', name: 'Fab / cleanroom', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14, 21]) },
+    { id: 't-office', name: 'Office building', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 21]) },
+    { id: 't-util', name: 'Utility / support', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 21]) },
+    { id: 't-dc', name: 'Data center', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 17, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21]) }
   ];
   var tpl = {}; templates.forEach(function (t) { tpl[t.id] = t; });
   var now = new Date().toISOString();
-  var B = function (id, code, name, type, x, y, w, d, floors, tid, doneK, target, blocked, note) {
+  var B = function (id, code, name, type, x, y, w, d, floors, tid, doneK, target, blocked, note, doneK2) {
     var steps = JSON.parse(JSON.stringify(tpl[tid].steps));
-    var k = doneK === 'all' ? steps.length : doneK;
-    return { id: id, code: code, name: name, type: type, x: x, y: y, w: w, d: d, floors: floors, templateId: tid, steps: steps, done: steps.slice(0, k).map(function (st) { return st.id; }), target: target || '', owner: 'IT Infrastructure', blocked: !!blocked, blockNote: note || '', updatedAt: now };
+    var upto = function (k) { return steps.slice(0, k === 'all' ? steps.length : k).map(function (st) { return st.id; }); };
+    var parts = doneK2 === undefined ? [{ id: 'p1', name: 'Whole building', done: upto(doneK) }]
+      : [{ id: 'p1', name: 'First half', done: upto(doneK) }, { id: 'p2', name: 'Second half', done: upto(doneK2) }];
+    return { id: id, code: code, name: name, type: type, x: x, y: y, w: w, d: d, floors: floors, templateId: tid, stages: JSON.parse(JSON.stringify(tpl[tid].stages)), steps: steps, parts: parts, target: target || '', owner: 'IT Infrastructure', blocked: !!blocked, blockNote: note || '', updatedAt: now };
   };
   var gate = B('b11', 'SEC', 'Main Security Gate', 'Support', 70, 545, 70, 50, 1, 't-util', 0, '');
   gate.templateId = '';
+  gate.stages = [{ id: 'co', name: 'Construction' }, { id: 'op', name: 'Operation' }];
   gate.steps = [
-    { id: 'c1', name: 'Guard house network drop installed', links: [] },
-    { id: 'c2', name: 'Access-control panel online', links: [] },
-    { id: 'c3', name: 'CCTV uplink to security network', links: [] },
-    { id: 'c4', name: 'IT handover / go-live', links: [] }
+    { id: 'c1', name: 'Guard house network drop installed', links: [], stageId: 'co' },
+    { id: 'c2', name: 'Access-control panel online', links: [], stageId: 'co' },
+    { id: 'c3', name: 'CCTV uplink to security network', links: [], stageId: 'co' },
+    { id: 'c4', name: 'IT handover / go-live', links: [], stageId: 'op' }
   ];
-  gate.done = ['c1', 'c2', 'c3', 'c4'];
+  gate.parts = [{ id: 'p1', name: 'Whole building', done: ['c1', 'c2', 'c3', 'c4'] }];
   var M = function (id, name, date, stepId) { return { id: id, name: name, date: date, stepId: stepId || '', done: false }; };
   var buildings = [
-    B('b1', 'FAB-1', 'Fab 1', 'Fab', 330, 260, 380, 220, 4, 't-fab', 'all', ''),
-    B('b2', 'FAB-2', 'Fab 2', 'Fab', 330, 690, 380, 220, 4, 't-fab', 8, '2027-03-31'),
+    B('b1', 'FAB-1', 'Fab 1', 'Fab', 330, 260, 380, 220, 4, 't-fab', 'all', '', false, '', 'all'),
+    B('b2', 'FAB-2', 'Fab 2', 'Fab', 330, 690, 380, 220, 4, 't-fab', 11, '2027-03-31', false, '', 6),
     B('b3', 'CUP', 'Central Utility Plant', 'Utility', 610, 265, 120, 150, 3, 't-util', 'all', ''),
     B('b4', 'DC', 'Data Center', 'Data center', 840, 260, 150, 120, 2, 't-dc', 'all', ''),
-    B('b5', 'ADM', 'Main Admin Building', 'Office', 1050, 255, 220, 140, 6, 't-office', 5, '2027-01-29'),
-    B('b6', 'OB-2', 'Office Building 2', 'Office', 1290, 255, 150, 120, 5, 't-office', 2, '2027-02-26', true, 'UPS circuits not energized; waiting on the facility power schedule.'),
-    B('b7', 'PRB', 'Probe and Test', 'Lab / test', 900, 680, 180, 160, 3, 't-fab', 6, '2027-02-12', true, 'Cable tray route not yet released by construction.'),
-    B('b8', 'GAS', 'Bulk Gas and Chemical', 'Support', 610, 690, 110, 140, 1, 't-util', 3, '2027-04-30'),
+    B('b5', 'ADM', 'Main Admin Building', 'Office', 1050, 255, 220, 140, 6, 't-office', 8, '2027-01-29'),
+    B('b6', 'OB-2', 'Office Building 2', 'Office', 1290, 255, 150, 120, 5, 't-office', 5, '2027-02-26', true, 'UPS circuits not energized; waiting on the facility power schedule.'),
+    B('b7', 'PRB', 'Probe and Test', 'Lab / test', 900, 680, 180, 160, 3, 't-fab', 9, '2027-02-12', true, 'Cable tray route not yet released by construction.'),
+    B('b8', 'GAS', 'Bulk Gas and Chemical', 'Support', 610, 690, 110, 140, 1, 't-util', 6, '2027-04-30'),
     B('b9', 'WH', 'Warehouse and Logistics', 'Warehouse', 1290, 690, 180, 190, 2, 't-util', 0, '2027-06-30'),
     B('b10', 'WWT', 'Wastewater Treatment', 'Utility', 1060, 805, 120, 80, 1, 't-util', 0, '2027-06-30'),
     gate
@@ -1077,7 +1349,10 @@ function sampleData() {
     { id: 'r1', x: 700, y: 470, w: 1400, d: 36 },
     { id: 'r2', x: 700, y: 450, w: 36, d: 900 },
     { id: 'r3', x: 1150, y: 685, w: 28, d: 430 },
-    { id: 'r4', x: 1050, y: 140, w: 700, d: 24 }
+    { id: 'r4', x: 1050, y: 140, w: 700, d: 24 },
+    { id: 'r5', x: 792, y: 540, w: 175, d: 22, ang: 36 },
+    { id: 'r6', x: 700, y: 470, w: 120, d: 120, shape: 'round' },
+    { id: 'r7', x: 1050, y: 388, w: 220, d: 56, shape: 'lot' }
   ];
   var greens = [];
   var n = 0;
@@ -1089,8 +1364,15 @@ function sampleData() {
   for (y = 610; y <= 860; y += 70) add('tree', 40, y, 1.05);
   for (x = 170; x <= 520; x += 85) add('tree', x, 70, 0.95);
   for (x = 770; x <= 1360; x += 90) add('tree', x, 60, 1);
-  [960, 990, 1020, 1080, 1110, 1140].forEach(function (px) { add('plant', px, 348, 1); });
+  [960, 990, 1020, 1080, 1110, 1140].forEach(function (px) { add('plant', px, 340, 1); });
   [[790, 342], [890, 342], [1230, 338], [1350, 338], [128, 528], [128, 562], [560, 388], [655, 388]].forEach(function (p) { add('plant', p[0], p[1], 1); });
+  greens = greens.filter(function (g) {
+    return !roads.some(function (r) {
+      var a = -(r.ang || 0) * Math.PI / 180, dx = g.x - r.x, dy = g.y - r.y;
+      var lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      return Math.abs(lx) < r.w / 2 + 12 && Math.abs(ly) < r.d / 2 + 12;
+    });
+  });
   return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges }] });
 }
 
@@ -1121,19 +1403,31 @@ function linkText(l) {
 function normSteps(arr) {
   return (Array.isArray(arr) ? arr : []).filter(function (s) { return s && s.id; }).map(function (s) {
     return {
-      id: String(s.id), name: String(s.name || 'Untitled step'),
+      id: String(s.id), name: String(s.name || 'Untitled step'), stageId: String(s.stageId || ''),
       links: (Array.isArray(s.links) ? s.links : []).filter(function (l) { return l && l.id; }).map(function (l) { return { id: String(l.id), label: String(l.label || ''), url: String(l.url || '') }; })
     };
   });
+}
+function normStages(arr) {
+  return (Array.isArray(arr) ? arr : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), name: String(g.name || 'Untitled stage') }; });
+}
+// every step must sit in a known stage
+function fixSop(stages, steps) {
+  stages = stages.slice();
+  var known = {}; stages.forEach(function (g) { known[g.id] = true; });
+  var orphan = steps.some(function (st) { return !known[st.stageId]; });
+  if (orphan && !stages.length) { stages.push({ id: 'st-gen', name: 'General' }); known['st-gen'] = true; }
+  steps = steps.map(function (st) { return known[st.stageId] ? st : Object.assign({}, st, { stageId: stages[0].id }); });
+  return { stages: stages, steps: steps };
 }
 function normalize(d) {
   if (!d || typeof d !== 'object') return null;
   var legacy = null, templates;
   if (Array.isArray(d.templates)) {
-    templates = d.templates.filter(function (t) { return t && t.id; }).map(function (t) { return { id: String(t.id), name: String(t.name || 'Untitled template'), steps: normSteps(t.steps) }; });
+    templates = d.templates.filter(function (t) { return t && t.id; }).map(function (t) { var f = fixSop(normStages(t.stages), normSteps(t.steps)); return { id: String(t.id), name: String(t.name || 'Untitled template'), stages: f.stages, steps: f.steps }; });
   } else if (Array.isArray(d.steps)) {
-    legacy = normSteps(d.steps);
-    templates = [{ id: 't1', name: 'Standard SOP', steps: legacy }];
+    legacy = fixSop([], normSteps(d.steps));
+    templates = [{ id: 't1', name: 'Standard SOP', stages: legacy.stages, steps: legacy.steps }];
   } else return null;
   var maps = null;
   if (Array.isArray(d.maps) && d.maps.length) maps = d.maps.map(function (m) { return normMap(m, legacy); }).filter(function (m) { return !!m; });
@@ -1156,17 +1450,21 @@ function normMap(d, legacy) {
     mapW: clamp(num(d.mapW, 1400), 400, 4000),
     mapD: clamp(num(d.mapD, 900), 400, 4000),
     buildings: (Array.isArray(d.buildings) ? d.buildings : []).filter(function (b) { return b && b.id; }).map(function (b) {
+      var bSop = Array.isArray(b.steps) ? fixSop(normStages(b.stages), normSteps(b.steps)) : (legacy ? JSON.parse(JSON.stringify(legacy)) : { stages: [], steps: [] });
       return {
         id: String(b.id), code: String(b.code || ''), name: String(b.name || ''), type: String(b.type || 'Office'),
         x: num(b.x, 200), y: num(b.y, 200), w: num(b.w, 120), d: num(b.d, 90), floors: num(b.floors, 2),
-        done: Array.isArray(b.done) ? b.done.map(String) : [], target: String(b.target || ''), owner: String(b.owner || ''),
+        target: String(b.target || ''), owner: String(b.owner || ''),
         blocked: !!b.blocked, blockNote: String(b.blockNote || ''), updatedAt: b.updatedAt || '',
         milestones: (Array.isArray(b.milestones) ? b.milestones : []).filter(function (m) { return m && m.id; }).map(function (m) { return { id: String(m.id), name: String(m.name || ''), date: String(m.date || ''), stepId: String(m.stepId || ''), done: !!m.done }; }),
-        steps: Array.isArray(b.steps) ? normSteps(b.steps) : (legacy ? JSON.parse(JSON.stringify(legacy)) : []),
+        stages: bSop.stages, steps: bSop.steps,
+        parts: Array.isArray(b.parts) && b.parts.length
+          ? b.parts.slice(0, 2).map(function (p, i) { return { id: String(p.id || 'p' + (i + 1)), name: String(p.name || (i ? 'Second half' : 'First half')), done: Array.isArray(p.done) ? p.done.map(String) : [] }; })
+          : [{ id: 'p1', name: 'Whole building', done: Array.isArray(b.done) ? b.done.map(String) : [] }],
         templateId: b.templateId ? String(b.templateId) : (legacy && !Array.isArray(b.steps) ? 't1' : '')
       };
     }),
-    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), d: num(r.d, 30) }; }),
+    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), shape: (r.shape === 'round' || r.shape === 'lot') ? r.shape : 'road', d: num(r.d, 30) }; }),
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14) }; }),
     greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: g.kind === 'plant' ? 'plant' : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
   };
@@ -1197,7 +1495,10 @@ class Component extends DCLogic {
       confirmDelTpl: false,
       stepEdit: false,
       msEdit: false,
+      partSel: 0,
+      stageOpen: {},
       tool: 'select',
+      labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
       marquee: null,
       clipInfo: '',
       spaceHand: false,
@@ -1256,7 +1557,11 @@ class Component extends DCLogic {
   focusBuilding(id) {
     var b = this.findObj({ t: 'b', id: id });
     if (!b) return;
-    this.setState({ sel: { t: 'b', id: id }, filter: null, stepEdit: false, msEdit: false, showTplPick: false });
+    this.setState({ sel: { t: 'b', id: id }, extra: [], filter: null, stepEdit: false, msEdit: false, showTplPick: false, partSel: 0 });
+    var me = this;
+    requestAnimationFrame(function () { me.flyTo(b); });
+  }
+  flyTo(b) {
     var el = this._wheelEl;
     var vw = el ? el.clientWidth : 1000, vh = el ? el.clientHeight : 800;
     var d = this.state.data, v = this.state.view;
@@ -1273,7 +1578,7 @@ class Component extends DCLogic {
   }
 
   backToCampus() {
-    this.setState({ sel: null });
+    this.setState({ sel: null, extra: [] });
     var self = this;
     requestAnimationFrame(function () { self.fitView(null, false, 'track'); });
   }
@@ -1340,23 +1645,39 @@ class Component extends DCLogic {
     });
   }
 
-  toggleStep(bid, sid) {
+  patchParts(bid, fn) {
     var b = this.findObj({ t: 'b', id: bid });
     if (!b) return;
-    var has = b.done.indexOf(sid) >= 0;
-    this.patchObj('b', bid, { done: has ? b.done.filter(function (x) { return x !== sid; }) : b.done.concat([sid]) }, true);
+    this.patchObj('b', bid, { parts: (b.parts || []).map(fn) }, true);
   }
-  setAllSteps(bid, on) {
+  toggleStep(bid, pid, sid) {
+    this.patchParts(bid, function (p) {
+      if (p.id !== pid) return p;
+      var has = p.done.indexOf(sid) >= 0;
+      return Object.assign({}, p, { done: has ? p.done.filter(function (x) { return x !== sid; }) : p.done.concat([sid]) });
+    });
+  }
+  setAllSteps(bid, pid, on) {
     var b = this.findObj({ t: 'b', id: bid });
     var ids = on && b ? (b.steps || []).map(function (s) { return s.id; }) : [];
-    this.patchObj('b', bid, { done: ids }, true);
+    this.patchParts(bid, function (p) { return p.id === pid ? Object.assign({}, p, { done: ids }) : p; });
   }
+  setSplit(bid, on) {
+    var b = this.findObj({ t: 'b', id: bid });
+    if (!b) return;
+    var p1 = (b.parts || [])[0] || { id: 'p1', done: [] }, p2 = (b.parts || [])[1];
+    var parts = on ? [{ id: 'p1', name: 'First half', done: p1.done }, p2 ? Object.assign({}, p2, { name: p2.name || 'Second half' }) : { id: 'p2', name: 'Second half', done: [] }]
+      : [{ id: 'p1', name: 'Whole building', done: p1.done }];
+    this.patchObj('b', bid, { parts: parts }, true);
+    this.setState({ partSel: 0 });
+  }
+  renamePart(bid, pid, name) { this.patchParts(bid, function (p) { return p.id === pid ? Object.assign({}, p, { name: name }) : p; }); }
 
   selList() {
     var s = this.state;
     if (!s.sel) return [];
     var self = this;
-    var list = s.mode === 'edit' ? [s.sel].concat(s.extra || []) : [s.sel];
+    var list = s.mode === 'present' ? [s.sel] : [s.sel].concat(s.extra || []);
     return list.filter(function (o) { return !!self.findObj(o); });
   }
   isInSel(list, t, id) {
@@ -1366,7 +1687,10 @@ class Component extends DCLogic {
   ext(t, it) {
     if (t === 'g') return { hw: 0, hd: 0 };
     var lo = t === 'b' ? 20 : 10, hi = t === 'b' ? 1200 : 4000;
-    return { hw: clamp(Number(it.w) || 30, lo, hi) / 2, hd: clamp(Number(it.d) || 30, lo, hi) / 2 };
+    var hw = clamp(Number(it.w) || 30, lo, hi) / 2, hd = clamp(Number(it.d) || 30, lo, hi) / 2;
+    var a = t === 'r' && it.shape !== 'round' ? (Number(it.ang) || 0) * Math.PI / 180 : 0;
+    if (a) { var c = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a)); return { hw: hw * c + hd * sn, hd: hw * sn + hd * c }; }
+    return { hw: hw, hd: hd };
   }
   toggleSel(obj) {
     var list = this.selList();
@@ -1477,7 +1801,7 @@ class Component extends DCLogic {
       var id = uid('b'); map[b.id] = id;
       return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
         id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
-        done: [], blocked: false, blockNote: '', updatedAt: now,
+        parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
         milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
       });
     });
@@ -1528,9 +1852,13 @@ class Component extends DCLogic {
     var obj, t;
     if (kind === 'building') {
       t = 'b';
-      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, templateId: '', steps: [], milestones: [], done: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
+      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
     } else if (kind === 'road') {
-      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28 };
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28, ang: 0, shape: 'road' };
+    } else if (kind === 'roundabout') {
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 110, d: 110, ang: 0, shape: 'round' };
+    } else if (kind === 'lot') {
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 200, d: 60, ang: 0, shape: 'lot' };
     } else {
       t = 'g'; obj = { id: uid('g'), kind: kind, x: cx, y: cy, s: 1 };
     }
@@ -1563,7 +1891,7 @@ class Component extends DCLogic {
   }
   rotateSel() {
     var sel = this.state.sel, o = this.findObj(sel);
-    if (!o || sel.t === 'g' || sel.t === 'k') return;
+    if (!o || sel.t === 'g' || sel.t === 'k' || (sel.t === 'r' && o.shape === 'round')) return;
     this.patchObj(sel.t, sel.id, { w: o.d, d: o.w });
   }
   setMap(field, val) {
@@ -1580,20 +1908,22 @@ class Component extends DCLogic {
   }
 
   // owner = { k: 't', id } for a template, { k: 'b', id } for a building on the open map
-  mutateSteps(owner, fn) {
+  // fn receives { stages, steps } and returns the new pair
+  mutateSop(owner, fn) {
     if (owner.k === 't') {
-      this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.map(function (t) { return t.id === owner.id ? Object.assign({}, t, { steps: fn(t.steps || []) }) : t; }) }); });
+      this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.map(function (t) { return t.id === owner.id ? Object.assign({}, t, fn({ stages: t.stages || [], steps: t.steps || [] })) : t; }) }); });
     } else {
       this.setData(function (d) {
         return Object.assign({}, d, { buildings: d.buildings.map(function (b) {
           if (b.id !== owner.id) return b;
-          var ns = fn(b.steps || []), keep = {};
-          ns.forEach(function (st) { keep[st.id] = true; });
-          return Object.assign({}, b, { steps: ns, done: (b.done || []).filter(function (x) { return keep[x]; }), updatedAt: new Date().toISOString() });
+          var ns = fn({ stages: b.stages || [], steps: b.steps || [] }), keep = {};
+          ns.steps.forEach(function (st) { keep[st.id] = true; });
+          return Object.assign({}, b, ns, { parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
         }) });
       });
     }
   }
+  mutateSteps(owner, fn) { this.mutateSop(owner, function (sop) { return { stages: sop.stages, steps: fn(sop.steps) }; }); }
   renameStep(owner, id, name) { this.mutateSteps(owner, function (ss) { return ss.map(function (st) { return st.id === id ? Object.assign({}, st, { name: name }) : st; }); }); }
   editLinks(owner, stepId, fn) { this.mutateSteps(owner, function (ss) { return ss.map(function (st) { return st.id === stepId ? Object.assign({}, st, { links: fn(st.links || []) }) : st; }); }); }
   addLink(owner, stepId) { this.editLinks(owner, stepId, function (ls) { return ls.concat([{ id: uid('l'), label: '', url: '' }]); }); }
@@ -1601,20 +1931,35 @@ class Component extends DCLogic {
   removeLink(owner, stepId, linkId) { this.editLinks(owner, stepId, function (ls) { return ls.filter(function (l) { return l.id !== linkId; }); }); }
   moveStep(owner, id, dir) {
     this.mutateSteps(owner, function (ss) {
-      var arr = ss.slice(), i = arr.findIndex(function (st) { return st.id === id; }), j = i + dir;
-      if (i < 0 || j < 0 || j >= arr.length) return ss;
+      var arr = ss.slice(), i = arr.findIndex(function (st) { return st.id === id; });
+      if (i < 0) return ss;
+      var j = i + dir;
+      while (j >= 0 && j < arr.length && arr[j].stageId !== arr[i].stageId) j += dir;
+      if (j < 0 || j >= arr.length) return ss;
       var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
       return arr;
     });
   }
   removeStep(owner, id) { this.mutateSteps(owner, function (ss) { return ss.filter(function (st) { return st.id !== id; }); }); }
-  addStep(owner) { this.mutateSteps(owner, function (ss) { return ss.concat([{ id: uid('s'), name: 'New step', links: [] }]); }); }
+  addStep(owner, stageId) { this.mutateSteps(owner, function (ss) { return ss.concat([{ id: uid('s'), name: 'New step', links: [], stageId: stageId }]); }); }
+  addStage(owner) { this.mutateSop(owner, function (sop) { return { stages: sop.stages.concat([{ id: uid('st'), name: 'New stage' }]), steps: sop.steps }; }); }
+  renameStage(owner, id, name) { this.mutateSop(owner, function (sop) { return { stages: sop.stages.map(function (g) { return g.id === id ? Object.assign({}, g, { name: name }) : g; }), steps: sop.steps }; }); }
+  moveStage(owner, id, dir) {
+    this.mutateSop(owner, function (sop) {
+      var arr = sop.stages.slice(), i = arr.findIndex(function (g) { return g.id === id; }), j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return sop;
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      return { stages: arr, steps: sop.steps };
+    });
+  }
+  removeStage(owner, id) { this.mutateSop(owner, function (sop) { return { stages: sop.stages.filter(function (g) { return g.id !== id; }), steps: sop.steps.filter(function (st) { return st.stageId !== id; }) }; }); }
 
   // templates
   addTemplate(dupId) {
     var d = this.state.data, src = null;
     d.templates.forEach(function (t) { if (t.id === dupId) src = t; });
-    var nt = src ? { id: uid('t'), name: src.name + ' (copy)', steps: JSON.parse(JSON.stringify(src.steps)) } : { id: uid('t'), name: 'New template', steps: [] };
+    var nt = src ? { id: uid('t'), name: src.name + ' (copy)', stages: JSON.parse(JSON.stringify(src.stages || [])), steps: JSON.parse(JSON.stringify(src.steps)) }
+      : { id: uid('t'), name: 'New template', stages: DEFAULT_STAGES.map(function (x) { return { id: uid('st'), name: x[1] }; }), steps: [] };
     this.setData(function (dd) { return Object.assign({}, dd, { templates: dd.templates.concat([nt]) }); });
     this.setState({ tplSel: nt.id, confirmDelTpl: false });
   }
@@ -1632,11 +1977,12 @@ class Component extends DCLogic {
     var d = this.state.data, tpl = null;
     d.templates.forEach(function (t) { if (t.id === tplId) tpl = t; });
     var steps = tpl ? JSON.parse(JSON.stringify(tpl.steps)) : [];
+    var stages = tpl ? JSON.parse(JSON.stringify(tpl.stages || [])) : DEFAULT_STAGES.map(function (x) { return { id: uid('st'), name: x[1] }; });
     this.setData(function (dd) {
       return Object.assign({}, dd, { buildings: dd.buildings.map(function (b) {
         if (b.id !== bid) return b;
         var keep = {}; steps.forEach(function (st) { keep[st.id] = true; });
-        return Object.assign({}, b, { templateId: tpl ? tpl.id : '', steps: steps, done: (b.done || []).filter(function (x) { return keep[x]; }), updatedAt: new Date().toISOString() });
+        return Object.assign({}, b, { templateId: tpl ? tpl.id : '', stages: stages, steps: steps, parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
       }) });
     });
     this.setState({ showTplPick: false });
@@ -1712,6 +2058,13 @@ class Component extends DCLogic {
     var multiKey = e.shiftKey || e.metaKey || e.ctrlKey;
     if (isEdit && obj && obj.t !== 'k' && multiKey && e.button === 0 && this.findObj(obj)) {
       this.toggleSel(obj);
+      return;
+    }
+    if (this.state.mode === 'track' && obj && obj.t === 'b' && multiKey && e.button === 0 && this.findObj(obj)) {
+      var before = this.selList().length;
+      this.toggleSel(obj);
+      var after = this.selList().length, me = this;
+      if (before < 2 && after >= 2) requestAnimationFrame(function () { me.fitView(null, false, 'track'); });
       return;
     }
     if (isEdit && !obj && e.button === 0 && !e.altKey) {
@@ -1827,30 +2180,49 @@ class Component extends DCLogic {
   }
 
   info(b, today) {
-    var steps = b.steps || [];
-    var set = {};
-    (b.done || []).forEach(function (id) { set[id] = true; });
-    var doneN = 0, first = -1;
-    steps.forEach(function (st, i) { if (set[st.id]) doneN++; else if (first < 0) first = i; });
-    var n = steps.length;
-    var pct = n ? Math.round(doneN / n * 100) : 0;
-    var status = (n && doneN === n) ? 'ready' : b.blocked ? 'blocked' : doneN > 0 ? 'progress' : 'none';
+    var ord = orderSteps(b.stages, b.steps), n = ord.length;
+    var parts = (b.parts && b.parts.length) ? b.parts : [{ id: 'p1', name: 'Whole building', done: [] }];
+    var pinfo = parts.map(function (p) {
+      var set = {}; p.done.forEach(function (id) { set[id] = true; });
+      var doneN = 0, first = -1;
+      ord.forEach(function (o, i) { if (set[o.st.id]) doneN++; else if (first < 0) first = i; });
+      return { p: p, set: set, doneN: doneN, first: first, pct: n ? Math.round(doneN / n * 100) : 0, complete: n > 0 && doneN === n };
+    });
+    var doneAll = 0; pinfo.forEach(function (x) { doneAll += x.doneN; });
+    var pct = n ? Math.round(pinfo.reduce(function (a, x) { return a + x.pct; }, 0) / pinfo.length) : 0;
+    var allDone = n > 0 && pinfo.every(function (x) { return x.complete; });
+    var status = allDone ? 'ready' : b.blocked ? 'blocked' : doneAll > 0 ? 'progress' : 'none';
+    var lead = null; pinfo.forEach(function (x) { if (!lead && !x.complete) lead = x; });
+    var first = lead ? lead.first : -1;
+    pinfo.forEach(function (x) {
+      x.status = x.complete ? 'ready' : (x === lead && b.blocked) ? 'blocked' : x.doneN > 0 ? 'progress' : 'none';
+      x.stage = x.first >= 0 ? ord[x.first].stage.name : '';
+    });
+    var stageProg = (b.stages || []).map(function (sg) {
+      var ids = ord.filter(function (o) { return o.stage.id === sg.id; }).map(function (o) { return o.st.id; });
+      var dn = 0; pinfo.forEach(function (x) { ids.forEach(function (id) { if (x.set[id]) dn++; }); });
+      var tot = ids.length * pinfo.length;
+      return { id: sg.id, name: sg.name, done: dn, total: tot, pct: tot ? Math.round(dn / tot * 100) : 0 };
+    });
     var overdue = !!(b.target && b.target < today && status !== 'ready');
-    var stepIdx = {}; steps.forEach(function (st, i) { stepIdx[st.id] = i; });
+    var byId = {}; ord.forEach(function (o) { byId[o.st.id] = o; });
+    var split = pinfo.length > 1;
     var ms = (b.milestones || []).map(function (m) {
-      var linked = !!m.stepId && stepIdx[m.stepId] !== undefined;
-      var reached = linked ? !!set[m.stepId] : !!m.done;
-      return { m: m, linked: linked, stepN: linked ? stepIdx[m.stepId] + 1 : 0, stepName: linked ? steps[stepIdx[m.stepId]].name : '', reached: reached, late: !reached && !!m.date && m.date < today };
+      var o = m.stepId ? byId[m.stepId] : null;
+      var reached = o ? pinfo.every(function (x) { return !!x.set[m.stepId]; }) : !!m.done;
+      return { m: m, linked: !!o, num: o ? o.num : '', stepName: o ? o.st.name : '', reached: reached, late: !reached && !!m.date && m.date < today };
     }).sort(function (a, c) { return (a.m.date || '9999') < (c.m.date || '9999') ? -1 : (a.m.date || '9999') > (c.m.date || '9999') ? 1 : 0; });
     var nextMs = null, lateN = 0;
     ms.forEach(function (x) { if (!x.reached) { if (!nextMs) nextMs = x; if (x.late) lateN++; } });
-    return { b: b, set: set, doneN: doneN, pct: pct, status: status, first: first, overdue: overdue, ms: ms, nextMs: nextMs, lateMs: lateN };
+    return { b: b, ord: ord, n: n, parts: pinfo, split: split, doneN: doneAll, pct: pct, status: status, first: first,
+      curStage: first >= 0 ? ord[first].stage.name : '', stuckAt: first >= 0 ? ord[first] : null,
+      stageProg: stageProg, overdue: overdue, ms: ms, nextMs: nextMs, lateMs: lateN };
   }
 
   tplSummary(b, tplById) {
     var t = b.templateId ? tplById[b.templateId] : null;
-    var sig = function (list) { return (list || []).map(function (st) { return st.id + '|' + st.name; }).join('~'); };
-    var customized = !!t && sig(t.steps) !== sig(b.steps);
+    var sig = function (sop) { return (sop.stages || []).map(function (g) { return g.id + '|' + g.name; }).join('~') + '#' + (sop.steps || []).map(function (st) { return st.id + '|' + st.name + '|' + st.stageId; }).join('~'); };
+    var customized = !!t && sig(t) !== sig(b);
     return {
       tplLabel: t ? t.name : (b.templateId ? 'Template deleted' : 'No template'),
       customized: customized,
@@ -1864,7 +2236,7 @@ class Component extends DCLogic {
     var templates = d.templates || [];
     var tplById = {}; templates.forEach(function (t) { tplById[t.id] = t; });
     var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
-    var lsProp = Number(this.props.labelScale ?? 0.6);
+    var lsProp = Number(this.props.labelScale ?? 1);
     var showNames = this.props.showNames ?? true;
     var FONT_CLS = { 'Claude-like': 'font-claude', 'Source Sans + Serif': 'font-source', 'IBM Plex Sans': 'font-plex', 'Inter': 'font-inter', 'System UI': 'font-system' };
     var fontCls = FONT_CLS[this.props.typeface ?? 'Claude-like'] || 'font-claude';
@@ -1880,8 +2252,10 @@ class Component extends DCLogic {
     };
 
     var infos = d.buildings.map(function (b) { return self.info(b, today); });
-    var focusId = (isTrack && sel && sel.t === 'b') ? sel.id : null;
     var selL = this.selList();
+    var selBs = isTrack ? selL.filter(function (o) { return o.t === 'b'; }) : [];
+    var focusId = selBs.length === 1 ? selBs[0].id : null;
+    var comparing = selBs.length >= 2;
     var mapName = '';
     var mapTabs = d.maps.map(function (m) {
       var on = m.id === d.activeMapId;
@@ -1900,17 +2274,36 @@ class Component extends DCLogic {
       var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
       var fl = clamp(Math.round(Number(b.floors) || 1), 1, 40), h = fl * FLOOR_H;
       var isSel = !isPresent && inSel('b', b.id);
-      var dim = focusId ? b.id !== focusId : !!(s.filter && s.filter !== it.status);
+      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== it.status);
       var tk = TYPE_KEY[b.type] || 'sup', tone = TYPE_TONE[tk];
       blds.push({ id: b.id, left: r1(b.x - w / 2), top: r1(b.y - dd / 2), w: w, d: dd, h: h,
         cN: shade(0, -1, tone), cS: shade(0, 1, tone), cW: shade(-1, 0, tone), cE: shade(1, 0, tone),
-        fcls: 'face ty-' + tk, fvcls: 'face v ty-' + tk, rtop: 'rtop ty-' + tk, roof: st.roof, edge: st.edge, op: dim ? (focusId ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof' });
-      if (!dim) {
+        fcls: 'face ty-' + tk, fvcls: 'face v ty-' + tk, rtop: 'rtop ty-' + tk, roof: st.roof, edge: st.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
+        split: it.split, hv: w >= dd,
+        showRoofName: s.labelMode === 'names', hz: h + 1.5, rname: b.name || b.code || '',
+        nrot: (dd > w * 1.25) ? -90 : 0,
+        nfs: (function () {
+          var txt = String(b.name || b.code || ''), along = dd > w * 1.25 ? dd : w, across = dd > w * 1.25 ? w : dd;
+          var words = txt.split(/\s+/), longest = Math.max.apply(null, words.map(function (x) { return x.length; }).concat([3]));
+          var fs = Math.min(across * 0.3, along * 0.88 / (longest * 0.6), 40);
+          for (var k = 0; k < 30 && fs > 7; k++) {
+            var lines = Math.ceil(txt.length * 0.58 * fs / (along * 0.88));
+            if (lines * fs * 1.1 <= across * 0.86) break;
+            fs *= 0.92;
+          }
+          return r1(clamp(fs, 7, 40));
+        })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
+        roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
+        aw: w >= dd ? 50 : 100, ah: w >= dd ? 100 : 50, bx: w >= dd ? 50 : 0, by: w >= dd ? 0 : 50, bCls: 'rhalf ' + (w >= dd ? 'bv' : 'bh') });
+      if (!dim && s.labelMode !== 'names') {
         labels.push({
           id: b.id, cx: b.x, cy: b.y,
           tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
           cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
-          text: st.text, soft: st.soft, roof: st.roof, statusLabel: st.label, pct: it.pct,
+          text: st.text, soft: st.soft, roof: st.roof, pct: it.pct,
+          statusLabel: (it.status === 'progress' && it.curStage) ? it.curStage : (it.status === 'blocked' && it.curStage) ? 'Blocked · ' + it.curStage : st.label,
+          hasParts: it.split && it.status !== 'ready',
+          partsText: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
           hasMs: !!it.nextMs && it.status !== 'ready',
           msCls: 'lbl-ms' + (it.nextMs && it.nextMs.late ? ' late' : ''),
           msText: it.nextMs ? (it.nextMs.late ? 'Late: ' : 'Next: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '',
@@ -1960,7 +2353,15 @@ class Component extends DCLogic {
 
     var roads = d.roads.map(function (r) {
       var w = clamp(Number(r.w) || 30, 10, 4000), dd = clamp(Number(r.d) || 30, 10, 4000);
-      return { id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, horiz: w >= dd, vert: w < dd, sel: isEdit && inSel('r', r.id) };
+      var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot';
+      if (isRound) dd = w;
+      return {
+        id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
+        z: isRound ? 0.9 : isLot ? 0.5 : 0.6,
+        cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : ''),
+        horiz: shape === 'road' && w >= dd, vert: shape === 'road' && w < dd, isRound: isRound, isLot: isLot,
+        sel: isEdit && inSel('r', r.id)
+      };
     });
     var greens = d.greens.map(function (g) {
       return { id: g.id, x: g.x, y: g.y, isTree: g.kind !== 'plant', isPlant: g.kind === 'plant', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
@@ -1986,8 +2387,8 @@ class Component extends DCLogic {
     infos.forEach(function (it) {
       var b = it.b;
       if (it.status === 'blocked') {
-        var stp = it.first >= 0 ? b.steps[it.first] : null;
-        attention.push({ rank: 0, code: b.code, name: b.name, tag: 'Blocked', sw: STAT.blocked.roof, text: STAT.blocked.text, soft: STAT.blocked.soft, line: stp ? 'Stuck at step ' + (it.first + 1) + ': ' + stp.name : 'Flagged as blocked', note: b.blockNote, hasNote: !!b.blockNote });
+        var stp = it.stuckAt;
+        attention.push({ rank: 0, code: b.code, name: b.name, tag: 'Blocked', sw: STAT.blocked.roof, text: STAT.blocked.text, soft: STAT.blocked.soft, line: stp ? 'Stuck in ' + stp.stage.name + ', step ' + stp.num + ': ' + stp.st.name : 'Flagged as blocked', note: b.blockNote, hasNote: !!b.blockNote });
       } else if (it.lateMs > 0) {
         var lm = it.nextMs;
         attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Milestone late', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: (lm.m.name || 'Milestone') + ' was due ' + fmtDay(lm.m.date) + (it.lateMs > 1 ? ' (+' + (it.lateMs - 1) + ' more late)' : ''), note: '', hasNote: false });
@@ -2002,16 +2403,20 @@ class Component extends DCLogic {
       return (SORT_RANK[a.status] - SORT_RANK[b.status]) || String(a.b.code).localeCompare(String(b.b.code));
     }).map(function (it) {
       var st = STAT[it.status], b = it.b;
-      return { code: b.code, name: b.name, pct: it.pct, text: st.text, soft: st.soft, roof: st.roof, statusLabel: st.label, hasNote: it.status === 'blocked' && !!b.blockNote, note: b.blockNote, pick: function () { self.focusBuilding(b.id); },
+      return { code: b.code, name: b.name, pct: it.pct, text: st.text, soft: st.soft, roof: st.roof, statusLabel: it.status === 'progress' && it.curStage ? it.curStage : st.label, hasNote: it.status === 'blocked' && !!b.blockNote, note: b.blockNote,
+        pick: function (e) {
+          if (e && (e.shiftKey || e.metaKey || e.ctrlKey)) { self.toggleSel({ t: 'b', id: b.id }); return; }
+          self.focusBuilding(b.id);
+        },
         hasMs: !!it.nextMs, msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#475467',
         msText: it.nextMs ? (it.nextMs.late ? 'Late milestone: ' : 'Next milestone: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : '' };
     });
 
     // Selected building (tracking)
     var selInfo = null;
-    if (sel && sel.t === 'b') infos.forEach(function (it) { if (it.b.id === sel.id) selInfo = it; });
+    if (focusId) infos.forEach(function (it) { if (it.b.id === focusId) selInfo = it; });
     var selB = { nSteps: 0, noSteps: true, tplLabel: '', customized: false, code: '', name: '', type: '', floors: 0, statusLabel: '', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', pct: 0, doneN: 0, targetText: '', targetColor: '#0E1726', ownerText: '', updatedText: '', blocked: false, blockNote: '', blockCls: 'blockbox' };
-    var selSteps = [], tr = {}, ms = { rows: [], edRows: [], stepOpts: [], viewing: true, editing: false, empty: true, summary: false, summaryText: '', editLabel: 'Edit' };
+    var selStages = [], partTabs = [], selParts = [], curPart = null, tr = {}, ms = { rows: [], edRows: [], stepOpts: [], viewing: true, editing: false, empty: true, summary: false, summaryText: '', editLabel: 'Edit' };
     if (selInfo) {
       var sb = selInfo.b, sst = STAT[selInfo.status], bid = sb.id;
       selB = {
@@ -2020,21 +2425,43 @@ class Component extends DCLogic {
         targetText: fmtDay(sb.target) + (selInfo.overdue ? ' · past' : ''), targetColor: selInfo.overdue ? '#B42318' : '#0E1726',
         ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(String(sb.updatedAt).slice(0, 10)) : '—',
         blocked: !!sb.blocked, blockNote: sb.blockNote, blockCls: sb.blocked ? 'blockbox on' : 'blockbox',
-        nSteps: (sb.steps || []).length, noSteps: !(sb.steps || []).length
+        nSteps: selInfo.n, noSteps: !selInfo.n, split: selInfo.split
       };
       Object.assign(selB, self.tplSummary(sb, tplById));
-      selSteps = (sb.steps || []).map(function (st, i) {
-        var done = !!selInfo.set[st.id], isNext = i === selInfo.first, stuck = isNext && !!sb.blocked;
+      var pIdx = clamp(Number(s.partSel) || 0, 0, selInfo.parts.length - 1);
+      curPart = selInfo.parts[pIdx];
+      var pid = curPart.p.id;
+      partTabs = selInfo.parts.map(function (x, i) {
+        return { name: x.p.name, pct: x.pct, on: i === pIdx, cls: 'tab' + (i === pIdx ? ' on' : ''), pick: function () { self.setState({ partSel: i }); } };
+      });
+      selParts = selInfo.parts.map(function (x) { return { name: x.p.name, pct: x.pct, roof: STAT[x.status].roof, stage: x.complete ? 'Complete' : (x.stage || 'Not started') }; });
+      var openMap = s.stageOpen || {};
+      selStages = (sb.stages || []).map(function (sg, si) {
+        var rows = selInfo.ord.filter(function (o) { return o.stage.id === sg.id; });
+        var dn = rows.filter(function (o) { return !!curPart.set[o.st.id]; }).length;
+        var hasNext = rows.some(function (o) { return selInfo.ord.indexOf(o) === curPart.first; });
+        var key = bid + ':' + pid + ':' + sg.id;
+        var open = openMap[key] !== undefined ? openMap[key] : (dn < rows.length || !rows.length);
         return {
-          n: i + 1, name: st.name, done: done,
-          cls: 'step' + (done ? ' done' : '') + (stuck ? ' stuck' : isNext ? ' next' : ''),
-          links: (st.links || []).filter(function (l) { return !!safeUrl(l.url); }).map(function (l) { return { href: safeUrl(l.url), text: linkText(l) }; }),
-          hasLinks: (st.links || []).some(function (l) { return !!safeUrl(l.url); }),
-          tag: stuck ? 'Blocked here' : isNext ? 'Next' : '', tagColor: stuck ? '#A4461C' : '#285A99',
-          toggle: function () { self.toggleStep(bid, st.id); }
+          n: si + 1, name: sg.name, done: dn, total: rows.length, pct: rows.length ? Math.round(dn / rows.length * 100) : 0,
+          complete: rows.length > 0 && dn === rows.length, open: open, chev: open ? 'rotate(0deg)' : 'rotate(-90deg)',
+          headCls: 'stghead' + (hasNext ? ' cur' : ''), stateText: !rows.length ? 'No steps' : dn === rows.length ? 'Complete' : hasNext ? 'In progress' : dn ? dn + ' of ' + rows.length : 'Not started',
+          barColor: dn === rows.length && rows.length ? STAT.ready.roof : STAT.progress.roof,
+          toggle: function () { var o = Object.assign({}, self.state.stageOpen || {}); o[key] = !open; self.setState({ stageOpen: o }); },
+          steps: rows.map(function (o) {
+            var st = o.st, done = !!curPart.set[st.id], isNext = selInfo.ord.indexOf(o) === curPart.first, stuck = isNext && curPart.status === 'blocked';
+            return {
+              n: o.num, name: st.name, done: done,
+              cls: 'step' + (done ? ' done' : '') + (stuck ? ' stuck' : isNext ? ' next' : ''),
+              links: (st.links || []).filter(function (l) { return !!safeUrl(l.url); }).map(function (l) { return { href: safeUrl(l.url), text: linkText(l) }; }),
+              hasLinks: (st.links || []).some(function (l) { return !!safeUrl(l.url); }),
+              tag: stuck ? 'Blocked here' : isNext ? 'Next' : '', tagColor: stuck ? '#A4461C' : '#285A99',
+              toggle: function () { self.toggleStep(bid, pid, st.id); }
+            };
+          })
         };
       });
-      var stepOpts = (sb.steps || []).map(function (st, i) { var nm = st.name.length > 38 ? st.name.slice(0, 37) + '…' : st.name; return { id: st.id, label: 'When step ' + (i + 1) + ' is ticked: ' + nm }; });
+      var stepOpts = selInfo.ord.map(function (o) { var nm = o.st.name.length > 36 ? o.st.name.slice(0, 35) + '…' : o.st.name; return { id: o.st.id, label: 'When step ' + o.num + ' is ticked: ' + nm }; });
       var setMs = function (mid, patch) { self.editMs(bid, function (ls) { return ls.map(function (m) { return m.id === mid ? Object.assign({}, m, patch) : m; }); }); };
       var reachedN = selInfo.ms.filter(function (x) { return x.reached; }).length;
       ms = {
@@ -2050,7 +2477,7 @@ class Component extends DCLogic {
             name: x.m.name || 'Untitled milestone', dateText: x.m.date ? fmtDay(x.m.date) : '—', state: state,
             color: x.reached ? '#1E6B4E' : x.late ? '#B42318' : isNext ? '#285A99' : '#344054',
             dotCls: 'msdot' + (x.reached ? ' done' : x.late ? ' late' : isNext ? ' next' : ''),
-            basis: x.linked ? 'when step ' + x.stepN + ' is ticked' : 'marked by hand'
+            basis: x.linked ? 'when step ' + x.num + ' is ticked' + (selInfo.split ? ' in every part' : '') : 'marked by hand'
           };
         }),
         edRows: (sb.milestones || []).map(function (m) {
@@ -2069,8 +2496,8 @@ class Component extends DCLogic {
       tr = {
         toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
         note: function (e) { self.patchObj('b', bid, { blockNote: e.target.value }, true); },
-        all: function () { self.setAllSteps(bid, true); },
-        none: function () { self.setAllSteps(bid, false); }
+        all: function () { self.setAllSteps(bid, pid, true); },
+        none: function () { self.setAllSteps(bid, pid, false); }
       };
     }
 
@@ -2106,7 +2533,13 @@ class Component extends DCLogic {
       return { label: o[1], on: on, cls: 'ddopt' + (on ? ' on' : ''), pick: function () { self.setState({ snap: o[0], dd: null }); } };
     });
     var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
-    var edR = selIsR ? selObj : { w: 0, d: 0 };
+    var rShape = selIsR ? (selObj.shape || 'road') : 'road';
+    var edR = selIsR ? {
+      w: selObj.w, d: selObj.d, ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round',
+      kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : 'Road',
+      kindLower: rShape === 'round' ? 'roundabout' : rShape === 'lot' ? 'parking lot' : 'road'
+    } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, kindLabel: '', kindLower: 'road' };
+    var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
     var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: selIsG && selObj.kind === 'plant' ? 'Plant' : 'Tree', kindLower: selIsG && selObj.kind === 'plant' ? 'plant' : 'tree' };
     var fieldB = function (field, isNum) {
@@ -2122,25 +2555,36 @@ class Component extends DCLogic {
       return function (e) { var n = parseFloat(e.target.value); if (!isFinite(n)) return; var p = {}; p[field] = n; self.patchObj(t, sel.id, p); };
     };
 
-    var makeRows = function (owner, list) {
-      list = list || [];
-      return list.map(function (st, i) {
+    var makeStageEd = function (owner, stages, steps) {
+      stages = stages || []; steps = steps || [];
+      return stages.map(function (sg, si) {
+        var list = steps.filter(function (st) { return st.stageId === sg.id; });
         return {
-          n: i + 1, name: st.name, first: i === 0, last: i === list.length - 1,
-          links: (st.links || []).map(function (l) {
-            var bad = !!String(l.url || '').trim() && !safeUrl(l.url);
+          n: si + 1, name: sg.name, count: list.length, first: si === 0, last: si === stages.length - 1,
+          rename: function (e) { self.renameStage(owner, sg.id, e.target.value); },
+          up: function () { self.moveStage(owner, sg.id, -1); },
+          down: function () { self.moveStage(owner, sg.id, 1); },
+          remove: function () { self.removeStage(owner, sg.id); },
+          addStep: function () { self.addStep(owner, sg.id); },
+          rows: list.map(function (st, i) {
             return {
-              label: l.label, url: l.url, urlCls: 'inp sm' + (bad ? ' bad' : ''),
-              setLabel: function (e) { self.setLink(owner, st.id, l.id, { label: e.target.value }); },
-              setUrl: function (e) { self.setLink(owner, st.id, l.id, { url: e.target.value }); },
-              remove: function () { self.removeLink(owner, st.id, l.id); }
+              n: (si + 1) + '.' + (i + 1), name: st.name, first: i === 0, last: i === list.length - 1,
+              links: (st.links || []).map(function (l) {
+                var bad = !!String(l.url || '').trim() && !safeUrl(l.url);
+                return {
+                  label: l.label, url: l.url, urlCls: 'inp sm' + (bad ? ' bad' : ''),
+                  setLabel: function (e) { self.setLink(owner, st.id, l.id, { label: e.target.value }); },
+                  setUrl: function (e) { self.setLink(owner, st.id, l.id, { url: e.target.value }); },
+                  remove: function () { self.removeLink(owner, st.id, l.id); }
+                };
+              }),
+              addLink: function () { self.addLink(owner, st.id); },
+              rename: function (e) { self.renameStep(owner, st.id, e.target.value); },
+              up: function () { self.moveStep(owner, st.id, -1); },
+              down: function () { self.moveStep(owner, st.id, 1); },
+              remove: function () { self.removeStep(owner, st.id); }
             };
-          }),
-          addLink: function () { self.addLink(owner, st.id); },
-          rename: function (e) { self.renameStep(owner, st.id, e.target.value); },
-          up: function () { self.moveStep(owner, st.id, -1); },
-          down: function () { self.moveStep(owner, st.id, 1); },
-          remove: function () { self.removeStep(owner, st.id); }
+          })
         };
       });
     };
@@ -2151,23 +2595,82 @@ class Component extends DCLogic {
     var tplSelId = s.tplSel && tplById[s.tplSel] ? s.tplSel : (templates[0] ? templates[0].id : null);
     var tplCur = tplSelId ? tplById[tplSelId] : null;
     var tplRows = templates.map(function (t) {
-      return { name: t.name || 'Untitled template', n: (t.steps || []).length, used: used[t.id] || 0, cls: 'tplrow' + (t.id === tplSelId ? ' on' : ''), pick: function () { self.setState({ tplSel: t.id, confirmDelTpl: false }); } };
+      return { name: t.name || 'Untitled template', n: (t.steps || []).length, ns: (t.stages || []).length, used: used[t.id] || 0, cls: 'tplrow' + (t.id === tplSelId ? ' on' : ''), pick: function () { self.setState({ tplSel: t.id, confirmDelTpl: false }); } };
     });
-    var sopRows = tplCur ? makeRows({ k: 't', id: tplCur.id }, tplCur.steps) : [];
+    var sopStages = tplCur ? makeStageEd({ k: 't', id: tplCur.id }, tplCur.stages, tplCur.steps) : [];
 
     // which building the template picker / step editor targets
     var tgtB = null;
     if (isTrack && selInfo) tgtB = selInfo.b;
     if (isEdit && selObj && sel.t === 'b') tgtB = selObj;
-    var bsRows = tgtB ? makeRows({ k: 'b', id: tgtB.id }, tgtB.steps) : [];
+    var bsStages = tgtB ? makeStageEd({ k: 'b', id: tgtB.id }, tgtB.stages, tgtB.steps) : [];
     var tplChoices = templates.map(function (t) {
       return { name: t.name || 'Untitled template', n: (t.steps || []).length, cls: 'tplbtn' + (tgtB && tgtB.templateId === t.id ? ' on' : ''), pick: function () { if (tgtB) self.applyTemplate(tgtB.id, t.id); } };
     });
     var tgtSum = tgtB ? this.tplSummary(tgtB, tplById) : { tplLabel: '', customized: false };
 
+    var cmp = { rows: [], cols: [], matrix: [], ticks: [], tl: [], hasTl: false, noTl: true, todayLeft: 0, count: 0 };
+    if (comparing) {
+      var cInfos = selBs.map(function (o) { var f = null; infos.forEach(function (it) { if (it.b.id === o.id) f = it; }); return f; }).filter(function (x) { return !!x; });
+      cmp.count = cInfos.length;
+      cmp.rows = cInfos.map(function (it) {
+        var st = STAT[it.status], b = it.b;
+        return {
+          code: b.code, name: b.name, pct: it.pct, roof: st.roof, statusLabel: st.label,
+          stage: it.status === 'ready' ? 'All stages complete' : (it.curStage || 'Not started'),
+          parts: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
+          hasParts: it.split,
+          ms: it.nextMs ? (it.nextMs.late ? 'Late: ' : '') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : (it.ms.length ? 'All reached' : 'None set'),
+          msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#344054',
+          focus: function () { self.focusBuilding(b.id); },
+          remove: function () { self.toggleSel({ t: 'b', id: b.id }); }
+        };
+      });
+      var colNames = [];
+      cInfos.forEach(function (it) { it.stageProg.forEach(function (g) { if (colNames.indexOf(g.name) < 0) colNames.push(g.name); }); });
+      cmp.cols = colNames.map(function (nm) { return { name: nm }; });
+      cmp.matrix = cInfos.map(function (it) {
+        return {
+          code: it.b.code,
+          cells: colNames.map(function (nm) {
+            var g = null; it.stageProg.forEach(function (x) { if (x.name === nm) g = x; });
+            if (!g || !g.total) return { text: '—', bg: 'transparent', color: '#98A2B3' };
+            return { text: g.pct + '%', bg: g.pct === 100 ? '#DCEBE3' : g.pct > 0 ? '#E3EBF6' : '#F4F5F7', color: g.pct === 100 ? '#1E6B4E' : g.pct > 0 ? '#285A99' : '#667085' };
+          })
+        };
+      });
+      var dates = [today];
+      cInfos.forEach(function (it) { it.ms.forEach(function (x) { if (x.m.date) dates.push(x.m.date); }); });
+      cmp.hasTl = dates.length > 1; cmp.noTl = !cmp.hasTl;
+      if (cmp.hasTl) {
+        dates.sort();
+        var d0 = dates[0], d1 = dates[dates.length - 1], span = Math.max(daysBetween(d0, d1), 30);
+        var pad = Math.round(span * 0.06), start = d0, total = span + 2 * pad;
+        var pos = function (dt) { return r1((daysBetween(start, dt) + pad) / total * 100); };
+        cmp.todayLeft = pos(today);
+        var q = d0.split('-'), y = +q[0], mo = +q[1], months = Math.ceil(total / 30.4), stepM = Math.max(1, Math.ceil(months / 6));
+        for (var k = 0; k < 14; k++) {
+          var mm = mo + k * stepM, yy = y + Math.floor((mm - 1) / 12), m2 = ((mm - 1) % 12) + 1;
+          var ds = yy + '-' + (m2 < 10 ? '0' : '') + m2 + '-01';
+          var lp = pos(ds);
+          if (lp > 100) break;
+          if (lp >= 0) cmp.ticks.push({ left: lp, label: new Date(yy, m2 - 1, 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' }) });
+        }
+        cmp.tl = cInfos.map(function (it) {
+          return {
+            code: it.b.code,
+            dots: it.ms.filter(function (x) { return !!x.m.date; }).map(function (x) {
+              var stt = x.reached ? 'reached' : x.late ? 'late' : 'upcoming';
+              return { left: pos(x.m.date), cls: 'msdot tl' + (x.reached ? ' done' : x.late ? ' late' : ' next'), tip: (x.m.name || 'Milestone') + ' · ' + fmtDay(x.m.date) + ' · ' + stt };
+            })
+          };
+        });
+      }
+    }
+
     var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
     var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
-      : isTrack ? (focusId ? 'Click another building to jump to it\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
+      : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
     hint += toolHint;
 
@@ -2226,13 +2729,20 @@ class Component extends DCLogic {
       resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
       faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
 
-      showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
+      showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
       filterHint: s.filter ? 'Showing ' + STAT[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
       showAttention: isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
       showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
-      trackList: isTrack && !selInfo, trackDetail: isTrack && !!selInfo,
-      listRows: listRows, selB: selB, selSteps: selSteps, tr: tr, ms: ms,
+      trackList: isTrack && !selInfo && !comparing, trackDetail: isTrack && !!selInfo,
+      showSplit: selIsB && (selObj.type === 'Fab' || (selObj.parts || []).length > 1),
+      isSplit: selIsB && (selObj.parts || []).length > 1,
+      splitParts: selIsB ? (selObj.parts || []).map(function (p) { return { name: p.name, rename: function (e) { self.renamePart(selObj.id, p.id, e.target.value); } }; }) : [],
+      toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
+      listRows: listRows, selB: selB, selStages: selStages, partTabs: partTabs, selParts: selParts, tr: tr, ms: ms,
+      curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
+      comparing: comparing, cmp: cmp,
+      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack && selBs.length ? ' wide' : '')),
       clearSel: function () { self.backToCampus(); },
 
       tabIsLayout: s.editTab === 'layout', tabIsSop: s.editTab === 'sop',
@@ -2246,13 +2756,21 @@ class Component extends DCLogic {
       selNone: !selObj && !selMulti, selIsB: selIsB, selIsR: selIsR, selIsG: selIsG,
       edB: edB, edR: edR, edG: edG,
       ed: { code: fieldB('code'), name: fieldB('name'), type: fieldB('type'), owner: fieldB('owner'), target: fieldB('target'), w: fieldB('w', true), d: fieldB('d', true), floors: fieldB('floors', true) },
-      edRoad: { w: fieldNum('r', 'w'), d: fieldNum('r', 'd') },
+      edRoad: {
+        w: fieldNum('r', 'w'), d: fieldNum('r', 'd'),
+        diam: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(n, 40, 600); self.patchObj('r', sel.id, { w: n, d: n }); },
+        ang: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; self.patchObj('r', sel.id, { ang: normAng(n) }); },
+        cw: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang + 15) }); },
+        ccw: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang - 15) }); }
+      },
+      addRoundabout: function () { self.addObj('roundabout'); },
+      addLot: function () { self.addObj('lot'); },
       edGreen: { s: fieldNum('g', 's') },
       rotateSel: function () { self.rotateSel(); },
       deleteSel: function () { self.deleteSel(); },
       setMapW: function (e) { self.setMap('mapW', e.target.value); },
       setMapD: function (e) { self.setMap('mapD', e.target.value); },
-      sopRows: sopRows, tplRows: tplRows, hasTpl: !!tplCur, noTpl: !tplCur,
+      sopStages: sopStages, addTplStage: function () { if (tplCur) self.addStage({ k: 't', id: tplCur.id }); }, tplRows: tplRows, hasTpl: !!tplCur, noTpl: !tplCur,
       tplEd: tplCur ? { name: tplCur.name, used: used[tplCur.id] || 0 } : { name: '', used: 0 },
       renameTpl: function (e) { if (tplCur) self.renameTemplate(tplCur.id, e.target.value); },
       newTpl: function () { self.addTemplate(null); },
@@ -2261,12 +2779,10 @@ class Component extends DCLogic {
       askDelTpl: function () { self.setState({ confirmDelTpl: true }); },
       cancelDelTpl: function () { self.setState({ confirmDelTpl: false }); },
       doDelTpl: function () { if (tplCur) self.deleteTemplate(tplCur.id); },
-      addStep: function () { if (tplCur) self.addStep({ k: 't', id: tplCur.id }); },
-      bsRows: bsRows, tplChoices: tplChoices, tgtSum: tgtSum,
+      bsStages: bsStages, addBStage: function () { if (tgtB) self.addStage({ k: 'b', id: tgtB.id }); }, tplChoices: tplChoices, tgtSum: tgtSum,
       tgtHasSteps: !!tgtB && (tgtB.steps || []).length > 0,
       blankCls: 'tplbtn' + (tgtB && !tgtB.templateId ? ' on' : ''),
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
-      addBStep: function () { if (tgtB) self.addStep({ k: 'b', id: tgtB.id }); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
       vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select'),
@@ -2281,6 +2797,10 @@ class Component extends DCLogic {
       pasteClip: function () { self.pasteClip(); },
       dupSel: function () { self.copySel(); self.pasteClip(); },
       hasMarquee: !!s.marquee && isEdit, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
+      lblIsCards: s.labelMode !== 'names', lblIsNames: s.labelMode === 'names',
+      lblCardsCls: s.labelMode !== 'names' ? 'on' : '', lblNamesCls: s.labelMode === 'names' ? 'on' : '',
+      setLblCards: function () { self.setState({ labelMode: 'cards' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'cards'); } catch (e) {} },
+      setLblNames: function () { self.setState({ labelMode: 'names' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'names'); } catch (e) {} },
       hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
       toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
       showTplPick: !!s.showTplPick, toggleTplPick: function () { self.setState({ showTplPick: !self.state.showTplPick }); },

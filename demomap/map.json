@@ -1,308 +1,580 @@
 {
   "sample": false,
-  "updatedAt": "2026-12-08T23:39:03.053Z",
+  "updatedAt": "2026-12-09T17:06:25.268Z",
   "templates": [
     {
       "id": "t-fab",
       "name": "Fab / cleanroom",
+      "stages": [
+        {
+          "id": "pl",
+          "name": "Planning"
+        },
+        {
+          "id": "bu",
+          "name": "Budgeting"
+        },
+        {
+          "id": "bi",
+          "name": "Bidding"
+        },
+        {
+          "id": "po",
+          "name": "Purchase ordering"
+        },
+        {
+          "id": "co",
+          "name": "Construction"
+        },
+        {
+          "id": "de",
+          "name": "Deployment"
+        },
+        {
+          "id": "op",
+          "name": "Operation"
+        }
+      ],
       "steps": [
         {
           "id": "s1",
           "name": "IT room design and layout approved",
-          "links": []
+          "links": [],
+          "stageId": "pl"
+        },
+        {
+          "id": "s18",
+          "name": "IT budget approved",
+          "links": [],
+          "stageId": "bu"
+        },
+        {
+          "id": "s19",
+          "name": "Vendor bids evaluated and awarded",
+          "links": [],
+          "stageId": "bi"
+        },
+        {
+          "id": "s20",
+          "name": "Purchase orders issued (racks, cabling, network gear)",
+          "links": [],
+          "stageId": "po"
         },
         {
           "id": "s2",
           "name": "MDF / IDF rooms handed over by facility",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s3",
           "name": "Power and UPS circuits energized",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s4",
           "name": "Racks and cabinets installed",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s5",
           "name": "Grounding and bonding verified",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s6",
           "name": "Backbone fiber pulled and terminated (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s7",
           "name": "Horizontal copper cabling certified (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s8",
           "name": "In-rack patching and cable management",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s9",
           "name": "Network switches installed and configured",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s10",
           "name": "Servers and compute installed",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s11",
           "name": "Wi-Fi access points deployed and surveyed",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s15",
           "name": "Tool hookup network (equipment LAN) ready",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s12",
           "name": "Security network ready (CCTV, access control)",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s13",
           "name": "Acceptance testing and as-built documents",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s14",
           "name": "IT handover / go-live",
-          "links": []
+          "links": [],
+          "stageId": "op"
+        },
+        {
+          "id": "s21",
+          "name": "Handover to operations support (monitoring, on-call)",
+          "links": [],
+          "stageId": "op"
         }
       ]
     },
     {
       "id": "t-office",
       "name": "Office building",
+      "stages": [
+        {
+          "id": "pl",
+          "name": "Planning"
+        },
+        {
+          "id": "bu",
+          "name": "Budgeting"
+        },
+        {
+          "id": "bi",
+          "name": "Bidding"
+        },
+        {
+          "id": "po",
+          "name": "Purchase ordering"
+        },
+        {
+          "id": "co",
+          "name": "Construction"
+        },
+        {
+          "id": "de",
+          "name": "Deployment"
+        },
+        {
+          "id": "op",
+          "name": "Operation"
+        }
+      ],
       "steps": [
         {
           "id": "s1",
           "name": "IT room design and layout approved",
-          "links": []
+          "links": [],
+          "stageId": "pl"
+        },
+        {
+          "id": "s18",
+          "name": "IT budget approved",
+          "links": [],
+          "stageId": "bu"
+        },
+        {
+          "id": "s19",
+          "name": "Vendor bids evaluated and awarded",
+          "links": [],
+          "stageId": "bi"
+        },
+        {
+          "id": "s20",
+          "name": "Purchase orders issued (racks, cabling, network gear)",
+          "links": [],
+          "stageId": "po"
         },
         {
           "id": "s2",
           "name": "MDF / IDF rooms handed over by facility",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s3",
           "name": "Power and UPS circuits energized",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s4",
           "name": "Racks and cabinets installed",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s5",
           "name": "Grounding and bonding verified",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s6",
           "name": "Backbone fiber pulled and terminated (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s7",
           "name": "Horizontal copper cabling certified (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s8",
           "name": "In-rack patching and cable management",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s9",
           "name": "Network switches installed and configured",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s11",
           "name": "Wi-Fi access points deployed and surveyed",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s12",
           "name": "Security network ready (CCTV, access control)",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s13",
           "name": "Acceptance testing and as-built documents",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s14",
           "name": "IT handover / go-live",
-          "links": []
+          "links": [],
+          "stageId": "op"
+        },
+        {
+          "id": "s21",
+          "name": "Handover to operations support (monitoring, on-call)",
+          "links": [],
+          "stageId": "op"
         }
       ]
     },
     {
       "id": "t-util",
       "name": "Utility / support",
+      "stages": [
+        {
+          "id": "pl",
+          "name": "Planning"
+        },
+        {
+          "id": "bu",
+          "name": "Budgeting"
+        },
+        {
+          "id": "bi",
+          "name": "Bidding"
+        },
+        {
+          "id": "po",
+          "name": "Purchase ordering"
+        },
+        {
+          "id": "co",
+          "name": "Construction"
+        },
+        {
+          "id": "de",
+          "name": "Deployment"
+        },
+        {
+          "id": "op",
+          "name": "Operation"
+        }
+      ],
       "steps": [
         {
           "id": "s1",
           "name": "IT room design and layout approved",
-          "links": []
+          "links": [],
+          "stageId": "pl"
+        },
+        {
+          "id": "s18",
+          "name": "IT budget approved",
+          "links": [],
+          "stageId": "bu"
+        },
+        {
+          "id": "s19",
+          "name": "Vendor bids evaluated and awarded",
+          "links": [],
+          "stageId": "bi"
+        },
+        {
+          "id": "s20",
+          "name": "Purchase orders issued (racks, cabling, network gear)",
+          "links": [],
+          "stageId": "po"
         },
         {
           "id": "s2",
           "name": "MDF / IDF rooms handed over by facility",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s3",
           "name": "Power and UPS circuits energized",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s4",
           "name": "Racks and cabinets installed",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s5",
           "name": "Grounding and bonding verified",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s6",
           "name": "Backbone fiber pulled and terminated (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s7",
           "name": "Horizontal copper cabling certified (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s8",
           "name": "In-rack patching and cable management",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s9",
           "name": "Network switches installed and configured",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s12",
           "name": "Security network ready (CCTV, access control)",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s13",
           "name": "Acceptance testing and as-built documents",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s14",
           "name": "IT handover / go-live",
-          "links": []
+          "links": [],
+          "stageId": "op"
+        },
+        {
+          "id": "s21",
+          "name": "Handover to operations support (monitoring, on-call)",
+          "links": [],
+          "stageId": "op"
         }
       ]
     },
     {
       "id": "t-dc",
       "name": "Data center",
+      "stages": [
+        {
+          "id": "pl",
+          "name": "Planning"
+        },
+        {
+          "id": "bu",
+          "name": "Budgeting"
+        },
+        {
+          "id": "bi",
+          "name": "Bidding"
+        },
+        {
+          "id": "po",
+          "name": "Purchase ordering"
+        },
+        {
+          "id": "co",
+          "name": "Construction"
+        },
+        {
+          "id": "de",
+          "name": "Deployment"
+        },
+        {
+          "id": "op",
+          "name": "Operation"
+        }
+      ],
       "steps": [
         {
           "id": "s1",
           "name": "IT room design and layout approved",
-          "links": []
+          "links": [],
+          "stageId": "pl"
+        },
+        {
+          "id": "s18",
+          "name": "IT budget approved",
+          "links": [],
+          "stageId": "bu"
+        },
+        {
+          "id": "s19",
+          "name": "Vendor bids evaluated and awarded",
+          "links": [],
+          "stageId": "bi"
+        },
+        {
+          "id": "s20",
+          "name": "Purchase orders issued (racks, cabling, network gear)",
+          "links": [],
+          "stageId": "po"
         },
         {
           "id": "s2",
           "name": "MDF / IDF rooms handed over by facility",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s3",
           "name": "Power and UPS circuits energized",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s17",
           "name": "Redundant A/B power paths tested",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s4",
           "name": "Racks and cabinets installed",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s5",
           "name": "Grounding and bonding verified",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s16",
           "name": "Cooling and environmental monitoring online",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s6",
           "name": "Backbone fiber pulled and terminated (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s7",
           "name": "Horizontal copper cabling certified (out-of-rack)",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s8",
           "name": "In-rack patching and cable management",
-          "links": []
+          "links": [],
+          "stageId": "co"
         },
         {
           "id": "s9",
           "name": "Network switches installed and configured",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s10",
           "name": "Servers and compute installed",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s11",
           "name": "Wi-Fi access points deployed and surveyed",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s12",
           "name": "Security network ready (CCTV, access control)",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s13",
           "name": "Acceptance testing and as-built documents",
-          "links": []
+          "links": [],
+          "stageId": "de"
         },
         {
           "id": "s14",
           "name": "IT handover / go-live",
-          "links": []
+          "links": [],
+          "stageId": "op"
+        },
+        {
+          "id": "s21",
+          "name": "Handover to operations support (monitoring, on-call)",
+          "links": [],
+          "stageId": "op"
         }
       ]
     }
@@ -326,105 +598,209 @@
           "d": 220,
           "floors": 4,
           "templateId": "t-fab",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s10",
               "name": "Servers and compute installed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s15",
               "name": "Tool hookup network (equipment LAN) ready",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s4",
-            "s5",
-            "s6",
-            "s7",
-            "s8",
-            "s9",
-            "s10",
-            "s11",
-            "s15",
-            "s12",
-            "s13",
-            "s14"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "First half",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s8",
+                "s9",
+                "s10",
+                "s11",
+                "s15",
+                "s12",
+                "s13",
+                "s14",
+                "s21"
+              ]
+            },
+            {
+              "id": "p2",
+              "name": "Second half",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s8",
+                "s9",
+                "s10",
+                "s11",
+                "s15",
+                "s12",
+                "s13",
+                "s14",
+                "s21"
+              ]
+            }
           ],
           "target": "",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": []
         },
         {
@@ -438,98 +814,188 @@
           "d": 220,
           "floors": 4,
           "templateId": "t-fab",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s10",
               "name": "Servers and compute installed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s15",
               "name": "Tool hookup network (equipment LAN) ready",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s4",
-            "s5",
-            "s6",
-            "s7",
-            "s8"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "First half",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s8"
+              ]
+            },
+            {
+              "id": "p2",
+              "name": "Second half",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3"
+              ]
+            }
           ],
           "target": "2027-03-31",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m21",
@@ -572,87 +1038,163 @@
           "d": 150,
           "floors": 3,
           "templateId": "t-util",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s4",
-            "s5",
-            "s6",
-            "s7",
-            "s8",
-            "s9",
-            "s12",
-            "s13",
-            "s14"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6",
+                "s7",
+                "s8",
+                "s9",
+                "s12",
+                "s13",
+                "s14",
+                "s21"
+              ]
+            }
           ],
           "target": "",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": []
         },
         {
@@ -666,111 +1208,191 @@
           "d": 120,
           "floors": 2,
           "templateId": "t-dc",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s17",
               "name": "Redundant A/B power paths tested",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s16",
               "name": "Cooling and environmental monitoring online",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s10",
               "name": "Servers and compute installed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s17",
-            "s4",
-            "s5",
-            "s16",
-            "s6",
-            "s7",
-            "s8",
-            "s9",
-            "s10",
-            "s11",
-            "s12",
-            "s13",
-            "s14"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s17",
+                "s4",
+                "s5",
+                "s16",
+                "s6",
+                "s7",
+                "s8",
+                "s9",
+                "s10",
+                "s11",
+                "s12",
+                "s13",
+                "s14",
+                "s21"
+              ]
+            }
           ],
           "target": "",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": []
         },
         {
@@ -784,85 +1406,161 @@
           "d": 140,
           "floors": 6,
           "templateId": "t-office",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s4",
-            "s5"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5"
+              ]
+            }
           ],
           "target": "2027-01-29",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m51",
@@ -898,82 +1596,158 @@
           "d": 120,
           "floors": 5,
           "templateId": "t-office",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2"
+              ]
+            }
           ],
           "target": "2027-02-26",
           "owner": "IT Infrastructure",
           "blocked": true,
           "blockNote": "UPS circuits not energized; waiting on the facility power schedule.",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m61",
@@ -1009,96 +1783,174 @@
           "d": 160,
           "floors": 3,
           "templateId": "t-fab",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s10",
               "name": "Servers and compute installed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s11",
               "name": "Wi-Fi access points deployed and surveyed",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s15",
               "name": "Tool hookup network (equipment LAN) ready",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3",
-            "s4",
-            "s5",
-            "s6"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3",
+                "s4",
+                "s5",
+                "s6"
+              ]
+            }
           ],
           "target": "2027-02-12",
           "owner": "IT Infrastructure",
           "blocked": true,
           "blockNote": "Cable tray route not yet released by construction.",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m71",
@@ -1134,78 +1986,153 @@
           "d": 140,
           "floors": 1,
           "templateId": "t-util",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "s1",
-            "s2",
-            "s3"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "s1",
+                "s18",
+                "s19",
+                "s20",
+                "s2",
+                "s3"
+              ]
+            }
           ],
           "target": "2027-04-30",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m81",
@@ -1234,74 +2161,146 @@
           "d": 190,
           "floors": 2,
           "templateId": "t-util",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [],
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": []
+            }
+          ],
           "target": "2027-06-30",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": [
             {
               "id": "m91",
@@ -1330,74 +2329,146 @@
           "d": 80,
           "floors": 1,
           "templateId": "t-util",
+          "stages": [
+            {
+              "id": "pl",
+              "name": "Planning"
+            },
+            {
+              "id": "bu",
+              "name": "Budgeting"
+            },
+            {
+              "id": "bi",
+              "name": "Bidding"
+            },
+            {
+              "id": "po",
+              "name": "Purchase ordering"
+            },
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "de",
+              "name": "Deployment"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "s1",
               "name": "IT room design and layout approved",
-              "links": []
+              "links": [],
+              "stageId": "pl"
+            },
+            {
+              "id": "s18",
+              "name": "IT budget approved",
+              "links": [],
+              "stageId": "bu"
+            },
+            {
+              "id": "s19",
+              "name": "Vendor bids evaluated and awarded",
+              "links": [],
+              "stageId": "bi"
+            },
+            {
+              "id": "s20",
+              "name": "Purchase orders issued (racks, cabling, network gear)",
+              "links": [],
+              "stageId": "po"
             },
             {
               "id": "s2",
               "name": "MDF / IDF rooms handed over by facility",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s3",
               "name": "Power and UPS circuits energized",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s4",
               "name": "Racks and cabinets installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s5",
               "name": "Grounding and bonding verified",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s6",
               "name": "Backbone fiber pulled and terminated (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s7",
               "name": "Horizontal copper cabling certified (out-of-rack)",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s8",
               "name": "In-rack patching and cable management",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "s9",
               "name": "Network switches installed and configured",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s12",
               "name": "Security network ready (CCTV, access control)",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s13",
               "name": "Acceptance testing and as-built documents",
-              "links": []
+              "links": [],
+              "stageId": "de"
             },
             {
               "id": "s14",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
+            },
+            {
+              "id": "s21",
+              "name": "Handover to operations support (monitoring, on-call)",
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [],
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": []
+            }
+          ],
           "target": "2027-06-30",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": []
         },
         {
@@ -1411,39 +2482,59 @@
           "d": 50,
           "floors": 1,
           "templateId": "",
+          "stages": [
+            {
+              "id": "co",
+              "name": "Construction"
+            },
+            {
+              "id": "op",
+              "name": "Operation"
+            }
+          ],
           "steps": [
             {
               "id": "c1",
               "name": "Guard house network drop installed",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "c2",
               "name": "Access-control panel online",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "c3",
               "name": "CCTV uplink to security network",
-              "links": []
+              "links": [],
+              "stageId": "co"
             },
             {
               "id": "c4",
               "name": "IT handover / go-live",
-              "links": []
+              "links": [],
+              "stageId": "op"
             }
           ],
-          "done": [
-            "c1",
-            "c2",
-            "c3",
-            "c4"
+          "parts": [
+            {
+              "id": "p1",
+              "name": "Whole building",
+              "done": [
+                "c1",
+                "c2",
+                "c3",
+                "c4"
+              ]
+            }
           ],
           "target": "",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-08T23:39:03.053Z",
+          "updatedAt": "2026-12-09T17:06:25.268Z",
           "milestones": []
         }
       ],
@@ -1475,6 +2566,30 @@
           "y": 140,
           "w": 700,
           "d": 24
+        },
+        {
+          "id": "r5",
+          "x": 792,
+          "y": 540,
+          "w": 175,
+          "d": 22,
+          "ang": 36
+        },
+        {
+          "id": "r6",
+          "x": 700,
+          "y": 470,
+          "w": 120,
+          "d": 120,
+          "shape": "round"
+        },
+        {
+          "id": "r7",
+          "x": 1050,
+          "y": 388,
+          "w": 220,
+          "d": 56,
+          "shape": "lot"
         }
       ],
       "greens": [
@@ -1638,13 +2753,6 @@
           "x": 620,
           "y": 514,
           "s": 1.02
-        },
-        {
-          "id": "g24",
-          "kind": "tree",
-          "x": 780,
-          "y": 514,
-          "s": 1.1400000000000001
         },
         {
           "id": "g25",
@@ -1832,42 +2940,42 @@
           "id": "g51",
           "kind": "plant",
           "x": 960,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
           "id": "g52",
           "kind": "plant",
           "x": 990,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
           "id": "g53",
           "kind": "plant",
           "x": 1020,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
           "id": "g54",
           "kind": "plant",
           "x": 1080,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
           "id": "g55",
           "kind": "plant",
           "x": 1110,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
           "id": "g56",
           "kind": "plant",
           "x": 1140,
-          "y": 348,
+          "y": 340,
           "s": 1
         },
         {
