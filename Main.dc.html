@@ -990,6 +990,13 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                           <label class="fld"><span>Part name</span><input class="inp" type="text" value="{{ sp.name }}" onChange="{{ sp.rename }}"></label>
                         </sc-for>
                       </div>
+                      <div class="fld"><span>Halves</span>
+                        <div class="tabs" role="group" aria-label="How the building is divided" style="border: 1px solid #D5DAE1">
+                          <button type="button" class="{{ splitEwCls }}" aria-pressed="{{ splitIsEw }}" onClick="{{ setSplitEw }}">North / south</button>
+                          <button type="button" class="{{ splitNsCls }}" aria-pressed="{{ splitIsNs }}" onClick="{{ setSplitNs }}">West / east</button>
+                        </div>
+                      </div>
+                      <p class="muted" style="font-size: 12px">{{ splitHint }}</p>
                       <p class="muted" style="font-size: 12px">Each part has its own ticks against the same SOP steps. The roof shows each half in its own status colour.</p>
                     </sc-if>
                   </div>
@@ -1457,7 +1464,7 @@ function normMap(d, legacy) {
         target: String(b.target || ''), owner: String(b.owner || ''),
         blocked: !!b.blocked, blockNote: String(b.blockNote || ''), updatedAt: b.updatedAt || '',
         milestones: (Array.isArray(b.milestones) ? b.milestones : []).filter(function (m) { return m && m.id; }).map(function (m) { return { id: String(m.id), name: String(m.name || ''), date: String(m.date || ''), stepId: String(m.stepId || ''), done: !!m.done }; }),
-        stages: bSop.stages, steps: bSop.steps,
+        stages: bSop.stages, steps: bSop.steps, splitDir: b.splitDir === 'ns' ? 'ns' : 'ew',
         parts: Array.isArray(b.parts) && b.parts.length
           ? b.parts.slice(0, 2).map(function (p, i) { return { id: String(p.id || 'p' + (i + 1)), name: String(p.name || (i ? 'Second half' : 'First half')), done: Array.isArray(p.done) ? p.done.map(String) : [] }; })
           : [{ id: 'p1', name: 'Whole building', done: Array.isArray(b.done) ? b.done.map(String) : [] }],
@@ -2294,7 +2301,7 @@ class Component extends DCLogic {
           return r1(clamp(fs, 7, 40));
         })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
         roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
-        aw: 100, ah: 50, bx: 0, by: 50, bCls: 'rhalf bh' });
+        aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: b.splitDir === 'ns' ? 0 : 50, bCls: 'rhalf ' + (b.splitDir === 'ns' ? 'bv' : 'bh') });
       if (!dim && s.labelMode !== 'names') {
         labels.push({
           id: b.id, cx: b.x, cy: b.y,
@@ -2738,6 +2745,13 @@ class Component extends DCLogic {
       showSplit: selIsB && (selObj.type === 'Fab' || (selObj.parts || []).length > 1),
       isSplit: selIsB && (selObj.parts || []).length > 1,
       splitParts: selIsB ? (selObj.parts || []).map(function (p) { return { name: p.name, rename: function (e) { self.renamePart(selObj.id, p.id, e.target.value); } }; }) : [],
+      splitIsEw: selIsB && selObj.splitDir !== 'ns', splitIsNs: selIsB && selObj.splitDir === 'ns',
+      splitEwCls: 'tab' + (selIsB && selObj.splitDir !== 'ns' ? ' on' : ''), splitNsCls: 'tab' + (selIsB && selObj.splitDir === 'ns' ? ' on' : ''),
+      setSplitEw: function () { if (selIsB) self.patchObj('b', selObj.id, { splitDir: 'ew' }); },
+      setSplitNs: function () { if (selIsB) self.patchObj('b', selObj.id, { splitDir: 'ns' }); },
+      splitHint: selIsB ? (selObj.splitDir === 'ns'
+        ? 'Dividing line runs north–south: ' + ((selObj.parts || [])[0] || {}).name + ' is the west half, ' + ((selObj.parts || [])[1] || {}).name + ' the east half.'
+        : 'Dividing line runs east–west: ' + ((selObj.parts || [])[0] || {}).name + ' is the north half, ' + ((selObj.parts || [])[1] || {}).name + ' the south half.') : '',
       toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
       listRows: listRows, selB: selB, selStages: selStages, partTabs: partTabs, selParts: selParts, tr: tr, ms: ms,
       curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
