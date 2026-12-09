@@ -157,6 +157,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bar-fill{position:absolute;left:0;top:0;bottom:0}
 .link-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 6px;border:0;background:transparent;color:#1B2E4B;font-size:13px;font-weight:600;cursor:pointer;border-radius:2px}
 .link-btn:hover{background:#EEF1F5}
+.link-btn:disabled{color:#98A2B3;cursor:default;background:transparent}
 .step{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-bottom:1px solid #EEF0F3;cursor:pointer;font-size:13.5px;color:#0E1726}
 .step:hover{background:#F7F8FA}
 .step input{width:17px;height:17px;margin:0;accent-color:#1E6B4E;cursor:pointer}
@@ -698,7 +699,15 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             </section>
 
             <section>
-              <h3 class="sh">Selected</h3>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
+                <h3 class="sh" style="margin: 0">Selected</h3>
+                <div style="display: flex; gap: 2px">
+                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ copySel }}" title="Copy (Ctrl/Cmd+C)">Copy</button>
+                  <button type="button" class="link-btn" disabled="{{ clipEmpty }}" onClick="{{ pasteClip }}" title="Paste (Ctrl/Cmd+V)">Paste</button>
+                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ dupSel }}" title="Duplicate (Ctrl/Cmd+D)">Duplicate</button>
+                </div>
+              </div>
+              <sc-if value="{{ clipNote }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ clipText }}</p></sc-if>
               <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
                 <p class="muted">Click a building, road, tree or plant on the map to edit it. New items appear in the middle of the map.</p>
               </sc-if>
@@ -1190,6 +1199,7 @@ class Component extends DCLogic {
       msEdit: false,
       tool: 'select',
       marquee: null,
+      clipInfo: '',
       spaceHand: false,
       showTplPick: false,
       copied: false
@@ -1431,6 +1441,10 @@ class Component extends DCLogic {
     }
     if (this.state.mode !== 'edit') return;
     var list = this.selList();
+    var mod = e.metaKey || e.ctrlKey, lk = String(k).toLowerCase();
+    if (mod && lk === 'c' && list.length) { e.preventDefault(); this.copySel(); return; }
+    if (mod && lk === 'v' && this.clip) { e.preventDefault(); this.pasteClip(); return; }
+    if (mod && lk === 'd' && list.length) { e.preventDefault(); this.copySel(); this.pasteClip(); return; }
     if (k === 'Escape') { this.setState({ sel: null, extra: [] }); return; }
     if (!list.length) return;
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); this.deleteSel(); return; }
@@ -1441,6 +1455,44 @@ class Component extends DCLogic {
 
   // AutoCAD rules: left-to-right = window (object must be fully inside),
   // right-to-left = crossing (object only has to touch the box).
+  copySel() {
+    var self = this, list = this.selList(), d = this.state.data;
+    if (!list.length) return;
+    var pick = function (t) { return list.filter(function (o) { return o.t === t; }).map(function (o) { return JSON.parse(JSON.stringify(self.findObj(o))); }); };
+    var bs = pick('b'), ids = {};
+    bs.forEach(function (b) { ids[b.id] = true; });
+    var ks = pick('k').concat((d.skybridges || []).filter(function (k) { return ids[k.a] && ids[k.b]; }).map(function (k) { return JSON.parse(JSON.stringify(k)); }));
+    var seen = {}; ks = ks.filter(function (k) { if (seen[k.id] || !ids[k.a] || !ids[k.b]) return false; seen[k.id] = true; return true; });
+    this.clip = { b: bs, r: pick('r'), g: pick('g'), k: ks, n: 0 };
+    var n = bs.length + this.clip.r.length + this.clip.g.length;
+    this.setState({ clipInfo: n + (n === 1 ? ' object' : ' objects') + ' copied' + (ks.length ? ' with ' + ks.length + (ks.length === 1 ? ' sky bridge' : ' sky bridges') : '') + '. Paste puts the copies next to the originals.' });
+  }
+  pasteClip() {
+    var c = this.clip;
+    if (!c) return;
+    c.n += 1;
+    var off = 30 * c.n, d = this.state.data, map = {}, now = new Date().toISOString();
+    var place = function (it) { return { x: clamp(Number(it.x) + off, 0, d.mapW), y: clamp(Number(it.y) + off, 0, d.mapD) }; };
+    var nb = c.b.map(function (b) {
+      var id = uid('b'); map[b.id] = id;
+      return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
+        id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
+        done: [], blocked: false, blockNote: '', updatedAt: now,
+        milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
+      });
+    });
+    var nr = c.r.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r') }); });
+    var ng = c.g.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g') }); });
+    var nk = c.k.map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
+    this.setData(function (dd) {
+      return Object.assign({}, dd, {
+        buildings: dd.buildings.concat(nb), roads: dd.roads.concat(nr), greens: dd.greens.concat(ng),
+        skybridges: (dd.skybridges || []).concat(nk)
+      });
+    });
+    var sel = nb.map(function (b) { return { t: 'b', id: b.id }; }).concat(nr.map(function (r) { return { t: 'r', id: r.id }; }), ng.map(function (g) { return { t: 'g', id: g.id }; }));
+    this.setState({ sel: sel[0] || null, extra: sel.slice(1), clipInfo: '' });
+  }
   boxSelect(rc, base, cross) {
     var self = this, hits = base.slice(), nodes = [];
     try { nodes = document.querySelectorAll('.bld[data-obj], .road[data-obj], .gwrap[data-obj]'); } catch (err) { nodes = []; }
@@ -2114,7 +2166,7 @@ class Component extends DCLogic {
     var tgtSum = tgtB ? this.tplSummary(tgtB, tplById) : { tplLabel: '', customized: false };
 
     var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
+    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
       : isTrack ? (focusId ? 'Click another building to jump to it\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
     hint += toolHint;
@@ -2223,6 +2275,11 @@ class Component extends DCLogic {
       toolSelCls: s.tool !== 'hand' ? 'on' : '', toolHandCls: s.tool === 'hand' ? 'on' : '',
       pickSelect: function () { self.setState({ tool: 'select' }); },
       pickHand: function () { self.setState({ tool: 'hand' }); },
+      noSelection: !selL.length, clipEmpty: !this.clip,
+      clipNote: isEdit && !!s.clipInfo, clipText: s.clipInfo,
+      copySel: function () { self.copySel(); },
+      pasteClip: function () { self.pasteClip(); },
+      dupSel: function () { self.copySel(); self.pasteClip(); },
       hasMarquee: !!s.marquee && isEdit, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
       hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
       toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
