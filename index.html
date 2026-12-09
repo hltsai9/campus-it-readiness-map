@@ -1618,7 +1618,7 @@ class Component extends DCLogic {
           return r1(clamp(fs, 7, 40));
         })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
         roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
-        aw: w >= dd ? 50 : 100, ah: w >= dd ? 100 : 50, bx: w >= dd ? 50 : 0, by: w >= dd ? 0 : 50, bCls: 'rhalf ' + (w >= dd ? 'bv' : 'bh') });
+        aw: 100, ah: 50, bx: 0, by: 50, bCls: 'rhalf bh' });
       if (!dim && s.labelMode !== 'names') {
         labels.push({
           id: b.id, cx: b.x, cy: b.y,
