@@ -19,14 +19,14 @@ When the page is served from a web server (GitHub Pages, or `python3 -m http.ser
 2. Put the file in `demomap/`, for example `demomap/north.json`.
 3. Add the file name to `demomap/index.json`:
    ```json
-   ["map.json", "north.json"]
+   ["main-campus.json", "north.json"]
    ```
 
 A single-map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`, `skybridges`, `movers`, plus an optional `templates` list. If `id` or `name` is left out, the file name is used. Templates a building refers to that no file provides are taken from the built-in defaults.
 
 Notes:
 - Files can be single-map files (from **Download this map**) or full exports (from Edit mode's **Export**, which holds every map). Both kinds can be mixed in `index.json`.
-- A static site can't list a folder, so `index.json` is what tells the page which files to load. Without it, only `demomap/map.json` is loaded.
+- A static site can't list a folder, so `index.json` is what tells the page which files to load. Without it, the page looks for `demomap/map.json`.
 - If two files use the same map or template id, the later one is given a new id automatically.
 - Edits saved in a browser take priority over the files. Maps from newly listed files are still added as new tabs. To reload everything from the files, use **Reset** in Edit mode or clear the site's storage.
 - `index.html?map=north` still opens only `demomap/north.json`, if you ever want a single map.
@@ -39,7 +39,7 @@ Notes:
 - `Main.dc.html`: the original design source from the Claude design canvas
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs
-- `demomap/map.json`: default demo data (currently the sample campus)
+- `demomap/main-campus.json`: the default map (the sample campus), one map per file
 - `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
 
 The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.
