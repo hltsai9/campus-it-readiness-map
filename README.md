@@ -60,6 +60,7 @@ Notes:
 - `demomap/index.json`: list of map files to load as tabs
 - `demomap/main-campus.json`: the default map (the sample campus), one map per file
 - `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
+- `CLAUDE.md`: how Claude syncs the design into this repo
 - `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
 
 The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.

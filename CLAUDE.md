@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+Instructions for Claude when working in this repository.
+
+## What this repo is
+
+A standalone, static copy of the **Campus IT Readiness Map**. It is designed in a Claude design artifact
+(Claude Design canvas, artifact slug `422ad198-8a22-489c-9cf5-7d2cad3e3b2b`, file `project/Main.dc.html`).
+This repo turns that design into a plain web page (`index.html`) that runs in any browser and on GitHub Pages.
+
+The design is the source of truth for the app's look and behavior. The standalone page must behave exactly
+like the design. Never change the app logic in `index.html` by hand. Change the design, or `tools/runtime.js`
+for standalone-only features.
+
+## "Update it" = sync the design to this repo
+
+When the owner says the design is updated ("update it", "push it to GitHub"):
+
+1. **Pull** the latest `project/Main.dc.html` (and `project/canvas.json`) from the artifact, then save it as
+   `Main.dc.html` / `canvas.json` in the repo root. Summarize what changed (`git diff Main.dc.html`).
+2. **Rebuild** `index.html`:
+   ```sh
+   cd tools && npm install && npm run build     # node build.js ../Main.dc.html ../index.html
+   ```
+3. **Check the runtime still fits** the design (see "How the build works"). If the design uses a new
+   template feature (a new `sc-*` tag, a non-path `{{ }}` expression, new event props), extend `runtime.js`.
+4. **Check the default data.** If `sampleData()` changed in the design, regenerate the demo files, which are
+   one map per file and one template per file (see below). Otherwise the site keeps showing the old sample.
+5. **Test** in headless Chrome. Check page load with no console errors, Presentation, Tracking and Edit
+   modes, editing, box select and duplicate, the Display panel, and demomap/demosop loading over HTTP
+   (`python3 -m http.server`). The `fetch` loading is skipped on `file://`.
+6. **Commit and push** to `main`, describing the design change in the commit message.
+
+## How the build works
+
+- `tools/build.js` reads `Main.dc.html` and pulls out:
+  - `<helmet>` contents → `<head>` (fonts and CSS),
+  - the template between `</helmet>` and `</x-dc>` → parsed with a small case-preserving HTML tokenizer
+    into a JSON tree (`DC_TEMPLATE`). It doesn't use the browser HTML parser, which would drop `<sc-for>`
+    inside `<select>`.
+  - the `<script type="text/x-dc" data-props=…>` logic (`class Component extends DCLogic`) and its
+    `data-props` tweak spec (`DC_PROPS` defaults, `DC_PROP_SPEC`).
+- `tools/runtime.js` is the tiny runtime that replaces Claude's `support.js`:
+  - `DCLogic` = `preact.Component`. `render()` = template tree + `this.renderVals()`.
+  - Supports `{{ dotted.path }}` bindings (whole-value keeps type; mixed strings interpolate), `<sc-if value>`,
+    `<sc-for list as>`, and strips `hint-*` attributes. `onChange` is mapped to `onInput` (React semantics).
+  - Preact 10 (MIT) is inlined into `index.html`, so the page is a single file.
+- Standalone-only features in `runtime.js` must be **kept on every rebuild**:
+  - **demomap/** loading of maps, one file per map (below).
+  - **demosop/** loading of SOP templates, one file per template (below).
+  - **Display panel** (button at the right of the map tab bar) with the design's tweaks (typeface,
+    labelScale, showNames…), built generically from `data-props`. Choices are saved in localStorage
+    (`campus-it-readiness:tweaks`).
+  - **Download this map (.json)** and **Download this template (.json)** buttons in the Display panel.
+
+## Data format the owner wants
+
+- **Maps: one file per map** in `demomap/`, listed in `demomap/index.json` (e.g. `["main-campus.json"]`).
+  A map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`,
+  `skybridges`, `movers`, and whatever new fields the design adds. **Never** use one big multi-map export
+  file. Map files don't need `templates`, which come from demosop.
+- **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.
+  A template file is `{ id, name, stages, steps }`. File name = slugified template name.
+  demosop templates win over same-id copies inside map files.
+- To regenerate them from the design's `sampleData()`, load the built page headless and use
+  `pack(sampleData())` → write each map (without templates) to `demomap/<slug>.json` and each template to
+  `demosop/<slug>.json`, then update both `index.json` files.
+- The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
+  compatibility, not as the preferred format.
+
+## Behavior notes and gotchas
+
+- **Roof halves:** each building has `splitDir`. `"ew"` (the default, also used when the field is missing)
+  means the dividing line runs east–west, so the halves are **north / south**. `"ns"` means the halves
+  are **west / east**. The default must stay north/south.
+- **Browser storage wins.** Saved edits in localStorage (`campus-it-readiness:v1`) take priority over
+  built-in defaults and demo files. Newly listed maps/templates are added as new tabs/templates, but changed
+  content only shows after **Reset** in Edit mode or clearing site data. When the owner says "it's not
+  showing the new ones", check this first.
+- Buildings carry their own copy of steps. Changing a template doesn't rewrite steps already on buildings.
+- `fetch` of demo files only works over HTTP(S), not `file://`.
+- The repo is private. GitHub Pages is not enabled. The owner decides whether to make anything public.
+- Claude's GitHub access cannot create repositories. It can push to this one.
