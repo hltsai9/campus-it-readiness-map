@@ -104,13 +104,17 @@ function dcLoadDemo(done) {
   var getJson = function (url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   };
-  var listP = single ? Promise.resolve([single + '.json']) : getJson('demomap/index.json').then(function (list) {
+  var cleanList = function (list, folder) {
     if (list && !Array.isArray(list) && Array.isArray(list.files)) list = list.files;
-    return Array.isArray(list) && list.length ? list : ['map.json'];
-  });
-  listP.then(function (files) {
-    files = files.map(function (f) { return String(f).replace(/^\.?\/?(demomap\/)?/, ''); })
+    if (!Array.isArray(list)) return [];
+    var re = new RegExp('^\\.?/?(' + folder + '/)?');
+    return list.map(function (f) { return String(f).replace(re, ''); })
       .filter(function (f) { return /^[A-Za-z0-9_\-. ]+\.json$/.test(f) && f !== 'index.json'; });
+  };
+  var mapsP = (single ? Promise.resolve([single + '.json']) : getJson('demomap/index.json').then(function (list) {
+    var files = cleanList(list, 'demomap');
+    return files.length ? files : ['map.json'];
+  })).then(function (files) {
     return Promise.all(files.map(function (f) {
       return getJson('demomap/' + encodeURIComponent(f)).then(function (j) {
         j = dcWrapSingleMap(j, f);
@@ -119,24 +123,54 @@ function dcLoadDemo(done) {
         return d ? pack(d) : null;
       });
     }));
-  }).then(function (packs) {
-    var merged = dcMergePacks(packs.filter(Boolean));
+  });
+  var sopP = getJson('demosop/index.json').then(function (list) {
+    return Promise.all(cleanList(list, 'demosop').map(function (f) {
+      return getJson('demosop/' + encodeURIComponent(f)).then(function (j) {
+        var t = dcNormTemplates(j, f);
+        if (j && !t.length) console.warn('demosop/' + f + ' is not an SOP template; skipped.');
+        return t;
+      });
+    }));
+  }).then(function (lists) { return [].concat.apply([], lists); });
+  Promise.all([mapsP, sopP]).then(function (res) {
+    var packs = res[0].filter(Boolean), sops = res[1];
+    if (!packs.length && !sops.length) return;
+    if (!packs.length) packs = [pack(sampleData())];
+    var merged = dcMergePacks(packs, sops);
     if (!merged) return;
     dcFillTemplates(merged);
     var text = JSON.stringify(merged);
     sampleData = function () { var d = normalize(JSON.parse(text)); d.sample = false; return d; };
     if (single && single !== 'map' && typeof LS_KEY === 'string') LS_KEY = LS_KEY + ':' + single;
-    dcAddNewDemoMaps(merged);
-  }).catch(function (e) { console.warn('Could not load demomap files', e); }).then(finish);
+    dcAddNewDemoMaps(merged, sops);
+  }).catch(function (e) { console.warn('Could not load demo files', e); }).then(finish);
 }
-function dcMergePacks(packs) {
+// A demosop file holds one SOP template ({ id, name, stages, steps }); a list of
+// templates or { templates: [...] } also works. A missing id comes from the file name.
+function dcNormTemplates(j, file) {
+  if (!j || typeof j !== 'object') return [];
+  var list = Array.isArray(j) ? j : Array.isArray(j.templates) ? j.templates : [j];
+  var base = String(file).replace(/\.json$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
+  list = list.filter(function (t) { return t && typeof t === 'object' && Array.isArray(t.steps); }).map(function (t, i) {
+    return Object.assign({}, t, { id: t.id ? String(t.id) : (list.length > 1 ? base + '-' + (i + 1) : base), name: t.name || base });
+  });
+  if (!list.length) return [];
+  var d = normalize({ templates: list, maps: [{ id: 'x', buildings: [] }] });
+  return d ? d.templates : [];
+}
+// Templates from demosop/ are authoritative: they replace any same-id copy carried in map files.
+function dcMergePacks(packs, sops) {
+  sops = sops || [];
   if (!packs.length) return null;
   var out = { sample: false, updatedAt: packs[0].updatedAt, templates: [], activeMapId: null, maps: [] };
-  var tplById = {}, mapIds = {}, n = 0;
+  var tplById = {}, fixed = {}, mapIds = {}, n = 0;
   var fresh = function (prefix, used) { var id; do { id = prefix + '-d' + (++n); } while (used[id]); return id; };
+  sops.forEach(function (t) { if (!fixed[t.id]) { fixed[t.id] = true; tplById[t.id] = t; out.templates.push(t); } });
   packs.forEach(function (p) {
     var remap = {};
     (p.templates || []).forEach(function (t) {
+      if (fixed[t.id]) return;
       var have = tplById[t.id];
       if (!have) { tplById[t.id] = t; out.templates.push(t); return; }
       if (JSON.stringify(have) === JSON.stringify(t)) return;
@@ -159,7 +193,7 @@ function dcMergePacks(packs) {
   });
   return out.maps.length ? out : null;
 }
-function dcAddNewDemoMaps(merged) {
+function dcAddNewDemoMaps(merged, sops) {
   try {
     var raw = window.localStorage.getItem(LS_KEY);
     if (!raw) return;
@@ -167,16 +201,22 @@ function dcAddNewDemoMaps(merged) {
     if (!saved || !Array.isArray(saved.maps)) return;
     var seenKey = LS_KEY + ':demo-seen', seen = {};
     try { (JSON.parse(window.localStorage.getItem(seenKey)) || []).forEach(function (id) { seen[id] = true; }); } catch (e) {}
-    var have = {}, tpls = {};
+    var have = {}, tpls = {}, changed = false;
     saved.maps.forEach(function (m) { have[m.id] = true; });
-    (saved.templates || []).forEach(function (t) { tpls[t.id] = true; });
+    saved.templates = saved.templates || [];
+    saved.templates.forEach(function (t) { tpls[t.id] = true; });
     var added = merged.maps.filter(function (m) { return !have[m.id] && !seen[m.id]; });
     if (added.length) {
       saved.maps = saved.maps.concat(added);
-      saved.templates = (saved.templates || []).concat(merged.templates.filter(function (t) { return !tpls[t.id]; }));
-      window.localStorage.setItem(LS_KEY, JSON.stringify(saved));
+      merged.templates.forEach(function (t) { if (!tpls[t.id]) { saved.templates.push(t); tpls[t.id] = true; } });
+      changed = true;
     }
-    window.localStorage.setItem(seenKey, JSON.stringify(merged.maps.map(function (m) { return m.id; }).concat(Object.keys(seen))));
+    (sops || []).forEach(function (t) {
+      if (!tpls[t.id] && !seen['tpl:' + t.id]) { saved.templates.push(t); tpls[t.id] = true; changed = true; }
+    });
+    if (changed) window.localStorage.setItem(LS_KEY, JSON.stringify(saved));
+    var ids = merged.maps.map(function (m) { return m.id; }).concat((sops || []).map(function (t) { return 'tpl:' + t.id; }));
+    window.localStorage.setItem(seenKey, JSON.stringify(ids.concat(Object.keys(seen))));
   } catch (e) {}
 }
 
@@ -228,6 +268,17 @@ class DcShell extends preact.Component {
     this.setState({ tw: tw });
     try { window.localStorage.setItem(DC_TWEAK_KEY, JSON.stringify(tw)); } catch (e) {}
   }
+  templateList() {
+    var inst = this._inst;
+    return (inst && inst.state && inst.state.data && inst.state.data.templates) || [];
+  }
+  downloadTemplate() {
+    var list = this.templateList(), id = this.state.tplPick || (list[0] && list[0].id), t = null;
+    list.forEach(function (x) { if (x.id === id) t = x; });
+    if (!t) return;
+    var name = String(t.name || 'sop').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sop';
+    dcSaveJson(name + '.json', { id: t.id, name: t.name, stages: t.stages, steps: t.steps });
+  }
   downloadMap() {
     var inst = this._inst;
     if (!inst || !inst.state || !inst.state.data) return;
@@ -239,11 +290,7 @@ class DcShell extends preact.Component {
     (m.buildings || []).forEach(function (b) { if (b.templateId) used[b.templateId] = true; });
     var out = Object.assign({}, m, { updatedAt: p.updatedAt, templates: (p.templates || []).filter(function (t) { return used[t.id]; }) });
     var name = String(m.name || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'map';
-    var blob = new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name + '.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    dcSaveJson(name + '.json', out);
   }
   reset() { this.setState({ tw: Object.assign({}, DC_PROPS) }); try { window.localStorage.removeItem(DC_TWEAK_KEY); } catch (e) {} }
   render() {
@@ -275,7 +322,22 @@ class DcShell extends preact.Component {
         h('div', { class: 'dctw-dl' },
           h('p', { class: 'dctw-sec' }, 'Map file'),
           h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } }, 'Download this map (.json)'),
-          h('p', { class: 'dctw-note' }, 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.'))) : null) : null;
+          h('p', { class: 'dctw-note' }, 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.')),
+        h('div', { class: 'dctw-dl' },
+          h('p', { class: 'dctw-sec' }, 'SOP template file'),
+          h('label', { class: 'dctw-row' }, 'Template',
+            h('select', { value: this.state.tplPick || '', onChange: function (e) { self.setState({ tplPick: e.target.value }); } },
+              this.templateList().map(function (t) { return h('option', { value: t.id }, t.name); }))),
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadTemplate(); } }, 'Download this template (.json)'),
+          h('p', { class: 'dctw-note' }, 'Put the file in the demosop folder and add its name to demosop/index.json.'))) : null) : null;
     return h(preact.Fragment, null, h('style', null, DC_TW_CSS), h(this.props.comp, Object.assign({ ref: function (c) { self._inst = c; } }, this.state.tw)), panel);
   }
+}
+
+function dcSaveJson(fileName, obj) {
+  var blob = new Blob([JSON.stringify(obj, null, 2) + '\n'], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 }

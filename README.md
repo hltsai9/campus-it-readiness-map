@@ -33,6 +33,25 @@ Notes:
 - Files that are missing or aren't valid map data are skipped. If nothing loads, the built-in sample is used.
 - Browsers block this loading when `index.html` is opened directly as a file (`file://`).
 
+## SOP templates (`demosop/`)
+
+Each SOP template lives in its own file in `demosop/`, listed in `demosop/index.json`:
+
+```json
+["fab-cleanroom.json", "office-building.json", "utility-support.json", "data-center.json"]
+```
+
+A template file is `{ "id": ..., "name": ..., "stages": [...], "steps": [...] }`. If `id` is left out, the file name is used.
+
+**To add or change a template:**
+1. Edit it in the page (Edit mode, **SOP templates** tab), then click **Display**, pick it under **SOP template file**, and click **Download this template (.json)**. You can also copy an existing file and edit it by hand.
+2. Put the file in `demosop/` and add its name to `demosop/index.json`.
+
+Notes:
+- Templates in `demosop/` win over any copy with the same `id` inside a map file.
+- Each building keeps its own copy of its steps. Changing a template file updates the template library, which is used when a template is picked or re-applied to a building. It doesn't rewrite steps already on buildings.
+- Browsers with saved edits get newly added templates. To pick up changes to existing templates, use **Reset** in Edit mode.
+
 ## Files
 
 - `index.html`: the standalone map page
@@ -40,6 +59,7 @@ Notes:
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs
 - `demomap/main-campus.json`: the default map (the sample campus), one map per file
+- `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
 - `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
 
 The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.

@@ -1,0 +1,140 @@
+{
+  "id": "t-fab",
+  "name": "Fab / cleanroom",
+  "stages": [
+    {
+      "id": "bu",
+      "name": "Budgeting"
+    },
+    {
+      "id": "bi",
+      "name": "Bidding"
+    },
+    {
+      "id": "po",
+      "name": "Purchase ordering"
+    },
+    {
+      "id": "co",
+      "name": "Construction"
+    },
+    {
+      "id": "de",
+      "name": "Deployment"
+    },
+    {
+      "id": "op",
+      "name": "Operation"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s18",
+      "name": "IT budget approved",
+      "links": [],
+      "stageId": "bu"
+    },
+    {
+      "id": "s19",
+      "name": "Vendor bids evaluated and awarded",
+      "links": [],
+      "stageId": "bi"
+    },
+    {
+      "id": "s20",
+      "name": "Purchase orders issued (racks, cabling, network gear)",
+      "links": [],
+      "stageId": "po"
+    },
+    {
+      "id": "s2",
+      "name": "MDF / IDF rooms handed over by facility",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s3",
+      "name": "Power and UPS circuits energized",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s4",
+      "name": "Racks and cabinets installed",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s5",
+      "name": "Grounding and bonding verified",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s6",
+      "name": "Backbone fiber pulled and terminated (out-of-rack)",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s7",
+      "name": "Horizontal copper cabling certified (out-of-rack)",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s8",
+      "name": "In-rack patching and cable management",
+      "links": [],
+      "stageId": "co"
+    },
+    {
+      "id": "s9",
+      "name": "Network switches installed and configured",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s10",
+      "name": "Servers and compute installed",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s11",
+      "name": "Wi-Fi access points deployed and surveyed",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s15",
+      "name": "Tool hookup network (equipment LAN) ready",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s12",
+      "name": "Security network ready (CCTV, access control)",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s13",
+      "name": "Acceptance testing and as-built documents",
+      "links": [],
+      "stageId": "de"
+    },
+    {
+      "id": "s14",
+      "name": "IT handover / go-live",
+      "links": [],
+      "stageId": "op"
+    },
+    {
+      "id": "s21",
+      "name": "Handover to operations support (monitoring, on-call)",
+      "links": [],
+      "stageId": "op"
+    }
+  ]
+}
