@@ -14,15 +14,18 @@ The **Display** button at the top right (in the map tab bar) holds the design's 
 
 When the page is served from a web server (GitHub Pages, or `python3 -m http.server` locally), it starts from the maps in the `demomap/` folder instead of the built-in sample data. Every map in every listed file shows up as a tab.
 
-**To add a map:**
-1. Build the map in the page, then use **Export** in Edit mode and save the text as a new file, for example `demomap/north.json`.
-2. Add the file name to `demomap/index.json`:
+**To add a map (one file per map):**
+1. Open the map tab in the page, click **Display**, then **Download this map (.json)**. That saves just that map, with the SOP templates it uses.
+2. Put the file in `demomap/`, for example `demomap/north.json`.
+3. Add the file name to `demomap/index.json`:
    ```json
    ["map.json", "north.json"]
    ```
 
+A single-map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`, `skybridges`, `movers`, plus an optional `templates` list. If `id` or `name` is left out, the file name is used. Templates a building refers to that no file provides are taken from the built-in defaults.
+
 Notes:
-- The JSON format is exactly what **Export** produces and **Import** accepts. A file can hold one map or several.
+- Files can be single-map files (from **Download this map**) or full exports (from Edit mode's **Export**, which holds every map). Both kinds can be mixed in `index.json`.
 - A static site can't list a folder, so `index.json` is what tells the page which files to load. Without it, only `demomap/map.json` is loaded.
 - If two files use the same map or template id, the later one is given a new id automatically.
 - Edits saved in a browser take priority over the files. Maps from newly listed files are still added as new tabs. To reload everything from the files, use **Reset** in Edit mode or clear the site's storage.

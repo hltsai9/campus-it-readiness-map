@@ -145,6 +145,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lbl-name{color:#475467;font-size:11.5px;max-width:140px;overflow:hidden;text-overflow:ellipsis}
 .lbl-status{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;font-weight:500;color:#344054}
 .lbl-pct{font-weight:600;color:#0E1726;font-variant-numeric:tabular-nums}
+.lbb{display:flex;flex-direction:column;gap:5px;margin-top:6px;width:150px}
+.lbb-bar{position:relative;height:9px;background:#E4E7EC}
+.lbb-bar span{position:absolute;left:0;top:0;bottom:0}
+.lbb-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lbb-dots{display:flex;gap:3px}
+.lbb-dots span{width:9px;height:9px;border-radius:50%;border:1.5px solid #A7AFBA;background:#FFFFFF;box-sizing:border-box}
+.lbb-dots span.rec{background:#4E9A7C;border-color:#3A7F64}
+.lbb-dots span.late{background:#FDECEA;border-color:#B42318}
+.lbb-paid{font-size:10.5px;color:#344054;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbl-stem{width:1px;height:14px;background:#8B95A5}
 .seg{display:inline-flex;align-items:center;gap:7px;padding:0 14px;height:36px;border:0;border-radius:2px;background:transparent;color:#C3CCD9;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .seg:hover{color:#FFFFFF;background:rgba(255,255,255,.06)}
@@ -162,9 +171,95 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc button:first-child{border-top:0}
 .vc button:hover{background:#F2F4F7;color:#0E1726}
 .app{height:100vh;overflow:hidden}
-.panel.wide{flex-basis:600px;max-width:640px}
-.panel.xwide{flex-basis:780px;max-width:62vw}
+.panel.wide,.panel.xwide{flex-basis:50%;max-width:50%}
 .rhalf{position:absolute}
+/* building under construction */
+.face.uc{background-image:repeating-linear-gradient(to right,rgba(150,110,40,.55) 0 2px,transparent 2px 18px),repeating-linear-gradient(to bottom,rgba(150,110,40,.55) 0 2px,transparent 2px 14px),repeating-linear-gradient(45deg,transparent 0 12px,rgba(150,110,40,.3) 12px 13.5px,transparent 13.5px 25px) !important;background-color:#CFC7B8 !important}
+.cr3{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.crmast{position:absolute;left:-6px;top:-6px;width:12px;height:12px;transform-style:preserve-3d}
+.crf{position:absolute;left:0;top:0;transform-origin:0 0;background-color:#EDC24A;background-image:repeating-linear-gradient(45deg,#9A7212 0 1.6px,transparent 1.6px 9px),repeating-linear-gradient(-45deg,#9A7212 0 1.6px,transparent 1.6px 9px);box-shadow:inset 2px 0 0 #9A7212,inset -2px 0 0 #9A7212}
+.crf.v{box-shadow:inset 0 2px 0 #9A7212,inset 0 -2px 0 #9A7212}
+.crcab{position:absolute;left:-3px;top:2px;width:18px;height:12px;background:#E8B931;box-shadow:inset 0 0 0 1px #A87C14}
+.crtop{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.crslew{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:crslew 26s ease-in-out infinite}
+@keyframes crslew{0%,100%{transform:rotateZ(150deg)}50%{transform:rotateZ(235deg)}}
+.crjib{position:absolute;top:-4px;height:8px;background-color:#EDC24A;background-image:repeating-linear-gradient(90deg,#9A7212 0 1.4px,transparent 1.4px 7px);box-shadow:inset 0 1.6px 0 #9A7212,inset 0 -1.6px 0 #9A7212}
+.crjibside{position:absolute;height:6px;transform-origin:0 0;transform:rotateX(-90deg);background-color:#E3B53A;background-image:repeating-linear-gradient(60deg,#9A7212 0 1.4px,transparent 1.4px 6px),repeating-linear-gradient(-60deg,#9A7212 0 1.4px,transparent 1.4px 6px)}
+.crties{position:absolute;top:0;height:24px;transform-origin:0 0;transform:rotateX(90deg);pointer-events:none}
+.crtie{position:absolute;left:0;top:0;height:1.6px;background:#9A7212;transform-origin:0 50%}
+.crpeak{position:absolute;top:0;width:6px;margin-left:-3px;height:24px;background:#EDC24A;box-shadow:inset 0 0 0 1px #9A7212}
+.crweight{position:absolute;top:-7px;width:16px;height:14px;background:#6C7480;transform:translateZ(-6px);box-shadow:inset 0 0 0 1px #4A5160}
+.crrun{position:absolute;left:8px;top:0;height:0;transform-style:preserve-3d}
+.crtrolley{position:absolute;top:0;width:0;height:0;transform-style:preserve-3d;animation:crtrol 9s ease-in-out infinite}
+@keyframes crtrol{0%,100%{left:25%}45%,55%{left:95%}}
+.crcable{position:absolute;left:0;top:0;width:1.4px;background:#3C4452;transform-origin:0 0;transform:rotateX(-90deg)}
+.crcable.x{transform:rotateZ(90deg) rotateX(-90deg)}
+.crload{position:absolute;left:-7px;top:-6px;width:14px;height:12px;background:#9BA3AE;box-shadow:inset 0 0 0 1px #6C7480}
+.wk{position:absolute;width:0;height:0}
+.wk .bill-in{animation:wkbob .7s ease-in-out infinite}
+.wk.bob2 .bill-in{animation-duration:.9s;animation-delay:-.3s}
+@keyframes wkbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-1.5px)}}
+.wkpath{position:absolute;height:0;transform-style:preserve-3d}
+.wkrun{position:absolute;top:0;width:0;height:0;transform-style:preserve-3d;animation-name:walkx;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+/* fab in operation: wafers moving along overhead transport */
+.fabops{position:absolute;inset:10%;display:flex;justify-content:space-around;pointer-events:none}
+.fabops.h{flex-direction:column}
+.fabops.v{flex-direction:row}
+.waf{position:relative;background-color:rgba(14,23,38,.35);background-image:radial-gradient(circle at 50% 50%,#F4F7FB 0 2px,#B9C7E8 2.5px,#9E8BD6 3.5px,#7FC7C9 4.4px,transparent 5px)}
+.fabops.h .waf{height:9px;background-size:22px 9px;background-repeat:repeat-x;animation:wafx 3.2s linear infinite}
+.fabops.v .waf{width:9px;background-size:9px 22px;background-repeat:repeat-y;animation:wafy 3.2s linear infinite}
+.fabops .waf:nth-child(2){animation-direction:reverse;animation-duration:4.1s}
+.fabops .waf:nth-child(3){animation-duration:2.7s}
+@keyframes wafx{from{background-position:0 0}to{background-position:44px 0}}
+@keyframes wafy{from{background-position:0 0}to{background-position:0 44px}}
+.fabglow{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(150,200,255,.25),transparent 70%);animation:fabglow 3s ease-in-out infinite;pointer-events:none}
+@keyframes fabglow{0%,100%{opacity:.35}50%{opacity:1}}
+/* office in operation: lit windows and people moving inside */
+.occ{position:absolute;inset:0;transform:scaleY(-1);overflow:hidden;background:repeating-linear-gradient(to bottom,rgba(255,214,140,.32) 0 9px,transparent 9px 14px)}
+.oppl{position:absolute;width:3px;height:6px;border-radius:1px;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.oppl::before{content:'';position:absolute;left:-0.5px;top:-4px;width:4px;height:4px;border-radius:50%;background:inherit}
+.oppl.w1{animation-name:pw1;animation-duration:6s}
+.oppl.w2{animation-name:pw2;animation-duration:8s}
+.oppl.w3{animation-name:pw3;animation-duration:11s}
+@keyframes pw1{from{transform:translateX(0)}to{transform:translateX(18px)}}
+@keyframes pw2{from{transform:translateX(0)}to{transform:translateX(-26px)}}
+@keyframes pw3{0%,30%{transform:translateX(0)}70%,100%{transform:translateX(34px)}}
+/* moving cars and people */
+.mv{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.mpath{position:absolute;top:-7px;height:14px;transform-style:preserve-3d;pointer-events:none}
+.mode-edit .mpath{pointer-events:auto;cursor:move;background-image:linear-gradient(to right,rgba(27,46,75,.55) 50%,transparent 50%);background-size:8px 1px;background-repeat:repeat-x;background-position:0 50%}
+.mpath.sel{outline:2px dashed #1B2E4B;outline-offset:2px}
+.mrun{position:absolute;top:7px;width:0;height:0;transform-style:preserve-3d;animation-iteration-count:infinite}
+.mrun.car{animation-name:drive;animation-timing-function:linear}
+.mrun.car.rev{animation-direction:reverse}
+.mrun.walk{animation-name:walkx;animation-timing-function:ease-in-out;animation-direction:alternate}
+.mrun.walk.rev{animation-direction:alternate-reverse}
+@keyframes drive{0%{left:0;opacity:0}4%{opacity:1}96%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes walkx{from{left:0}to{left:100%}}
+.carbody{position:absolute;left:-9px;top:-4.5px;width:18px;height:9px;border-radius:2.5px;box-shadow:0 1.5px 2px rgba(14,23,38,.35),inset 0 0 0 1px rgba(14,23,38,.25);transform:translateZ(1px)}
+.carbody.rev{transform:translateZ(1px) rotate(180deg)}
+.carbody::before{content:'';position:absolute;left:10px;top:1.5px;width:4px;height:6px;border-radius:1px;background:rgba(20,32,52,.75)}
+.carbody::after{content:'';position:absolute;left:3px;top:1.5px;width:3px;height:6px;border-radius:1px;background:rgba(20,32,52,.55)}
+.pbill{position:absolute;width:0;height:0}
+.pbill .bill-in svg{display:block}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .6s ease-in-out infinite alternate}
+.leg.b{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.bstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bstat div{border:1px solid #E4E7EC;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bstat .k{font-size:11.5px;color:#475467;display:flex;align-items:center;gap:6px}
+.bstat .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:#0E1726}
+.bstat .s{font-size:11.5px;color:#475467}
+.bbar{position:relative;height:12px;background:#E4E7EC;margin-top:10px}
+.bbar span{position:absolute;left:0;top:0;bottom:0}
+.bwarn{margin-top:8px;padding:8px 10px;font-size:12.5px;line-height:1.45}
+.bwarn.red{background:#FDECEA;color:#912018}
+.bwarn.amber{background:#F6EEDD;color:#7A4D0B}
+.ttable td,.ttable th{font-size:12.5px}
+.ttable input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#1E6B4E;cursor:pointer}
+.cswatch{width:30px;height:30px;border:1px solid #C9CFD8;cursor:pointer;padding:0}
+.cswatch.on{outline:2px solid #1B2E4B;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.mrun,.wkrun,.oppl,.waf,.fabglow,.crslew,.crtrolley,.wk .bill-in,.leg{animation:none !important}}
 .roofname{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .roofname span{display:block;color:#FFFFFF;font-weight:700;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(14,23,38,.55),0 0 6px rgba(14,23,38,.35)}
 .lblseg{display:flex;align-items:center;gap:2px;padding:3px}
@@ -198,6 +293,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ptable th{font-size:12px;font-weight:600;color:#475467;text-align:left;padding:8px 8px;border-bottom:1px solid #D5DAE1;background:#F7F8FA;white-space:nowrap}
 .ptable td{padding:8px 8px;border-bottom:1px solid #EEF0F3;vertical-align:middle}
 .ptable tbody tr:last-child td{border-bottom:0}
+.ptable tbody th,.ptable tfoot th{background:transparent;color:#0E1726;font-size:12.5px;border-bottom:1px solid #EEF0F3}
+.ptable tbody tr:last-child th{border-bottom:0}
+.ptable tfoot td,.ptable tfoot th{border-top:1px solid #D5DAE1;border-bottom:0}
 .heat td.hc{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;font-size:12px;padding:8px 4px}
 .heatwrap{overflow-x:auto;border:1px solid #E4E7EC}
 .tlwrap{border:1px solid #E4E7EC;padding:12px 14px 6px}
@@ -350,11 +448,48 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <sc-for list="{{ blds }}" as="b" hint-placeholder-count="8">
           <div class="bld" data-obj="b:{{ b.id }}" style="left: {{ b.left }}px; top: {{ b.top }}px; width: {{ b.w }}px; height: {{ b.d }}px">
             <div class="foot" style="transform: translate(9px, 12px) translateZ(1px); opacity: {{ b.op }}"></div>
-            <div class="{{ b.fcls }}" style="width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cN }}; opacity: {{ b.op }}"></div>
-            <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.fcls }}" style="width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cN }}; opacity: {{ b.op }}"><sc-if value="{{ b.offOp }}" hint-placeholder-val="{{ false }}"><div class="occ"><sc-for list="{{ b.occN }}" as="pp" hint-placeholder-count="0"><span class="{{ pp.cls }}" style="left: {{ pp.left }}px; bottom: {{ pp.bottom }}px; background: {{ pp.color }}; animation-delay: {{ pp.delay }}s"></span></sc-for></div></sc-if></div>
+            <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"><sc-if value="{{ b.offOp }}" hint-placeholder-val="{{ false }}"><div class="occ"><sc-for list="{{ b.occS }}" as="pp" hint-placeholder-count="0"><span class="{{ pp.cls }}" style="left: {{ pp.left }}px; bottom: {{ pp.bottom }}px; background: {{ pp.color }}; animation-delay: {{ pp.delay }}s"></span></sc-for></div></sc-if></div>
             <div class="{{ b.fvcls }}" style="width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cW }}; opacity: {{ b.op }}"></div>
             <div class="{{ b.fvcls }}" style="left: {{ b.w }}px; width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cE }}; opacity: {{ b.op }}"></div>
-            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="rhalf" style="left: 0; top: 0; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div></div>
+            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="rhalf" style="left: 0; top: 0; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div><sc-if value="{{ b.fabOp }}" hint-placeholder-val="{{ false }}"><div class="fabglow"></div><div class="{{ b.fabCls }}"><div class="waf"></div><div class="waf"></div><div class="waf"></div></div></sc-if></div>
+            <sc-if value="{{ b.uc }}" hint-placeholder-val="{{ false }}">
+              <div class="cr3" style="left: {{ b.craneL }}px; top: {{ b.craneT }}px; opacity: {{ b.op }}">
+                <div class="crmast">
+                  <div class="crf" style="width: 12px; height: {{ b.crH }}px; transform: rotateX(90deg)"></div>
+                  <div class="crf" style="top: 12px; width: 12px; height: {{ b.crH }}px; transform: rotateX(90deg)"></div>
+                  <div class="crf v" style="width: {{ b.crH }}px; height: 12px; transform: rotateY(-90deg)"></div>
+                  <div class="crf v" style="left: 12px; width: {{ b.crH }}px; height: 12px; transform: rotateY(-90deg)"></div>
+                  <div class="crcab" style="transform: translateZ({{ b.crH }}px)"></div>
+                </div>
+                <div class="crtop" style="transform: translateZ({{ b.crH }}px)">
+                  <div class="crslew">
+                    <div class="crjib" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px"></div>
+                    <div class="crjibside" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px; top: -4px"></div>
+                    <div class="crjibside" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px; top: 4px"></div>
+                    <div class="crties" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px">
+                      <span class="crtie" style="width: {{ b.tie1L }}px; transform: rotate({{ b.tie1A }}deg)"></span>
+                      <span class="crtie" style="left: {{ b.crSpan }}px; width: {{ b.tie2L }}px; transform: rotate({{ b.tie2A }}deg)"></span>
+                      <span class="crpeak" style="left: {{ b.crCj }}px"></span>
+                    </div>
+                    <div class="crweight" style="left: -{{ b.crCj }}px"></div>
+                    <div class="crrun" style="width: {{ b.crJl }}px">
+                      <div class="crtrolley">
+                        <div class="crcable" style="height: {{ b.crCable }}px"></div>
+                        <div class="crcable x" style="height: {{ b.crCable }}px"></div>
+                        <div class="crload" style="transform: translateZ(-{{ b.crCable }}px)"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <sc-for list="{{ b.workers }}" as="wk" hint-placeholder-count="0">
+                <div class="{{ wk.cls }}" style="left: {{ wk.left }}px; top: {{ wk.top }}px; opacity: {{ b.op }}"><div class="bill" style="transform: {{ b.billTf }}"><div class="bill-in"><svg width="9" height="17" viewBox="0 0 9 17" aria-hidden="true"><path d="M1.5 4 a3 3 0 0 1 6 0 z" fill="#F2B705"></path><circle cx="4.5" cy="5" r="1.8" fill="#C8A27E"></circle><rect x="2.3" y="7" width="4.4" height="5" rx="1" fill="#F07C1B"></rect><rect x="2.6" y="12" width="1.5" height="5" fill="#2D3B52"></rect><rect x="4.9" y="12" width="1.5" height="5" fill="#2D3B52"></rect></svg></div></div></div>
+              </sc-for>
+              <div class="wkpath" style="left: 0; top: {{ b.walkT }}px; width: {{ b.walkW }}px; opacity: {{ b.op }}">
+                <div class="wkrun" style="animation-duration: {{ b.walkDur }}s"><div class="bill" style="transform: {{ b.billTf }}"><div class="bill-in"><svg width="9" height="17" viewBox="0 0 9 17" aria-hidden="true"><path d="M1.5 4 a3 3 0 0 1 6 0 z" fill="#F2B705"></path><circle cx="4.5" cy="5" r="1.8" fill="#C8A27E"></circle><rect x="2.3" y="7" width="4.4" height="5" rx="1" fill="#F07C1B"></rect><rect x="2.6" y="12" width="1.5" height="5" fill="#2D3B52"></rect><rect x="4.9" y="12" width="1.5" height="5" fill="#2D3B52"></rect></svg></div></div></div>
+              </div>
+            </sc-if>
             <sc-if value="{{ b.showRoofName }}" hint-placeholder-val="{{ false }}">
               <div class="roofname" style="transform: translateZ({{ b.hz }}px); opacity: {{ b.op }}"><span style="font-size: {{ b.nfs }}px; width: {{ b.nmax }}px; transform: rotate({{ b.nrot }}deg)">{{ b.rname }}</span></div>
             </sc-if>
@@ -382,6 +517,23 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <sc-if value="{{ g.isPlant }}" hint-placeholder-val="{{ false }}">
                   <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><ellipse cx="13" cy="10" rx="12" ry="6" fill="#6C8A77"></ellipse><ellipse cx="9" cy="8" rx="6.5" ry="4.5" fill="#8AA696"></ellipse></svg>
                 </sc-if>
+                <sc-if value="{{ g.isBarrel }}" hint-placeholder-val="{{ false }}">
+                  <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><ellipse cx="10" cy="16.5" rx="8" ry="1.5" fill="rgba(14,23,38,.18)"></ellipse><ellipse cx="10" cy="10" rx="8.5" ry="7.5" fill="#6E9A4E"></ellipse><g stroke="#E6C15A" stroke-width="1" fill="none"><path d="M10 2.6V17.4"></path><path d="M6 3.6Q4 10 6 16.6"></path><path d="M14 3.6Q16 10 14 16.6"></path><path d="M3 6Q1.6 10 3 14"></path><path d="M17 6Q18.4 10 17 14"></path></g><ellipse cx="10" cy="3.6" rx="3.2" ry="1.4" fill="#F2D46B"></ellipse></svg>
+                </sc-if>
+                <sc-if value="{{ g.isAgave }}" hint-placeholder-val="{{ false }}">
+                  <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="15" cy="18.6" rx="10" ry="1.4" fill="rgba(14,23,38,.16)"></ellipse><g fill="#7FA6A0" stroke="#5E8580" stroke-width=".6"><path d="M15 18L2 8.5L15 15.5z"></path><path d="M15 18L28 8.5L15 15.5z"></path><path d="M15 18L6 2.5L16 15z"></path><path d="M15 18L24 2.5L14 15z"></path></g><g fill="#93BAB3" stroke="#5E8580" stroke-width=".6"><path d="M15 18L11 1L17 16z"></path><path d="M15 18L19 1L13 16z"></path><path d="M15 18L0.5 14L15 16.5z"></path><path d="M15 18L29.5 14L15 16.5z"></path></g></svg>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ movers }}" as="m" hint-placeholder-count="0">
+          <div class="mv" style="left: {{ m.x }}px; top: {{ m.y }}px; transform: translateZ(1.2px) rotate({{ m.ang }}deg)">
+            <div class="{{ m.cls }}" data-obj="m:{{ m.id }}" style="left: {{ m.half }}px; width: {{ m.len }}px">
+              <div class="{{ m.runCls }}" style="animation-duration: {{ m.dur }}s; animation-delay: {{ m.delay }}s">
+                <sc-if value="{{ m.isCar }}" hint-placeholder-val="{{ true }}"><div class="{{ m.carCls }}" style="background-color: {{ m.color }}"></div></sc-if>
+                <sc-if value="{{ m.isPerson }}" hint-placeholder-val="{{ false }}"><div class="pbill"><div class="bill" style="transform: {{ m.ptf }}"><div class="bill-in"><svg width="8" height="15" viewBox="0 0 8 15" aria-hidden="true"><circle cx="4" cy="2.2" r="1.9" fill="#C8A27E"></circle><rect x="1.8" y="4.3" width="4.4" height="5.4" rx="1.2" fill="{{ m.color }}"></rect><rect class="leg" x="2.2" y="9.3" width="1.5" height="5.5" fill="#2D3B52" style="animation-duration: {{ m.legDur }}s"></rect><rect class="leg b" x="4.3" y="9.3" width="1.5" height="5.5" fill="#2D3B52" style="animation-duration: {{ m.legDur }}s"></rect></svg></div></div></div></sc-if>
               </div>
             </div>
           </div>
@@ -404,9 +556,22 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </div>
                 <div class="lbl-status">
                   <span class="sw" style="background: {{ l.roof }}"></span>
-                  <span>{{ l.statusLabel }}</span>
-                  <span class="lbl-pct">{{ l.pct }}%</span>
+                  <span style="color: {{ l.text }}; font-weight: 600">{{ l.statusLabel }}</span>
+                  <span class="lbl-pct">{{ l.pctText }}</span>
                 </div>
+                <sc-if value="{{ l.isBudCard }}" hint-placeholder-val="{{ false }}">
+                  <div class="lbb">
+                    <div class="lbb-bar" role="img" aria-label="{{ l.barLabel }}">
+                      <span style="width: {{ l.wRec }}%; background: #9CC5B2"></span>
+                      <span style="width: {{ l.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
+                      <span style="width: {{ l.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
+                    </div>
+                    <div class="lbb-row">
+                      <div class="lbb-dots" role="img" aria-label="{{ l.dotsLabel }}"><sc-for list="{{ l.dots }}" as="dt" hint-placeholder-count="5"><span class="{{ dt.cls }}"></span></sc-for></div>
+                      <span class="lbb-paid">{{ l.paidText }}</span>
+                    </div>
+                  </div>
+                </sc-if>
                 <sc-if value="{{ l.hasParts }}" hint-placeholder-val="{{ false }}"><div class="lbl-parts">{{ l.partsText }}</div></sc-if>
                 <sc-if value="{{ l.hasMs }}" hint-placeholder-val="{{ false }}"><div class="{{ l.msCls }}">{{ l.msText }}</div></sc-if>
               </div>
@@ -419,10 +584,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
     <sc-if value="{{ showKpi }}" hint-placeholder-val="{{ true }}">
       <div class="card kpi" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; width: 300px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: default">
-        <p class="kicker">Campus IT readiness</p>
+        <p class="kicker">{{ kpiTitle }}</p>
         <div style="display: flex; align-items: baseline; gap: 8px; margin-top: -4px">
-          <span class="hd mono" style="font-size: 42px; font-weight: 600; line-height: 1">{{ readiness }}%</span>
-          <span style="font-size: 13px; color: #475467">of SOP steps complete</span>
+          <span class="hd mono" style="font-size: 42px; font-weight: 600; line-height: 1">{{ kpiNum }}%</span>
+          <span style="font-size: 13px; color: #475467">{{ kpiSub }}</span>
         </div>
         <div style="display: flex; height: 6px; overflow: hidden; gap: 2px; background: #E4E7EC">
           <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="4">
@@ -439,6 +604,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </sc-for>
         </div>
         <p style="margin: 0; font-size: 12px; color: #475467">{{ filterHint }}</p>
+        <sc-if value="{{ campusBudget }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding-top: 10px; border-top: 1px solid #E4E7EC; font-size: 12.5px; color: #344054"><span style="font-weight: 600; color: #0E1726">IT budget</span> · {{ campusBudgetText }}</p></sc-if>
       </div>
     </sc-if>
 
@@ -481,6 +647,11 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </sc-if>
 
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <div class="card lblseg" role="group" aria-label="Map view">
+        <span>View</span>
+        <button type="button" class="{{ viewSopCls }}" aria-pressed="{{ isSop }}" onClick="{{ setViewSop }}">SOP progress</button>
+        <button type="button" class="{{ viewBudCls }}" aria-pressed="{{ isBud }}" onClick="{{ setViewBud }}">Budget</button>
+      </div>
       <div class="card lblseg" role="group" aria-label="Building labels">
         <span>Labels</span>
         <button type="button" class="{{ lblCardsCls }}" aria-pressed="{{ lblIsCards }}" onClick="{{ setLblCards }}">Cards</button>
@@ -573,6 +744,24 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </section>
 
           <section>
+            <h3 class="sh">Budget</h3>
+            <table class="ptable">
+              <thead><tr><th scope="col" style="width: 26%">Building</th><th scope="col" style="width: 28%; text-align: right">Received / planned</th><th scope="col" style="width: 16%; text-align: right">On POs</th><th scope="col" style="width: 14%; text-align: right">Paid</th><th scope="col" style="width: 16%">Flags</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                  <tr>
+                    <th scope="row" class="mono" style="text-align: left">{{ cr.code }}</th>
+                    <td class="mono" style="text-align: right">{{ cr.bRec }}</td>
+                    <td class="mono" style="text-align: right">{{ cr.bCom }}</td>
+                    <td class="mono" style="text-align: right">{{ cr.bPaid }}</td>
+                    <td><div style="display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 600"><sc-if value="{{ cr.bLate }}" hint-placeholder-val="{{ false }}"><span style="color: #7A4D0B">Tranche late</span></sc-if><sc-if value="{{ cr.bOver }}" hint-placeholder-val="{{ false }}"><span style="color: #912018">POs over received</span></sc-if></div></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
             <h3 class="sh">Progress by stage</h3>
             <div class="heatwrap">
               <table class="ptable heat">
@@ -627,7 +816,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               <span class="chip"><span class="sw" style="background: {{ selB.roof }}"></span>{{ selB.statusLabel }}</span>
             </div>
             <h2 class="hd" style="margin: 6px 0 0; font-size: 24px; font-weight: 600">{{ selB.name }}</h2>
-            <p class="muted" style="margin-top: 2px">{{ selB.type }} · {{ selB.floors }} floors</p>
+            <p class="muted" style="margin-top: 2px">{{ selB.type }} · {{ selB.floors }} floors · {{ selB.bstateLabel }}</p>
           </div>
           <div>
             <div style="display: flex; justify-content: space-between; font-size: 13px">
@@ -699,6 +888,93 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </div>
               <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ ms.add }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add milestone</button></div>
               <p class="muted" style="font-size: 12px; margin-top: 8px">Link a milestone to an SOP step and it is reached automatically when that step is ticked.</p>
+            </sc-if>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">Budget</h3>
+              <button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button>
+            </div>
+            <div class="bstat" style="margin-top: 8px">
+              <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ bud.planned }}</span><span class="s">Full allocation</span></div>
+              <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ bud.received }}</span><span class="s">{{ bud.recSub }}</span></div>
+              <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ bud.committed }}</span><span class="s">{{ bud.comSub }}</span></div>
+              <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ bud.paid }}</span><span class="s">{{ bud.paidSub }}</span></div>
+            </div>
+            <div class="bbar" role="img" aria-label="Budget received {{ bud.received }}, on purchase orders {{ bud.committed }}, paid {{ bud.paid }}, of {{ bud.planned }} planned">
+              <span style="width: {{ bud.wRec }}%; background: #9CC5B2"></span>
+              <span style="width: {{ bud.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
+              <span style="width: {{ bud.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
+            </div>
+            <sc-if value="{{ bud.over }}" hint-placeholder-val="{{ false }}"><p class="bwarn red">{{ bud.overText }}</p></sc-if>
+            <sc-if value="{{ bud.late }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.lateText }}</p></sc-if>
+            <sc-if value="{{ bud.noTarget }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Set this building's target date in Edit mode to see when each tranche is due.</p></sc-if>
+
+            <p class="subh" style="margin-top: 16px">Budget tranches</p>
+            <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
+              <table class="ptable ttable" style="margin-top: 6px">
+                <thead><tr><th scope="col" style="width: 12%">Got it</th><th scope="col" style="width: 26%">When</th><th scope="col" style="width: 20%">Due</th><th scope="col" style="width: 18%; text-align: right">Amount</th><th scope="col" style="width: 24%">Status</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
+                    <tr>
+                      <td><input type="checkbox" aria-label="Received {{ br.label }} tranche" checked="{{ br.received }}" onChange="{{ br.toggle }}"></td>
+                      <th scope="row" style="text-align: left; font-weight: 500">{{ br.label }}</th>
+                      <td class="mono">{{ br.due }}</td>
+                      <td class="mono" style="text-align: right">{{ br.amount }}</td>
+                      <td style="color: {{ br.color }}; font-weight: 500">{{ br.state }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </sc-if>
+            <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px">
+                <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
+                  <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 34px; gap: 6px; align-items: center">
+                    <label class="fld" style="flex-direction: row; align-items: center; gap: 6px"><input class="inp sm" type="number" min="0" max="120" aria-label="Months before target" value="{{ br.months }}" onChange="{{ br.setMonths }}" style="width: 60px"><span>mo. before</span></label>
+                    <input class="inp sm mono" type="number" min="0" step="1000" aria-label="Tranche amount in dollars" value="{{ br.amountRaw }}" onChange="{{ br.setAmount }}">
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove tranche" onClick="{{ br.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                </sc-for>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <button type="button" class="btn" onClick="{{ bud.addTranche }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add tranche</button>
+                  <button type="button" class="link-btn" onClick="{{ bud.resetTranches }}">Reset to 24 · 18 · 17 · 12 · 1 months</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <p class="subh" style="margin-top: 16px">Purchase orders</p>
+            <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet. Choose Edit to add them.</p></sc-if>
+              <table class="ptable ttable" style="margin-top: 6px">
+                <thead><tr><th scope="col" style="width: 18%">PO</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="3">
+                    <tr>
+                      <th scope="row" class="mono" style="text-align: left; font-weight: 600">{{ po.ref }}</th>
+                      <td>{{ po.desc }}</td>
+                      <td class="mono" style="text-align: right">{{ po.amount }}</td>
+                      <td class="mono" style="text-align: right">{{ po.paid }}</td>
+                      <td><div style="display: flex; align-items: center; gap: 6px"><span class="bar"><span class="bar-fill" style="width: {{ po.pct }}%; background: {{ po.barColor }}"></span></span><span class="mono" style="font-size: 11.5px; width: 32px; text-align: right">{{ po.pct }}%</span></div></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+                <tfoot><tr><th scope="row" style="text-align: left">Total</th><td><br></td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.poTotal }}</td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.paidTotal }}</td><td><br></td></tr></tfoot>
+              </table>
+            </sc-if>
+            <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+                <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="2">
+                  <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr) 110px 110px 34px; gap: 6px; align-items: end">
+                    <label class="fld"><span>PO number</span><input class="inp sm mono" type="text" value="{{ po.refRaw }}" onChange="{{ po.setRef }}"></label>
+                    <label class="fld"><span>Description</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
+                    <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.amountRaw }}" onChange="{{ po.setAmount }}"></label>
+                    <label class="fld"><span>Paid ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.paidRaw }}" onChange="{{ po.setPaid }}"></label>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove purchase order" onClick="{{ po.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                </sc-for>
+                <div><button type="button" class="btn" onClick="{{ bud.addPo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase order</button></div>
+              </div>
             </sc-if>
           </div>
           <div class="{{ selB.blockCls }}">
@@ -867,6 +1143,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <button type="button" class="btn" onClick="{{ addLot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
                 <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
                 <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
+                <button type="button" class="btn" onClick="{{ addBarrel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"></ellipse><path d="M12 6v14M8 7q-2 6 0 12M16 7q2 6 0 12"></path></svg>Golden barrel</button>
+                <button type="button" class="btn" onClick="{{ addAgave }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L4 9l8 9 8-9zM12 21L9 3l3 15 3-15z"></path></svg>Agave</button>
+                <button type="button" class="btn" onClick="{{ addCar }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>Moving car</button>
+                <button type="button" class="btn" onClick="{{ addPerson }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v7M8 11l4-3 4 3M9 21l3-7 3 7"></path></svg>Walking person</button>
                 <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
               </div>
               <sc-if value="{{ bridgeHint }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Shift-click two buildings on the map, then choose Sky bridge to connect them.</p></sc-if>
@@ -971,6 +1251,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                       </sc-if>
                     </div>
                   </div>
+                  <div class="fld" style="grid-column: span 2"><span>Building status</span>
+                    <div class="tabs" role="group" aria-label="Building status" style="border: 1px solid #D5DAE1">
+                      <sc-for list="{{ bstates }}" as="bs" hint-placeholder-count="3"><button type="button" class="{{ bs.cls }}" aria-pressed="{{ bs.on }}" onClick="{{ bs.pick }}">{{ bs.label }}</button></sc-for>
+                    </div>
+                    <span style="font-weight: 400">{{ bstateHint }}</span>
+                  </div>
                   <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.w }}" onChange="{{ ed.w }}"></label>
                   <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.d }}" onChange="{{ ed.d }}"></label>
                   <label class="fld" style="grid-column: span 2"><span>Owner</span><input class="inp" type="text" value="{{ edB.owner }}" onChange="{{ ed.owner }}"></label>
@@ -1046,6 +1332,31 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <label class="fld"><span>{{ edG.kindLabel }} size · {{ edG.sText }}</span><input type="range" min="0.5" max="2" step="0.1" value="{{ edG.s }}" onChange="{{ edGreen.s }}" style="accent-color: #1B2E4B; height: 32px"></label>
                 <div style="display: flex; margin-top: 12px">
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edG.kindLower }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsM }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">Moving {{ edMv.title }}</p>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <div class="fld"><span>Speed</span><div class="tabs" role="group" aria-label="Speed" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.speeds }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+                  <div class="fld"><span>Direction</span><div class="tabs" role="group" aria-label="Direction" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.dirs }}" as="o" hint-placeholder-count="2"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <label class="fld"><span>Path length</span><input class="inp" type="number" min="20" max="4000" step="10" value="{{ edMv.len }}" onChange="{{ edMv.setLen }}"></label>
+                    <label class="fld"><span>Angle</span>
+                      <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edMv.ccw }}">−15</button>
+                        <input class="inp" type="number" min="-180" max="180" value="{{ edMv.ang }}" onChange="{{ edMv.setAng }}">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees right" onClick="{{ edMv.cw }}">+15</button>
+                      </div>
+                    </label>
+                  </div>
+                  <sc-if value="{{ edMv.isCar }}" hint-placeholder-val="{{ true }}">
+                    <div class="fld"><span>Colour</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ edMv.colors }}" as="o" hint-placeholder-count="7"><button type="button" class="{{ o.cls }}" aria-label="{{ o.label }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="background: {{ o.c }}"></button></sc-for></div></div>
+                    <div><button type="button" class="btn" onClick="{{ edMv.snap }}">Snap to nearest road</button></div>
+                  </sc-if>
+                  <p class="muted" style="font-size: 12px">Drag the dashed path to move it. Cars drive along it and loop; people walk back and forth.</p>
+                </div>
+                <div style="display: flex; margin-top: 14px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edMv.title }}</button>
                 </div>
               </sc-if>
               <sc-if value="{{ selIsK }}" hint-placeholder-val="{{ false }}">
@@ -1223,7 +1534,43 @@ var TYPE_LIST = [
   { label: 'Lab / test', hint: 'Ribbon windows' },
   { label: 'Support', hint: 'Plain walls, small windows' }
 ];
-var DEFAULT_STAGES = [['pl', 'Planning'], ['bu', 'Budgeting'], ['bi', 'Bidding'], ['po', 'Purchase ordering'], ['co', 'Construction'], ['de', 'Deployment'], ['op', 'Operation']];
+var CAR_COLORS = ['#2F5D9C', '#C4473A', '#E8E4DA', '#3C4452', '#D9A62E', '#7A8794', '#1E6B4E'];
+var SPEED = { car: { slow: 40, normal: 70, fast: 120 }, person: { slow: 6, normal: 10, fast: 16 } };
+function hashN(str) { var h = 0; str = String(str); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
+var BSTATE_LABEL = { construction: 'Under construction', built: 'Built, not yet in use', operation: 'In operation' };
+var TRANCHE_MONTHS = [24, 18, 17, 12, 1];
+var BSTAT = {
+  done: { label: 'Fully paid', text: '#1E6B4E', roof: '#4E9A7C', edge: '#3A7F64' },
+  ok:   { label: 'On track', text: '#285A99', roof: '#6F95C6', edge: '#5379AD' },
+  late: { label: 'Late tranche', text: '#7A4D0B', roof: '#D9A441', edge: '#B7861F' },
+  over: { label: 'Over budget', text: '#A4461C', roof: '#D4774A', edge: '#B85E33' },
+  none: { label: 'Not set', text: '#4A5565', roof: '#C3C9D1', edge: '#A7AFBA' }
+};
+var BSTAT_ORDER = ['done', 'ok', 'late', 'over', 'none'];
+function budgetStatus(bi) {
+  if (!bi.any) return 'none';
+  if (bi.over) return 'over';
+  if (bi.overdue.length) return 'late';
+  if (bi.recN === bi.n && bi.committed > 0 && bi.paid >= bi.committed) return 'done';
+  return 'ok';
+}
+function defaultBudget() { return { tranches: TRANCHE_MONTHS.map(function (m) { return { id: uid('tr'), months: m, amount: 0, received: false }; }), pos: [] }; }
+function addMonthsStr(s, n) {
+  var p = String(s || '').split('-'); if (p.length !== 3) return '';
+  var y = +p[0], m = +p[1] - 1 + n, d = +p[2];
+  var yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12;
+  var last = new Date(yy, mm + 1, 0).getDate(), dt = Math.min(d, last);
+  return yy + '-' + (mm < 9 ? '0' : '') + (mm + 1) + '-' + (dt < 10 ? '0' : '') + dt;
+}
+function money(n, full) {
+  n = Number(n) || 0;
+  if (full) return '$' + Math.round(n).toLocaleString('en-US');
+  var a = Math.abs(n);
+  if (a >= 1e6) return '$' + (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
+  if (a >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+  return '$' + Math.round(n);
+}
+var DEFAULT_STAGES = [['bu', 'Budgeting'], ['bi', 'Bidding'], ['po', 'Purchase ordering'], ['co', 'Construction'], ['de', 'Deployment'], ['op', 'Operation']];
 // steps in stage order, each with its stage and a "stage.step" number
 function orderSteps(stages, steps) {
   var out = [];
@@ -1300,10 +1647,10 @@ function sampleData() {
   var stages = function () { return DEFAULT_STAGES.map(function (x) { return { id: x[0], name: x[1] }; }); };
   var pick = function (nums) { return nums.map(function (k) { return Object.assign(JSON.parse(JSON.stringify(S[k - 1])), { stageId: STG[k] }); }); };
   var templates = [
-    { id: 't-fab', name: 'Fab / cleanroom', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14, 21]) },
-    { id: 't-office', name: 'Office building', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 21]) },
-    { id: 't-util', name: 'Utility / support', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 21]) },
-    { id: 't-dc', name: 'Data center', stages: stages(), steps: pick([1, 18, 19, 20, 2, 3, 17, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21]) }
+    { id: 't-fab', name: 'Fab / cleanroom', stages: stages(), steps: pick([18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 12, 13, 14, 21]) },
+    { id: 't-office', name: 'Office building', stages: stages(), steps: pick([18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 21]) },
+    { id: 't-util', name: 'Utility / support', stages: stages(), steps: pick([18, 19, 20, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 21]) },
+    { id: 't-dc', name: 'Data center', stages: stages(), steps: pick([18, 19, 20, 2, 3, 17, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21]) }
   ];
   var tpl = {}; templates.forEach(function (t) { tpl[t.id] = t; });
   var now = new Date().toISOString();
@@ -1326,14 +1673,14 @@ function sampleData() {
   gate.parts = [{ id: 'p1', name: 'Whole building', done: ['c1', 'c2', 'c3', 'c4'] }];
   var M = function (id, name, date, stepId) { return { id: id, name: name, date: date, stepId: stepId || '', done: false }; };
   var buildings = [
-    B('b1', 'FAB-1', 'Fab 1', 'Fab', 330, 260, 380, 220, 4, 't-fab', 'all', '', false, '', 'all'),
-    B('b2', 'FAB-2', 'Fab 2', 'Fab', 330, 690, 380, 220, 4, 't-fab', 11, '2027-03-31', false, '', 6),
-    B('b3', 'CUP', 'Central Utility Plant', 'Utility', 610, 265, 120, 150, 3, 't-util', 'all', ''),
-    B('b4', 'DC', 'Data Center', 'Data center', 840, 260, 150, 120, 2, 't-dc', 'all', ''),
-    B('b5', 'ADM', 'Main Admin Building', 'Office', 1050, 255, 220, 140, 6, 't-office', 8, '2027-01-29'),
-    B('b6', 'OB-2', 'Office Building 2', 'Office', 1290, 255, 150, 120, 5, 't-office', 5, '2027-02-26', true, 'UPS circuits not energized; waiting on the facility power schedule.'),
-    B('b7', 'PRB', 'Probe and Test', 'Lab / test', 900, 680, 180, 160, 3, 't-fab', 9, '2027-02-12', true, 'Cable tray route not yet released by construction.'),
-    B('b8', 'GAS', 'Bulk Gas and Chemical', 'Support', 610, 690, 110, 140, 1, 't-util', 6, '2027-04-30'),
+    B('b1', 'FAB-1', 'Fab 1', 'Fab', 330, 260, 380, 220, 4, 't-fab', 'all', '2026-06-30', false, '', 'all'),
+    B('b2', 'FAB-2', 'Fab 2', 'Fab', 330, 690, 380, 220, 4, 't-fab', 10, '2027-03-31', false, '', 5),
+    B('b3', 'CUP', 'Central Utility Plant', 'Utility', 610, 265, 120, 150, 3, 't-util', 'all', '2026-05-29'),
+    B('b4', 'DC', 'Data Center', 'Data center', 840, 260, 150, 120, 2, 't-dc', 'all', '2026-04-30'),
+    B('b5', 'ADM', 'Main Admin Building', 'Office', 1050, 255, 220, 140, 6, 't-office', 7, '2027-01-29'),
+    B('b6', 'OB-2', 'Office Building 2', 'Office', 1290, 255, 150, 120, 5, 't-office', 4, '2027-02-26', true, 'UPS circuits not energized; waiting on the facility power schedule.'),
+    B('b7', 'PRB', 'Probe and Test', 'Lab / test', 900, 680, 180, 160, 3, 't-fab', 8, '2027-02-12', true, 'Cable tray route not yet released by construction.'),
+    B('b8', 'GAS', 'Bulk Gas and Chemical', 'Support', 610, 690, 110, 140, 1, 't-util', 5, '2027-04-30'),
     B('b9', 'WH', 'Warehouse and Logistics', 'Warehouse', 1290, 690, 180, 190, 2, 't-util', 0, '2027-06-30'),
     B('b10', 'WWT', 'Wastewater Treatment', 'Utility', 1060, 805, 120, 80, 1, 't-util', 0, '2027-06-30'),
     gate
@@ -1344,9 +1691,26 @@ function sampleData() {
     b6: [M('m61', 'Power and UPS ready', '2026-11-30', 's3'), M('m62', 'Network live', '2027-02-05', 's9'), M('m63', 'IT go-live', '2027-02-26', 's14')],
     b7: [M('m71', 'Cabling complete', '2026-12-05', 's7'), M('m72', 'Network live', '2027-01-15', 's9'), M('m73', 'IT go-live', '2027-02-12', 's14')],
     b8: [M('m81', 'Racks installed', '2027-01-20', 's4'), M('m82', 'IT go-live', '2027-04-30', 's14')],
-    b9: [M('m91', 'IT room design approved', '2027-01-10', 's1'), M('m92', 'IT go-live', '2027-06-30', 's14')]
+    b9: [M('m91', 'IT budget approved', '2027-01-10', 's18'), M('m92', 'IT go-live', '2027-06-30', 's14')]
   };
   buildings.forEach(function (b) { b.milestones = msBy[b.id] || []; });
+  var K = 1000, MM = 1000000;
+  var T = function (amts, recN) { return TRANCHE_MONTHS.map(function (m, i) { return { id: 'tr' + i, months: m, amount: amts[i], received: i < recN }; }); };
+  var P = function (ref, desc, amount, paid) { return { id: 'po-' + ref, ref: ref, desc: desc, amount: amount, paid: paid }; };
+  var budgets = {
+    b1: { tranches: T([3.2 * MM, 2.4 * MM, 1.6 * MM, 3.4 * MM, 0.8 * MM], 5), pos: [P('PO-24117', 'Racks, cabinets and PDUs', 2.1 * MM, 2.1 * MM), P('PO-24152', 'Backbone fiber and copper cabling', 3.3 * MM, 3.3 * MM), P('PO-24190', 'Network switches and optics', 3.6 * MM, 3.6 * MM), P('PO-24233', 'Wi-Fi and tool hookup LAN', 1.9 * MM, 1.9 * MM)] },
+    b2: { tranches: T([2.4 * MM, 1.8 * MM, 1.2 * MM, 3.0 * MM, 0.6 * MM], 4), pos: [P('PO-25031', 'Racks, cabinets and PDUs', 1.9 * MM, 1.9 * MM), P('PO-25064', 'Backbone fiber and copper cabling', 2.6 * MM, 1.7 * MM), P('PO-25102', 'Network switches and optics', 2.1 * MM, 0.4 * MM), P('PO-25118', 'Wi-Fi access points', 0.5 * MM, 0)] },
+    b3: { tranches: T([300 * K, 200 * K, 150 * K, 250 * K, 50 * K], 5), pos: [P('PO-23880', 'Cabling and network gear', 780 * K, 780 * K), P('PO-23911', 'Racks and UPS', 160 * K, 160 * K)] },
+    b4: { tranches: T([1.1 * MM, 0.8 * MM, 0.6 * MM, 1.4 * MM, 0.3 * MM], 5), pos: [P('PO-23702', 'Racks, containment and cooling', 1.6 * MM, 1.6 * MM), P('PO-23744', 'Core network and fiber', 1.9 * MM, 1.9 * MM), P('PO-23790', 'Servers and storage', 0.6 * MM, 0.6 * MM)] },
+    b5: { tranches: T([400 * K, 300 * K, 200 * K, 500 * K, 100 * K], 3), pos: [P('PO-25210', 'Horizontal copper cabling', 350 * K, 300 * K), P('PO-25228', 'Racks and cabinets', 220 * K, 220 * K), P('PO-25260', 'Network switches', 400 * K, 0)] },
+    b6: { tranches: T([300 * K, 250 * K, 150 * K, 400 * K, 100 * K], 3), pos: [P('PO-25301', 'Racks and cabinets', 200 * K, 120 * K)] },
+    b7: { tranches: T([600 * K, 450 * K, 300 * K, 700 * K, 150 * K], 4), pos: [P('PO-25140', 'Racks and PDUs', 380 * K, 380 * K), P('PO-25177', 'Cable tray and cabling', 620 * K, 250 * K)] },
+    b8: { tranches: T([150 * K, 120 * K, 80 * K, 200 * K, 50 * K], 2), pos: [P('PO-25402', 'Racks and cabinets', 90 * K, 0)] },
+    b9: { tranches: T([250 * K, 200 * K, 120 * K, 300 * K, 80 * K], 1), pos: [] },
+    b10: { tranches: T([120 * K, 90 * K, 60 * K, 150 * K, 30 * K], 1), pos: [] },
+    b11: { tranches: T([40 * K, 30 * K, 20 * K, 40 * K, 10 * K], 5), pos: [P('PO-24010', 'Guard house network and CCTV uplink', 130 * K, 130 * K)] }
+  };
+  buildings.forEach(function (b) { b.budget = budgets[b.id] || defaultBudget(); });
   var skybridges = [
     { id: 'k1', a: 'b1', b: 'b3', level: 2, w: 14 },
     { id: 'k2', a: 'b1', b: 'b2', level: 3, w: 16 },
@@ -1361,6 +1725,22 @@ function sampleData() {
     { id: 'r6', x: 700, y: 470, w: 120, d: 120, shape: 'round' },
     { id: 'r7', x: 1050, y: 388, w: 220, d: 56, shape: 'lot' }
   ];
+  var bstate = { b1: 'operation', b2: 'built', b3: 'operation', b4: 'operation', b5: 'operation', b6: 'construction', b7: 'built', b8: 'built', b9: 'construction', b10: 'construction', b11: 'operation' };
+  buildings.forEach(function (b) { b.bstate = bstate[b.id] || 'built'; });
+  var movers = [
+    { id: 'v1', kind: 'car', x: 700, y: 461, ang: 0, len: 1300, speed: 'normal', rev: false, color: '#2F5D9C' },
+    { id: 'v2', kind: 'car', x: 700, y: 479, ang: 0, len: 1300, speed: 'fast', rev: true, color: '#C4473A' },
+    { id: 'v3', kind: 'car', x: 700, y: 461, ang: 0, len: 1300, speed: 'slow', rev: false, color: '#E8E4DA' },
+    { id: 'v4', kind: 'car', x: 709, y: 450, ang: 90, len: 820, speed: 'normal', rev: false, color: '#3C4452' },
+    { id: 'v5', kind: 'car', x: 691, y: 450, ang: 90, len: 820, speed: 'slow', rev: true, color: '#D9A62E' },
+    { id: 'v6', kind: 'car', x: 1050, y: 134, ang: 0, len: 640, speed: 'normal', rev: false, color: '#7A8794' },
+    { id: 'p1', kind: 'person', x: 1050, y: 345, ang: 0, len: 120, speed: 'normal', rev: false, color: '#285A99' },
+    { id: 'p2', kind: 'person', x: 990, y: 349, ang: 0, len: 70, speed: 'slow', rev: true, color: '#A4461C' },
+    { id: 'p3', kind: 'person', x: 1150, y: 430, ang: 90, len: 60, speed: 'normal', rev: false, color: '#1E6B4E' },
+    { id: 'p4', kind: 'person', x: 520, y: 445, ang: 0, len: 150, speed: 'normal', rev: false, color: '#5B4A8B' },
+    { id: 'p5', kind: 'person', x: 880, y: 445, ang: 0, len: 110, speed: 'slow', rev: true, color: '#C99A2E' },
+    { id: 'p6', kind: 'person', x: 120, y: 520, ang: 0, len: 50, speed: 'slow', rev: false, color: '#344054' }
+  ];
   var greens = [];
   var n = 0;
   var add = function (kind, x, y, s) { n++; greens.push({ id: 'g' + n, kind: kind, x: x, y: y, s: s || 1 }); };
@@ -1370,6 +1750,7 @@ function sampleData() {
   for (var y = 160; y <= 380; y += 70) add('tree', 40, y, 1);
   for (y = 610; y <= 860; y += 70) add('tree', 40, y, 1.05);
   for (x = 170; x <= 520; x += 85) add('tree', x, 70, 0.95);
+  [[560, 395, 'barrel'], [585, 402, 'agave'], [612, 394, 'barrel'], [150, 590, 'agave'], [128, 610, 'barrel'], [780, 395, 'agave'], [1236, 395, 'barrel'], [1262, 400, 'agave'], [1290, 392, 'barrel'], [1180, 880, 'agave'], [960, 880, 'barrel']].forEach(function (c) { add(c[2], c[0], c[1], 1); });
   for (x = 770; x <= 1360; x += 90) add('tree', x, 60, 1);
   [960, 990, 1020, 1080, 1110, 1140].forEach(function (px) { add('plant', px, 340, 1); });
   [[790, 342], [890, 342], [1230, 338], [1350, 338], [128, 528], [128, 562], [560, 388], [655, 388]].forEach(function (p) { add('plant', p[0], p[1], 1); });
@@ -1380,19 +1761,19 @@ function sampleData() {
       return Math.abs(lx) < r.w / 2 + 12 && Math.abs(ly) < r.d / 2 + 12;
     });
   });
-  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges }] });
+  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers }] });
 }
 
 function unpack(p) {
   var a = null;
   p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
   if (!a) a = p.maps[0];
-  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [] });
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [] });
 }
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [] } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [] } : m; })
   };
 }
 function safeUrl(u) {
@@ -1420,6 +1801,10 @@ function normStages(arr) {
 }
 // every step must sit in a known stage
 function fixSop(stages, steps) {
+  if (stages.some(function (g) { return g.id === 'pl' && g.name === 'Planning'; })) {
+    stages = stages.filter(function (g) { return g.id !== 'pl'; });
+    steps = steps.filter(function (st) { return st.stageId !== 'pl'; });
+  }
   stages = stages.slice();
   var known = {}; stages.forEach(function (g) { known[g.id] = true; });
   var orphan = steps.some(function (st) { return !known[st.stageId]; });
@@ -1463,7 +1848,15 @@ function normMap(d, legacy) {
         x: num(b.x, 200), y: num(b.y, 200), w: num(b.w, 120), d: num(b.d, 90), floors: num(b.floors, 2),
         target: String(b.target || ''), owner: String(b.owner || ''),
         blocked: !!b.blocked, blockNote: String(b.blockNote || ''), updatedAt: b.updatedAt || '',
+        budget: (function (bg) {
+          if (!bg || typeof bg !== 'object') return defaultBudget();
+          return {
+            tranches: (Array.isArray(bg.tranches) ? bg.tranches : []).filter(function (t) { return t && t.id; }).map(function (t) { return { id: String(t.id), months: clamp(num(t.months, 12), 0, 120), amount: Math.max(0, num(t.amount, 0)), received: !!t.received }; }),
+            pos: (Array.isArray(bg.pos) ? bg.pos : []).filter(function (o) { return o && o.id; }).map(function (o) { return { id: String(o.id), ref: String(o.ref || ''), desc: String(o.desc || ''), amount: Math.max(0, num(o.amount, 0)), paid: Math.max(0, num(o.paid, 0)) }; })
+          };
+        })(b.budget),
         milestones: (Array.isArray(b.milestones) ? b.milestones : []).filter(function (m) { return m && m.id; }).map(function (m) { return { id: String(m.id), name: String(m.name || ''), date: String(m.date || ''), stepId: String(m.stepId || ''), done: !!m.done }; }),
+        bstate: ['construction', 'operation'].indexOf(b.bstate) >= 0 ? b.bstate : 'built',
         stages: bSop.stages, steps: bSop.steps, splitDir: b.splitDir === 'ns' ? 'ns' : 'ew',
         parts: Array.isArray(b.parts) && b.parts.length
           ? b.parts.slice(0, 2).map(function (p, i) { return { id: String(p.id || 'p' + (i + 1)), name: String(p.name || (i ? 'Second half' : 'First half')), done: Array.isArray(p.done) ? p.done.map(String) : [] }; })
@@ -1473,7 +1866,11 @@ function normMap(d, legacy) {
     }),
     roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), shape: (r.shape === 'round' || r.shape === 'lot') ? r.shape : 'road', d: num(r.d, 30) }; }),
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14) }; }),
-    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: g.kind === 'plant' ? 'plant' : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
+    movers: (Array.isArray(d.movers) ? d.movers : []).filter(function (m) { return m && m.id; }).map(function (m) {
+      return { id: String(m.id), kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
+        speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C' };
+    }),
+    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: ['plant', 'barrel', 'agave'].indexOf(g.kind) >= 0 ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
   };
 }
 
@@ -1502,9 +1899,11 @@ class Component extends DCLogic {
       confirmDelTpl: false,
       stepEdit: false,
       msEdit: false,
+      budEdit: false,
       partSel: 0,
       stageOpen: {},
       tool: 'select',
+      mapView: (function () { try { return window.localStorage.getItem('campus-it-readiness:view') === 'budget' ? 'budget' : 'sop'; } catch (e) { return 'sop'; } })(),
       labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
       marquee: null,
       clipInfo: '',
@@ -1564,7 +1963,7 @@ class Component extends DCLogic {
   focusBuilding(id) {
     var b = this.findObj({ t: 'b', id: id });
     if (!b) return;
-    this.setState({ sel: { t: 'b', id: id }, extra: [], filter: null, stepEdit: false, msEdit: false, showTplPick: false, partSel: 0 });
+    this.setState({ sel: { t: 'b', id: id }, extra: [], filter: null, stepEdit: false, msEdit: false, budEdit: false, showTplPick: false, partSel: 0 });
     var me = this;
     requestAnimationFrame(function () { me.flyTo(b); });
   }
@@ -1631,7 +2030,7 @@ class Component extends DCLogic {
     });
     this.queueSave();
   }
-  listKey(t) { return t === 'b' ? 'buildings' : t === 'r' ? 'roads' : t === 'k' ? 'skybridges' : 'greens'; }
+  listKey(t) { return t === 'b' ? 'buildings' : t === 'r' ? 'roads' : t === 'k' ? 'skybridges' : t === 'm' ? 'movers' : 'greens'; }
   findObj(obj) {
     if (!obj) return null;
     var arr = this.state.data[this.listKey(obj.t)] || [];
@@ -1693,6 +2092,7 @@ class Component extends DCLogic {
   }
   ext(t, it) {
     if (t === 'g') return { hw: 0, hd: 0 };
+    if (t === 'm') { var ma = (Number(it.ang) || 0) * Math.PI / 180, ml = clamp(Number(it.len) || 100, 20, 4000) / 2; return { hw: Math.abs(ml * Math.cos(ma)) + 4, hd: Math.abs(ml * Math.sin(ma)) + 4 }; }
     var lo = t === 'b' ? 20 : 10, hi = t === 'b' ? 1200 : 4000;
     var hw = clamp(Number(it.w) || 30, lo, hi) / 2, hd = clamp(Number(it.d) || 30, lo, hi) / 2;
     var a = t === 'r' && it.shape !== 'round' ? (Number(it.ang) || 0) * Math.PI / 180 : 0;
@@ -1713,7 +2113,7 @@ class Component extends DCLogic {
   applyUpdates(upd) {
     this.setData(function (d) {
       var o = Object.assign({}, d);
-      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g']].forEach(function (kv) {
+      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['movers', 'm']].forEach(function (kv) {
         o[kv[0]] = d[kv[0]].map(function (it) { var u = upd[kv[1] + ':' + it.id]; return u ? Object.assign({}, it, u) : it; });
       });
       return o;
@@ -1794,8 +2194,8 @@ class Component extends DCLogic {
     bs.forEach(function (b) { ids[b.id] = true; });
     var ks = pick('k').concat((d.skybridges || []).filter(function (k) { return ids[k.a] && ids[k.b]; }).map(function (k) { return JSON.parse(JSON.stringify(k)); }));
     var seen = {}; ks = ks.filter(function (k) { if (seen[k.id] || !ids[k.a] || !ids[k.b]) return false; seen[k.id] = true; return true; });
-    this.clip = { b: bs, r: pick('r'), g: pick('g'), k: ks, n: 0 };
-    var n = bs.length + this.clip.r.length + this.clip.g.length;
+    this.clip = { b: bs, r: pick('r'), g: pick('g'), m: pick('m'), k: ks, n: 0 };
+    var n = bs.length + this.clip.r.length + this.clip.g.length + this.clip.m.length;
     this.setState({ clipInfo: n + (n === 1 ? ' object' : ' objects') + ' copied' + (ks.length ? ' with ' + ks.length + (ks.length === 1 ? ' sky bridge' : ' sky bridges') : '') + '. Paste puts the copies next to the originals.' });
   }
   pasteClip() {
@@ -1809,24 +2209,26 @@ class Component extends DCLogic {
       return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
         id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
         parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
+        budget: { tranches: ((b.budget || {}).tranches || []).map(function (t) { return Object.assign({}, t, { id: uid('tr'), received: false }); }), pos: [] },
         milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
       });
     });
     var nr = c.r.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r') }); });
     var ng = c.g.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g') }); });
+    var nm = (c.m || []).map(function (m) { return Object.assign({}, m, place(m), { id: uid('m') }); });
     var nk = c.k.map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
     this.setData(function (dd) {
       return Object.assign({}, dd, {
-        buildings: dd.buildings.concat(nb), roads: dd.roads.concat(nr), greens: dd.greens.concat(ng),
+        buildings: dd.buildings.concat(nb), roads: dd.roads.concat(nr), greens: dd.greens.concat(ng), movers: (dd.movers || []).concat(nm),
         skybridges: (dd.skybridges || []).concat(nk)
       });
     });
-    var sel = nb.map(function (b) { return { t: 'b', id: b.id }; }).concat(nr.map(function (r) { return { t: 'r', id: r.id }; }), ng.map(function (g) { return { t: 'g', id: g.id }; }));
+    var sel = nb.map(function (b) { return { t: 'b', id: b.id }; }).concat(nr.map(function (r) { return { t: 'r', id: r.id }; }), ng.map(function (g) { return { t: 'g', id: g.id }; }), nm.map(function (m) { return { t: 'm', id: m.id }; }));
     this.setState({ sel: sel[0] || null, extra: sel.slice(1), clipInfo: '' });
   }
   boxSelect(rc, base, cross) {
     var self = this, hits = base.slice(), nodes = [];
-    try { nodes = document.querySelectorAll('.bld[data-obj], .road[data-obj], .gwrap[data-obj]'); } catch (err) { nodes = []; }
+    try { nodes = document.querySelectorAll('.bld[data-obj], .road[data-obj], .gwrap[data-obj], .mpath[data-obj]'); } catch (err) { nodes = []; }
     var unite = function (a, r) {
       if (!r || (r.right - r.left < 0.5 && r.bottom - r.top < 0.5)) return a;
       if (!a) return { l: r.left, t: r.top, r: r.right, b: r.bottom };
@@ -1853,13 +2255,28 @@ class Component extends DCLogic {
     if (e.key === ' ' && this.state.spaceHand) this.setState({ spaceHand: false });
   }
 
+  // nearest straight road to a point, as a lane (centre, angle, length) for a car
+  roadLane(px, py, rev) {
+    var best = null, bd = Infinity;
+    (this.state.data.roads || []).forEach(function (r) {
+      if (r.shape === 'round' || r.shape === 'lot') return;
+      var a = (Number(r.ang) || 0) * Math.PI / 180, w = Number(r.w) || 100, d = Number(r.d) || 30;
+      var along = w >= d ? a : a + Math.PI / 2, L = Math.max(w, d), W = Math.min(w, d);
+      var dx = px - r.x, dy = py - r.y, t = dx * Math.cos(along) + dy * Math.sin(along), q = -dx * Math.sin(along) + dy * Math.cos(along);
+      var dist = Math.abs(q) + Math.max(0, Math.abs(t) - L / 2);
+      if (dist < bd) { bd = dist; best = { r: r, along: along, L: L, W: W }; }
+    });
+    if (!best) return null;
+    var off = best.W / 4 * (rev ? 1 : -1);
+    return { x: r1(best.r.x - Math.sin(best.along) * off), y: r1(best.r.y + Math.cos(best.along) * off), ang: Math.round(best.along * 180 / Math.PI), len: Math.round(best.L * 0.94) };
+  }
   addObj(kind) {
     var d = this.state.data;
     var cx = Math.round(d.mapW / 2 / 5) * 5 + 40, cy = Math.round(d.mapD / 2 / 5) * 5 + 40;
     var obj, t;
     if (kind === 'building') {
       t = 'b';
-      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
+      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, bstate: 'built', budget: defaultBudget(), templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
     } else if (kind === 'road') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28, ang: 0, shape: 'road' };
     } else if (kind === 'roundabout') {
@@ -1867,7 +2284,12 @@ class Component extends DCLogic {
     } else if (kind === 'lot') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 200, d: 60, ang: 0, shape: 'lot' };
     } else {
-      t = 'g'; obj = { id: uid('g'), kind: kind, x: cx, y: cy, s: 1 };
+      if (kind === 'car' || kind === 'person') {
+        t = 'm'; obj = { id: uid('m'), kind: kind, x: cx, y: cy, ang: 0, len: kind === 'car' ? 300 : 80, speed: 'normal', rev: (d.movers || []).length % 2 === 1, color: kind === 'car' ? CAR_COLORS[(d.movers || []).length % CAR_COLORS.length] : '#285A99' };
+        if (kind === 'car') { var snap = this.roadLane(cx, cy, obj.rev); if (snap) Object.assign(obj, snap); }
+      } else {
+        t = 'g'; obj = { id: uid('g'), kind: kind, x: cx, y: cy, s: 1 };
+      }
     }
     var key = this.listKey(t);
     this.setData(function (dd) { var o = Object.assign({}, dd); o[key] = dd[key].concat([obj]); return o; });
@@ -1879,7 +2301,7 @@ class Component extends DCLogic {
     var self = this;
     this.setData(function (d) {
       var o = Object.assign({}, d);
-      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['skybridges', 'k']].forEach(function (kv) {
+      [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['skybridges', 'k'], ['movers', 'm']].forEach(function (kv) {
         o[kv[0]] = (d[kv[0]] || []).filter(function (x) { return !self.isInSel(list, kv[1], x.id); });
       });
       o.skybridges = o.skybridges.filter(function (k) { return !self.isInSel(list, 'b', k.a) && !self.isInSel(list, 'b', k.b); });
@@ -2013,7 +2435,7 @@ class Component extends DCLogic {
     p.maps.forEach(function (m) { if (m.id === p.activeMapId) cur = m; });
     var nm = dup && cur
       ? Object.assign(JSON.parse(JSON.stringify(cur)), { id: uid('m'), name: cur.name + ' (copy)' })
-      : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [] };
+      : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [], movers: [] };
     p.maps = p.maps.concat([nm]); p.activeMapId = nm.id; p.updatedAt = new Date().toISOString();
     this.setState({ data: unpack(p) });
     this.queueSave();
@@ -2097,7 +2519,7 @@ class Component extends DCLogic {
         dr.group.forEach(function (g) { gl = Math.min(gl, g.ox - g.hw); gr = Math.max(gr, g.ox + g.hw); gt = Math.min(gt, g.oy - g.hd); gb = Math.max(gb, g.oy + g.hd); });
         dr.gb = { l: gl, r: gr, t: gt, b: gb };
         var d0 = this.state.data, xs = [0, d0.mapW / 2, d0.mapW], ys = [0, d0.mapD / 2, d0.mapD];
-        [['buildings', 'b'], ['roads', 'r'], ['greens', 'g']].forEach(function (kv) {
+        [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['movers', 'm']].forEach(function (kv) {
           d0[kv[0]].forEach(function (it) {
             if (self.isInSel(list, kv[1], it.id)) return;
             var ex = self.ext(kv[1], it), x = Number(it.x), y = Number(it.y);
@@ -2226,6 +2648,27 @@ class Component extends DCLogic {
       stageProg: stageProg, overdue: overdue, ms: ms, nextMs: nextMs, lateMs: lateN };
   }
 
+  budgetInfo(b, today) {
+    var bg = b.budget || { tranches: [], pos: [] };
+    var planned = 0, received = 0, committed = 0, paid = 0, overdue = [], recN = 0;
+    var tr = bg.tranches.slice().sort(function (a, c) { return c.months - a.months; }).map(function (t) {
+      var due = b.target ? addMonthsStr(b.target, -t.months) : '';
+      planned += t.amount;
+      if (t.received) { received += t.amount; recN++; }
+      var late = !t.received && !!due && due < today;
+      if (late) overdue.push({ t: t, due: due });
+      return { t: t, due: due, late: late };
+    });
+    bg.pos.forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
+    return { planned: planned, received: received, committed: committed, paid: paid, tranches: tr, overdue: overdue, recN: recN, n: tr.length, over: committed > received, any: planned > 0 || committed > 0 };
+  }
+  editBudget(bid, fn) {
+    var b = this.findObj({ t: 'b', id: bid });
+    if (!b) return;
+    var bg = b.budget || { tranches: [], pos: [] };
+    this.patchObj('b', bid, { budget: fn({ tranches: bg.tranches.slice(), pos: bg.pos.slice() }) }, true);
+  }
+
   tplSummary(b, tplById) {
     var t = b.templateId ? tplById[b.templateId] : null;
     var sig = function (sop) { return (sop.stages || []).map(function (g) { return g.id + '|' + g.name; }).join('~') + '#' + (sop.steps || []).map(function (st) { return st.id + '|' + st.name + '|' + st.stageId; }).join('~'); };
@@ -2258,7 +2701,9 @@ class Component extends DCLogic {
       return 'hsl(' + tone[0] + ', ' + tone[1] + '%, ' + L.toFixed(1) + '%)';
     };
 
-    var infos = d.buildings.map(function (b) { return self.info(b, today); });
+    var infos = d.buildings.map(function (b) { var it = self.info(b, today); it.bi = self.budgetInfo(b, today); it.bs = budgetStatus(it.bi); return it; });
+    var isBud = s.mapView === 'budget';
+    var nextTranche = function (bi) { var x = null; bi.tranches.forEach(function (t) { if (!x && !t.t.received) x = t; }); return x; };
     var selL = this.selList();
     var selBs = isTrack ? selL.filter(function (o) { return o.t === 'b'; }) : [];
     var focusId = selBs.length === 1 ? selBs[0].id : null;
@@ -2281,12 +2726,34 @@ class Component extends DCLogic {
       var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
       var fl = clamp(Math.round(Number(b.floors) || 1), 1, 40), h = fl * FLOOR_H;
       var isSel = !isPresent && inSel('b', b.id);
-      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== it.status);
+      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== (isBud ? it.bs : it.status));
+      var bsc = BSTAT[it.bs];
       var tk = TYPE_KEY[b.type] || 'sup', tone = TYPE_TONE[tk];
+      var bst = b.bstate || 'built', uc = bst === 'construction', fabOp = bst === 'operation' && b.type === 'Fab', offOp = bst === 'operation' && b.type === 'Office';
+      var hb = hashN(b.id);
+      var occ = function (faceW, salt) {
+        if (!offOp) return [];
+        var out = [], nf = Math.min(fl, 10), per = Math.max(1, Math.min(3, Math.round(faceW / 70)));
+        for (var k = 0; k < nf; k++) for (var q = 0; q < per; q++) {
+          var hh = hashN(b.id + ':' + salt + ':' + k + ':' + q);
+          out.push({ left: r1(6 + (hh % 70) / 100 * (faceW - 30)), bottom: k * FLOOR_H + 2, cls: 'oppl w' + (hh % 3 + 1), delay: -((hh >> 3) % 70) / 10, color: ['#2B3445', '#3B4A63', '#4A3B2E', '#24405F'][hh % 4] });
+        }
+        return out;
+      };
+      var cH = h + 46;
       blds.push({ id: b.id, left: r1(b.x - w / 2), top: r1(b.y - dd / 2), w: w, d: dd, h: h,
         cN: shade(0, -1, tone), cS: shade(0, 1, tone), cW: shade(-1, 0, tone), cE: shade(1, 0, tone),
-        fcls: 'face ty-' + tk, fvcls: 'face v ty-' + tk, rtop: 'rtop ty-' + tk, roof: st.roof, edge: st.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
-        split: it.split, hv: w >= dd,
+        rtop: 'rtop ty-' + tk, roof: isBud ? bsc.roof : st.roof, edge: isBud ? bsc.edge : st.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
+        uc: uc, fabOp: fabOp, offOp: offOp,
+        fcls: 'face ty-' + tk + (uc ? ' uc' : ''), fvcls: 'face v ty-' + tk + (uc ? ' uc' : ''),
+        occN: occ(w, 'n'), occS: occ(w, 's'),
+        fabCls: 'fabops ' + (w >= dd ? 'h' : 'v'),
+        craneL: r1(w + 14), craneT: -14, crH: cH, crCj: 30, crJl: Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), crSpan: 30 + Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), crCable: Math.round(Math.max(20, cH - h - 18)), billTf: billTf,
+        tie1L: r1(Math.hypot(30, 24)), tie1A: r1(Math.atan2(24, 30) * 180 / Math.PI),
+        tie2L: r1(Math.hypot(Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), 24)), tie2A: r1(180 - Math.atan2(24, Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320))) * 180 / Math.PI),
+        workers: uc ? [{ left: r1(w * 0.22), top: dd + 14, cls: 'wk bob' }, { left: r1(w * 0.62), top: dd + 18, cls: 'wk bob2' }, { left: -16, top: r1(dd * 0.5), cls: 'wk bob' }] : [],
+        walkW: r1(w * 0.8), walkT: dd + 24, walkDur: r1(Math.max(w / 14, 4)),
+        split: it.split && !isBud, hv: w >= dd,
         showRoofName: s.labelMode === 'names', hz: h + 1.5, rname: b.name || b.code || '',
         nrot: (dd > w * 1.25) ? -90 : 0,
         nfs: (function () {
@@ -2303,15 +2770,33 @@ class Component extends DCLogic {
         roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
         aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: b.splitDir === 'ns' ? 0 : 50, bCls: 'rhalf ' + (b.splitDir === 'ns' ? 'bv' : 'bh') });
       if (!dim && s.labelMode !== 'names') {
-        labels.push({
+        var nt = nextTranche(it.bi);
+        labels.push(isBud ? {
           id: b.id, cx: b.x, cy: b.y,
           tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
           cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
-          text: st.text, soft: st.soft, roof: st.roof, pct: it.pct,
+          text: bsc.text, soft: '#FFFFFF', roof: bsc.roof, pct: 0,
+          statusLabel: bsc.label, pctText: it.bi.any ? money(it.bi.planned) : '',
+          isBudCard: it.bi.any,
+          wRec: it.bi.planned ? Math.min(100, Math.round(it.bi.received / Math.max(it.bi.planned, it.bi.committed) * 100)) : 0,
+          wCom: Math.min(100, Math.round(it.bi.committed / Math.max(it.bi.planned, it.bi.committed, 1) * 100)),
+          wPaid: Math.min(100, Math.round(it.bi.paid / Math.max(it.bi.planned, it.bi.committed, 1) * 100)),
+          barLabel: 'Received ' + money(it.bi.received) + ', on purchase orders ' + money(it.bi.committed) + ', paid ' + money(it.bi.paid) + ' of ' + money(it.bi.planned),
+          dots: it.bi.tranches.map(function (x) { return { cls: x.t.received ? 'rec' : x.late ? 'late' : '' }; }),
+          dotsLabel: it.bi.recN + ' of ' + it.bi.n + ' tranches received' + (it.bi.overdue.length ? ', ' + it.bi.overdue.length + ' late' : ''),
+          paidText: money(it.bi.paid) + ' paid',
+          hasParts: false, partsText: '',
+          hasMs: !!nt, msCls: 'lbl-ms' + (nt && nt.late ? ' late' : ''),
+          msText: nt ? (nt.late ? 'Late tranche: ' : 'Next tranche: ') + money(nt.t.amount) + (nt.due ? ' · ' + shortDay(nt.due) : '') : ''
+        } : {
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: st.text, soft: st.soft, roof: st.roof, pct: it.pct, pctText: it.pct + '%', isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
           statusLabel: (it.status === 'progress' && it.curStage) ? it.curStage : (it.status === 'blocked' && it.curStage) ? 'Blocked · ' + it.curStage : st.label,
-          hasParts: it.split && it.status !== 'ready',
+          hasParts: isBud ? it.bi.any : (it.split && it.status !== 'ready'),
           partsText: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
-          hasMs: !!it.nextMs && it.status !== 'ready',
+          hasMs: isBud ? !!nextTranche(it.bi) : (!!it.nextMs && it.status !== 'ready'),
           msCls: 'lbl-ms' + (it.nextMs && it.nextMs.late ? ' late' : ''),
           msText: it.nextMs ? (it.nextMs.late ? 'Late: ' : 'Next: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '',
           isReady: it.status === 'ready', isProgress: it.status === 'progress', isBlocked: it.status === 'blocked', isNone: it.status === 'none'
@@ -2370,8 +2855,22 @@ class Component extends DCLogic {
         sel: isEdit && inSel('r', r.id)
       };
     });
+    var movers = (d.movers || []).map(function (m) {
+      var isCar = m.kind !== 'person', len = clamp(Number(m.len) || 100, 20, 4000), ang = r1(Number(m.ang) || 0);
+      var px = SPEED[isCar ? 'car' : 'person'][m.speed] || (isCar ? 70 : 10);
+      var dur = r1(Math.max(len / px, isCar ? 2 : 3)), h = hashN(m.id);
+      var isSelM = isEdit && inSel('m', m.id);
+      return {
+        id: m.id, x: m.x, y: m.y, ang: ang, len: len, half: r1(-len / 2), isCar: isCar, isPerson: !isCar,
+        dur: dur, delay: -r1((h % 1000) / 1000 * dur), color: m.color || '#2F5D9C',
+        cls: 'mpath' + (isSelM ? ' sel' : ''), runCls: 'mrun ' + (isCar ? 'car' : 'walk') + (m.rev ? ' rev' : ''),
+        carCls: 'carbody' + (m.rev ? ' rev' : ''),
+        ptf: 'rotateZ(' + r1(-ang) + 'deg) ' + billTf,
+        legDur: r1(0.5 + (h % 5) / 20)
+      };
+    });
     var greens = d.greens.map(function (g) {
-      return { id: g.id, x: g.x, y: g.y, isTree: g.kind !== 'plant', isPlant: g.kind === 'plant', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !g.kind, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
     });
 
     // KPIs
@@ -2379,11 +2878,16 @@ class Component extends DCLogic {
     infos.forEach(function (it) { counts[it.status]++; sum += it.pct; });
     var total = infos.length;
     var readiness = total ? Math.round(sum / total) : 0;
-    var segs = STAT_ORDER.filter(function (k) { return counts[k] > 0; }).map(function (k) { return { w: r1(counts[k] / total * 100), color: STAT[k].roof }; });
-    var tiles = STAT_ORDER.map(function (k) {
+    var cB = { planned: 0, received: 0, committed: 0, paid: 0 };
+    infos.forEach(function (it) { var bi = self.budgetInfo(it.b, today); cB.planned += bi.planned; cB.received += bi.received; cB.committed += bi.committed; cB.paid += bi.paid; });
+    var bCounts = { done: 0, ok: 0, late: 0, over: 0, none: 0 };
+    infos.forEach(function (it) { bCounts[it.bs]++; });
+    var KS = isBud ? BSTAT : STAT, KO = isBud ? BSTAT_ORDER : STAT_ORDER, KC = isBud ? bCounts : counts;
+    var segs = KO.filter(function (k) { return KC[k] > 0; }).map(function (k) { return { w: r1(KC[k] / total * 100), color: KS[k].roof }; });
+    var tiles = KO.filter(function (k) { return !(isBud && k === 'none' && !KC[k]); }).map(function (k) {
       var on = s.filter === k;
       return {
-        label: STAT[k].label, count: counts[k], color: STAT[k].roof, on: on,
+        label: KS[k].label, count: KC[k], color: KS[k].roof, on: on,
         cls: 'tile' + (on ? ' on' : '') + (s.filter && !on ? ' off' : ''),
         toggle: function () { self.setState({ filter: self.state.filter === k ? null : k }); }
       };
@@ -2403,6 +2907,20 @@ class Component extends DCLogic {
         attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Past target', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: 'Target ' + fmtDay(b.target) + ' · ' + it.pct + '% complete', note: '', hasNote: false });
       }
     });
+    infos.forEach(function (it) {
+      var bi = it.bi;
+      if (bi.over) {
+        attention.push({ rank: 2, bud: true, code: it.b.code, name: it.b.name, tag: 'POs over budget', sw: BSTAT.over.roof, text: BSTAT.over.text, soft: '#FBF1EB',
+          line: 'Purchase orders ' + money(bi.committed) + ' vs ' + money(bi.received) + ' received (' + money(bi.committed - bi.received) + ' over)', note: '', hasNote: false });
+      }
+      if (bi.overdue.length) {
+        var o = bi.overdue[0];
+        var tot = bi.overdue.reduce(function (a, x) { return a + x.t.amount; }, 0);
+        attention.push({ rank: 2, bud: true, code: it.b.code, name: it.b.name, tag: 'Budget not received', sw: '#B7791F', text: '#7A4D0B', soft: '#F6EEDD',
+          line: money(tot) + ' not received' + (bi.overdue.length > 1 ? ' across ' + bi.overdue.length + ' tranches' : '') + ', due ' + fmtDay(o.due) + ' (' + o.t.months + ' months before target)', note: '', hasNote: false });
+      }
+    });
+    attention = attention.filter(function (a) { return isBud ? !!a.bud : true; });
     attention.sort(function (a, b) { return a.rank - b.rank; });
 
     // Tracking list
@@ -2422,12 +2940,13 @@ class Component extends DCLogic {
     // Selected building (tracking)
     var selInfo = null;
     if (focusId) infos.forEach(function (it) { if (it.b.id === focusId) selInfo = it; });
-    var selB = { nSteps: 0, noSteps: true, tplLabel: '', customized: false, code: '', name: '', type: '', floors: 0, statusLabel: '', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', pct: 0, doneN: 0, targetText: '', targetColor: '#0E1726', ownerText: '', updatedText: '', blocked: false, blockNote: '', blockCls: 'blockbox' };
+    var selB = { bstateLabel: '', nSteps: 0, noSteps: true, tplLabel: '', customized: false, code: '', name: '', type: '', floors: 0, statusLabel: '', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', pct: 0, doneN: 0, targetText: '', targetColor: '#0E1726', ownerText: '', updatedText: '', blocked: false, blockNote: '', blockCls: 'blockbox' };
+    var bud = { rows: [], pos: [] };
     var selStages = [], partTabs = [], selParts = [], curPart = null, tr = {}, ms = { rows: [], edRows: [], stepOpts: [], viewing: true, editing: false, empty: true, summary: false, summaryText: '', editLabel: 'Edit' };
     if (selInfo) {
       var sb = selInfo.b, sst = STAT[selInfo.status], bid = sb.id;
       selB = {
-        code: sb.code, name: sb.name || 'Untitled building', type: sb.type, floors: clamp(Math.round(Number(sb.floors) || 1), 1, 40),
+        code: sb.code, name: sb.name || 'Untitled building', type: sb.type, bstateLabel: BSTATE_LABEL[sb.bstate || 'built'], floors: clamp(Math.round(Number(sb.floors) || 1), 1, 40),
         statusLabel: sst.label, text: sst.text, soft: sst.soft, roof: sst.roof, pct: selInfo.pct, doneN: selInfo.doneN,
         targetText: fmtDay(sb.target) + (selInfo.overdue ? ' · past' : ''), targetColor: selInfo.overdue ? '#B42318' : '#0E1726',
         ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(String(sb.updatedAt).slice(0, 10)) : '—',
@@ -2500,6 +3019,52 @@ class Component extends DCLogic {
         stepOpts: stepOpts,
         add: function () { self.editMs(bid, function (ls) { return ls.concat([{ id: uid('m'), name: '', date: '', stepId: '', done: false }]); }); }
       };
+      var bi = self.budgetInfo(sb, today);
+      var pctOf = function (a, b2) { return b2 > 0 ? Math.min(100, Math.round(a / b2 * 100)) : 0; };
+      var setTr = function (tid, patch) { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return bg; }); };
+      var setPo = function (pid2, patch) { self.editBudget(bid, function (bg) { bg.pos = bg.pos.map(function (o) { return o.id === pid2 ? Object.assign({}, o, patch) : o; }); return bg; }); };
+      var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
+      bud = {
+        editing: !!s.budEdit, viewing: !s.budEdit, editLabel: s.budEdit ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ budEdit: !self.state.budEdit }); },
+        hasTarget: !!sb.target, noTarget: !sb.target,
+        planned: money(bi.planned), received: money(bi.received), committed: money(bi.committed), paid: money(bi.paid),
+        recSub: bi.recN + ' of ' + bi.n + ' tranches', comSub: (bi.received > 0 ? Math.round(bi.committed / bi.received * 100) + '% of received' : (bi.committed > 0 ? 'No budget received yet' : '0% of received')), paidSub: pctOf(bi.paid, bi.committed) + '% of committed',
+        wRec: pctOf(bi.received, bi.planned), wCom: pctOf(bi.committed, Math.max(bi.planned, bi.committed)), wPaid: pctOf(bi.paid, Math.max(bi.planned, bi.committed)),
+        over: bi.over, overText: 'Purchase orders (' + money(bi.committed) + ') exceed the budget received so far (' + money(bi.received) + ') by ' + money(bi.committed - bi.received) + '.',
+        late: bi.overdue.length > 0, lateText: bi.overdue.length + (bi.overdue.length === 1 ? ' tranche is' : ' tranches are') + ' past due and not received: ' + money(bi.overdue.reduce(function (a, x) { return a + x.t.amount; }, 0)) + '.',
+        rows: bi.tranches.map(function (x) {
+          var dd = x.due ? daysBetween(today, x.due) : null;
+          return {
+            months: x.t.months, label: x.t.months + (x.t.months === 1 ? ' month' : ' months') + ' before',
+            due: x.due ? fmtDay(x.due) : 'Set target date', amount: money(x.t.amount, true), received: !!x.t.received,
+            state: x.t.received ? 'Received' : x.late ? 'Not received · ' + (-dd) + ' days late' : dd === null ? 'Not received' : 'Expected in ' + dd + (dd === 1 ? ' day' : ' days'),
+            color: x.t.received ? '#1E6B4E' : x.late ? '#B42318' : '#475467',
+            toggle: function (e) { setTr(x.t.id, { received: !!e.target.checked }); },
+            setMonths: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) setTr(x.t.id, { months: clamp(Math.round(n), 0, 120) }); },
+            setAmount: numIn(function (n) { setTr(x.t.id, { amount: n }); }), amountRaw: x.t.amount,
+            remove: function () { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.filter(function (t) { return t.id !== x.t.id; }); return bg; }); }
+          };
+        }),
+        pos: (sb.budget && sb.budget.pos || []).map(function (o) {
+          var pp = pctOf(Math.min(o.paid, o.amount), o.amount);
+          return {
+            ref: o.ref || '—', desc: o.desc || '', amount: money(o.amount, true), paid: money(Math.min(o.paid, o.amount), true), pct: pp,
+            barColor: pp >= 100 ? '#3A7F64' : '#5379AD',
+            refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid,
+            setRef: function (e) { setPo(o.id, { ref: e.target.value }); },
+            setDesc: function (e) { setPo(o.id, { desc: e.target.value }); },
+            setAmount: numIn(function (n) { setPo(o.id, { amount: n }); }),
+            setPaid: numIn(function (n) { setPo(o.id, { paid: n }); }),
+            remove: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.filter(function (x) { return x.id !== o.id; }); return bg; }); }
+          };
+        }),
+        noPos: !(sb.budget && sb.budget.pos && sb.budget.pos.length),
+        poTotal: money(bi.committed, true), paidTotal: money(bi.paid, true),
+        addTranche: function () { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.concat([{ id: uid('tr'), months: 6, amount: 0, received: false }]); return bg; }); },
+        resetTranches: function () { self.editBudget(bid, function (bg) { bg.tranches = defaultBudget().tranches; return bg; }); },
+        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0 }]); return bg; }); }
+      };
       tr = {
         toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
         note: function (e) { self.patchObj('b', bid, { blockNote: e.target.value }, true); },
@@ -2518,7 +3083,10 @@ class Component extends DCLogic {
     if (isEdit && gd && gd.y !== null && gd.y !== undefined) guidesY.push({ y: gd.y - 1, w: mapW });
     var snapN = Number(s.snap) || 0;
     var gridBg = isEdit ? (snapN >= 10 ? snapN : 25) : 50;
-    var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k';
+    var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k', selIsM = !!selObj && sel.t === 'm';
+    var edM = selIsM ? selObj : { kind: 'car', len: 0, ang: 0, speed: 'normal', rev: false, color: '#2F5D9C' };
+    var mvPatch = function (p) { if (selIsM) self.patchObj('m', sel.id, p); };
+    var segs3 = function (cur, opts, set) { return opts.map(function (o) { return { label: o[1], on: cur === o[0], cls: 'tab' + (cur === o[0] ? ' on' : ''), pick: function () { set(o[0]); } }; }); };
     var edK = { aName: '', bName: '', level: 1, w: 14, maxLevel: 1 };
     if (selIsK) {
       var KA = bIndex[selObj.a], KB = bIndex[selObj.b];
@@ -2548,7 +3116,9 @@ class Component extends DCLogic {
     } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, kindLabel: '', kindLower: 'road' };
     var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
-    var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: selIsG && selObj.kind === 'plant' ? 'Plant' : 'Tree', kindLower: selIsG && selObj.kind === 'plant' ? 'plant' : 'tree' };
+    var GK = { tree: 'Tree', plant: 'Plant', barrel: 'Golden barrel cactus', agave: 'Agave' };
+    var gk = selIsG ? (GK[selObj.kind] ? selObj.kind : 'tree') : 'tree';
+    var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: GK[gk], kindLower: GK[gk].toLowerCase() };
     var fieldB = function (field, isNum) {
       return function (e) {
         if (!selIsB) return;
@@ -2630,7 +3200,10 @@ class Component extends DCLogic {
           ms: it.nextMs ? (it.nextMs.late ? 'Late: ' : '') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : (it.ms.length ? 'All reached' : 'None set'),
           msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#344054',
           focus: function () { self.focusBuilding(b.id); },
-          remove: function () { self.toggleSel({ t: 'b', id: b.id }); }
+          remove: function () { self.toggleSel({ t: 'b', id: b.id }); },
+          bRec: (function () { var bi = self.budgetInfo(b, today); return money(bi.received) + ' / ' + money(bi.planned); })(),
+          bCom: money(self.budgetInfo(b, today).committed), bPaid: money(self.budgetInfo(b, today).paid),
+          bLate: self.budgetInfo(b, today).overdue.length > 0, bOver: self.budgetInfo(b, today).over
         };
       });
       var colNames = [];
@@ -2737,7 +3310,14 @@ class Component extends DCLogic {
       faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
 
       showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
-      filterHint: s.filter ? 'Showing ' + STAT[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
+      filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
+      kpiTitle: isBud ? 'Campus IT budget' : 'Campus IT readiness',
+      kpiNum: isBud ? (cB.planned ? Math.round(cB.received / cB.planned * 100) : 0) : readiness,
+      kpiSub: isBud ? 'of planned budget received' : 'of SOP steps complete',
+      isBud: isBud, isSop: !isBud,
+      viewSopCls: !isBud ? 'on' : '', viewBudCls: isBud ? 'on' : '',
+      setViewSop: function () { self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
+      setViewBud: function () { self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
       showAttention: isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
       showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
@@ -2755,7 +3335,8 @@ class Component extends DCLogic {
       toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
       listRows: listRows, selB: selB, selStages: selStages, partTabs: partTabs, selParts: selParts, tr: tr, ms: ms,
       curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
-      comparing: comparing, cmp: cmp,
+      comparing: comparing, cmp: cmp, bud: bud,
+      campusBudget: cB.planned > 0, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
       panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack && selBs.length ? ' wide' : '')),
       clearSel: function () { self.backToCampus(); },
 
@@ -2780,6 +3361,24 @@ class Component extends DCLogic {
       addRoundabout: function () { self.addObj('roundabout'); },
       addLot: function () { self.addObj('lot'); },
       edGreen: { s: fieldNum('g', 's') },
+      addBarrel: function () { self.addObj('barrel'); },
+      addAgave: function () { self.addObj('agave'); },
+      addCar: function () { self.addObj('car'); },
+      addPerson: function () { self.addObj('person'); },
+      movers: movers, selIsM: selIsM,
+      edMv: {
+        title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
+        speeds: segs3(edM.speed || 'normal', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], function (v) { mvPatch({ speed: v }); }),
+        dirs: segs3(edM.rev ? 'rev' : 'fwd', [['fwd', 'Forward'], ['rev', 'Reverse']], function (v) { mvPatch({ rev: v === 'rev' }); }),
+        colors: CAR_COLORS.map(function (c) { return { c: c, on: edM.color === c, cls: 'cswatch' + (edM.color === c ? ' on' : ''), pick: function () { mvPatch({ color: c }); }, label: 'Car colour ' + c }; }),
+        setLen: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) mvPatch({ len: clamp(n, 20, 4000) }); },
+        setAng: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) mvPatch({ ang: normAng(n) }); },
+        cw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) + 15) }); },
+        ccw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) - 15) }); },
+        snap: function () { if (!selIsM) return; var sn = self.roadLane(selObj.x, selObj.y, !!selObj.rev); if (sn) mvPatch(sn); }
+      },
+      bstates: selIsB ? segs3(selObj.bstate || 'built', [['construction', 'Under construction'], ['built', 'Built'], ['operation', 'In operation']], function (v) { self.patchObj('b', sel.id, { bstate: v }); }) : [],
+      bstateHint: selIsB ? ((selObj.bstate === 'construction') ? 'Shows a crane and workers on site.' : (selObj.bstate === 'operation') ? (selObj.type === 'Fab' ? 'Shows wafers moving through the fab.' : selObj.type === 'Office' ? 'Shows people working inside.' : 'Shown as a normal working building.') : 'Building is finished but not in use yet.') : '',
       rotateSel: function () { self.rotateSel(); },
       deleteSel: function () { self.deleteSel(); },
       setMapW: function (e) { self.setMap('mapW', e.target.value); },

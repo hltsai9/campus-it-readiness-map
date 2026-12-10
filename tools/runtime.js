@@ -61,6 +61,31 @@ function dcMount(Comp) {
   });
 }
 
+// A demomap file may hold a single map (what "Download this map" saves): an object
+// with "buildings" and no "maps". It is wrapped so normalize() treats it as one tab.
+function dcWrapSingleMap(j, file) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return j;
+  if (Array.isArray(j.maps) || !Array.isArray(j.buildings)) return j;
+  var m = Object.assign({}, j);
+  delete m.templates; delete m.kind;
+  if (!m.id) m.id = 'map-' + String(file).replace(/\.json$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
+  if (!m.name) m.name = String(file).replace(/\.json$/i, '');
+  return { sample: false, updatedAt: j.updatedAt, templates: Array.isArray(j.templates) ? j.templates : [], activeMapId: m.id, maps: [m] };
+}
+// Buildings carry their own steps; templates are only named references. Fill in any
+// referenced template that no loaded file provides from the built-in defaults.
+function dcFillTemplates(merged) {
+  try {
+    var have = {}, need = {};
+    merged.templates.forEach(function (t) { have[t.id] = true; });
+    merged.maps.forEach(function (m) { (m.buildings || []).forEach(function (b) { if (b.templateId && !have[b.templateId]) need[b.templateId] = true; }); });
+    var base = pack(sampleData()).templates || [];
+    var missing = Object.keys(need).length > 0;
+    base.forEach(function (t) { if (!have[t.id] && (need[t.id] || !merged.templates.length)) { merged.templates.push(t); have[t.id] = true; } });
+    if (!missing && !merged.templates.length) merged.templates = base;
+  } catch (e) {}
+}
+
 // Standalone-only: start from the map data in the demomap/ folder instead of the
 // built-in sample. Files use the same JSON as Export/Import.
 //  - demomap/index.json lists the files to load, e.g. ["map.json", "north.json"];
@@ -88,6 +113,7 @@ function dcLoadDemo(done) {
       .filter(function (f) { return /^[A-Za-z0-9_\-. ]+\.json$/.test(f) && f !== 'index.json'; });
     return Promise.all(files.map(function (f) {
       return getJson('demomap/' + encodeURIComponent(f)).then(function (j) {
+        j = dcWrapSingleMap(j, f);
         var d = j ? normalize(j) : null;
         if (j && !d) console.warn('demomap/' + f + ' is not map data exported from this page; skipped.');
         return d ? pack(d) : null;
@@ -96,6 +122,7 @@ function dcLoadDemo(done) {
   }).then(function (packs) {
     var merged = dcMergePacks(packs.filter(Boolean));
     if (!merged) return;
+    dcFillTemplates(merged);
     var text = JSON.stringify(merged);
     sampleData = function () { var d = normalize(JSON.parse(text)); d.sample = false; return d; };
     if (single && single !== 'map' && typeof LS_KEY === 'string') LS_KEY = LS_KEY + ':' + single;
@@ -186,6 +213,10 @@ var DC_TW_CSS = '.dctw{position:fixed;top:74px;right:16px;z-index:40;font-family
   '.dctw-row input[type=checkbox]{width:16px;height:16px;accent-color:#1B2E4B}' +
   '.dctw-val{float:right;color:#475467;font-variant-numeric:tabular-nums}' +
   '.dctw-reset{align-self:flex-start;background:none;border:0;padding:0;color:#285A99;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}' +
+  '.dctw-dl{border-top:1px solid #E4E7EC;padding-top:14px;display:flex;flex-direction:column;gap:8px}' +
+  '.dctw-dlbtn{height:34px;border:1px solid #C9D0D9;background:#FFFFFF;font:inherit;font-size:13px;font-weight:600;color:#0F1E33;cursor:pointer}' +
+  '.dctw-dlbtn:hover{background:#F2F4F7}' +
+  '.dctw-note{margin:0;font-size:12px;line-height:1.45;color:#667085}' +
   '@media (max-width:900px){.dctw{position:absolute}}';
 class DcShell extends preact.Component {
   constructor(p) { super(p); this.state = { tw: dcLoadTweaks(), open: false }; this.onDoc = this.onDoc.bind(this); }
@@ -196,6 +227,23 @@ class DcShell extends preact.Component {
     var tw = Object.assign({}, this.state.tw); tw[k] = v;
     this.setState({ tw: tw });
     try { window.localStorage.setItem(DC_TWEAK_KEY, JSON.stringify(tw)); } catch (e) {}
+  }
+  downloadMap() {
+    var inst = this._inst;
+    if (!inst || !inst.state || !inst.state.data) return;
+    var p = pack(inst.state.data), m = null;
+    p.maps.forEach(function (x) { if (x.id === p.activeMapId) m = x; });
+    if (!m) m = p.maps[0];
+    if (!m) return;
+    var used = {};
+    (m.buildings || []).forEach(function (b) { if (b.templateId) used[b.templateId] = true; });
+    var out = Object.assign({}, m, { updatedAt: p.updatedAt, templates: (p.templates || []).filter(function (t) { return used[t.id]; }) });
+    var name = String(m.name || 'map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'map';
+    var blob = new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
   reset() { this.setState({ tw: Object.assign({}, DC_PROPS) }); try { window.localStorage.removeItem(DC_TWEAK_KEY); } catch (e) {} }
   render() {
@@ -223,7 +271,11 @@ class DcShell extends preact.Component {
           h('path', { d: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0' }), h('circle', { cx: 16, cy: 6, r: 2 }), h('circle', { cx: 10, cy: 12, r: 2 }), h('circle', { cx: 18, cy: 18, r: 2 })),
         'Display'),
       this.state.open ? h('div', { class: 'dctw-pop', role: 'dialog', 'aria-label': 'Display settings' }, rows,
-        h('button', { type: 'button', class: 'dctw-reset', onClick: function () { self.reset(); } }, 'Reset to defaults')) : null) : null;
-    return h(preact.Fragment, null, h('style', null, DC_TW_CSS), h(this.props.comp, this.state.tw), panel);
+        h('button', { type: 'button', class: 'dctw-reset', onClick: function () { self.reset(); } }, 'Reset to defaults'),
+        h('div', { class: 'dctw-dl' },
+          h('p', { class: 'dctw-sec' }, 'Map file'),
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } }, 'Download this map (.json)'),
+          h('p', { class: 'dctw-note' }, 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.'))) : null) : null;
+    return h(preact.Fragment, null, h('style', null, DC_TW_CSS), h(this.props.comp, Object.assign({ ref: function (c) { self._inst = c; } }, this.state.tw)), panel);
   }
 }

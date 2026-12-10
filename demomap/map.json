@@ -1,15 +1,11 @@
 {
   "sample": false,
-  "updatedAt": "2026-12-09T17:06:25.268Z",
+  "updatedAt": "2026-12-10T01:44:09.916Z",
   "templates": [
     {
       "id": "t-fab",
       "name": "Fab / cleanroom",
       "stages": [
-        {
-          "id": "pl",
-          "name": "Planning"
-        },
         {
           "id": "bu",
           "name": "Budgeting"
@@ -36,12 +32,6 @@
         }
       ],
       "steps": [
-        {
-          "id": "s1",
-          "name": "IT room design and layout approved",
-          "links": [],
-          "stageId": "pl"
-        },
         {
           "id": "s18",
           "name": "IT budget approved",
@@ -157,10 +147,6 @@
       "name": "Office building",
       "stages": [
         {
-          "id": "pl",
-          "name": "Planning"
-        },
-        {
           "id": "bu",
           "name": "Budgeting"
         },
@@ -186,12 +172,6 @@
         }
       ],
       "steps": [
-        {
-          "id": "s1",
-          "name": "IT room design and layout approved",
-          "links": [],
-          "stageId": "pl"
-        },
         {
           "id": "s18",
           "name": "IT budget approved",
@@ -295,10 +275,6 @@
       "name": "Utility / support",
       "stages": [
         {
-          "id": "pl",
-          "name": "Planning"
-        },
-        {
           "id": "bu",
           "name": "Budgeting"
         },
@@ -324,12 +300,6 @@
         }
       ],
       "steps": [
-        {
-          "id": "s1",
-          "name": "IT room design and layout approved",
-          "links": [],
-          "stageId": "pl"
-        },
         {
           "id": "s18",
           "name": "IT budget approved",
@@ -427,10 +397,6 @@
       "name": "Data center",
       "stages": [
         {
-          "id": "pl",
-          "name": "Planning"
-        },
-        {
           "id": "bu",
           "name": "Budgeting"
         },
@@ -456,12 +422,6 @@
         }
       ],
       "steps": [
-        {
-          "id": "s1",
-          "name": "IT room design and layout approved",
-          "links": [],
-          "stageId": "pl"
-        },
         {
           "id": "s18",
           "name": "IT budget approved",
@@ -600,10 +560,6 @@
           "templateId": "t-fab",
           "stages": [
             {
-              "id": "pl",
-              "name": "Planning"
-            },
-            {
               "id": "bu",
               "name": "Budgeting"
             },
@@ -629,12 +585,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -749,7 +699,6 @@
               "id": "p1",
               "name": "First half",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -774,7 +723,6 @@
               "id": "p2",
               "name": "Second half",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -796,12 +744,77 @@
               ]
             }
           ],
-          "target": "",
+          "target": "2026-06-30",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
-          "milestones": []
+          "updatedAt": "2026-12-10T01:44:09.916Z",
+          "milestones": [],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 3200000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 2400000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 1600000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 3400000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 800000,
+                "received": true
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-24117",
+                "ref": "PO-24117",
+                "desc": "Racks, cabinets and PDUs",
+                "amount": 2100000,
+                "paid": 2100000
+              },
+              {
+                "id": "po-PO-24152",
+                "ref": "PO-24152",
+                "desc": "Backbone fiber and copper cabling",
+                "amount": 3300000,
+                "paid": 3300000
+              },
+              {
+                "id": "po-PO-24190",
+                "ref": "PO-24190",
+                "desc": "Network switches and optics",
+                "amount": 3600000,
+                "paid": 3600000
+              },
+              {
+                "id": "po-PO-24233",
+                "ref": "PO-24233",
+                "desc": "Wi-Fi and tool hookup LAN",
+                "amount": 1900000,
+                "paid": 1900000
+              }
+            ]
+          },
+          "bstate": "operation"
         },
         {
           "id": "b2",
@@ -815,10 +828,6 @@
           "floors": 4,
           "templateId": "t-fab",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -845,12 +854,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -965,7 +968,6 @@
               "id": "p1",
               "name": "First half",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -982,7 +984,6 @@
               "id": "p2",
               "name": "Second half",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -995,7 +996,7 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m21",
@@ -1025,7 +1026,72 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 2400000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 1800000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 1200000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 3000000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 600000,
+                "received": false
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-25031",
+                "ref": "PO-25031",
+                "desc": "Racks, cabinets and PDUs",
+                "amount": 1900000,
+                "paid": 1900000
+              },
+              {
+                "id": "po-PO-25064",
+                "ref": "PO-25064",
+                "desc": "Backbone fiber and copper cabling",
+                "amount": 2600000,
+                "paid": 1700000
+              },
+              {
+                "id": "po-PO-25102",
+                "ref": "PO-25102",
+                "desc": "Network switches and optics",
+                "amount": 2100000,
+                "paid": 400000
+              },
+              {
+                "id": "po-PO-25118",
+                "ref": "PO-25118",
+                "desc": "Wi-Fi access points",
+                "amount": 500000,
+                "paid": 0
+              }
+            ]
+          },
+          "bstate": "built"
         },
         {
           "id": "b3",
@@ -1039,10 +1105,6 @@
           "floors": 3,
           "templateId": "t-util",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -1069,12 +1131,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -1171,7 +1227,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -1190,12 +1245,63 @@
               ]
             }
           ],
-          "target": "",
+          "target": "2026-05-29",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
-          "milestones": []
+          "updatedAt": "2026-12-10T01:44:09.916Z",
+          "milestones": [],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 300000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 200000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 150000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 250000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 50000,
+                "received": true
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-23880",
+                "ref": "PO-23880",
+                "desc": "Cabling and network gear",
+                "amount": 780000,
+                "paid": 780000
+              },
+              {
+                "id": "po-PO-23911",
+                "ref": "PO-23911",
+                "desc": "Racks and UPS",
+                "amount": 160000,
+                "paid": 160000
+              }
+            ]
+          },
+          "bstate": "operation"
         },
         {
           "id": "b4",
@@ -1209,10 +1315,6 @@
           "floors": 2,
           "templateId": "t-dc",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -1239,12 +1341,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -1365,7 +1461,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -1388,12 +1483,70 @@
               ]
             }
           ],
-          "target": "",
+          "target": "2026-04-30",
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
-          "milestones": []
+          "updatedAt": "2026-12-10T01:44:09.916Z",
+          "milestones": [],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 1100000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 800000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 600000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 1400000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 300000,
+                "received": true
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-23702",
+                "ref": "PO-23702",
+                "desc": "Racks, containment and cooling",
+                "amount": 1600000,
+                "paid": 1600000
+              },
+              {
+                "id": "po-PO-23744",
+                "ref": "PO-23744",
+                "desc": "Core network and fiber",
+                "amount": 1900000,
+                "paid": 1900000
+              },
+              {
+                "id": "po-PO-23790",
+                "ref": "PO-23790",
+                "desc": "Servers and storage",
+                "amount": 600000,
+                "paid": 600000
+              }
+            ]
+          },
+          "bstate": "operation"
         },
         {
           "id": "b5",
@@ -1407,10 +1560,6 @@
           "floors": 6,
           "templateId": "t-office",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -1437,12 +1586,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -1545,7 +1688,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -1560,7 +1702,7 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m51",
@@ -1583,7 +1725,65 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 400000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 300000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 200000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 500000,
+                "received": false
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 100000,
+                "received": false
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-25210",
+                "ref": "PO-25210",
+                "desc": "Horizontal copper cabling",
+                "amount": 350000,
+                "paid": 300000
+              },
+              {
+                "id": "po-PO-25228",
+                "ref": "PO-25228",
+                "desc": "Racks and cabinets",
+                "amount": 220000,
+                "paid": 220000
+              },
+              {
+                "id": "po-PO-25260",
+                "ref": "PO-25260",
+                "desc": "Network switches",
+                "amount": 400000,
+                "paid": 0
+              }
+            ]
+          },
+          "bstate": "operation"
         },
         {
           "id": "b6",
@@ -1597,10 +1797,6 @@
           "floors": 5,
           "templateId": "t-office",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -1627,12 +1823,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -1735,7 +1925,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -1747,7 +1936,7 @@
           "owner": "IT Infrastructure",
           "blocked": true,
           "blockNote": "UPS circuits not energized; waiting on the facility power schedule.",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m61",
@@ -1770,7 +1959,51 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 300000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 250000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 150000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 400000,
+                "received": false
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 100000,
+                "received": false
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-25301",
+                "ref": "PO-25301",
+                "desc": "Racks and cabinets",
+                "amount": 200000,
+                "paid": 120000
+              }
+            ]
+          },
+          "bstate": "construction"
         },
         {
           "id": "b7",
@@ -1784,10 +2017,6 @@
           "floors": 3,
           "templateId": "t-fab",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -1814,12 +2043,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -1934,7 +2157,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -1950,7 +2172,7 @@
           "owner": "IT Infrastructure",
           "blocked": true,
           "blockNote": "Cable tray route not yet released by construction.",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m71",
@@ -1973,7 +2195,58 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 600000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 450000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 300000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 700000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 150000,
+                "received": false
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-25140",
+                "ref": "PO-25140",
+                "desc": "Racks and PDUs",
+                "amount": 380000,
+                "paid": 380000
+              },
+              {
+                "id": "po-PO-25177",
+                "ref": "PO-25177",
+                "desc": "Cable tray and cabling",
+                "amount": 620000,
+                "paid": 250000
+              }
+            ]
+          },
+          "bstate": "built"
         },
         {
           "id": "b8",
@@ -1987,10 +2260,6 @@
           "floors": 1,
           "templateId": "t-util",
           "stages": [
-            {
-              "id": "pl",
-              "name": "Planning"
-            },
             {
               "id": "bu",
               "name": "Budgeting"
@@ -2017,12 +2286,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -2119,7 +2382,6 @@
               "id": "p1",
               "name": "Whole building",
               "done": [
-                "s1",
                 "s18",
                 "s19",
                 "s20",
@@ -2132,7 +2394,7 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m81",
@@ -2148,7 +2410,51 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 150000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 120000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 80000,
+                "received": false
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 200000,
+                "received": false
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 50000,
+                "received": false
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-25402",
+                "ref": "PO-25402",
+                "desc": "Racks and cabinets",
+                "amount": 90000,
+                "paid": 0
+              }
+            ]
+          },
+          "bstate": "built"
         },
         {
           "id": "b9",
@@ -2163,10 +2469,6 @@
           "templateId": "t-util",
           "stages": [
             {
-              "id": "pl",
-              "name": "Planning"
-            },
-            {
               "id": "bu",
               "name": "Budgeting"
             },
@@ -2192,12 +2494,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -2300,13 +2596,13 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
+          "updatedAt": "2026-12-10T01:44:09.916Z",
           "milestones": [
             {
               "id": "m91",
-              "name": "IT room design approved",
+              "name": "IT budget approved",
               "date": "2027-01-10",
-              "stepId": "s1",
+              "stepId": "s18",
               "done": false
             },
             {
@@ -2316,7 +2612,43 @@
               "stepId": "s14",
               "done": false
             }
-          ]
+          ],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 250000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 200000,
+                "received": false
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 120000,
+                "received": false
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 300000,
+                "received": false
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 80000,
+                "received": false
+              }
+            ],
+            "pos": []
+          },
+          "bstate": "construction"
         },
         {
           "id": "b10",
@@ -2331,10 +2663,6 @@
           "templateId": "t-util",
           "stages": [
             {
-              "id": "pl",
-              "name": "Planning"
-            },
-            {
               "id": "bu",
               "name": "Budgeting"
             },
@@ -2360,12 +2688,6 @@
             }
           ],
           "steps": [
-            {
-              "id": "s1",
-              "name": "IT room design and layout approved",
-              "links": [],
-              "stageId": "pl"
-            },
             {
               "id": "s18",
               "name": "IT budget approved",
@@ -2468,8 +2790,44 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
-          "milestones": []
+          "updatedAt": "2026-12-10T01:44:09.916Z",
+          "milestones": [],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 120000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 90000,
+                "received": false
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 60000,
+                "received": false
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 150000,
+                "received": false
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 30000,
+                "received": false
+              }
+            ],
+            "pos": []
+          },
+          "bstate": "construction"
         },
         {
           "id": "b11",
@@ -2534,8 +2892,52 @@
           "owner": "IT Infrastructure",
           "blocked": false,
           "blockNote": "",
-          "updatedAt": "2026-12-09T17:06:25.268Z",
-          "milestones": []
+          "updatedAt": "2026-12-10T01:44:09.916Z",
+          "milestones": [],
+          "budget": {
+            "tranches": [
+              {
+                "id": "tr0",
+                "months": 24,
+                "amount": 40000,
+                "received": true
+              },
+              {
+                "id": "tr1",
+                "months": 18,
+                "amount": 30000,
+                "received": true
+              },
+              {
+                "id": "tr2",
+                "months": 17,
+                "amount": 20000,
+                "received": true
+              },
+              {
+                "id": "tr3",
+                "months": 12,
+                "amount": 40000,
+                "received": true
+              },
+              {
+                "id": "tr4",
+                "months": 1,
+                "amount": 10000,
+                "received": true
+              }
+            ],
+            "pos": [
+              {
+                "id": "po-PO-24010",
+                "ref": "PO-24010",
+                "desc": "Guard house network and CCTV uplink",
+                "amount": 130000,
+                "paid": 130000
+              }
+            ]
+          },
+          "bstate": "operation"
         }
       ],
       "roads": [
@@ -2889,146 +3291,223 @@
         },
         {
           "id": "g44",
+          "kind": "barrel",
+          "x": 560,
+          "y": 395,
+          "s": 1
+        },
+        {
+          "id": "g45",
+          "kind": "agave",
+          "x": 585,
+          "y": 402,
+          "s": 1
+        },
+        {
+          "id": "g46",
+          "kind": "barrel",
+          "x": 612,
+          "y": 394,
+          "s": 1
+        },
+        {
+          "id": "g47",
+          "kind": "agave",
+          "x": 150,
+          "y": 590,
+          "s": 1
+        },
+        {
+          "id": "g48",
+          "kind": "barrel",
+          "x": 128,
+          "y": 610,
+          "s": 1
+        },
+        {
+          "id": "g49",
+          "kind": "agave",
+          "x": 780,
+          "y": 395,
+          "s": 1
+        },
+        {
+          "id": "g50",
+          "kind": "barrel",
+          "x": 1236,
+          "y": 395,
+          "s": 1
+        },
+        {
+          "id": "g51",
+          "kind": "agave",
+          "x": 1262,
+          "y": 400,
+          "s": 1
+        },
+        {
+          "id": "g52",
+          "kind": "barrel",
+          "x": 1290,
+          "y": 392,
+          "s": 1
+        },
+        {
+          "id": "g53",
+          "kind": "agave",
+          "x": 1180,
+          "y": 880,
+          "s": 1
+        },
+        {
+          "id": "g54",
+          "kind": "barrel",
+          "x": 960,
+          "y": 880,
+          "s": 1
+        },
+        {
+          "id": "g55",
           "kind": "tree",
           "x": 770,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g45",
+          "id": "g56",
           "kind": "tree",
           "x": 860,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g46",
+          "id": "g57",
           "kind": "tree",
           "x": 950,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g47",
+          "id": "g58",
           "kind": "tree",
           "x": 1040,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g48",
+          "id": "g59",
           "kind": "tree",
           "x": 1130,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g49",
+          "id": "g60",
           "kind": "tree",
           "x": 1220,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g50",
+          "id": "g61",
           "kind": "tree",
           "x": 1310,
           "y": 60,
           "s": 1
         },
         {
-          "id": "g51",
+          "id": "g62",
           "kind": "plant",
           "x": 960,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g52",
+          "id": "g63",
           "kind": "plant",
           "x": 990,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g53",
+          "id": "g64",
           "kind": "plant",
           "x": 1020,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g54",
+          "id": "g65",
           "kind": "plant",
           "x": 1080,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g55",
+          "id": "g66",
           "kind": "plant",
           "x": 1110,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g56",
+          "id": "g67",
           "kind": "plant",
           "x": 1140,
           "y": 340,
           "s": 1
         },
         {
-          "id": "g57",
+          "id": "g68",
           "kind": "plant",
           "x": 790,
           "y": 342,
           "s": 1
         },
         {
-          "id": "g58",
+          "id": "g69",
           "kind": "plant",
           "x": 890,
           "y": 342,
           "s": 1
         },
         {
-          "id": "g59",
+          "id": "g70",
           "kind": "plant",
           "x": 1230,
           "y": 338,
           "s": 1
         },
         {
-          "id": "g60",
+          "id": "g71",
           "kind": "plant",
           "x": 1350,
           "y": 338,
           "s": 1
         },
         {
-          "id": "g61",
+          "id": "g72",
           "kind": "plant",
           "x": 128,
           "y": 528,
           "s": 1
         },
         {
-          "id": "g62",
+          "id": "g73",
           "kind": "plant",
           "x": 128,
           "y": 562,
           "s": 1
         },
         {
-          "id": "g63",
+          "id": "g74",
           "kind": "plant",
           "x": 560,
           "y": 388,
           "s": 1
         },
         {
-          "id": "g64",
+          "id": "g75",
           "kind": "plant",
           "x": 655,
           "y": 388,
@@ -3056,6 +3535,140 @@
           "b": "b6",
           "level": 3,
           "w": 12
+        }
+      ],
+      "movers": [
+        {
+          "id": "v1",
+          "kind": "car",
+          "x": 700,
+          "y": 461,
+          "ang": 0,
+          "len": 1300,
+          "speed": "normal",
+          "rev": false,
+          "color": "#2F5D9C"
+        },
+        {
+          "id": "v2",
+          "kind": "car",
+          "x": 700,
+          "y": 479,
+          "ang": 0,
+          "len": 1300,
+          "speed": "fast",
+          "rev": true,
+          "color": "#C4473A"
+        },
+        {
+          "id": "v3",
+          "kind": "car",
+          "x": 700,
+          "y": 461,
+          "ang": 0,
+          "len": 1300,
+          "speed": "slow",
+          "rev": false,
+          "color": "#E8E4DA"
+        },
+        {
+          "id": "v4",
+          "kind": "car",
+          "x": 709,
+          "y": 450,
+          "ang": 90,
+          "len": 820,
+          "speed": "normal",
+          "rev": false,
+          "color": "#3C4452"
+        },
+        {
+          "id": "v5",
+          "kind": "car",
+          "x": 691,
+          "y": 450,
+          "ang": 90,
+          "len": 820,
+          "speed": "slow",
+          "rev": true,
+          "color": "#D9A62E"
+        },
+        {
+          "id": "v6",
+          "kind": "car",
+          "x": 1050,
+          "y": 134,
+          "ang": 0,
+          "len": 640,
+          "speed": "normal",
+          "rev": false,
+          "color": "#7A8794"
+        },
+        {
+          "id": "p1",
+          "kind": "person",
+          "x": 1050,
+          "y": 345,
+          "ang": 0,
+          "len": 120,
+          "speed": "normal",
+          "rev": false,
+          "color": "#285A99"
+        },
+        {
+          "id": "p2",
+          "kind": "person",
+          "x": 990,
+          "y": 349,
+          "ang": 0,
+          "len": 70,
+          "speed": "slow",
+          "rev": true,
+          "color": "#A4461C"
+        },
+        {
+          "id": "p3",
+          "kind": "person",
+          "x": 1150,
+          "y": 430,
+          "ang": 90,
+          "len": 60,
+          "speed": "normal",
+          "rev": false,
+          "color": "#1E6B4E"
+        },
+        {
+          "id": "p4",
+          "kind": "person",
+          "x": 520,
+          "y": 445,
+          "ang": 0,
+          "len": 150,
+          "speed": "normal",
+          "rev": false,
+          "color": "#5B4A8B"
+        },
+        {
+          "id": "p5",
+          "kind": "person",
+          "x": 880,
+          "y": 445,
+          "ang": 0,
+          "len": 110,
+          "speed": "slow",
+          "rev": true,
+          "color": "#C99A2E"
+        },
+        {
+          "id": "p6",
+          "kind": "person",
+          "x": 120,
+          "y": 520,
+          "ang": 0,
+          "len": 50,
+          "speed": "slow",
+          "rev": false,
+          "color": "#344054"
         }
       ]
     }
