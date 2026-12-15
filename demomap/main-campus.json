@@ -205,41 +205,10 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 3200000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 2400000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 1600000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 3400000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 800000,
-            "received": true
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-24117",
@@ -271,6 +240,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "operation"
     },
     {
@@ -453,7 +423,7 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m21",
@@ -485,38 +455,7 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 2400000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 1800000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 1200000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 3000000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 600000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-25031",
@@ -548,6 +487,7 @@
           }
         ]
       },
+      "phaseId": "ph2",
       "bstate": "built"
     },
     {
@@ -706,41 +646,10 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 300000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 200000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 150000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 250000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 50000,
-            "received": true
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-23880",
@@ -758,6 +667,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "operation"
     },
     {
@@ -944,41 +854,10 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 1100000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 800000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 600000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 1400000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 300000,
-            "received": true
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-23702",
@@ -1003,6 +882,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "operation"
     },
     {
@@ -1159,7 +1039,7 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m51",
@@ -1184,38 +1064,7 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 400000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 300000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 200000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 500000,
-            "received": false
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 100000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-25210",
@@ -1240,6 +1089,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "operation"
     },
     {
@@ -1393,7 +1243,7 @@
       "owner": "IT Infrastructure",
       "blocked": true,
       "blockNote": "UPS circuits not energized; waiting on the facility power schedule.",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m61",
@@ -1418,38 +1268,7 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 300000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 250000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 150000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 400000,
-            "received": false
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 100000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-25301",
@@ -1460,6 +1279,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "construction"
     },
     {
@@ -1629,7 +1449,7 @@
       "owner": "IT Infrastructure",
       "blocked": true,
       "blockNote": "Cable tray route not yet released by construction.",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m71",
@@ -1654,38 +1474,7 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 600000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 450000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 300000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 700000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 150000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-25140",
@@ -1703,6 +1492,7 @@
           }
         ]
       },
+      "phaseId": "ph2",
       "bstate": "built"
     },
     {
@@ -1851,7 +1641,7 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m81",
@@ -1869,38 +1659,7 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 150000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 120000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 80000,
-            "received": false
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 200000,
-            "received": false
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 50000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-25402",
@@ -1911,6 +1670,7 @@
           }
         ]
       },
+      "phaseId": "ph2",
       "bstate": "built"
     },
     {
@@ -2053,7 +1813,7 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [
         {
           "id": "m91",
@@ -2071,40 +1831,10 @@
         }
       ],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 250000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 200000,
-            "received": false
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 120000,
-            "received": false
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 300000,
-            "received": false
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 80000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": []
       },
+      "phaseId": "ph2",
       "bstate": "construction"
     },
     {
@@ -2247,43 +1977,13 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 120000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 90000,
-            "received": false
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 60000,
-            "received": false
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 150000,
-            "received": false
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 30000,
-            "received": false
-          }
-        ],
+        "tranches": [],
         "pos": []
       },
+      "phaseId": "ph2",
       "bstate": "construction"
     },
     {
@@ -2349,41 +2049,10 @@
       "owner": "IT Infrastructure",
       "blocked": false,
       "blockNote": "",
-      "updatedAt": "2026-12-10T01:44:09.916Z",
+      "updatedAt": "2026-12-15T23:38:37.609Z",
       "milestones": [],
       "budget": {
-        "tranches": [
-          {
-            "id": "tr0",
-            "months": 24,
-            "amount": 40000,
-            "received": true
-          },
-          {
-            "id": "tr1",
-            "months": 18,
-            "amount": 30000,
-            "received": true
-          },
-          {
-            "id": "tr2",
-            "months": 17,
-            "amount": 20000,
-            "received": true
-          },
-          {
-            "id": "tr3",
-            "months": 12,
-            "amount": 40000,
-            "received": true
-          },
-          {
-            "id": "tr4",
-            "months": 1,
-            "amount": 10000,
-            "received": true
-          }
-        ],
+        "tranches": [],
         "pos": [
           {
             "id": "po-PO-24010",
@@ -2394,6 +2063,7 @@
           }
         ]
       },
+      "phaseId": "ph1",
       "bstate": "operation"
     }
   ],
@@ -3128,5 +2798,90 @@
       "color": "#344054"
     }
   ],
-  "updatedAt": "2026-12-10T01:44:09.916Z"
+  "phases": [
+    {
+      "id": "ph1",
+      "name": "Phase 1",
+      "leadId": "b1",
+      "tranches": [
+        {
+          "id": "tr0",
+          "months": 24,
+          "amount": 5340000,
+          "received": true,
+          "gateStepId": "s18"
+        },
+        {
+          "id": "tr1",
+          "months": 18,
+          "amount": 3980000,
+          "received": true,
+          "gateStepId": "s20"
+        },
+        {
+          "id": "tr2",
+          "months": 17,
+          "amount": 2720000,
+          "received": true,
+          "gateStepId": "s2"
+        },
+        {
+          "id": "tr3",
+          "months": 12,
+          "amount": 5990000,
+          "received": true,
+          "gateStepId": "s4"
+        },
+        {
+          "id": "tr4",
+          "months": 1,
+          "amount": 1360000,
+          "received": true,
+          "gateStepId": "s9"
+        }
+      ]
+    },
+    {
+      "id": "ph2",
+      "name": "Phase 2",
+      "leadId": "b2",
+      "tranches": [
+        {
+          "id": "tr0",
+          "months": 24,
+          "amount": 3520000,
+          "received": true,
+          "gateStepId": "s18"
+        },
+        {
+          "id": "tr1",
+          "months": 18,
+          "amount": 2660000,
+          "received": true,
+          "gateStepId": "s20"
+        },
+        {
+          "id": "tr2",
+          "months": 17,
+          "amount": 1760000,
+          "received": true,
+          "gateStepId": "s2"
+        },
+        {
+          "id": "tr3",
+          "months": 12,
+          "amount": 4350000,
+          "received": true,
+          "gateStepId": "s4"
+        },
+        {
+          "id": "tr4",
+          "months": 1,
+          "amount": 910000,
+          "received": false,
+          "gateStepId": "s9"
+        }
+      ]
+    }
+  ]
 }

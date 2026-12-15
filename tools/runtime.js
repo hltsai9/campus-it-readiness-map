@@ -40,7 +40,7 @@ function dcChildren(list, scope, out) {
       if (k.indexOf('hint-') === 0) continue;
       var v = dcVal(attrs[k], scope);
       var name = k;
-      if (k === 'onChange') name = 'onInput';
+      if (k === 'onChange' && !(tag === 'input' && attrs.type === 'file')) name = 'onInput'; // file pickers keep the native change event (Safari)
       if (name.slice(0, 2) === 'on' && typeof v !== 'function') continue;
       props[name] = v;
     }

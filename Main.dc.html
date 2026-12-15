@@ -245,6 +245,30 @@ button,input,select,textarea{font:inherit;color:inherit}
 .leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .6s ease-in-out infinite alternate}
 .leg.b{animation-direction:alternate-reverse}
 @keyframes leg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.lbo{display:flex;flex-direction:column;gap:4px;margin-top:6px;width:150px}
+.lbo-row{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;gap:5px}
+.lbo-k{font-size:10.5px;color:#475467}
+.lbo-v{font-size:10.5px;color:#344054;font-variant-numeric:tabular-nums;text-align:right}
+.lbo-bar{position:relative;height:7px;background:#E4E7EC}
+.lbo-bar span{position:absolute;left:0;top:0;bottom:0}
+.kpi{width:300px}
+.kpi.wide{width:560px}
+.hstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:-2px}
+.hstrip div{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border:1px solid #E4E7EC;min-width:0}
+.hstrip .k{font-size:11.5px;color:#475467;white-space:nowrap}
+.hstrip .v{font-size:21px;font-weight:600;line-height:1.15;color:#0E1726}
+.hstrip .s{font-size:11px;color:#475467}
+.phcard{border:1px solid #E4E7EC;padding:14px}
+.phmembers{display:grid;grid-template-columns:minmax(0,1fr);margin-top:4px;max-height:240px;overflow-y:auto;border:1px solid #EEF0F3;padding:2px 10px}
+.phtr{display:grid;grid-template-columns:28px 120px minmax(0,1fr) 34px;gap:6px;align-items:end;padding-bottom:8px;border-bottom:1px solid #EEF0F3}
+.poed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;padding-bottom:10px;border-bottom:1px solid #EEF0F3}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.filebtn:focus-within{outline:2px solid #1B2E4B;outline-offset:2px}
+.bwarn.green{background:#E6F0EB;color:#1E6B4E}
+.poprev{margin-top:10px;padding:12px;border:1px solid #D5DAE1;background:#F7F8FA;max-height:420px;overflow-y:auto}
+.poprev-h{margin:10px 0 2px;font-size:12px;font-weight:600;color:#0E1726}
+.poprev-r{margin:2px 0 0;font-size:12.5px;color:#344054;line-height:1.4}
 .bstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .bstat div{border:1px solid #E4E7EC;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .bstat .k{font-size:11.5px;color:#475467;display:flex;align-items:center;gap:6px}
@@ -377,6 +401,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   .viewport{flex:none !important;height:72vh}
   .panel{max-width:none;border-left:0;border-top:1px solid #D5DAE1;overflow:visible}
   .kpi{width:240px !important}
+  .kpi.wide{width:calc(100vw - 32px) !important}
+  .hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .attn{display:none}
 }
 </style>
@@ -572,6 +598,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     </div>
                   </div>
                 </sc-if>
+                <sc-if value="{{ l.isOvCard }}" hint-placeholder-val="{{ false }}">
+                  <div class="lbo" role="img" aria-label="{{ l.ovLabel }}">
+                    <div class="lbo-row"><span class="lbo-k">Done</span><span class="lbo-bar"><span style="width: {{ l.ovDone }}%; background: #4E9A7C"></span></span><span class="lbo-v">{{ l.ovDone }}%</span></div>
+                    <div class="lbo-row"><span class="lbo-k">Used</span><span class="lbo-bar"><span style="width: {{ l.ovUsed }}%; background: #1B2E4B"></span></span><span class="lbo-v">{{ l.ovUsedText }}</span></div>
+                  </div>
+                </sc-if>
                 <sc-if value="{{ l.hasParts }}" hint-placeholder-val="{{ false }}"><div class="lbl-parts">{{ l.partsText }}</div></sc-if>
                 <sc-if value="{{ l.hasMs }}" hint-placeholder-val="{{ false }}"><div class="{{ l.msCls }}">{{ l.msText }}</div></sc-if>
               </div>
@@ -583,18 +615,27 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </div>
 
     <sc-if value="{{ showKpi }}" hint-placeholder-val="{{ true }}">
-      <div class="card kpi" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; width: 300px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: default">
+      <div class="{{ kpiCls }}" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: default">
         <p class="kicker">{{ kpiTitle }}</p>
-        <div style="display: flex; align-items: baseline; gap: 8px; margin-top: -4px">
-          <span class="hd mono" style="font-size: 42px; font-weight: 600; line-height: 1">{{ kpiNum }}%</span>
-          <span style="font-size: 13px; color: #475467">{{ kpiSub }}</span>
-        </div>
+        <sc-if value="{{ notOv }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: baseline; gap: 8px; margin-top: -4px">
+            <span class="hd mono" style="font-size: 42px; font-weight: 600; line-height: 1">{{ kpiNum }}%</span>
+            <span style="font-size: 13px; color: #475467">{{ kpiSub }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isOv }}" hint-placeholder-val="{{ true }}">
+          <div class="hstrip">
+            <sc-for list="{{ headline }}" as="hl" hint-placeholder-count="5">
+              <div><span class="k">{{ hl.k }}</span><span class="v mono">{{ hl.v }}</span><span class="s">{{ hl.s }}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
         <div style="display: flex; height: 6px; overflow: hidden; gap: 2px; background: #E4E7EC">
           <sc-for list="{{ segs }}" as="sg" hint-placeholder-count="4">
             <span style="display: block; width: {{ sg.w }}%; background: {{ sg.color }}"></span>
           </sc-for>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <div style="display: grid; grid-template-columns: repeat({{ tileCols }}, minmax(0, 1fr)); gap: 6px">
           <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
             <button type="button" class="{{ t.cls }}" aria-pressed="{{ t.on }}" onClick="{{ t.toggle }}">
               <span class="sw" style="background: {{ t.color }}"></span>
@@ -624,7 +665,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       <div class="card attn" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; bottom: 16px; width: 300px; max-height: 42%; overflow-y: auto; padding: 14px 16px; cursor: default">
         <div style="display: flex; align-items: center; gap: 8px">
           <p class="kicker">Needs attention</p>
-          <span class="mono" style="margin-left: auto; font-size: 12px; font-weight: 600; color: #475467">{{ attnCount }}</span>
+          <span class="mono" style="margin-left: auto; font-size: 12px; font-weight: 600; color: #475467">{{ attnCountText }}</span>
         </div>
         <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px">
           <sc-for list="{{ attention }}" as="a" hint-placeholder-count="2">
@@ -639,6 +680,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             </div>
           </sc-for>
         </div>
+        <sc-if value="{{ attnCut }}" hint-placeholder-val="{{ false }}"><button type="button" class="link-btn" style="margin-top: 10px" onClick="{{ showAllAttn }}">{{ attnMore }}</button></sc-if>
+        <sc-if value="{{ attnLess }}" hint-placeholder-val="{{ false }}"><button type="button" class="link-btn" style="margin-top: 10px" onClick="{{ showTopAttn }}">Show the top 5</button></sc-if>
       </div>
     </sc-if>
 
@@ -649,6 +692,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
       <div class="card lblseg" role="group" aria-label="Map view">
         <span>View</span>
+        <sc-if value="{{ showOvBtn }}" hint-placeholder-val="{{ true }}"><button type="button" class="{{ viewOvCls }}" aria-pressed="{{ isOv }}" onClick="{{ setViewOv }}">Overview</button></sc-if>
         <button type="button" class="{{ viewSopCls }}" aria-pressed="{{ isSop }}" onClick="{{ setViewSop }}">SOP progress</button>
         <button type="button" class="{{ viewBudCls }}" aria-pressed="{{ isBud }}" onClick="{{ setViewBud }}">Budget</button>
       </div>
@@ -688,7 +732,13 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     <aside class="{{ panelCls }}" aria-label="{{ panelLabel }}">
 
       <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
-        <div style="padding: 20px 20px 8px">
+        <div class="tabs" role="tablist" aria-label="Tracking lists" style="padding: 0 12px">
+          <sc-for list="{{ listTabs }}" as="lt" hint-placeholder-count="3">
+            <button type="button" role="tab" class="{{ lt.cls }}" aria-selected="{{ lt.on }}" onClick="{{ lt.pick }}">{{ lt.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ tabBuildings }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 16px 20px 8px">
           <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
           <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its SOP progress. Shift-click several to compare them. Stuck items are listed first.</p>
         </div>
@@ -711,6 +761,191 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             </button>
           </sc-for>
         </div>
+        </sc-if>
+
+        <sc-if value="{{ tabUnpaid }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+            <div>
+              <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Waiting to be paid</h2>
+              <p class="muted" style="margin-top: 4px">Every PO with money still to pay. Select a row to open its building.</p>
+            </div>
+            <sc-if value="{{ unpaid.any }}" hint-placeholder-val="{{ true }}">
+              <div class="bstat" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+                <div><span class="k">Still to pay</span><span class="v">{{ unpaid.totalText }}</span><span class="s">{{ unpaid.countText }}</span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ unpaid.empty }}" hint-placeholder-val="{{ false }}"><p class="muted">Every PO on this map is fully paid.</p></sc-if>
+            <sc-for list="{{ unpaid.groups }}" as="ug" hint-placeholder-count="2">
+              <div>
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #D5DAE1">
+                  <span class="subh">{{ ug.name }}</span>
+                  <span class="mono" style="font-size: 12.5px; font-weight: 600">{{ ug.total }} <span style="font-weight: 400; color: #475467">· {{ ug.count }}</span></span>
+                </div>
+                <sc-for list="{{ ug.rows }}" as="ur" hint-placeholder-count="3">
+                  <button type="button" class="brow" style="padding: 10px 0" onClick="{{ ur.pick }}">
+                    <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+                      <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                        <span class="mono" style="font-weight: 700; font-size: 12.5px">{{ ur.ref }}</span>
+                        <span class="mono" style="font-size: 12px; color: #475467">{{ ur.code }}</span>
+                      </span>
+                      <span class="mono" style="font-size: 13px; font-weight: 600">{{ ur.unpaid }}</span>
+                    </span>
+                    <span style="display: block; margin-top: 4px; font-size: 12.5px; color: #344054">{{ ur.desc }}</span>
+                    <span style="display: block; margin-top: 2px; font-size: 12px; color: #475467">{{ ur.paidText }}<sc-if value="{{ ur.hasSupplier }}" hint-placeholder-val="{{ false }}"> · {{ ur.supplier }}</sc-if></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabPhases }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+              <div>
+                <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Budget phases</h2>
+                <p class="muted" style="margin-top: 4px">Each phase holds the money tranches for a group of buildings. A tranche is due when the lead building ticks its gate step.</p>
+              </div>
+              <button type="button" class="btn" onClick="{{ addPhase }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New phase</button>
+            </div>
+            <sc-if value="{{ noPhases }}" hint-placeholder-val="{{ false }}"><p class="muted">No phases yet. Choose New phase to group buildings and set their tranches.</p></sc-if>
+            <sc-for list="{{ phCards }}" as="pc" hint-placeholder-count="2">
+              <div class="phcard">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 class="sh" style="margin: 0">{{ pc.name }}</h3>
+                  <button type="button" class="link-btn" onClick="{{ pc.toggleEdit }}">{{ pc.editLabel }}</button>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ pc.countText }} · lead {{ pc.leadText }}</p>
+                <p style="margin: 4px 0 0; font-size: 12.5px; color: #344054">{{ pc.membersText }}</p>
+                <sc-if value="{{ pc.leadWarn }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.leadWarnText }}</p></sc-if>
+                <sc-if value="{{ pc.noLeadWarn }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">This phase has no fab, so the first building leads it. Pick a lead in Edit if another building should release the money.</p></sc-if>
+                <div class="bstat" style="margin-top: 10px">
+                  <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ pc.planned }}</span><span class="s">All tranches</span></div>
+                  <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ pc.received }}</span><span class="s">{{ pc.recSub }}</span></div>
+                  <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ pc.used }}</span><span class="s">{{ pc.usedSub }}</span></div>
+                  <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ pc.paid }}</span><span class="s">{{ pc.paidSub }}</span></div>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin-top: 6px">{{ pc.readyText }}</p>
+                <sc-if value="{{ pc.over }}" hint-placeholder-val="{{ false }}"><p class="bwarn red">{{ pc.overText }}</p></sc-if>
+                <sc-if value="{{ pc.ahead }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.aheadText }}</p></sc-if>
+                <sc-if value="{{ pc.early }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.earlyText }}</p></sc-if>
+                <sc-if value="{{ pc.budgetGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.budgetGapText }}</p></sc-if>
+
+                <sc-if value="{{ pc.viewing }}" hint-placeholder-val="{{ true }}">
+                  <p class="subh" style="margin-top: 14px">Tranches</p>
+                  <sc-if value="{{ pc.noTranches }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No tranches yet. Choose Edit to add them.</p></sc-if>
+                  <table class="ptable ttable" style="margin-top: 6px">
+                    <thead><tr><th scope="col" style="width: 11%">Got it</th><th scope="col" style="width: 9%">#</th><th scope="col" style="width: 34%">Due at</th><th scope="col" style="width: 20%; text-align: right">Amount</th><th scope="col" style="width: 26%">Status</th></tr></thead>
+                    <tbody>
+                      <sc-for list="{{ pc.rows }}" as="pr" hint-placeholder-count="5">
+                        <tr>
+                          <td><input type="checkbox" aria-label="Received tranche {{ pr.label }}" checked="{{ pr.received }}" onChange="{{ pr.toggle }}"></td>
+                          <th scope="row" class="mono" style="text-align: left">{{ pr.label }}</th>
+                          <td>{{ pr.gateText }}</td>
+                          <td class="mono" style="text-align: right">{{ pr.amount }}</td>
+                          <td style="color: {{ pr.color }}; font-weight: 500">{{ pr.state }}</td>
+                        </tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+
+                  <p class="subh" style="margin-top: 16px">PO list</p>
+                  <p class="muted" style="font-size: 12.5px; margin-top: 2px">Upload a CSV with these columns: Phase, Building, Source, PO / PR number, Owner, Description / category, Supplier, Notes, Amount, Paid. Paid can be an amount, a percent such as 40%, or yes / no. From Excel, use File, Save As, CSV. The template comes filled with this phase's current POs.</p>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
+                    <label class="btn filebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Upload PO list<input type="file" accept=".csv,text/csv" onChange="{{ pc.poUpload.onFile }}"></label>
+                    <button type="button" class="btn" onClick="{{ pc.poUpload.download }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Download template</button>
+                  </div>
+                  <sc-if value="{{ pc.poUpload.hasDone }}" hint-placeholder-val="{{ false }}">
+                    <div class="bwarn green" style="display: flex; align-items: center; gap: 8px"><span style="flex: 1">{{ pc.poUpload.doneText }}</span><button type="button" class="btn ibtn sm" aria-label="Close message" onClick="{{ pc.poUpload.closeDone }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+                  </sc-if>
+                  <sc-if value="{{ pc.poUpload.err }}" hint-placeholder-val="{{ false }}">
+                    <div class="bwarn red" style="display: flex; align-items: center; gap: 8px"><span style="flex: 1">{{ pc.poUpload.fileName }}: {{ pc.poUpload.errText }}</span><button type="button" class="btn ibtn sm" aria-label="Close message" onClick="{{ pc.poUpload.cancel }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+                  </sc-if>
+                  <sc-if value="{{ pc.poUpload.preview }}" hint-placeholder-val="{{ false }}">
+                    <div class="poprev">
+                      <p class="subh">Check before saving: {{ pc.poUpload.fileName }}</p>
+                      <p style="margin: 4px 0 0; font-size: 12.5px; color: #344054">{{ pc.poUpload.summary }}</p>
+                      <sc-if value="{{ pc.poUpload.hasAdds }}" hint-placeholder-val="{{ true }}">
+                        <p class="poprev-h">Add</p>
+                        <sc-for list="{{ pc.poUpload.adds }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasUpdates }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h">Update</p>
+                        <sc-for list="{{ pc.poUpload.updates }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasRemoves }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h">Remove</p>
+                        <sc-for list="{{ pc.poUpload.removes }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasFlagged }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h" style="color: #7A4D0B">{{ pc.poUpload.flaggedHead }}</p>
+                        <sc-for list="{{ pc.poUpload.flagged }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasOther }}" hint-placeholder-val="{{ false }}"><p class="poprev-r" style="margin-top: 8px">{{ pc.poUpload.otherText }}</p></sc-if>
+                      <sc-if value="{{ pc.poUpload.canRemove }}" hint-placeholder-val="{{ false }}">
+                        <label class="ckrow" style="margin-top: 8px; font-size: 13px"><input type="checkbox" checked="{{ pc.poUpload.removeMissing }}" onChange="{{ pc.poUpload.toggleRemove }}">{{ pc.poUpload.removeLabel }}</label>
+                      </sc-if>
+                      <div style="display: flex; gap: 8px; margin-top: 10px">
+                        <button type="button" class="btn primary" disabled="{{ pc.poUpload.applyDisabled }}" onClick="{{ pc.poUpload.apply }}">Apply</button>
+                        <button type="button" class="btn" onClick="{{ pc.poUpload.cancel }}">Cancel</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{ pc.editing }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px">
+                    <label class="fld"><span>Phase name</span><input class="inp" type="text" value="{{ pc.name }}" onChange="{{ pc.rename }}"></label>
+                    <div>
+                      <p class="subh">Buildings in this phase</p>
+                      <p class="muted" style="font-size: 12px; margin-top: 2px">A building belongs to one phase. Ticking one that is in another phase moves it here.</p>
+                      <div class="phmembers">
+                        <sc-for list="{{ pc.memberRows }}" as="mr" hint-placeholder-count="6">
+                          <label class="ckrow" style="font-size: 13px"><input type="checkbox" checked="{{ mr.on }}" onChange="{{ mr.toggle }}">{{ mr.label }}<sc-if value="{{ mr.hasOther }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; color: #475467">{{ mr.otherText }}</span></sc-if></label>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <label class="fld"><span>Lead building (its steps release the money)</span>
+                      <select class="inp" value="{{ pc.leadId }}" onChange="{{ pc.setLead }}">
+                        <option value="">Pick for me (first fab)</option>
+                        <sc-for list="{{ pc.leadOpts }}" as="lo" hint-placeholder-count="3"><option value="{{ lo.id }}">{{ lo.label }}</option></sc-for>
+                      </select>
+                    </label>
+                    <div>
+                      <p class="subh">Tranches</p>
+                      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+                        <sc-for list="{{ pc.rows }}" as="pr" hint-placeholder-count="5">
+                          <div class="phtr">
+                            <span class="mono" style="font-weight: 700; font-size: 12.5px">{{ pr.label }}</span>
+                            <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ pr.amountRaw }}" onChange="{{ pr.setAmount }}"></label>
+                            <label class="fld"><span>Due when the lead ticks</span>
+                              <select class="inp sm" value="{{ pr.gateId }}" onChange="{{ pr.setGate }}">
+                                <option value="">No gate: months before target</option>
+                                <sc-for list="{{ pc.leadSteps }}" as="ls" hint-placeholder-count="5"><option value="{{ ls.id }}">{{ ls.label }}</option></sc-for>
+                              </select>
+                            </label>
+                            <button type="button" class="btn ibtn sm danger" aria-label="Remove tranche {{ pr.label }}" onClick="{{ pr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            <sc-if value="{{ pr.noGate }}" hint-placeholder-val="{{ false }}">
+                              <label class="fld" style="grid-column: 2 / 4; flex-direction: row; align-items: center; gap: 6px"><input class="inp sm" type="number" min="0" max="120" aria-label="Months before target for tranche {{ pr.label }}" value="{{ pr.months }}" onChange="{{ pr.setMonths }}" style="width: 64px"><span>months before the lead's target date</span></label>
+                            </sc-if>
+                          </div>
+                        </sc-for>
+                        <div><button type="button" class="btn" onClick="{{ pc.addTranche }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add tranche</button></div>
+                      </div>
+                    </div>
+                    <sc-if value="{{ pc.canAskDel }}" hint-placeholder-val="{{ true }}"><div><button type="button" class="btn danger" onClick="{{ pc.askDel }}">Delete phase</button></div></sc-if>
+                    <sc-if value="{{ pc.confirmDel }}" hint-placeholder-val="{{ false }}">
+                      <div class="bwarn red" style="display: flex; flex-direction: column; gap: 8px">
+                        <span>Delete {{ pc.name }} and its tranches? Its buildings keep their POs and leave the phase.</span>
+                        <div style="display: flex; gap: 8px"><button type="button" class="btn danger" onClick="{{ pc.doDel }}">Delete phase</button><button type="button" class="btn" onClick="{{ pc.cancelDel }}">Cancel</button></div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
       </sc-if>
 
       <sc-if value="{{ comparing }}" hint-placeholder-val="{{ false }}">
@@ -895,64 +1130,68 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               <h3 class="sh" style="margin: 0">Budget</h3>
               <button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button>
             </div>
-            <div class="bstat" style="margin-top: 8px">
-              <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ bud.planned }}</span><span class="s">Full allocation</span></div>
-              <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ bud.received }}</span><span class="s">{{ bud.recSub }}</span></div>
-              <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ bud.committed }}</span><span class="s">{{ bud.comSub }}</span></div>
-              <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ bud.paid }}</span><span class="s">{{ bud.paidSub }}</span></div>
-            </div>
-            <div class="bbar" role="img" aria-label="Budget received {{ bud.received }}, on purchase orders {{ bud.committed }}, paid {{ bud.paid }}, of {{ bud.planned }} planned">
-              <span style="width: {{ bud.wRec }}%; background: #9CC5B2"></span>
-              <span style="width: {{ bud.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
-              <span style="width: {{ bud.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
-            </div>
+            <label class="fld" style="margin-top: 8px"><span>Budget phase</span>
+              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}">
+                <option value="">Not in a phase</option>
+                <sc-for list="{{ bud.phaseOpts }}" as="po2" hint-placeholder-count="2"><option value="{{ po2.id }}">{{ po2.label }}</option></sc-for>
+              </select>
+            </label>
+            <sc-if value="{{ bud.noPhase }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">{{ bud.noPhaseText }}</p></sc-if>
+            <sc-if value="{{ bud.inPhase }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px">
+                <span style="font-size: 12.5px; color: #344054"><span style="font-weight: 600; color: #0E1726">{{ bud.phaseName }}</span> · {{ bud.phaseLine }}</span>
+                <button type="button" class="link-btn" onClick="{{ bud.openPhase }}">Open phase</button>
+              </div>
+              <div class="bstat" style="margin-top: 8px">
+                <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ bud.planned }}</span><span class="s">Whole phase</span></div>
+                <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ bud.received }}</span><span class="s">{{ bud.recSub }}</span></div>
+                <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ bud.committed }}</span><span class="s">{{ bud.comSub }}</span></div>
+                <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ bud.paid }}</span><span class="s">{{ bud.paidSub }}</span></div>
+              </div>
+              <div class="bbar" role="img" aria-label="Phase budget received {{ bud.received }}, on purchase orders {{ bud.committed }}, paid {{ bud.paid }}, of {{ bud.planned }} planned">
+                <span style="width: {{ bud.wRec }}%; background: #9CC5B2"></span>
+                <span style="width: {{ bud.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
+                <span style="width: {{ bud.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
+              </div>
+              <p class="muted" style="font-size: 12.5px; margin-top: 6px">{{ bud.ownText }}</p>
+            </sc-if>
             <sc-if value="{{ bud.over }}" hint-placeholder-val="{{ false }}"><p class="bwarn red">{{ bud.overText }}</p></sc-if>
+            <sc-if value="{{ bud.ahead }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.aheadText }}</p></sc-if>
             <sc-if value="{{ bud.late }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.lateText }}</p></sc-if>
-            <sc-if value="{{ bud.noTarget }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Set this building's target date in Edit mode to see when each tranche is due.</p></sc-if>
+            <sc-if value="{{ bud.early }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.earlyText }}</p></sc-if>
+            <sc-if value="{{ bud.poGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.poGapText }}</p></sc-if>
+            <sc-if value="{{ bud.budgetGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.budgetGapText }}</p></sc-if>
+            <sc-if value="{{ bud.noTarget }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Some tranches have no gate step. Set the lead building's target date in Edit mode to see when they are due.</p></sc-if>
 
-            <p class="subh" style="margin-top: 16px">Budget tranches</p>
-            <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ bud.hasRows }}" hint-placeholder-val="{{ true }}">
+              <p class="subh" style="margin-top: 16px">Phase tranches</p>
               <table class="ptable ttable" style="margin-top: 6px">
-                <thead><tr><th scope="col" style="width: 12%">Got it</th><th scope="col" style="width: 26%">When</th><th scope="col" style="width: 20%">Due</th><th scope="col" style="width: 18%; text-align: right">Amount</th><th scope="col" style="width: 24%">Status</th></tr></thead>
+                <thead><tr><th scope="col" style="width: 11%">Got it</th><th scope="col" style="width: 9%">#</th><th scope="col" style="width: 34%">Due at</th><th scope="col" style="width: 20%; text-align: right">Amount</th><th scope="col" style="width: 26%">Status</th></tr></thead>
                 <tbody>
                   <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
                     <tr>
-                      <td><input type="checkbox" aria-label="Received {{ br.label }} tranche" checked="{{ br.received }}" onChange="{{ br.toggle }}"></td>
-                      <th scope="row" style="text-align: left; font-weight: 500">{{ br.label }}</th>
-                      <td class="mono">{{ br.due }}</td>
+                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}"></td>
+                      <th scope="row" class="mono" style="text-align: left">{{ br.label }}</th>
+                      <td>{{ br.gateText }}</td>
                       <td class="mono" style="text-align: right">{{ br.amount }}</td>
                       <td style="color: {{ br.color }}; font-weight: 500">{{ br.state }}</td>
                     </tr>
                   </sc-for>
                 </tbody>
               </table>
-            </sc-if>
-            <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
-              <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px">
-                <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
-                  <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 34px; gap: 6px; align-items: center">
-                    <label class="fld" style="flex-direction: row; align-items: center; gap: 6px"><input class="inp sm" type="number" min="0" max="120" aria-label="Months before target" value="{{ br.months }}" onChange="{{ br.setMonths }}" style="width: 60px"><span>mo. before</span></label>
-                    <input class="inp sm mono" type="number" min="0" step="1000" aria-label="Tranche amount in dollars" value="{{ br.amountRaw }}" onChange="{{ br.setAmount }}">
-                    <button type="button" class="btn ibtn sm danger" aria-label="Remove tranche" onClick="{{ br.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-                  </div>
-                </sc-for>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap">
-                  <button type="button" class="btn" onClick="{{ bud.addTranche }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add tranche</button>
-                  <button type="button" class="link-btn" onClick="{{ bud.resetTranches }}">Reset to 24 · 18 · 17 · 12 · 1 months</button>
-                </div>
-              </div>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Amounts and gate steps are set on the phase. Choose Open phase to change them.</p>
             </sc-if>
 
-            <p class="subh" style="margin-top: 16px">Purchase orders</p>
+            <p class="subh" style="margin-top: 16px">This building's purchase orders</p>
             <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet. Choose Edit to add them.</p></sc-if>
+              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet. Choose Edit to add them, or upload a PO list on the phase.</p></sc-if>
               <table class="ptable ttable" style="margin-top: 6px">
-                <thead><tr><th scope="col" style="width: 18%">PO</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
+                <thead><tr><th scope="col" style="width: 18%">PO / PR</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
                 <tbody>
                   <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="3">
                     <tr>
                       <th scope="row" class="mono" style="text-align: left; font-weight: 600">{{ po.ref }}</th>
-                      <td>{{ po.desc }}</td>
+                      <td>{{ po.desc }}<sc-if value="{{ po.hasMeta }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467">{{ po.meta }}</span></sc-if><sc-if value="{{ po.hasNotes }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467; font-style: italic">{{ po.notes }}</span></sc-if></td>
                       <td class="mono" style="text-align: right">{{ po.amount }}</td>
                       <td class="mono" style="text-align: right">{{ po.paid }}</td>
                       <td><div style="display: flex; align-items: center; gap: 6px"><span class="bar"><span class="bar-fill" style="width: {{ po.pct }}%; background: {{ po.barColor }}"></span></span><span class="mono" style="font-size: 11.5px; width: 32px; text-align: right">{{ po.pct }}%</span></div></td>
@@ -963,14 +1202,19 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </table>
             </sc-if>
             <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
-              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
                 <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="2">
-                  <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr) 110px 110px 34px; gap: 6px; align-items: end">
-                    <label class="fld"><span>PO number</span><input class="inp sm mono" type="text" value="{{ po.refRaw }}" onChange="{{ po.setRef }}"></label>
-                    <label class="fld"><span>Description</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
+                  <div class="poed">
+                    <label class="fld"><span>PO / PR number</span><input class="inp sm mono" type="text" value="{{ po.refRaw }}" onChange="{{ po.setRef }}"></label>
+                    <label class="fld" style="grid-column: span 2"><span>Description / category</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove purchase order" onClick="{{ po.remove }}" style="align-self: end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
                     <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.amountRaw }}" onChange="{{ po.setAmount }}"></label>
                     <label class="fld"><span>Paid ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.paidRaw }}" onChange="{{ po.setPaid }}"></label>
-                    <button type="button" class="btn ibtn sm danger" aria-label="Remove purchase order" onClick="{{ po.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <label class="fld"><span>Supplier</span><input class="inp sm" type="text" value="{{ po.supplierRaw }}" onChange="{{ po.setSupplier }}"></label>
+                    <span></span>
+                    <label class="fld"><span>Source</span><input class="inp sm" type="text" value="{{ po.sourceRaw }}" onChange="{{ po.setSource }}"></label>
+                    <label class="fld"><span>Owner</span><input class="inp sm" type="text" value="{{ po.ownerRaw }}" onChange="{{ po.setOwner }}"></label>
+                    <label class="fld"><span>Notes</span><input class="inp sm" type="text" value="{{ po.notesRaw }}" onChange="{{ po.setNotes }}"></label>
                   </div>
                 </sc-for>
                 <div><button type="button" class="btn" onClick="{{ bud.addPo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase order</button></div>
@@ -1266,6 +1510,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete building</button>
                 </div>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 6px">
+                  <label class="ckrow"><input type="checkbox" checked="{{ edNonIT }}" onChange="{{ toggleNonIT }}">Not an IT building</label>
+                  <p class="muted" style="font-size: 12px">Shown on the map in grey with no card. Left out of readiness, budget totals, the building list and Needs attention. Its SOP and budget data are kept.</p>
+                </div>
                 <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
                     <p class="subh">Build-out in two parts</p>
@@ -1554,7 +1802,68 @@ function budgetStatus(bi) {
   if (bi.recN === bi.n && bi.committed > 0 && bi.paid >= bi.committed) return 'done';
   return 'ok';
 }
-function defaultBudget() { return { tranches: TRANCHE_MONTHS.map(function (m) { return { id: uid('tr'), months: m, amount: 0, received: false }; }), pos: [] }; }
+function defaultBudget() { return { tranches: [], pos: [] }; }
+function defaultTranches() { return TRANCHE_MONTHS.map(function (m) { return { id: uid('tr'), months: m, amount: 0, received: false, gateStepId: '' }; }); }
+var OVSTAT = {
+  blocked: { label: 'Blocked', text: '#A4461C', soft: '#FBEAE1', roof: '#D4774A', edge: '#B85E33' },
+  over:    { label: 'Over budget', text: '#8F2F22', soft: '#F6E0DC', roof: '#B04A3A', edge: '#913A2C' },
+  ahead:   { label: 'Spend ahead', text: '#7A5400', soft: '#FBF1DC', roof: '#D9A441', edge: '#B7861F' },
+  late:    { label: 'Late', text: '#4F3F80', soft: '#EEEAF6', roof: '#8C7AB8', edge: '#6F5E9C' },
+  ok:      { label: 'On track', text: '#285A99', soft: '#E4ECF6', roof: '#6F95C6', edge: '#5379AD' },
+  done:    { label: 'Done', text: '#1E6B4E', soft: '#E3F1EB', roof: '#4E9A7C', edge: '#3A7F64' },
+  none:    { label: 'Not started', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', edge: '#A7AFBA' }
+};
+var OVSTAT_ORDER = ['blocked', 'over', 'ahead', 'late', 'ok', 'done', 'none'];
+var BUILD_STAGE = /^(co|de|op)$|construct|deploy|operat/i;
+var PO_STAGE = /^po$|purchas/i;
+var BUD_STAGE = /^bu$|budget/i;
+// Overview color for one building; the first rule that matches wins
+function ovStatus(it) {
+  var bi = it.bi, pi = bi.phase, hasPo = bi.ownCommitted > 0;
+  if (it.status === 'blocked') return 'blocked';
+  if (pi && hasPo && pi.over) return 'over';
+  if (pi && hasPo && pi.ahead) return 'ahead';
+  if ((pi && pi.overdue.length) || it.lateMs > 0 || it.overdue) return 'late';
+  if (it.status === 'ready' && bi.ownPaid >= bi.ownCommitted) return 'done';
+  if (it.status === 'none' && !hasPo) return 'none';
+  return 'ok';
+}
+function normPo(o, num) {
+  return { id: String(o.id), ref: String(o.ref || ''), desc: String(o.desc || ''), amount: Math.max(0, num(o.amount, 0)), paid: Math.max(0, num(o.paid, 0)),
+    source: String(o.source || ''), owner: String(o.owner || ''), supplier: String(o.supplier || ''), notes: String(o.notes || '') };
+}
+function normTranche(t, num) { return { id: String(t.id), months: clamp(num(t.months, 12), 0, 120), amount: Math.max(0, num(t.amount, 0)), received: !!t.received, gateStepId: String(t.gateStepId || '') }; }
+// Phases hold the tranches; buildings point to one phase. Older files: each building's own tranches become a phase of one building.
+function fixPhases(m, raw) {
+  var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
+  var phases;
+  if (Array.isArray(raw)) {
+    phases = raw.filter(function (p) { return p && p.id; }).map(function (p) {
+      return { id: String(p.id), name: String(p.name || 'Untitled phase'), leadId: String(p.leadId || ''),
+        tranches: (Array.isArray(p.tranches) ? p.tranches : []).filter(function (t) { return t && t.id; }).map(function (t) { return normTranche(t, num); }) };
+    });
+  } else {
+    phases = [];
+    m.buildings.forEach(function (b) {
+      var tr = (b.budget && b.budget.tranches) || [];
+      if (!tr.length) return;
+      var id = 'ph-' + b.id;
+      phases.push({ id: id, name: (b.code || b.name || 'Building') + ' budget', leadId: b.id,
+        tranches: tr.slice().sort(function (a, c) { return c.months - a.months; }).map(function (t) { return normTranche(t, num); }) });
+      b.phaseId = id;
+    });
+  }
+  var known = {}, inPh = {};
+  phases.forEach(function (p) { known[p.id] = true; });
+  m.buildings.forEach(function (b) {
+    if (!known[b.phaseId]) b.phaseId = '';
+    b.budget = { tranches: [], pos: (b.budget && b.budget.pos) || [] };
+    inPh[b.id] = b.phaseId;
+  });
+  phases.forEach(function (p) { if (inPh[p.leadId] !== p.id) p.leadId = ''; });
+  m.phases = phases;
+  return m;
+}
 function addMonthsStr(s, n) {
   var p = String(s || '').split('-'); if (p.length !== 3) return '';
   var y = +p[0], m = +p[1] - 1 + n, d = +p[2];
@@ -1562,6 +1871,8 @@ function addMonthsStr(s, n) {
   var last = new Date(yy, mm + 1, 0).getDate(), dt = Math.min(d, last);
   return yy + '-' + (mm < 9 ? '0' : '') + (mm + 1) + '-' + (dt < 10 ? '0' : '') + dt;
 }
+function shortStep(n) { n = String(n || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); return n.length > 26 ? n.slice(0, 25) + '…' : n; }
+function pctStr(a, b) { return b > 0 ? Math.round(a / b * 100) + '%' : '0%'; }
 function money(n, full) {
   n = Number(n) || 0;
   if (full) return '$' + Math.round(n).toLocaleString('en-US');
@@ -1695,22 +2006,29 @@ function sampleData() {
   };
   buildings.forEach(function (b) { b.milestones = msBy[b.id] || []; });
   var K = 1000, MM = 1000000;
-  var T = function (amts, recN) { return TRANCHE_MONTHS.map(function (m, i) { return { id: 'tr' + i, months: m, amount: amts[i], received: i < recN }; }); };
+  // Sample phases: Phase 1 is led by FAB-1, Phase 2 by FAB-2. Each tranche is released when the lead building ticks its gate step.
+  var GATES = ['s18', 's20', 's2', 's4', 's9'];
+  var T = function (amts, recN) { return TRANCHE_MONTHS.map(function (m, i) { return { id: 'tr' + i, months: m, amount: amts[i] * K, received: i < recN, gateStepId: GATES[i] }; }); };
+  var phases = [
+    { id: 'ph1', name: 'Phase 1', leadId: 'b1', tranches: T([5340, 3980, 2720, 5990, 1360], 5) },
+    { id: 'ph2', name: 'Phase 2', leadId: 'b2', tranches: T([3520, 2660, 1760, 4350, 910], 4) }
+  ];
+  var PH = { b1: 'ph1', b3: 'ph1', b4: 'ph1', b5: 'ph1', b6: 'ph1', b11: 'ph1', b2: 'ph2', b7: 'ph2', b8: 'ph2', b9: 'ph2', b10: 'ph2' };
   var P = function (ref, desc, amount, paid) { return { id: 'po-' + ref, ref: ref, desc: desc, amount: amount, paid: paid }; };
   var budgets = {
-    b1: { tranches: T([3.2 * MM, 2.4 * MM, 1.6 * MM, 3.4 * MM, 0.8 * MM], 5), pos: [P('PO-24117', 'Racks, cabinets and PDUs', 2.1 * MM, 2.1 * MM), P('PO-24152', 'Backbone fiber and copper cabling', 3.3 * MM, 3.3 * MM), P('PO-24190', 'Network switches and optics', 3.6 * MM, 3.6 * MM), P('PO-24233', 'Wi-Fi and tool hookup LAN', 1.9 * MM, 1.9 * MM)] },
-    b2: { tranches: T([2.4 * MM, 1.8 * MM, 1.2 * MM, 3.0 * MM, 0.6 * MM], 4), pos: [P('PO-25031', 'Racks, cabinets and PDUs', 1.9 * MM, 1.9 * MM), P('PO-25064', 'Backbone fiber and copper cabling', 2.6 * MM, 1.7 * MM), P('PO-25102', 'Network switches and optics', 2.1 * MM, 0.4 * MM), P('PO-25118', 'Wi-Fi access points', 0.5 * MM, 0)] },
-    b3: { tranches: T([300 * K, 200 * K, 150 * K, 250 * K, 50 * K], 5), pos: [P('PO-23880', 'Cabling and network gear', 780 * K, 780 * K), P('PO-23911', 'Racks and UPS', 160 * K, 160 * K)] },
-    b4: { tranches: T([1.1 * MM, 0.8 * MM, 0.6 * MM, 1.4 * MM, 0.3 * MM], 5), pos: [P('PO-23702', 'Racks, containment and cooling', 1.6 * MM, 1.6 * MM), P('PO-23744', 'Core network and fiber', 1.9 * MM, 1.9 * MM), P('PO-23790', 'Servers and storage', 0.6 * MM, 0.6 * MM)] },
-    b5: { tranches: T([400 * K, 300 * K, 200 * K, 500 * K, 100 * K], 3), pos: [P('PO-25210', 'Horizontal copper cabling', 350 * K, 300 * K), P('PO-25228', 'Racks and cabinets', 220 * K, 220 * K), P('PO-25260', 'Network switches', 400 * K, 0)] },
-    b6: { tranches: T([300 * K, 250 * K, 150 * K, 400 * K, 100 * K], 3), pos: [P('PO-25301', 'Racks and cabinets', 200 * K, 120 * K)] },
-    b7: { tranches: T([600 * K, 450 * K, 300 * K, 700 * K, 150 * K], 4), pos: [P('PO-25140', 'Racks and PDUs', 380 * K, 380 * K), P('PO-25177', 'Cable tray and cabling', 620 * K, 250 * K)] },
-    b8: { tranches: T([150 * K, 120 * K, 80 * K, 200 * K, 50 * K], 2), pos: [P('PO-25402', 'Racks and cabinets', 90 * K, 0)] },
-    b9: { tranches: T([250 * K, 200 * K, 120 * K, 300 * K, 80 * K], 1), pos: [] },
-    b10: { tranches: T([120 * K, 90 * K, 60 * K, 150 * K, 30 * K], 1), pos: [] },
-    b11: { tranches: T([40 * K, 30 * K, 20 * K, 40 * K, 10 * K], 5), pos: [P('PO-24010', 'Guard house network and CCTV uplink', 130 * K, 130 * K)] }
+    b1: { pos: [P('PO-24117', 'Racks, cabinets and PDUs', 2.1 * MM, 2.1 * MM), P('PO-24152', 'Backbone fiber and copper cabling', 3.3 * MM, 3.3 * MM), P('PO-24190', 'Network switches and optics', 3.6 * MM, 3.6 * MM), P('PO-24233', 'Wi-Fi and tool hookup LAN', 1.9 * MM, 1.9 * MM)] },
+    b2: { pos: [P('PO-25031', 'Racks, cabinets and PDUs', 1.9 * MM, 1.9 * MM), P('PO-25064', 'Backbone fiber and copper cabling', 2.6 * MM, 1.7 * MM), P('PO-25102', 'Network switches and optics', 2.1 * MM, 0.4 * MM), P('PO-25118', 'Wi-Fi access points', 0.5 * MM, 0)] },
+    b3: { pos: [P('PO-23880', 'Cabling and network gear', 780 * K, 780 * K), P('PO-23911', 'Racks and UPS', 160 * K, 160 * K)] },
+    b4: { pos: [P('PO-23702', 'Racks, containment and cooling', 1.6 * MM, 1.6 * MM), P('PO-23744', 'Core network and fiber', 1.9 * MM, 1.9 * MM), P('PO-23790', 'Servers and storage', 0.6 * MM, 0.6 * MM)] },
+    b5: { pos: [P('PO-25210', 'Horizontal copper cabling', 350 * K, 300 * K), P('PO-25228', 'Racks and cabinets', 220 * K, 220 * K), P('PO-25260', 'Network switches', 400 * K, 0)] },
+    b6: { pos: [P('PO-25301', 'Racks and cabinets', 200 * K, 120 * K)] },
+    b7: { pos: [P('PO-25140', 'Racks and PDUs', 380 * K, 380 * K), P('PO-25177', 'Cable tray and cabling', 620 * K, 250 * K)] },
+    b8: { pos: [P('PO-25402', 'Racks and cabinets', 90 * K, 0)] },
+    b9: { pos: [] },
+    b10: { pos: [] },
+    b11: { pos: [P('PO-24010', 'Guard house network and CCTV uplink', 130 * K, 130 * K)] }
   };
-  buildings.forEach(function (b) { b.budget = budgets[b.id] || defaultBudget(); });
+  buildings.forEach(function (b) { b.budget = { tranches: [], pos: (budgets[b.id] || {}).pos || [] }; b.phaseId = PH[b.id] || ''; });
   var skybridges = [
     { id: 'k1', a: 'b1', b: 'b3', level: 2, w: 14 },
     { id: 'k2', a: 'b1', b: 'b2', level: 3, w: 16 },
@@ -1761,19 +2079,19 @@ function sampleData() {
       return Math.abs(lx) < r.w / 2 + 12 && Math.abs(ly) < r.d / 2 + 12;
     });
   });
-  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers }] });
+  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases }] });
 }
 
 function unpack(p) {
   var a = null;
   p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
   if (!a) a = p.maps[0];
-  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [] });
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [] });
 }
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [] } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [] } : m; })
   };
 }
 function safeUrl(u) {
@@ -1834,6 +2152,10 @@ function normalize(d) {
   });
 }
 function normMap(d, legacy) {
+  var m = normMapBase(d, legacy);
+  return m ? fixPhases(m, d.phases) : null;
+}
+function normMapBase(d, legacy) {
   if (!d || typeof d !== 'object' || !d.id) return null;
   var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
   return {
@@ -1851,12 +2173,12 @@ function normMap(d, legacy) {
         budget: (function (bg) {
           if (!bg || typeof bg !== 'object') return defaultBudget();
           return {
-            tranches: (Array.isArray(bg.tranches) ? bg.tranches : []).filter(function (t) { return t && t.id; }).map(function (t) { return { id: String(t.id), months: clamp(num(t.months, 12), 0, 120), amount: Math.max(0, num(t.amount, 0)), received: !!t.received }; }),
-            pos: (Array.isArray(bg.pos) ? bg.pos : []).filter(function (o) { return o && o.id; }).map(function (o) { return { id: String(o.id), ref: String(o.ref || ''), desc: String(o.desc || ''), amount: Math.max(0, num(o.amount, 0)), paid: Math.max(0, num(o.paid, 0)) }; })
+            tranches: (Array.isArray(bg.tranches) ? bg.tranches : []).filter(function (t) { return t && t.id; }).map(function (t) { return normTranche(t, num); }),
+            pos: (Array.isArray(bg.pos) ? bg.pos : []).filter(function (o) { return o && o.id; }).map(function (o) { return normPo(o, num); })
           };
         })(b.budget),
         milestones: (Array.isArray(b.milestones) ? b.milestones : []).filter(function (m) { return m && m.id; }).map(function (m) { return { id: String(m.id), name: String(m.name || ''), date: String(m.date || ''), stepId: String(m.stepId || ''), done: !!m.done }; }),
-        bstate: ['construction', 'operation'].indexOf(b.bstate) >= 0 ? b.bstate : 'built',
+        bstate: ['construction', 'operation'].indexOf(b.bstate) >= 0 ? b.bstate : 'built', nonIT: !!b.nonIT, phaseId: String(b.phaseId || ''),
         stages: bSop.stages, steps: bSop.steps, splitDir: b.splitDir === 'ns' ? 'ns' : 'ew',
         parts: Array.isArray(b.parts) && b.parts.length
           ? b.parts.slice(0, 2).map(function (p, i) { return { id: String(p.id || 'p' + (i + 1)), name: String(p.name || (i ? 'Second half' : 'First half')), done: Array.isArray(p.done) ? p.done.map(String) : [] }; })
@@ -1872,6 +2194,74 @@ function normMap(d, legacy) {
     }),
     greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: ['plant', 'barrel', 'agave'].indexOf(g.kind) >= 0 ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
   };
+}
+
+// PO list upload: CSV with these columns (header names are matched loosely)
+var PO_COLS = ['Phase', 'Building', 'Source', 'PO / PR number', 'Owner', 'Description / category', 'Supplier', 'Notes', 'Amount', 'Paid'];
+function parseCsv(text) {
+  text = String(text || '').replace(/^﻿/, '');
+  var first = text.split(/\r?\n/)[0] || '';
+  var delim = [',', ';', '\t'].map(function (c) { return [c, first.split(c).length]; }).sort(function (a, b) { return b[1] - a[1]; })[0][0];
+  var rows = [], row = [], cell = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+}
+function poColKey(h) {
+  var k = String(h || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!k) return '';
+  if (/^phase/.test(k)) return 'phase';
+  if (/^(building|bldg|bld)/.test(k)) return 'building';
+  if (/^source/.test(k)) return 'source';
+  if (/^(po|pr)(no|num|number|pr|po)?(number|no|num)?$|^purchase(order|requisition)?(number|no)?$|^ordernumber$/.test(k)) return 'ref';
+  if (/^owner/.test(k)) return 'owner';
+  if (/^(description|desc|category|item)/.test(k)) return 'desc';
+  if (/^(supplier|vendor)/.test(k)) return 'supplier';
+  if (/^(note|comment|remark)/.test(k)) return 'notes';
+  if (/paid/.test(k)) return 'paid';
+  if (/^(amount|poamount|povalue|value|total|cost)/.test(k)) return 'amount';
+  return '';
+}
+function parseMoney(v) {
+  var t = String(v == null ? '' : v).trim();
+  if (!t) return 0;
+  var neg = /^\(.*\)$/.test(t) || /^-/.test(t);
+  t = t.replace(/[()\s\u00a0'-]/g, '').replace(/^[A-Za-z]{3}|[A-Za-z]{3}$/g, '').replace(/[$\u20ac\u00a3\u00a5]/g, '');
+  var lc = t.lastIndexOf(','), ld = t.lastIndexOf('.');
+  if (lc >= 0 && ld >= 0) t = lc > ld ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else if (lc >= 0) t = /^\d+,\d{1,2}$/.test(t) ? t.replace(',', '.') : t.replace(/,/g, '');
+  else if (/^\d{1,3}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, '');
+  if (!/^\d*\.?\d*$/.test(t) || t === '' || t === '.') return NaN;
+  var n = parseFloat(t);
+  return neg ? -n : n;
+}
+// The Paid column takes an amount, a percent of the amount, or yes / no.
+function parsePaid(v, amt) {
+  var t = String(v == null ? '' : v).trim().toLowerCase();
+  if (!t) return 0;
+  if (/^(yes|y|true|paid|done|x|\u2713|\u2714|ja|si|s\u00ed|oui|full|fully paid)$/.test(t)) return amt;
+  if (/^(no|n|false|unpaid|not paid|open|-|nein|non)$/.test(t)) return 0;
+  var pm = /^(\d+(?:[.,]\d+)?)\s*%$/.exec(t);
+  if (pm) return Math.round(amt * parseFloat(pm[1].replace(',', '.'))) / 100;
+  return parseMoney(t);
+}
+function csvCell(v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function saveText(name, text, type) {
+  try {
+    var blob = new Blob([text], { type: type || 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  } catch (e) {}
 }
 
 class Component extends DCLogic {
@@ -1900,6 +2290,12 @@ class Component extends DCLogic {
       stepEdit: false,
       msEdit: false,
       budEdit: false,
+      presView: (function () { try { var v = window.localStorage.getItem('campus-it-readiness:viewP'); return v === 'sop' || v === 'budget' ? v : 'overview'; } catch (e) { return 'overview'; } })(),
+      listTab: 'buildings',
+      phEdit: null,
+      confirmDelPh: false,
+      attnAll: false,
+      poUp: null,
       partSel: 0,
       stageOpen: {},
       tool: 'select',
@@ -2209,7 +2605,7 @@ class Component extends DCLogic {
       return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
         id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
         parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
-        budget: { tranches: ((b.budget || {}).tranches || []).map(function (t) { return Object.assign({}, t, { id: uid('tr'), received: false }); }), pos: [] },
+        budget: { tranches: [], pos: [] },
         milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
       });
     });
@@ -2276,7 +2672,7 @@ class Component extends DCLogic {
     var obj, t;
     if (kind === 'building') {
       t = 'b';
-      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, bstate: 'built', budget: defaultBudget(), templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
+      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, bstate: 'built', budget: defaultBudget(), phaseId: '', templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
     } else if (kind === 'road') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28, ang: 0, shape: 'road' };
     } else if (kind === 'roundabout') {
@@ -2435,7 +2831,7 @@ class Component extends DCLogic {
     p.maps.forEach(function (m) { if (m.id === p.activeMapId) cur = m; });
     var nm = dup && cur
       ? Object.assign(JSON.parse(JSON.stringify(cur)), { id: uid('m'), name: cur.name + ' (copy)' })
-      : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [], movers: [] };
+      : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [], movers: [], phases: [] };
     p.maps = p.maps.concat([nm]); p.activeMapId = nm.id; p.updatedAt = new Date().toISOString();
     this.setState({ data: unpack(p) });
     this.queueSave();
@@ -2459,7 +2855,7 @@ class Component extends DCLogic {
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track') sel = null;
-    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false });
+    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null });
     if (wasFocused && m !== 'track') {
       var self = this;
       requestAnimationFrame(function () { self.fitView(null, false, m); });
@@ -2489,7 +2885,7 @@ class Component extends DCLogic {
       this.toggleSel(obj);
       return;
     }
-    if (this.state.mode === 'track' && obj && obj.t === 'b' && multiKey && e.button === 0 && this.findObj(obj)) {
+    if (this.state.mode === 'track' && obj && obj.t === 'b' && multiKey && e.button === 0 && this.findObj(obj) && !this.findObj(obj).nonIT) {
       var before = this.selList().length;
       this.toggleSel(obj);
       var after = this.selList().length, me = this;
@@ -2593,7 +2989,7 @@ class Component extends DCLogic {
     }
     if (dr.moved || dr.hand) return;
     var m = this.state.mode;
-    if (m === 'track' && dr.obj && dr.obj.t === 'b') this.focusBuilding(dr.obj.id);
+    if (m === 'track' && dr.obj && dr.obj.t === 'b' && !(this.findObj(dr.obj) || {}).nonIT) this.focusBuilding(dr.obj.id);
     else if (m === 'edit' && dr.pickK) this.setState({ sel: dr.obj, extra: [] });
     else if (m === 'edit' && !dr.obj) this.setState({ sel: null, extra: [] });
   }
@@ -2648,25 +3044,229 @@ class Component extends DCLogic {
       stageProg: stageProg, overdue: overdue, ms: ms, nextMs: nextMs, lateMs: lateN };
   }
 
-  budgetInfo(b, today) {
-    var bg = b.budget || { tranches: [], pos: [] };
-    var planned = 0, received = 0, committed = 0, paid = 0, overdue = [], recN = 0;
-    var tr = bg.tranches.slice().sort(function (a, c) { return c.months - a.months; }).map(function (t) {
-      var due = b.target ? addMonthsStr(b.target, -t.months) : '';
+  // Money and progress for one phase, from the infos of its member buildings
+  phaseInfo(ph, infos, today) {
+    var members = infos.filter(function (it) { return it.b.phaseId === ph.id && !it.b.nonIT; });
+    var lead = null;
+    members.forEach(function (it) { if (!lead && it.b.id === ph.leadId) lead = it; });
+    var leadPicked = !!lead;
+    if (!lead) members.forEach(function (it) { if (!lead && it.b.type === 'Fab') lead = it; });
+    if (!lead) lead = members[0] || null;
+    var leadById = {}; if (lead) lead.ord.forEach(function (o) { leadById[o.st.id] = o; });
+    var planned = 0, received = 0, recN = 0, overdue = [], early = [], committed = 0, paid = 0;
+    var tr = (ph.tranches || []).map(function (t, i) {
+      var g = t.gateStepId && leadById[t.gateStepId] ? leadById[t.gateStepId] : null;
+      var reached = g ? lead.parts.every(function (x) { return !!x.set[t.gateStepId]; }) : false;
+      var due = !g && lead && lead.b.target ? addMonthsStr(lead.b.target, -t.months) : '';
       planned += t.amount;
       if (t.received) { received += t.amount; recN++; }
-      var late = !t.received && !!due && due < today;
-      if (late) overdue.push({ t: t, due: due });
-      return { t: t, due: due, late: late };
+      var late = !t.received && (g ? reached : (!!due && due < today));
+      var isEarly = !!t.received && !!g && !reached;
+      var x = { t: t, i: i, label: 'T' + (i + 1), gate: g, gateName: g ? g.st.name : '', reached: reached, due: due, late: late, early: isEarly };
+      if (late) overdue.push(x);
+      if (isEarly) early.push(x);
+      return x;
     });
-    bg.pos.forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
-    return { planned: planned, received: received, committed: committed, paid: paid, tranches: tr, overdue: overdue, recN: recN, n: tr.length, over: committed > received, any: planned > 0 || committed > 0 };
+    var ready = 0, nR = 0;
+    members.forEach(function (it) {
+      ((it.b.budget || {}).pos || []).forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
+      var ids = it.ord.filter(function (o) { return BUILD_STAGE.test(o.stage.id) || BUILD_STAGE.test(o.stage.name); }).map(function (o) { return o.st.id; });
+      if (!ids.length) ids = it.ord.map(function (o) { return o.st.id; });
+      if (!ids.length) return;
+      var dn = 0; it.parts.forEach(function (x) { ids.forEach(function (id) { if (x.set[id]) dn++; }); });
+      ready += dn / (ids.length * it.parts.length); nR++;
+    });
+    var buildReady = nR ? Math.round(ready / nR * 100) : 0;
+    var usedPct = planned > 0 ? Math.round(committed / planned * 100) : 0;
+    var next = null; tr.forEach(function (x) { if (!next && !x.t.received) next = x; });
+    var budSteps = lead ? lead.ord.filter(function (o) { return BUD_STAGE.test(o.stage.id) || BUD_STAGE.test(o.stage.name); }) : [];
+    var budgetGap = recN > 0 && budSteps.length > 0 && !budSteps.every(function (o) { return lead.parts.every(function (x) { return !!x.set[o.st.id]; }); });
+    var fabs = members.filter(function (it) { return it.b.type === 'Fab'; }).length;
+    return {
+      ph: ph, members: members, lead: lead, leadPicked: leadPicked, fabs: fabs, tranches: tr, planned: planned, received: received, recN: recN, n: tr.length,
+      overdue: overdue, early: early, committed: committed, paid: paid, buildReady: buildReady, usedPct: usedPct,
+      execPct: received > 0 ? Math.round(committed / received * 100) : 0,
+      any: planned > 0 || committed > 0, over: committed > 0 && committed > received,
+      ahead: planned > 0 && committed > 0 && usedPct > buildReady + 10,
+      idle: received > 0 && (received - committed) / received >= 0.25, unspent: received - committed,
+      next: next, budgetGap: budgetGap
+    };
+  }
+  phaseFor(b, today) {
+    var d = this.state.data, ph = null, self = this;
+    (d.phases || []).forEach(function (p) { if (p.id === b.phaseId) ph = p; });
+    if (!ph) return null;
+    var infos = d.buildings.filter(function (x) { return x.phaseId === ph.id; }).map(function (x) { return self.info(x, today); });
+    return this.phaseInfo(ph, infos, today);
+  }
+  // A building's budget: the money of its phase, plus its own purchase orders
+  budgetInfo(b, today, pi) {
+    var own = 0, ownPaid = 0;
+    ((b.budget || {}).pos || []).forEach(function (o) { own += o.amount; ownPaid += Math.min(o.paid, o.amount); });
+    if (pi === undefined) pi = this.phaseFor(b, today);
+    if (!pi) return { planned: 0, received: 0, committed: own, paid: ownPaid, tranches: [], overdue: [], early: [], recN: 0, n: 0, over: own > 0, any: own > 0, ownCommitted: own, ownPaid: ownPaid, phase: null, shared: 0, usedPct: 0, buildReady: 0 };
+    return { planned: pi.planned, received: pi.received, committed: pi.committed, paid: pi.paid, tranches: pi.tranches, overdue: pi.overdue, early: pi.early,
+      recN: pi.recN, n: pi.n, over: pi.over, any: pi.any, ownCommitted: own, ownPaid: ownPaid, phase: pi, shared: pi.members.length, usedPct: pi.usedPct, buildReady: pi.buildReady };
+  }
+  // PO upload for one phase: read the file, then show what would change until Apply
+  readPoFile(phId, file) {
+    var self = this;
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () { self.setState({ poUp: { phId: phId, fileName: file.name, text: String(rd.result || ''), removeMissing: false, done: '' } }); };
+    rd.onerror = function () { self.setState({ poUp: { phId: phId, fileName: file.name, text: '', err: 'This file could not be read.', removeMissing: false, done: '' } }); };
+    rd.readAsText(file);
+  }
+  poPlan(ph, up) {
+    var d = this.state.data;
+    var rows = parseCsv(up.text);
+    if (up.err) return { err: up.err };
+    if (rows.length < 1) return { err: 'The file is empty.' };
+    var head = rows[0].map(poColKey), col = {};
+    head.forEach(function (k, i) { if (k && col[k] === undefined) col[k] = i; });
+    if (col.ref === undefined) return { err: 'No PO / PR number column was found. The first row needs column names, like the template.' };
+    if (col.building === undefined) return { err: 'No Building column was found. The first row needs column names, like the template.' };
+    if (col.amount === undefined) return { err: 'No Amount column was found. The first row needs column names, like the template.' };
+    var members = d.buildings.filter(function (b) { return b.phaseId === ph.id && !b.nonIT; });
+    var byCode = {}, phByName = {};
+    d.buildings.forEach(function (b) { if (b.code) byCode[b.code.trim().toLowerCase()] = byCode[b.code.trim().toLowerCase()] || b; });
+    d.buildings.forEach(function (b) { var k = String(b.name || '').trim().toLowerCase(); if (k && !byCode[k]) byCode[k] = b; });
+    (d.phases || []).forEach(function (p) { phByName[String(p.name || '').trim().toLowerCase()] = p; });
+    var existing = {};
+    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = String(o.ref || '').trim().toLowerCase(); if (k) existing[k] = { b: b, o: o }; }); });
+    var get = function (r, k) { return col[k] === undefined ? '' : String(r[col[k]] == null ? '' : r[col[k]]).trim(); };
+    var keep = {}, adds = [], updates = [], flagged = [], other = 0, otherNames = {}, same = 0;
+    rows.slice(1).forEach(function (r, i) {
+      var line = i + 2, phTxt = get(r, 'phase');
+      if (phTxt && phTxt.toLowerCase() !== String(ph.name || '').trim().toLowerCase()) { other++; otherNames[phTxt] = true; return; }
+      var ref = get(r, 'ref'), bTxt = get(r, 'building');
+      if (!ref) { flagged.push({ line: line, text: 'No PO / PR number, so this row was left out.' }); return; }
+      var b = byCode[bTxt.toLowerCase()];
+      if (!b) { flagged.push({ line: line, text: ref + ': building "' + (bTxt || 'blank') + '" is not on this map.' }); return; }
+      if (b.phaseId !== ph.id || b.nonIT) { flagged.push({ line: line, text: ref + ': ' + (b.code || b.name) + ' is not in ' + ph.name + '. Add it to this phase first, then upload again.' }); return; }
+      var amt = parseMoney(get(r, 'amount')), pd = parsePaid(get(r, 'paid'), amt);
+      if (!isFinite(amt) || amt < 0) { flagged.push({ line: line, text: ref + ': the amount "' + get(r, 'amount') + '" is not a number.' }); return; }
+      if (!isFinite(pd) || pd < 0) { flagged.push({ line: line, text: ref + ': Paid "' + get(r, 'paid') + '" should be an amount, a percent, or yes / no.' }); return; }
+      var key = ref.toLowerCase();
+      if (keep[key]) flagged.push({ line: line, text: ref + ' appears more than once. The last row is used.' });
+      var po = { ref: ref, desc: get(r, 'desc'), amount: amt, paid: pd, source: get(r, 'source'), owner: get(r, 'owner'), supplier: get(r, 'supplier'), notes: get(r, 'notes') };
+      var ex = existing[key];
+      keep[key] = { b: b, po: po, ex: ex, line: line };
+    });
+    Object.keys(keep).forEach(function (k) {
+      var x = keep[k];
+      if (!x.ex) { adds.push(x); return; }
+      var o = x.ex.o, ch = [];
+      if (x.ex.b.id !== x.b.id) ch.push('moves to ' + (x.b.code || x.b.name));
+      if (o.amount !== x.po.amount) ch.push('amount ' + money(o.amount, true) + ' → ' + money(x.po.amount, true));
+      if (o.paid !== x.po.paid) ch.push('paid ' + money(o.paid, true) + ' → ' + money(x.po.paid, true));
+      ['desc', 'source', 'owner', 'supplier', 'notes'].forEach(function (f) { if (String(o[f] || '') !== x.po[f]) ch.push({ desc: 'description', source: 'source', owner: 'owner', supplier: 'supplier', notes: 'notes' }[f] + ' changed'); });
+      if (!ch.length) { same++; x.unchanged = true; return; }
+      x.changes = ch; updates.push(x);
+    });
+    var removes = [];
+    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = String(o.ref || '').trim().toLowerCase(); if (!k || !keep[k]) removes.push({ b: b, o: o }); }); });
+    return { adds: adds, updates: updates, removes: removes, flagged: flagged, other: other, otherNames: Object.keys(otherNames), same: same, keep: keep };
+  }
+  applyPoPlan(ph) {
+    var up = this.state.poUp;
+    if (!up || up.phId !== ph.id) return;
+    var plan = this.poPlan(ph, up);
+    if (plan.err) return;
+    var rm = !!up.removeMissing, keep = plan.keep;
+    var nAdd = plan.adds.length, nUpd = plan.updates.length, nRm = rm ? plan.removes.length : 0;
+    var now = new Date().toISOString();
+    this.setData(function (d) {
+      var add = {};
+      Object.keys(keep).forEach(function (k) { var x = keep[k]; if (x.unchanged) return; (add[x.b.id] = add[x.b.id] || []).push(x); });
+      return Object.assign({}, d, { buildings: d.buildings.map(function (b) {
+        if (b.phaseId !== ph.id || b.nonIT) return b;
+        var pos = ((b.budget || {}).pos || []).slice(), changed = false;
+        pos = pos.filter(function (o) {
+          var k = String(o.ref || '').trim().toLowerCase(), x = k ? keep[k] : null;
+          if (x && !x.unchanged) { changed = true; return false; }
+          if (!x && rm) { changed = true; return false; }
+          return true;
+        });
+        (add[b.id] || []).forEach(function (x) { pos.push(Object.assign({ id: x.ex ? x.ex.o.id : uid('po') }, x.po)); changed = true; });
+        if (!changed) return b;
+        return Object.assign({}, b, { budget: { tranches: [], pos: pos }, updatedAt: now });
+      }) });
+    });
+    var parts = [];
+    if (nAdd) parts.push('added ' + nAdd);
+    if (nUpd) parts.push('updated ' + nUpd);
+    if (nRm) parts.push('removed ' + nRm);
+    this.setState({ poUp: { phId: ph.id, done: parts.length ? 'PO list applied: ' + parts.join(', ') + (nAdd + nUpd + nRm === 1 ? ' PO.' : ' POs.') : 'Nothing changed. The file matches the POs already on the map.' } });
+  }
+  poTemplate(ph) {
+    var d = this.state.data, lines = [PO_COLS.map(csvCell).join(',')];
+    d.buildings.forEach(function (b) {
+      if (b.phaseId !== ph.id || b.nonIT) return;
+      ((b.budget || {}).pos || []).forEach(function (o) {
+        lines.push([ph.name, b.code || b.name, o.source, o.ref, o.owner, o.desc, o.supplier, o.notes, o.amount, o.paid].map(csvCell).join(','));
+      });
+    });
+    var name = String(ph.name || 'phase').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'phase';
+    saveText(name + '-po-list.csv', '﻿' + lines.join('\r\n') + '\r\n');
+  }
+  poUploadVals(ph, p) {
+    var self = this, up = this.state.poUp && this.state.poUp.phId === ph.id ? this.state.poUp : null;
+    var out = {
+      onFile: function (e) { var f = e.target.files && e.target.files[0]; self.readPoFile(ph.id, f); try { e.target.value = ''; } catch (er) {} },
+      download: function () { self.poTemplate(ph); },
+      open: !!up, hasDone: !!(up && up.done), doneText: up ? up.done || '' : '', closeDone: function () { self.setState({ poUp: null }); },
+      preview: false, err: false, errText: '', fileName: up ? up.fileName || '' : '',
+      cancel: function () { self.setState({ poUp: null }); }
+    };
+    if (!up || up.done) return out;
+    var plan = this.poPlan(ph, up);
+    if (plan.err) return Object.assign(out, { err: true, errText: plan.err });
+    var cap = function (list, fn) { return list.slice(0, 40).map(fn); };
+    return Object.assign(out, {
+      preview: true, removeMissing: !!up.removeMissing,
+      toggleRemove: function (e) { self.setState({ poUp: Object.assign({}, self.state.poUp, { removeMissing: !!e.target.checked }) }); },
+      apply: function () { self.applyPoPlan(ph); },
+      summary: plan.adds.length + ' to add · ' + plan.updates.length + ' to update · ' + (up.removeMissing ? plan.removes.length + ' to remove' : plan.removes.length + ' not in the file (kept)') + (plan.same ? ' · ' + plan.same + ' unchanged' : ''),
+      hasAdds: plan.adds.length > 0, adds: cap(plan.adds, function (x) { return { text: x.po.ref + ' · ' + (x.b.code || x.b.name) + ' · ' + money(x.po.amount, true) + (x.po.supplier ? ' · ' + x.po.supplier : '') }; }),
+      hasUpdates: plan.updates.length > 0, updates: cap(plan.updates, function (x) { return { text: x.po.ref + ' · ' + (x.b.code || x.b.name) + ': ' + x.changes.join(', ') }; }),
+      hasRemoves: plan.removes.length > 0 && !!up.removeMissing, removes: cap(plan.removes, function (x) { return { text: (x.o.ref || 'PO with no number') + ' · ' + (x.b.code || x.b.name) + ' · ' + money(x.o.amount, true) }; }),
+      canRemove: plan.removes.length > 0, removeLabel: 'Remove the ' + plan.removes.length + (plan.removes.length === 1 ? ' PO' : ' POs') + ' in ' + ph.name + ' that are not in this file',
+      hasFlagged: plan.flagged.length > 0, flagged: cap(plan.flagged, function (x) { return { text: 'Row ' + x.line + ': ' + x.text }; }),
+      flaggedHead: plan.flagged.length + (plan.flagged.length === 1 ? ' row needs a look' : ' rows need a look'),
+      hasOther: plan.other > 0, otherText: plan.other + (plan.other === 1 ? ' row is' : ' rows are') + ' for another phase (' + plan.otherNames.join(', ') + ') and ' + (plan.other === 1 ? 'was' : 'were') + ' left out. Upload the file on that phase to bring ' + (plan.other === 1 ? 'it' : 'them') + ' in.',
+      nothing: !plan.adds.length && !plan.updates.length && !(up.removeMissing && plan.removes.length),
+      applyDisabled: !plan.adds.length && !plan.updates.length && !(up.removeMissing && plan.removes.length)
+    });
+  }
+  editPhases(fn) {
+    this.setData(function (d) { var nx = fn((d.phases || []).slice()); return nx ? Object.assign({}, d, { phases: nx }) : null; });
+  }
+  editPhase(phId, fn) {
+    this.editPhases(function (list) { return list.map(function (p) { return p.id === phId ? fn(Object.assign({}, p, { tranches: (p.tranches || []).slice() })) : p; }); });
+  }
+  addPhase() {
+    var d = this.state.data, n = (d.phases || []).length + 1, id = uid('ph');
+    this.editPhases(function (list) { return list.concat([{ id: id, name: 'Phase ' + n, leadId: '', tranches: defaultTranches() }]); });
+    this.setState({ phEdit: id, listTab: 'phases' });
+  }
+  deletePhase(phId) {
+    this.setData(function (d) {
+      return Object.assign({}, d, {
+        phases: (d.phases || []).filter(function (p) { return p.id !== phId; }),
+        buildings: d.buildings.map(function (b) { return b.phaseId === phId ? Object.assign({}, b, { phaseId: '' }) : b; })
+      });
+    });
+    this.setState({ phEdit: null, confirmDelPh: false });
+  }
+  setBuildingPhase(bid, phId) {
+    this.patchObj('b', bid, { phaseId: phId || '' }, true);
   }
   editBudget(bid, fn) {
     var b = this.findObj({ t: 'b', id: bid });
     if (!b) return;
     var bg = b.budget || { tranches: [], pos: [] };
-    this.patchObj('b', bid, { budget: fn({ tranches: bg.tranches.slice(), pos: bg.pos.slice() }) }, true);
+    this.patchObj('b', bid, { budget: fn({ tranches: [], pos: (bg.pos || []).slice() }) }, true);
   }
 
   tplSummary(b, tplById) {
@@ -2701,8 +3301,14 @@ class Component extends DCLogic {
       return 'hsl(' + tone[0] + ', ' + tone[1] + '%, ' + L.toFixed(1) + '%)';
     };
 
-    var infos = d.buildings.map(function (b) { var it = self.info(b, today); it.bi = self.budgetInfo(b, today); it.bs = budgetStatus(it.bi); return it; });
-    var isBud = s.mapView === 'budget';
+    var infos = d.buildings.map(function (b) { return self.info(b, today); });
+    var phases = d.phases || [];
+    var phInfos = phases.map(function (ph) { return self.phaseInfo(ph, infos, today); });
+    var phById = {}; phInfos.forEach(function (p) { phById[p.ph.id] = p; });
+    infos.forEach(function (it) { it.bi = self.budgetInfo(it.b, today, phById[it.b.phaseId] || null); it.bs = budgetStatus(it.bi); it.ov = ovStatus(it); });
+    var lens = isPresent ? s.presView : (s.mapView === 'budget' ? 'budget' : 'sop');
+    var isOv = lens === 'overview', isBud = lens === 'budget';
+    var tracked = infos.filter(function (it) { return !it.b.nonIT; });
     var nextTranche = function (bi) { var x = null; bi.tranches.forEach(function (t) { if (!x && !t.t.received) x = t; }); return x; };
     var selL = this.selList();
     var selBs = isTrack ? selL.filter(function (o) { return o.t === 'b'; }) : [];
@@ -2713,6 +3319,7 @@ class Component extends DCLogic {
       var on = m.id === d.activeMapId;
       if (on) mapName = m.name;
       var bs = on ? d.buildings : m.buildings, tot = 0;
+      bs = bs.filter(function (b) { return !b.nonIT; });
       bs.forEach(function (b) { tot += self.info(b, today).pct; });
       return { name: m.name || 'Untitled map', on: on, cls: 'maptab' + (on ? ' on' : ''), pct: bs.length ? Math.round(tot / bs.length) : 0, pick: function () { self.switchMap(m.id); } };
     });
@@ -2726,7 +3333,8 @@ class Component extends DCLogic {
       var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
       var fl = clamp(Math.round(Number(b.floors) || 1), 1, 40), h = fl * FLOOR_H;
       var isSel = !isPresent && inSel('b', b.id);
-      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== (isBud ? it.bs : it.status));
+      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== (isOv ? it.ov : isBud ? it.bs : it.status));
+      var lc = isOv ? OVSTAT[it.ov] : isBud ? BSTAT[it.bs] : st;
       var bsc = BSTAT[it.bs];
       var tk = TYPE_KEY[b.type] || 'sup', tone = TYPE_TONE[tk];
       var bst = b.bstate || 'built', uc = bst === 'construction', fabOp = bst === 'operation' && b.type === 'Fab', offOp = bst === 'operation' && b.type === 'Office';
@@ -2743,7 +3351,7 @@ class Component extends DCLogic {
       var cH = h + 46;
       blds.push({ id: b.id, left: r1(b.x - w / 2), top: r1(b.y - dd / 2), w: w, d: dd, h: h,
         cN: shade(0, -1, tone), cS: shade(0, 1, tone), cW: shade(-1, 0, tone), cE: shade(1, 0, tone),
-        rtop: 'rtop ty-' + tk, roof: isBud ? bsc.roof : st.roof, edge: isBud ? bsc.edge : st.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
+        rtop: 'rtop ty-' + tk, roof: b.nonIT ? '#D5D9DF' : lc.roof, edge: b.nonIT ? '#B7BEC8' : lc.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
         uc: uc, fabOp: fabOp, offOp: offOp,
         fcls: 'face ty-' + tk + (uc ? ' uc' : ''), fvcls: 'face v ty-' + tk + (uc ? ' uc' : ''),
         occN: occ(w, 'n'), occS: occ(w, 's'),
@@ -2753,7 +3361,7 @@ class Component extends DCLogic {
         tie2L: r1(Math.hypot(Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), 24)), tie2A: r1(180 - Math.atan2(24, Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320))) * 180 / Math.PI),
         workers: uc ? [{ left: r1(w * 0.22), top: dd + 14, cls: 'wk bob' }, { left: r1(w * 0.62), top: dd + 18, cls: 'wk bob2' }, { left: -16, top: r1(dd * 0.5), cls: 'wk bob' }] : [],
         walkW: r1(w * 0.8), walkT: dd + 24, walkDur: r1(Math.max(w / 14, 4)),
-        split: it.split && !isBud, hv: w >= dd,
+        split: it.split && !isBud && !isOv && !b.nonIT, hv: w >= dd,
         showRoofName: s.labelMode === 'names', hz: h + 1.5, rname: b.name || b.code || '',
         nrot: (dd > w * 1.25) ? -90 : 0,
         nfs: (function () {
@@ -2769,14 +3377,31 @@ class Component extends DCLogic {
         })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
         roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
         aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: b.splitDir === 'ns' ? 0 : 50, bCls: 'rhalf ' + (b.splitDir === 'ns' ? 'bv' : 'bh') });
-      if (!dim && s.labelMode !== 'names') {
+      if (!dim && !b.nonIT && s.labelMode !== 'names') {
         var nt = nextTranche(it.bi);
-        labels.push(isBud ? {
+        var oc = OVSTAT[it.ov], opi = it.bi.phase;
+        var lateTr = opi && opi.overdue.length ? opi.overdue[0] : null;
+        var lateM = it.lateMs > 0 ? it.nextMs : null;
+        var ovMs = lateM ? 'Late: ' + (lateM.m.name || 'Milestone') + (lateM.m.date ? ' · ' + shortDay(lateM.m.date) : '')
+          : lateTr ? 'Late tranche: ' + lateTr.label + ' ' + money(lateTr.t.amount)
+          : (it.nextMs && it.status !== 'ready') ? 'Next: ' + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '';
+        labels.push(isOv ? {
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: oc.text, soft: oc.soft, roof: oc.roof, pct: it.pct, pctText: '', statusLabel: oc.label,
+          isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
+          isOvCard: true, ovDone: it.pct, ovUsed: opi ? Math.min(100, opi.usedPct) : 0, ovUsedText: opi ? opi.usedPct + '%' : '—',
+          ovLabel: 'Done ' + it.pct + '% of SOP steps' + (opi ? ', ' + opi.ph.name + ' has used ' + opi.usedPct + '% of its budget on POs' : ', not in a budget phase'),
+          hasParts: false, partsText: '',
+          hasMs: !!ovMs, msCls: 'lbl-ms' + (lateM || lateTr ? ' late' : ''), msText: ovMs
+        } : isBud ? {
+          isOvCard: false, ovDone: 0, ovUsed: 0, ovUsedText: '', ovLabel: '',
           id: b.id, cx: b.x, cy: b.y,
           tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
           cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
           text: bsc.text, soft: '#FFFFFF', roof: bsc.roof, pct: 0,
-          statusLabel: bsc.label, pctText: it.bi.any ? money(it.bi.planned) : '',
+          statusLabel: bsc.label, pctText: it.bi.planned ? money(it.bi.planned) : '',
           isBudCard: it.bi.any,
           wRec: it.bi.planned ? Math.min(100, Math.round(it.bi.received / Math.max(it.bi.planned, it.bi.committed) * 100)) : 0,
           wCom: Math.min(100, Math.round(it.bi.committed / Math.max(it.bi.planned, it.bi.committed, 1) * 100)),
@@ -2787,12 +3412,13 @@ class Component extends DCLogic {
           paidText: money(it.bi.paid) + ' paid',
           hasParts: false, partsText: '',
           hasMs: !!nt, msCls: 'lbl-ms' + (nt && nt.late ? ' late' : ''),
-          msText: nt ? (nt.late ? 'Late tranche: ' : 'Next tranche: ') + money(nt.t.amount) + (nt.due ? ' · ' + shortDay(nt.due) : '') : ''
+          msText: nt ? (nt.late ? 'Late tranche: ' : 'Next tranche: ') + money(nt.t.amount) + (nt.gate ? (nt.reached ? ' · gate reached' : ' · at ' + shortStep(nt.gateName)) : nt.due ? ' · ' + shortDay(nt.due) : '') : ''
         } : {
           id: b.id, cx: b.x, cy: b.y,
           tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
           cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
           text: st.text, soft: st.soft, roof: st.roof, pct: it.pct, pctText: it.pct + '%', isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
+          isOvCard: false, ovDone: 0, ovUsed: 0, ovUsedText: '', ovLabel: '',
           statusLabel: (it.status === 'progress' && it.curStage) ? it.curStage : (it.status === 'blocked' && it.curStage) ? 'Blocked · ' + it.curStage : st.label,
           hasParts: isBud ? it.bi.any : (it.split && it.status !== 'ready'),
           partsText: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
@@ -2875,16 +3501,19 @@ class Component extends DCLogic {
 
     // KPIs
     var counts = { ready: 0, progress: 0, blocked: 0, none: 0 }, sum = 0;
-    infos.forEach(function (it) { counts[it.status]++; sum += it.pct; });
-    var total = infos.length;
+    tracked.forEach(function (it) { counts[it.status]++; sum += it.pct; });
+    var total = tracked.length;
     var readiness = total ? Math.round(sum / total) : 0;
     var cB = { planned: 0, received: 0, committed: 0, paid: 0 };
-    infos.forEach(function (it) { var bi = self.budgetInfo(it.b, today); cB.planned += bi.planned; cB.received += bi.received; cB.committed += bi.committed; cB.paid += bi.paid; });
+    phInfos.forEach(function (p) { cB.planned += p.planned; cB.received += p.received; });
+    tracked.forEach(function (it) { cB.committed += it.bi.ownCommitted; cB.paid += it.bi.ownPaid; });
     var bCounts = { done: 0, ok: 0, late: 0, over: 0, none: 0 };
-    infos.forEach(function (it) { bCounts[it.bs]++; });
-    var KS = isBud ? BSTAT : STAT, KO = isBud ? BSTAT_ORDER : STAT_ORDER, KC = isBud ? bCounts : counts;
+    tracked.forEach(function (it) { bCounts[it.bs]++; });
+    var oCounts = { blocked: 0, over: 0, ahead: 0, late: 0, ok: 0, done: 0, none: 0 };
+    tracked.forEach(function (it) { oCounts[it.ov]++; });
+    var KS = isOv ? OVSTAT : isBud ? BSTAT : STAT, KO = isOv ? OVSTAT_ORDER : isBud ? BSTAT_ORDER : STAT_ORDER, KC = isOv ? oCounts : isBud ? bCounts : counts;
     var segs = KO.filter(function (k) { return KC[k] > 0; }).map(function (k) { return { w: r1(KC[k] / total * 100), color: KS[k].roof }; });
-    var tiles = KO.filter(function (k) { return !(isBud && k === 'none' && !KC[k]); }).map(function (k) {
+    var tiles = KO.filter(function (k) { return !((isBud || isOv) && !KC[k] && s.filter !== k); }).map(function (k) {
       var on = s.filter === k;
       return {
         label: KS[k].label, count: KC[k], color: KS[k].roof, on: on,
@@ -2892,39 +3521,53 @@ class Component extends DCLogic {
         toggle: function () { self.setState({ filter: self.state.filter === k ? null : k }); }
       };
     });
+    var headline = [
+      { k: 'Planned', v: money(cB.planned), s: phInfos.length === 1 ? '1 phase' : phInfos.length + ' phases' },
+      { k: 'Received', v: money(cB.received), s: pctStr(cB.received, cB.planned) + ' of planned' },
+      { k: 'Used on POs', v: money(cB.committed), s: pctStr(cB.committed, cB.planned) + ' of planned' },
+      { k: 'Execution rate', v: pctStr(cB.committed, cB.received), s: 'Used ÷ received' },
+      { k: 'Readiness', v: readiness + '%', s: 'Of SOP steps done' }
+    ];
 
-    // Needs attention
+    // Needs attention: one list, most urgent first
     var attention = [];
-    infos.forEach(function (it) {
+    var A = function (rank, bud, code, name, tag, c, line, note) { attention.push({ rank: rank, bud: bud, code: code, name: name, tag: tag, sw: c.roof, text: c.text, soft: c.soft, line: line, note: note || '', hasNote: !!note }); };
+    tracked.forEach(function (it) {
       var b = it.b;
       if (it.status === 'blocked') {
         var stp = it.stuckAt;
-        attention.push({ rank: 0, code: b.code, name: b.name, tag: 'Blocked', sw: STAT.blocked.roof, text: STAT.blocked.text, soft: STAT.blocked.soft, line: stp ? 'Stuck in ' + stp.stage.name + ', step ' + stp.num + ': ' + stp.st.name : 'Flagged as blocked', note: b.blockNote, hasNote: !!b.blockNote });
+        A(0, false, b.code, b.name, 'Blocked', OVSTAT.blocked, stp ? 'Stuck in ' + stp.stage.name + ', step ' + stp.num + ': ' + stp.st.name : 'Flagged as blocked', b.blockNote);
       } else if (it.lateMs > 0) {
         var lm = it.nextMs;
-        attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Milestone late', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: (lm.m.name || 'Milestone') + ' was due ' + fmtDay(lm.m.date) + (it.lateMs > 1 ? ' (+' + (it.lateMs - 1) + ' more late)' : ''), note: '', hasNote: false });
+        A(2, false, b.code, b.name, 'Milestone late', OVSTAT.late, (lm.m.name || 'Milestone') + ' was due ' + fmtDay(lm.m.date) + (it.lateMs > 1 ? ' (+' + (it.lateMs - 1) + ' more late)' : ''));
       } else if (it.overdue) {
-        attention.push({ rank: 1, code: b.code, name: b.name, tag: 'Past target', sw: '#C9A25A', text: '#7A4D0B', soft: '#F6EEDD', line: 'Target ' + fmtDay(b.target) + ' · ' + it.pct + '% complete', note: '', hasNote: false });
+        A(2, false, b.code, b.name, 'Past target', OVSTAT.late, 'Target ' + fmtDay(b.target) + ' · ' + it.pct + '% complete');
       }
+      var poSteps = it.ord.filter(function (o) { return PO_STAGE.test(o.stage.id) || PO_STAGE.test(o.stage.name); });
+      var poTicked = poSteps.some(function (o) { return it.parts.some(function (x) { return !!x.set[o.st.id]; }); });
+      if (poTicked && it.bi.ownCommitted === 0) A(5, true, b.code, b.name, 'Steps and money disagree', OVSTAT.none, 'Purchase ordering steps are ticked, but no POs are recorded for this building.');
     });
-    infos.forEach(function (it) {
-      var bi = it.bi;
-      if (bi.over) {
-        attention.push({ rank: 2, bud: true, code: it.b.code, name: it.b.name, tag: 'POs over budget', sw: BSTAT.over.roof, text: BSTAT.over.text, soft: '#FBF1EB',
-          line: 'Purchase orders ' + money(bi.committed) + ' vs ' + money(bi.received) + ' received (' + money(bi.committed - bi.received) + ' over)', note: '', hasNote: false });
-      }
-      if (bi.overdue.length) {
-        var o = bi.overdue[0];
-        var tot = bi.overdue.reduce(function (a, x) { return a + x.t.amount; }, 0);
-        attention.push({ rank: 2, bud: true, code: it.b.code, name: it.b.name, tag: 'Budget not received', sw: '#B7791F', text: '#7A4D0B', soft: '#F6EEDD',
-          line: money(tot) + ' not received' + (bi.overdue.length > 1 ? ' across ' + bi.overdue.length + ' tranches' : '') + ', due ' + fmtDay(o.due) + ' (' + o.t.months + ' months before target)', note: '', hasNote: false });
-      }
+    phInfos.forEach(function (p) {
+      if (!p.members.length) return;
+      var nm = p.lead ? 'Lead ' + (p.lead.b.code || p.lead.b.name) : '';
+      if (p.over) A(1, true, p.ph.name, nm, 'Over budget', OVSTAT.over, 'POs ' + money(p.committed) + ' vs ' + money(p.received) + ' received (' + money(p.committed - p.received) + ' over)');
+      p.overdue.forEach(function (x) {
+        A(2, true, p.ph.name, nm, x.gate ? 'Tranche not received' : 'Tranche late', OVSTAT.late,
+          x.gate ? x.label + ', ' + money(x.t.amount) + ': gate reached (' + shortStep(x.gateName) + ' at ' + (p.lead.b.code || 'the lead') + '), tranche not received'
+            : x.label + ', ' + money(x.t.amount) + ': due ' + fmtDay(x.due) + ' (' + x.t.months + ' months before target), not received');
+      });
+      if (p.ahead && !p.over) A(3, true, p.ph.name, nm, 'Spend ahead', OVSTAT.ahead, p.usedPct + '% of the budget is on POs, with ' + p.buildReady + '% of build steps done');
+      if (p.idle && !p.over) A(4, true, p.ph.name, nm, 'Money not used', OVSTAT.ok, money(p.unspent) + ' received and not on POs yet (' + pctStr(p.unspent, p.received) + ' of received)');
+      p.early.forEach(function (x) { A(5, true, p.ph.name, nm, 'Received before gate', OVSTAT.none, x.label + ', ' + money(x.t.amount) + ', is marked received before ' + shortStep(x.gateName) + ' at ' + (p.lead.b.code || 'the lead')); });
+      if (p.budgetGap) A(5, true, p.ph.name, nm, 'Steps and money disagree', OVSTAT.none, 'A tranche is received, but the budgeting steps at ' + (p.lead.b.code || 'the lead') + ' are not all ticked.');
     });
-    attention = attention.filter(function (a) { return isBud ? !!a.bud : true; });
+    attention = attention.filter(function (a) { return isBud ? !!a.bud : isOv ? true : !a.bud; });
     attention.sort(function (a, b) { return a.rank - b.rank; });
+    var attnTotal = attention.length, attnCut = isPresent && !s.attnAll && attnTotal > 5;
+    if (attnCut) attention = attention.slice(0, 5);
 
     // Tracking list
-    var listRows = infos.slice().sort(function (a, b) {
+    var listRows = tracked.slice().sort(function (a, b) {
       return (SORT_RANK[a.status] - SORT_RANK[b.status]) || String(a.b.code).localeCompare(String(b.b.code));
     }).map(function (it) {
       var st = STAT[it.status], b = it.b;
@@ -2936,6 +3579,92 @@ class Component extends DCLogic {
         hasMs: !!it.nextMs, msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#475467',
         msText: it.nextMs ? (it.nextMs.late ? 'Late milestone: ' : 'Next milestone: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : '' };
     });
+
+    // Tracking list tabs
+    var listTab = ['unpaid', 'phases'].indexOf(s.listTab) >= 0 ? s.listTab : 'buildings';
+    var listTabs = [['buildings', 'Buildings'], ['unpaid', 'Waiting to be paid'], ['phases', 'Phases']].map(function (o) {
+      return { label: o[1], on: listTab === o[0], cls: 'tab' + (listTab === o[0] ? ' on' : ''), pick: function () { self.setState({ listTab: o[0], confirmDelPh: false }); } };
+    });
+    // Waiting to be paid: every PO with money still to pay, grouped by phase
+    var unpaid = { groups: [], total: 0, count: 0 };
+    var ug = {};
+    tracked.forEach(function (it) {
+      var b = it.b, key = it.bi.phase ? it.bi.phase.ph.id : '';
+      ((b.budget || {}).pos || []).forEach(function (o) {
+        var due = o.amount - Math.min(o.paid, o.amount);
+        if (due <= 0) return;
+        if (!ug[key]) ug[key] = { name: it.bi.phase ? it.bi.phase.ph.name : 'Not in a phase', sum: 0, rows: [], ord: key ? phases.indexOf(it.bi.phase.ph) : 9999 };
+        ug[key].sum += due;
+        ug[key].rows.push({ ref: o.ref || '—', desc: o.desc || '', supplier: o.supplier || '', hasSupplier: !!o.supplier, code: b.code, raw: due, unpaid: money(due, true), paidText: money(Math.min(o.paid, o.amount), true) + ' of ' + money(o.amount, true) + ' paid',
+          pick: function () { self.focusBuilding(b.id); } });
+        unpaid.total += due; unpaid.count++;
+      });
+    });
+    unpaid.groups = Object.keys(ug).map(function (k) { return ug[k]; }).sort(function (a, c) { return a.ord - c.ord; }).map(function (g) {
+      g.rows.sort(function (a, c) { return c.raw - a.raw; });
+      return { name: g.name, total: money(g.sum, true), count: g.rows.length + (g.rows.length === 1 ? ' PO' : ' POs'), rows: g.rows };
+    });
+    unpaid.totalText = money(unpaid.total, true); unpaid.countText = unpaid.count + (unpaid.count === 1 ? ' PO' : ' POs');
+    unpaid.empty = !unpaid.count; unpaid.any = unpaid.count > 0;
+
+    // Phases tab
+    var phEditId = s.phEdit;
+    var trackedIds = tracked.map(function (it) { return it.b; });
+    var phCards = phInfos.map(function (p) {
+      var ph = p.ph, editing = phEditId === ph.id;
+      var leadSteps = p.lead ? p.lead.ord.map(function (o) { var nm = o.st.name.length > 40 ? o.st.name.slice(0, 39) + '…' : o.st.name; return { id: o.st.id, label: 'Step ' + o.num + ': ' + nm }; }) : [];
+      var setT = function (tid, patch) { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
+      var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
+      return {
+        id: ph.id, name: ph.name || 'Untitled phase', editing: editing, viewing: !editing, editLabel: editing ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ phEdit: editing ? null : ph.id, confirmDelPh: false, poUp: null }); },
+        leadText: p.lead ? (p.lead.b.code || p.lead.b.name) + (p.leadPicked ? '' : ' (picked for you: ' + (p.lead.b.type === 'Fab' ? 'first fab' : 'first building') + ')') : 'No buildings yet',
+        leadWarn: p.fabs > 1 && !p.leadPicked, leadWarnText: 'This phase has ' + p.fabs + ' fabs. Pick the one whose steps release the money.',
+        noLeadWarn: p.members.length > 0 && p.fabs === 0 && !p.leadPicked,
+        membersText: p.members.length ? p.members.map(function (it) { return it.b.code || it.b.name; }).join(', ') : 'None yet',
+        countText: p.members.length + (p.members.length === 1 ? ' building' : ' buildings'),
+        planned: money(p.planned), received: money(p.received), used: money(p.committed), paid: money(p.paid),
+        recSub: p.recN + ' of ' + p.n + ' tranches', usedSub: p.execPct + '% of received', paidSub: pctStr(p.paid, p.committed) + ' of POs',
+        readyText: p.buildReady + '% of build steps done · ' + p.usedPct + '% of budget on POs',
+        over: p.over, overText: 'POs (' + money(p.committed) + ') are more than the money received (' + money(p.received) + ').',
+        ahead: p.ahead && !p.over, aheadText: p.usedPct + '% of the budget is on POs, but only ' + p.buildReady + '% of build steps are done.',
+        rows: p.tranches.map(function (x) {
+          var state = x.t.received ? (x.early ? 'Received before its gate' : 'Received') : x.late ? (x.gate ? 'Gate reached, not received' : 'Late, not received') : 'Waiting';
+          return {
+            label: x.label, amount: money(x.t.amount, true), received: !!x.t.received,
+            gateText: x.gate ? shortStep(x.gateName) + (x.reached ? ' · reached' : '') : x.due ? fmtDay(x.due) : (x.t.months + ' mo. before target'),
+            state: state, color: x.t.received ? (x.early ? '#7A5400' : '#1E6B4E') : x.late ? '#B42318' : '#475467',
+            toggle: function (e) { setT(x.t.id, { received: !!e.target.checked }); },
+            amountRaw: x.t.amount, setAmount: numIn(function (n) { setT(x.t.id, { amount: n }); }),
+            gateId: x.t.gateStepId || '', setGate: function (e) { setT(x.t.id, { gateStepId: e.target.value }); },
+            noGate: !x.gate, months: x.t.months,
+            setMonths: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) setT(x.t.id, { months: clamp(Math.round(n), 0, 120) }); },
+            remove: function () { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.filter(function (t) { return t.id !== x.t.id; }); return q; }); }
+          };
+        }),
+        noTranches: !p.tranches.length,
+        totalText: money(p.planned, true),
+        leadSteps: leadSteps, hasLeadSteps: leadSteps.length > 0,
+        rename: function (e) { var v = e.target.value; self.editPhase(ph.id, function (q) { q.name = v; return q; }); },
+        leadOpts: p.members.map(function (it) { return { id: it.b.id, label: (it.b.code || '—') + ' · ' + (it.b.name || it.b.type) }; }),
+        leadId: ph.leadId || '',
+        setLead: function (e) { var v = e.target.value; self.editPhase(ph.id, function (q) { q.leadId = v; return q; }); },
+        memberRows: trackedIds.map(function (b) {
+          var other = b.phaseId && b.phaseId !== ph.id && phById[b.phaseId] ? phById[b.phaseId].ph.name : '';
+          return { label: (b.code || '—') + ' · ' + (b.name || b.type), on: b.phaseId === ph.id, other: other, hasOther: !!other, otherText: 'now in ' + other,
+            toggle: function (e) { self.setBuildingPhase(b.id, e.target.checked ? ph.id : ''); } };
+        }),
+        addTranche: function () { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.concat([{ id: uid('tr'), months: 6, amount: 0, received: false, gateStepId: '' }]); return q; }); },
+        askDel: function () { self.setState({ confirmDelPh: true }); },
+        canAskDel: editing && !s.confirmDelPh, confirmDel: editing && !!s.confirmDelPh,
+        cancelDel: function () { self.setState({ confirmDelPh: false }); },
+        doDel: function () { self.deletePhase(ph.id); },
+        early: p.early.length > 0, earlyText: p.early.map(function (x) { return x.label; }).join(', ') + (p.early.length === 1 ? ' is' : ' are') + ' marked received before ' + (p.early.length === 1 ? 'its gate' : 'their gates') + ' at ' + (p.lead ? p.lead.b.code : 'the lead') + '.',
+        budgetGap: p.budgetGap, budgetGapText: 'A tranche is received, but the budgeting steps at ' + (p.lead ? p.lead.b.code : 'the lead') + ' are not all ticked.',
+        poUpload: self.poUploadVals(ph, p)
+      };
+    });
+    var noPhases = !phCards.length;
 
     // Selected building (tracking)
     var selInfo = null;
@@ -3019,51 +3748,64 @@ class Component extends DCLogic {
         stepOpts: stepOpts,
         add: function () { self.editMs(bid, function (ls) { return ls.concat([{ id: uid('m'), name: '', date: '', stepId: '', done: false }]); }); }
       };
-      var bi = self.budgetInfo(sb, today);
+      var bi = selInfo.bi, spi = bi.phase;
       var pctOf = function (a, b2) { return b2 > 0 ? Math.min(100, Math.round(a / b2 * 100)) : 0; };
-      var setTr = function (tid, patch) { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return bg; }); };
+      var setTr = function (tid, patch) { if (spi) self.editPhase(spi.ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
       var setPo = function (pid2, patch) { self.editBudget(bid, function (bg) { bg.pos = bg.pos.map(function (o) { return o.id === pid2 ? Object.assign({}, o, patch) : o; }); return bg; }); };
       var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
+      var txtIn = function (pid2, f) { return function (e) { var pt = {}; pt[f] = e.target.value; setPo(pid2, pt); }; };
+      var poSteps = selInfo.ord.filter(function (o) { return PO_STAGE.test(o.stage.id) || PO_STAGE.test(o.stage.name); });
+      var poTicked = poSteps.some(function (o) { return selInfo.parts.some(function (x) { return !!x.set[o.st.id]; }); });
       bud = {
         editing: !!s.budEdit, viewing: !s.budEdit, editLabel: s.budEdit ? 'Done' : 'Edit',
         toggleEdit: function () { self.setState({ budEdit: !self.state.budEdit }); },
-        hasTarget: !!sb.target, noTarget: !sb.target,
+        inPhase: !!spi, noPhase: !spi,
+        phaseId: sb.phaseId || '',
+        phaseOpts: phases.map(function (ph) { return { id: ph.id, label: ph.name || 'Untitled phase' }; }),
+        setPhase: function (e) { self.setBuildingPhase(bid, e.target.value); },
+        phaseName: spi ? spi.ph.name : '',
+        phaseLine: spi ? 'Shared by ' + spi.members.length + (spi.members.length === 1 ? ' building' : ' buildings') + ' · lead ' + (spi.lead ? (spi.lead.b.code || spi.lead.b.name) : '—') + (spi.lead && spi.lead.b.id === bid ? ' (this building)' : '') : '',
+        openPhase: function () { if (spi) { self.setState({ sel: null, extra: [], listTab: 'phases', phEdit: spi.ph.id }); requestAnimationFrame(function () { self.fitView(null, false, 'track'); }); } },
+        hasTarget: !!(spi && spi.lead && spi.lead.b.target), noTarget: !!spi && spi.tranches.some(function (x) { return !x.gate; }) && !(spi.lead && spi.lead.b.target),
         planned: money(bi.planned), received: money(bi.received), committed: money(bi.committed), paid: money(bi.paid),
-        recSub: bi.recN + ' of ' + bi.n + ' tranches', comSub: (bi.received > 0 ? Math.round(bi.committed / bi.received * 100) + '% of received' : (bi.committed > 0 ? 'No budget received yet' : '0% of received')), paidSub: pctOf(bi.paid, bi.committed) + '% of committed',
+        recSub: bi.recN + ' of ' + bi.n + ' tranches', comSub: (bi.received > 0 ? Math.round(bi.committed / bi.received * 100) + '% of received' : (bi.committed > 0 ? 'No budget received yet' : '0% of received')), paidSub: pctOf(bi.paid, bi.committed) + '% of POs',
         wRec: pctOf(bi.received, bi.planned), wCom: pctOf(bi.committed, Math.max(bi.planned, bi.committed)), wPaid: pctOf(bi.paid, Math.max(bi.planned, bi.committed)),
-        over: bi.over, overText: 'Purchase orders (' + money(bi.committed) + ') exceed the budget received so far (' + money(bi.received) + ') by ' + money(bi.committed - bi.received) + '.',
-        late: bi.overdue.length > 0, lateText: bi.overdue.length + (bi.overdue.length === 1 ? ' tranche is' : ' tranches are') + ' past due and not received: ' + money(bi.overdue.reduce(function (a, x) { return a + x.t.amount; }, 0)) + '.',
+        ownText: 'This building: ' + money(bi.ownCommitted) + ' on POs, ' + money(bi.ownPaid) + ' paid',
+        over: !!spi && bi.over, overText: spi ? spi.ph.name + "'s POs (" + money(bi.committed) + ') are more than the money received so far (' + money(bi.received) + ') by ' + money(bi.committed - bi.received) + '.' : '',
+        ahead: !!spi && spi.ahead && !spi.over, aheadText: spi ? spi.usedPct + '% of ' + spi.ph.name + "'s budget is on POs, but only " + spi.buildReady + '% of its build steps are done.' : '',
+        late: bi.overdue.length > 0, lateText: bi.overdue.map(function (x) { return x.label + ' (' + money(x.t.amount) + ')'; }).join(', ') + (bi.overdue.length === 1 ? ' is' : ' are') + ' due and not received.',
+        early: bi.early.length > 0, earlyText: bi.early.map(function (x) { return x.label; }).join(', ') + (bi.early.length === 1 ? ' is' : ' are') + ' marked received before the lead building reached ' + (bi.early.length === 1 ? 'its gate.' : 'their gates.'),
+        poGap: poTicked && bi.ownCommitted === 0, poGapText: 'Purchase ordering steps are ticked here, but this building has no POs recorded.',
+        budgetGap: !!spi && spi.budgetGap, budgetGapText: 'A tranche is marked received, but the budgeting steps at ' + (spi && spi.lead ? spi.lead.b.code : 'the lead building') + ' are not all ticked.',
+        noPhaseText: bi.ownCommitted > 0 ? 'Not in a budget phase, so its ' + money(bi.ownCommitted) + ' of POs count against no budget. Pick a phase above.' : 'Not in a budget phase yet. Pick one above, or set up phases in the Phases list.',
         rows: bi.tranches.map(function (x) {
           var dd = x.due ? daysBetween(today, x.due) : null;
           return {
-            months: x.t.months, label: x.t.months + (x.t.months === 1 ? ' month' : ' months') + ' before',
-            due: x.due ? fmtDay(x.due) : 'Set target date', amount: money(x.t.amount, true), received: !!x.t.received,
-            state: x.t.received ? 'Received' : x.late ? 'Not received · ' + (-dd) + ' days late' : dd === null ? 'Not received' : 'Expected in ' + dd + (dd === 1 ? ' day' : ' days'),
-            color: x.t.received ? '#1E6B4E' : x.late ? '#B42318' : '#475467',
-            toggle: function (e) { setTr(x.t.id, { received: !!e.target.checked }); },
-            setMonths: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) setTr(x.t.id, { months: clamp(Math.round(n), 0, 120) }); },
-            setAmount: numIn(function (n) { setTr(x.t.id, { amount: n }); }), amountRaw: x.t.amount,
-            remove: function () { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.filter(function (t) { return t.id !== x.t.id; }); return bg; }); }
+            label: x.label, gateText: x.gate ? shortStep(x.gateName) : x.due ? fmtDay(x.due) : x.t.months + ' mo. before target',
+            amount: money(x.t.amount, true), received: !!x.t.received,
+            state: x.t.received ? (x.early ? 'Received early' : 'Received') : x.late ? (x.gate ? 'Gate reached, not received' : 'Not received · ' + (-dd) + ' days late') : x.gate ? 'Waiting for gate' : dd === null ? 'Not received' : 'Expected in ' + dd + (dd === 1 ? ' day' : ' days'),
+            color: x.t.received ? (x.early ? '#7A5400' : '#1E6B4E') : x.late ? '#B42318' : '#475467',
+            toggle: function (e) { setTr(x.t.id, { received: !!e.target.checked }); }
           };
         }),
+        hasRows: bi.tranches.length > 0,
         pos: (sb.budget && sb.budget.pos || []).map(function (o) {
           var pp = pctOf(Math.min(o.paid, o.amount), o.amount);
+          var meta = [o.supplier, o.source, o.owner].filter(function (x) { return !!x; }).join(' · ');
           return {
             ref: o.ref || '—', desc: o.desc || '', amount: money(o.amount, true), paid: money(Math.min(o.paid, o.amount), true), pct: pp,
+            meta: meta, hasMeta: !!meta, notes: o.notes || '', hasNotes: !!o.notes,
             barColor: pp >= 100 ? '#3A7F64' : '#5379AD',
-            refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid,
-            setRef: function (e) { setPo(o.id, { ref: e.target.value }); },
-            setDesc: function (e) { setPo(o.id, { desc: e.target.value }); },
+            refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid, sourceRaw: o.source || '', ownerRaw: o.owner || '', supplierRaw: o.supplier || '', notesRaw: o.notes || '',
+            setRef: txtIn(o.id, 'ref'), setDesc: txtIn(o.id, 'desc'), setSource: txtIn(o.id, 'source'), setOwner: txtIn(o.id, 'owner'), setSupplier: txtIn(o.id, 'supplier'), setNotes: txtIn(o.id, 'notes'),
             setAmount: numIn(function (n) { setPo(o.id, { amount: n }); }),
             setPaid: numIn(function (n) { setPo(o.id, { paid: n }); }),
             remove: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.filter(function (x) { return x.id !== o.id; }); return bg; }); }
           };
         }),
         noPos: !(sb.budget && sb.budget.pos && sb.budget.pos.length),
-        poTotal: money(bi.committed, true), paidTotal: money(bi.paid, true),
-        addTranche: function () { self.editBudget(bid, function (bg) { bg.tranches = bg.tranches.concat([{ id: uid('tr'), months: 6, amount: 0, received: false }]); return bg; }); },
-        resetTranches: function () { self.editBudget(bid, function (bg) { bg.tranches = defaultBudget().tranches; return bg; }); },
-        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0 }]); return bg; }); }
+        poTotal: money(bi.ownCommitted, true), paidTotal: money(bi.ownPaid, true),
+        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '' }]); return bg; }); }
       };
       tr = {
         toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
@@ -3201,9 +3943,9 @@ class Component extends DCLogic {
           msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#344054',
           focus: function () { self.focusBuilding(b.id); },
           remove: function () { self.toggleSel({ t: 'b', id: b.id }); },
-          bRec: (function () { var bi = self.budgetInfo(b, today); return money(bi.received) + ' / ' + money(bi.planned); })(),
-          bCom: money(self.budgetInfo(b, today).committed), bPaid: money(self.budgetInfo(b, today).paid),
-          bLate: self.budgetInfo(b, today).overdue.length > 0, bOver: self.budgetInfo(b, today).over
+          bRec: it.bi.phase ? money(it.bi.received) + ' / ' + money(it.bi.planned) : 'No phase',
+          bCom: money(it.bi.ownCommitted), bPaid: money(it.bi.ownPaid),
+          bLate: it.bi.overdue.length > 0, bOver: !!it.bi.phase && it.bi.over
         };
       });
       var colNames = [];
@@ -3311,13 +4053,21 @@ class Component extends DCLogic {
 
       showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
       filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
-      kpiTitle: isBud ? 'Campus IT budget' : 'Campus IT readiness',
+      kpiTitle: isOv ? 'Campus overview' : isBud ? 'Campus IT budget' : 'Campus IT readiness',
+      isOv: isOv, notOv: !isOv, headline: headline, kpiCls: 'card kpi' + (isOv ? ' wide' : ''), tileCols: isOv ? 3 : 2,
+      viewOvCls: isOv ? 'on' : '', showOvBtn: isPresent,
+      setViewOv: function () { self.setState({ presView: 'overview', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'overview'); } catch (e) {} },
+      attnTotal: attnTotal, attnCut: attnCut, attnMore: attnCut ? 'Show all ' + attnTotal : '', attnLess: isPresent && !!s.attnAll && attnTotal > 5,
+      showAllAttn: function () { self.setState({ attnAll: true }); }, showTopAttn: function () { self.setState({ attnAll: false }); },
+      attnCountText: attnCut ? 'Top 5 of ' + attnTotal : String(attnTotal),
+      listTabs: listTabs, tabBuildings: listTab === 'buildings', tabUnpaid: listTab === 'unpaid', tabPhases: listTab === 'phases',
+      unpaid: unpaid, phCards: phCards, noPhases: noPhases, addPhase: function () { self.addPhase(); },
       kpiNum: isBud ? (cB.planned ? Math.round(cB.received / cB.planned * 100) : 0) : readiness,
       kpiSub: isBud ? 'of planned budget received' : 'of SOP steps complete',
-      isBud: isBud, isSop: !isBud,
-      viewSopCls: !isBud ? 'on' : '', viewBudCls: isBud ? 'on' : '',
-      setViewSop: function () { self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
-      setViewBud: function () { self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
+      isBud: isBud, isSop: !isBud && !isOv,
+      viewSopCls: !isBud && !isOv ? 'on' : '', viewBudCls: isBud ? 'on' : '',
+      setViewSop: function () { if (isPresent) { self.setState({ presView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'sop'); } catch (e) {} return; } self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
+      setViewBud: function () { if (isPresent) { self.setState({ presView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'budget'); } catch (e) {} return; } self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
       showAttention: isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
       showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
@@ -3332,11 +4082,13 @@ class Component extends DCLogic {
       splitHint: selIsB ? (selObj.splitDir === 'ns'
         ? 'Dividing line runs north–south: ' + ((selObj.parts || [])[0] || {}).name + ' is the west half, ' + ((selObj.parts || [])[1] || {}).name + ' the east half.'
         : 'Dividing line runs east–west: ' + ((selObj.parts || [])[0] || {}).name + ' is the north half, ' + ((selObj.parts || [])[1] || {}).name + ' the south half.') : '',
+      edNonIT: selIsB && !!selObj.nonIT,
+      toggleNonIT: function (e) { if (selIsB) self.patchObj('b', selObj.id, { nonIT: !!e.target.checked }); },
       toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
       listRows: listRows, selB: selB, selStages: selStages, partTabs: partTabs, selParts: selParts, tr: tr, ms: ms,
       curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
       comparing: comparing, cmp: cmp, bud: bud,
-      campusBudget: cB.planned > 0, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
+      campusBudget: cB.planned > 0 && !isOv, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
       panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack && selBs.length ? ' wide' : '')),
       clearSel: function () { self.backToCampus(); },
 
