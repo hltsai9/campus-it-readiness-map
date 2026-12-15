@@ -1821,10 +1821,11 @@ var BUD_STAGE = /^bu$|budget/i;
 function ovStatus(it) {
   var bi = it.bi, pi = bi.phase, hasPo = bi.ownCommitted > 0;
   if (it.status === 'blocked') return 'blocked';
+  // A finished building with all its POs paid shows as Done, even when its phase is spending ahead.
+  if (it.status === 'ready' && bi.ownPaid >= bi.ownCommitted) return 'done';
   if (pi && hasPo && pi.over) return 'over';
   if (pi && hasPo && pi.ahead) return 'ahead';
   if ((pi && pi.overdue.length) || it.lateMs > 0 || it.overdue) return 'late';
-  if (it.status === 'ready' && bi.ownPaid >= bi.ownCommitted) return 'done';
   if (it.status === 'none' && !hasPo) return 'none';
   return 'ok';
 }
