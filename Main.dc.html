@@ -1484,13 +1484,14 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </div></sc-if>
               </div>
               <div class="addgrp">
-                <button type="button" class="addgh" aria-expanded="{{ ag.trees.open }}" onClick="{{ ag.trees.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.trees.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Trees</span><span class="addgn">5</span></button>
+                <button type="button" class="addgh" aria-expanded="{{ ag.trees.open }}" onClick="{{ ag.trees.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.trees.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Trees</span><span class="addgn">6</span></button>
                 <sc-if value="{{ ag.trees.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
                   <button type="button" class="btn" onClick="{{ addTree }}" title="Tree"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
                   <button type="button" class="btn" onClick="{{ addG.paloverde }}" title="Palo verde"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15l-4-4M12 15l4-5M3 9c2-3 5-4 9-4s7 1 9 4c-3 2-15 2-18 0z"></path></svg>Palo verde</button>
                   <button type="button" class="btn" onClick="{{ addG.mesquite }}" title="Mesquite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21c1-3-1-4 0-7M11 14l-4-3M11 14l5-3M2 9q10-7 20 0q-10 3-20 0z"></path></svg>Mesquite</button>
                   <button type="button" class="btn" onClick="{{ addG.ironwood }}" title="Ironwood"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M5 11a7 6 0 1 1 14 0a7 5 0 0 1-14 0z"></path></svg>Ironwood</button>
                   <button type="button" class="btn" onClick="{{ addG.dwillow }}" title="Desert willow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M12 8c-3 0-6 2-7 6M12 8c3 0 6 2 7 6M12 12c-2 0-4 2-4 4M12 12c2 0 4 2 4 4"></path></svg>Desert willow</button>
+                  <button type="button" class="btn" onClick="{{ addG.palm }}" title="Palm tree"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c0-5 .5-9 0-12"></path><path d="M12 10C9 6 5 6 3 10M12 10c3-4 7-4 9 0M12 10c-1-4-4-6-7-6M12 10c1-4 4-6 7-6"></path></svg>Palm tree</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
@@ -2628,6 +2629,7 @@ function makeRealMap(THREE, canvas) {
     bush: mat(null, { color: 0x5d7a45, r: 0.95 }), cactus: mat(null, { color: 0x6e9a4e, r: 0.7 }), agave: mat(null, { color: 0x7fa6a0, r: 0.75 }),
     pvBark: mat(null, { color: 0x7e9b4f, r: 0.8 }), pvLeaf: mat(null, { color: 0xa8b862, r: 0.95 }), mqBark: mat(null, { color: 0x4d3a2a, r: 1 }), mqLeaf: mat(null, { color: 0x56693a, r: 0.95 }),
     iwBark: mat(null, { color: 0x58534d, r: 1 }), iwLeaf: mat(null, { color: 0x75866f, r: 0.95 }), dwBark: mat(null, { color: 0x6b5644, r: 1 }), dwLeaf: mat(null, { color: 0x86a058, r: 0.95 }),
+    palmBark: mat(null, { color: 0x6a5a48, r: 1 }), palmRing: mat(null, { color: 0x4f4335, r: 1 }), palmLeaf: mat(null, { color: 0x3f6a32, r: 0.9 }), palmLeaf2: mat(null, { color: 0x557c3a, r: 0.9 }),
     saguaro: mat(null, { color: 0x557f44, r: 0.65 }), pear: mat(null, { color: 0x789a50, r: 0.7 }), cholla: mat(null, { color: 0xcbc685, r: 0.9 }), chTrunk: mat(null, { color: 0x4a3b2e, r: 1 }),
     ocCane: mat(null, { color: 0x6b6048, r: 0.9 }), spoon: mat(null, { color: 0x9dac87, r: 0.8 }), ryLeaf: mat(null, { color: 0x6c8a60, r: 0.85 }), ryStalk: mat(null, { color: 0x7d3a32, r: 0.9 }),
     creo: mat(null, { color: 0x67773d, r: 0.95 }), crStem: mat(null, { color: 0x5c5540, r: 1 }), britt: mat(null, { color: 0xaab49d, r: 0.95 }), brStem: mat(null, { color: 0x8a967a, r: 1 }),
@@ -2879,7 +2881,7 @@ function makeRealMap(THREE, canvas) {
     var c = new THREE.Mesh(crownG, r2() < 0.5 ? M.leaf : M.leaf2); c.scale.set(10 * s, 10 * s * (1 + r2() * 0.3), 10 * s);
     c.castShadow = true; c.receiveShadow = true; put(parent, c, x, y + 19 * s, z);
   }
-  ['trunk','leaf','leaf2','bush','cactus','agave','pvBark','pvLeaf','mqBark','mqLeaf','iwBark','iwLeaf','dwBark','dwLeaf','saguaro','pear','cholla','chTrunk','ocCane','spoon','ryLeaf','ryStalk','creo','crStem','britt','brStem','bloomY','bloomP','bloomM','bloomR','bloomC'].forEach(function (k) { M[k].color.convertSRGBToLinear(); });
+  ['trunk','leaf','leaf2','bush','cactus','agave','pvBark','pvLeaf','mqBark','mqLeaf','iwBark','iwLeaf','dwBark','dwLeaf','palmBark','palmRing','palmLeaf','palmLeaf2','saguaro','pear','cholla','chTrunk','ocCane','spoon','ryLeaf','ryStalk','creo','crStem','britt','brStem','bloomY','bloomP','bloomM','bloomR','bloomC'].forEach(function (k) { M[k].color.convertSRGBToLinear(); });
   // Arizona native plants (map px; about 3.6 px per metre)
   var UPV = new THREE.Vector3(0, 1, 0);
   function limb(parent, a, b, r, m, seg) {
@@ -2919,6 +2921,30 @@ function makeRealMap(THREE, canvas) {
       [[-3, 12, -1], [3, 13, 2], [0, 15, -3]].forEach(function (p) { limb(g, [0, 0, 0], [p[0] * s, p[1] * s, p[2] * s], 0.6 * s, M.dwBark); });
       [[-4, 16, -1], [4, 17, 2], [0, 20, -2], [1, 15, 4]].forEach(function (p) { blob(g, crownG, M.dwLeaf, p[0] * s, p[1] * s, p[2] * s, 4.5 * s, 7 * s, 4.5 * s); });
       for (var i = 0; i < 9; i++) { var a = r() * Math.PI * 2, d = 2 + r() * 4.5; blob(g, sphG, M.bloomP, Math.cos(a) * d * s, (15 + r() * 9) * s, Math.sin(a) * d * s, 1.2 * s, 1.2 * s, 1.2 * s); }
+    },
+    palm: function (g, s, r) {
+      // a tall, slightly leaning trunk with bark rings, and a crown of arching fronds
+      var lean = r() * Math.PI * 2, lx = Math.cos(lean) * 2.2 * s, lz = Math.sin(lean) * 2.2 * s, H = (36 + r() * 6) * s, N = 6, prev = [0, 0, 0];
+      for (var i = 1; i <= N; i++) {
+        var t = i / N, pt = [lx * t * t, H * t, lz * t * t];
+        limb(g, prev, pt, (1.25 - 0.3 * t) * s, M.palmBark, 10);
+        put(g, cyl((1.4 - 0.3 * t) * s, 0.5 * s, M.palmRing, 10), pt[0], pt[1] - 0.4 * s, pt[2]);
+        prev = pt;
+      }
+      var top = prev, nf = 11;
+      blob(g, sphG, M.palmRing, top[0], top[1], top[2], 1.6 * s, 1.8 * s, 1.6 * s);
+      for (var f = 0; f < nf; f++) {
+        var a = f / nf * Math.PI * 2 + r() * 0.35, up = f % 3 === 0 ? 1 : 0, len = (12 + r() * 3) * s, m = f % 2 ? M.palmLeaf : M.palmLeaf2;
+        var pts = [[0, 0], [0.35, 2.2 + up * 2.5], [0.7, 1.2 + up * 2], [1, -3.5 + up * 1.5]].map(function (q) { return [top[0] + Math.cos(a) * q[0] * len, top[1] + q[1] * s, top[2] + Math.sin(a) * q[0] * len]; });
+        for (var k = 0; k < 3; k++) {
+          var A = pts[k], B = pts[k + 1], dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
+          var lf = new THREE.Mesh(sphG, m); lf.scale.set((k === 2 ? 1.1 : 1.8) * s, L / 2 + 0.4 * s, 0.35 * s);
+          var dir = new THREE.Vector3(dx / L, dy / L, dz / L), q1 = new THREE.Quaternion().setFromUnitVectors(UPV, dir);
+          var side = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), q2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0).applyQuaternion(q1), side);
+          lf.quaternion.copy(q2.multiply(q1)); lf.castShadow = true; lf.receiveShadow = true;
+          lf.position.set((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2); g.add(lf);
+        }
+      }
     },
     saguaro: function (g, s) {
       var c = cyl(2.6 * s, 38 * s, M.saguaro, 14); put(g, c, 0, 19 * s, 0);
@@ -3137,6 +3163,7 @@ var GREEN_SVG = {
   mesquite: [42, 34, "<path d='M21 34c0-4-2-6-1-10M20 25l-7-6M20 24l8-7M20 24V17' stroke='#5E4A38' stroke-width='2.4' stroke-linecap='round' fill='none'/><ellipse cx='12' cy='16' rx='11' ry='5' fill='#5F7444'/><ellipse cx='30' cy='15' rx='11' ry='5' fill='#5F7444'/><ellipse cx='21' cy='11' rx='13' ry='6' fill='#71864F'/>"],
   ironwood: [30, 38, "<rect x='13.7' y='24' width='2.6' height='14' fill='#5A5550'/><circle cx='15' cy='15' r='12.5' fill='#7B8B77'/><circle cx='11' cy='11' r='6.5' fill='#94A28F'/>"],
   dwillow: [26, 42, "<path d='M13 42V22M13 26l-5-6M13 25l5-7' stroke='#6E5A47' stroke-width='1.8' stroke-linecap='round' fill='none'/><ellipse cx='9' cy='17' rx='6' ry='8' fill='#8AA05C'/><ellipse cx='17' cy='15' rx='6' ry='9' fill='#8AA05C'/><ellipse cx='13' cy='10' rx='6' ry='8' fill='#9DB06E'/><g fill='#D88AB2'><circle cx='8' cy='13' r='1.3'/><circle cx='16' cy='9' r='1.3'/><circle cx='18' cy='18' r='1.3'/><circle cx='11' cy='19' r='1.3'/><circle cx='14' cy='5' r='1.3'/></g>"],
+  palm: [34, 60, "<path d='M17 60c0-14 1-26 0-38' stroke='#6A5A48' stroke-width='2.8' stroke-linecap='round' fill='none'/><path d='M15.7 56h2.6M15.8 50h2.6M15.9 44h2.5M16 38h2.4M16 32h2.3M16 26h2.2' stroke='#4F4335' stroke-width='.9'/><g fill='none' stroke-linecap='round'><g stroke='#3F6A32' stroke-width='3.2'><path d='M17 21C12 15 6 15 2 22'/><path d='M17 21c5-6 11-6 15 1'/><path d='M17 21c-2-7-7-11-12-11'/><path d='M17 21c2-7 7-11 12-11'/></g><g stroke='#557C3A' stroke-width='2.6'><path d='M17 21c-1-6 0-12 1-17'/><path d='M17 21c-4-3-9-2-13 3'/><path d='M17 21c4-3 9-2 13 3'/></g></g><circle cx='17' cy='21' r='2' fill='#4F4335'/>"],
   saguaro: [22, 54, "<ellipse cx='11' cy='53' rx='6' ry='1' fill='rgba(14,23,38,.18)'/><g stroke='#5E8A4C' stroke-width='4.5' stroke-linecap='round' fill='none'><path d='M8 30H5.5a1.5 1.5 0 0 1-1.5-1.5V18'/><path d='M14 24h2.5a1.5 1.5 0 0 0 1.5-1.5V13'/></g><rect x='8' y='3' width='6' height='50' rx='3' fill='#5E8A4C'/><path d='M10 6V51M12 6V51' stroke='#79A463' stroke-width='.8'/>"],
   pear: [30, 26, "<ellipse cx='15' cy='24.8' rx='11' ry='1.2' fill='rgba(14,23,38,.16)'/><g fill='#7B9B54' stroke='#5D7B40' stroke-width='.7'><ellipse cx='8' cy='11' rx='4.5' ry='6' transform='rotate(-20 8 11)'/><ellipse cx='22' cy='10' rx='4.5' ry='6' transform='rotate(18 22 10)'/><ellipse cx='15' cy='17' rx='6' ry='7.5'/></g><g fill='#B23A6E'><circle cx='5.5' cy='5.5' r='1.4'/><circle cx='9.5' cy='5' r='1.4'/><circle cx='21' cy='4.5' r='1.4'/><circle cx='25' cy='5.5' r='1.4'/></g>"],
   cholla: [22, 30, "<ellipse cx='11' cy='29' rx='7' ry='1' fill='rgba(14,23,38,.16)'/><path d='M11 29v-8' stroke='#4B3D30' stroke-width='2.4' stroke-linecap='round'/><g stroke='#C9C482' stroke-width='3.6' stroke-linecap='round' fill='none'><path d='M11 22l-5-6M11 21l5-7M11 21v-8M6 16l-2-4M16 14l2-4'/></g>"],
@@ -3148,7 +3175,7 @@ var GREEN_SVG = {
 };
 var GREEN_DEF = {
   tree: { label: 'Tree' }, plant: { label: 'Plant' }, barrel: { label: 'Golden barrel cactus' }, agave: { label: 'Agave' },
-  paloverde: { label: 'Palo verde' }, mesquite: { label: 'Mesquite' }, ironwood: { label: 'Ironwood' }, dwillow: { label: 'Desert willow' },
+  paloverde: { label: 'Palo verde' }, mesquite: { label: 'Mesquite' }, ironwood: { label: 'Ironwood' }, dwillow: { label: 'Desert willow' }, palm: { label: 'Palm tree' },
   saguaro: { label: 'Saguaro' }, pear: { label: 'Prickly pear' }, cholla: { label: 'Cholla' },
   ocotillo: { label: 'Ocotillo' }, spoon: { label: 'Desert spoon' }, ryucca: { label: 'Red yucca' },
   creosote: { label: 'Creosote bush' }, brittle: { label: 'Brittlebush' }
@@ -3158,7 +3185,7 @@ Object.keys(GREEN_SVG).forEach(function (k) {
   GREEN_DEF[k].w = v[0]; GREEN_DEF[k].h = v[1];
   GREEN_DEF[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + v[0] + "' height='" + v[1] + "' viewBox='0 0 " + v[0] + ' ' + v[1] + "'>" + v[2] + '</svg>');
 });
-var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1 };
+var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1, palm: 1 };
 var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
 // Screen box of the map plate (and the buildings and their cards on it) for a camera, relative to the map area's center.
