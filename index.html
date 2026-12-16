@@ -2683,9 +2683,40 @@ class Component extends DCLogic {
     var off = best.W / 4 * (rev ? 1 : -1);
     return { x: r1(best.r.x - Math.sin(best.along) * off), y: r1(best.r.y + Math.cos(best.along) * off), ang: Math.round(best.along * 180 / Math.PI), len: Math.round(best.L * 0.94) };
   }
+  // The map point under the middle of the map area (the map area already leaves out the right panel),
+  // inverting the CSS camera: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
+  // Kept inside the map, snapped to 5, and nudged so repeated adds don't land on top of each other.
+  viewCenterOnMap() {
+    var d = this.state.data, v = this.state.view, P = 2200;
+    var mapW = Number(d.mapW) || 1400, mapD = Number(d.mapD) || 900;
+    var x = 0, y = 0;
+    if (v && v.zoom > 0) {
+      var r = v.rot * Math.PI / 180, t = v.tilt * Math.PI / 180;
+      var den = v.zoom * Math.cos(t);
+      if (Math.abs(den) > 1e-6) {
+        var yr = (0 - v.panY) / den;
+        var k = P / Math.max(P - yr * Math.sin(t), 200);
+        var xr = (0 / k - v.panX) / v.zoom;
+        x = xr * Math.cos(r) + yr * Math.sin(r);
+        y = -xr * Math.sin(r) + yr * Math.cos(r);
+      }
+    }
+    var m = 40;
+    var snap = function (n, lo, hi) { return Math.round(clamp(n, lo, hi) / 5) * 5; };
+    var cx = snap(x + mapW / 2, m, mapW - m), cy = snap(y + mapD / 2, m, mapD - m);
+    var all = [].concat(d.buildings || [], d.roads || [], d.greens || [], d.movers || []);
+    for (var i = 0; i < 12; i++) {
+      var hit = all.some(function (o) { return Math.abs((Number(o.x) || 0) - cx) < 8 && Math.abs((Number(o.y) || 0) - cy) < 8; });
+      if (!hit) break;
+      cx = snap(cx + 20, m, mapW - m); cy = snap(cy + 20, m, mapD - m);
+    }
+    return { x: cx, y: cy };
+  }
   addObj(kind) {
     var d = this.state.data;
-    var cx = Math.round(d.mapW / 2 / 5) * 5 + 40, cy = Math.round(d.mapD / 2 / 5) * 5 + 40;
+    // New objects appear in the middle of what you see on screen.
+    var at = this.viewCenterOnMap();
+    var cx = at.x, cy = at.y;
     var obj, t;
     if (kind === 'building') {
       t = 'b';
