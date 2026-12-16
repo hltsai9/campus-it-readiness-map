@@ -174,6 +174,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .addgh:hover{color:#1B2E4B}
 .addgh svg{color:#475467;flex:none}
 .addgn{margin-left:auto;font-size:12px;font-weight:500;color:#667085}
+.addhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.addhead .sh{margin:0}
+.addhead .tab{flex:none;height:32px;padding:0 12px;font-size:12.5px}
+.addgrid.ico{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.addgrid.ico .btn{font-size:0;gap:0;padding:0;min-height:44px;grid-column:auto !important}
+.addgrid.ico .btn svg{width:20px;height:20px}
 .addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 12px}
 .gsel{position:absolute;left:50%;bottom:-6px;width:40px;height:40px;margin-left:-20px;border:2px dashed #1B2E4B}
 .lblpos{position:absolute;width:0;height:0}
@@ -1444,58 +1450,64 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             </section>
 
             <section>
-              <h3 class="sh">Add to map</h3>
+              <div class="addhead">
+                <h3 class="sh">Add to map</h3>
+                <div class="tabs" role="group" aria-label="Show objects as" style="border: 1px solid #D5DAE1">
+                  <button type="button" class="{{ addIcoCls }}" aria-pressed="{{ addIcoOn }}" onClick="{{ setAddIco }}">Icons</button>
+                  <button type="button" class="{{ addNameCls }}" aria-pressed="{{ addNameOn }}" onClick="{{ setAddName }}">Icons and names</button>
+                </div>
+              </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">5</span></button>
-                <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addBuilding }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
-                  <button type="button" class="btn" onClick="{{ addRoad }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
-                  <button type="button" class="btn" onClick="{{ addRoundabout }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
-                  <button type="button" class="btn" onClick="{{ addLot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
-                  <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
+                <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addBuilding }}" title="Building"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
+                  <button type="button" class="btn" onClick="{{ addRoad }}" title="Road"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
+                  <button type="button" class="btn" onClick="{{ addRoundabout }}" title="Roundabout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
+                  <button type="button" class="btn" onClick="{{ addLot }}" title="Parking lot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
+                  <button type="button" class="btn" onClick="{{ addBridge }}" title="Sky bridge" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.trees.open }}" onClick="{{ ag.trees.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.trees.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Trees</span><span class="addgn">5</span></button>
-                <sc-if value="{{ ag.trees.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
-                  <button type="button" class="btn" onClick="{{ addG.paloverde }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15l-4-4M12 15l4-5M3 9c2-3 5-4 9-4s7 1 9 4c-3 2-15 2-18 0z"></path></svg>Palo verde</button>
-                  <button type="button" class="btn" onClick="{{ addG.mesquite }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21c1-3-1-4 0-7M11 14l-4-3M11 14l5-3M2 9q10-7 20 0q-10 3-20 0z"></path></svg>Mesquite</button>
-                  <button type="button" class="btn" onClick="{{ addG.ironwood }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M5 11a7 6 0 1 1 14 0a7 5 0 0 1-14 0z"></path></svg>Ironwood</button>
-                  <button type="button" class="btn" onClick="{{ addG.dwillow }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M12 8c-3 0-6 2-7 6M12 8c3 0 6 2 7 6M12 12c-2 0-4 2-4 4M12 12c2 0 4 2 4 4"></path></svg>Desert willow</button>
+                <sc-if value="{{ ag.trees.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addTree }}" title="Tree"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
+                  <button type="button" class="btn" onClick="{{ addG.paloverde }}" title="Palo verde"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15l-4-4M12 15l4-5M3 9c2-3 5-4 9-4s7 1 9 4c-3 2-15 2-18 0z"></path></svg>Palo verde</button>
+                  <button type="button" class="btn" onClick="{{ addG.mesquite }}" title="Mesquite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21c1-3-1-4 0-7M11 14l-4-3M11 14l5-3M2 9q10-7 20 0q-10 3-20 0z"></path></svg>Mesquite</button>
+                  <button type="button" class="btn" onClick="{{ addG.ironwood }}" title="Ironwood"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M5 11a7 6 0 1 1 14 0a7 5 0 0 1-14 0z"></path></svg>Ironwood</button>
+                  <button type="button" class="btn" onClick="{{ addG.dwillow }}" title="Desert willow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M12 8c-3 0-6 2-7 6M12 8c3 0 6 2 7 6M12 12c-2 0-4 2-4 4M12 12c2 0 4 2 4 4"></path></svg>Desert willow</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.cacti.open }}" onClick="{{ ag.cacti.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.cacti.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Cacti</span><span class="addgn">4</span></button>
-                <sc-if value="{{ ag.cacti.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addG.saguaro }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21V5a2 2 0 0 1 4 0v16M10 14H7a1.5 1.5 0 0 1-1.5-1.5V9M14 11h3a1.5 1.5 0 0 0 1.5-1.5V7"></path></svg>Saguaro</button>
-                  <button type="button" class="btn" onClick="{{ addBarrel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"></ellipse><path d="M12 6v14M8 7q-2 6 0 12M16 7q2 6 0 12"></path></svg>Golden barrel</button>
-                  <button type="button" class="btn" onClick="{{ addG.pear }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 5 0 1 0 8 0a4 5 0 1 0-8 0zM14 8a3 4 0 1 0 6 0a3 4 0 1 0-6 0zM4 8a2.5 3.5 0 1 0 5 0a2.5 3.5 0 1 0-5 0z"></path></svg>Prickly pear</button>
-                  <button type="button" class="btn" onClick="{{ addG.cholla }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-4-4V6M12 14l4-5V5M12 14V9"></path></svg>Cholla</button>
+                <sc-if value="{{ ag.cacti.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addG.saguaro }}" title="Saguaro"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21V5a2 2 0 0 1 4 0v16M10 14H7a1.5 1.5 0 0 1-1.5-1.5V9M14 11h3a1.5 1.5 0 0 0 1.5-1.5V7"></path></svg>Saguaro</button>
+                  <button type="button" class="btn" onClick="{{ addBarrel }}" title="Golden barrel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"></ellipse><path d="M12 6v14M8 7q-2 6 0 12M16 7q2 6 0 12"></path></svg>Golden barrel</button>
+                  <button type="button" class="btn" onClick="{{ addG.pear }}" title="Prickly pear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 5 0 1 0 8 0a4 5 0 1 0-8 0zM14 8a3 4 0 1 0 6 0a3 4 0 1 0-6 0zM4 8a2.5 3.5 0 1 0 5 0a2.5 3.5 0 1 0-5 0z"></path></svg>Prickly pear</button>
+                  <button type="button" class="btn" onClick="{{ addG.cholla }}" title="Cholla"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-4-4V6M12 14l4-5V5M12 14V9"></path></svg>Cholla</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.succ.open }}" onClick="{{ ag.succ.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.succ.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Succulents</span><span class="addgn">4</span></button>
-                <sc-if value="{{ ag.succ.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addAgave }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L4 9l8 9 8-9zM12 21L9 3l3 15 3-15z"></path></svg>Agave</button>
-                  <button type="button" class="btn" onClick="{{ addG.ocotillo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L5 4M12 21L9 3M12 21V2M12 21l3-19M12 21l7-17"></path></svg>Ocotillo</button>
-                  <button type="button" class="btn" onClick="{{ addG.spoon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20L4 6M12 20L2 12M12 20L8 4M12 20V3M12 20l4-16M12 20l8-14M12 20l10-8"></path></svg>Desert spoon</button>
-                  <button type="button" class="btn" onClick="{{ addG.ryucca }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21q-4-5-5-8M10 21q-1-5 0-8M10 21q3-4 4-7M11 21q4-8 7-18M17 6l2 1M16 9l2 1M15 12l2 1"></path></svg>Red yucca</button>
+                <sc-if value="{{ ag.succ.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addAgave }}" title="Agave"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L4 9l8 9 8-9zM12 21L9 3l3 15 3-15z"></path></svg>Agave</button>
+                  <button type="button" class="btn" onClick="{{ addG.ocotillo }}" title="Ocotillo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L5 4M12 21L9 3M12 21V2M12 21l3-19M12 21l7-17"></path></svg>Ocotillo</button>
+                  <button type="button" class="btn" onClick="{{ addG.spoon }}" title="Desert spoon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20L4 6M12 20L2 12M12 20L8 4M12 20V3M12 20l4-16M12 20l8-14M12 20l10-8"></path></svg>Desert spoon</button>
+                  <button type="button" class="btn" onClick="{{ addG.ryucca }}" title="Red yucca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21q-4-5-5-8M10 21q-1-5 0-8M10 21q3-4 4-7M11 21q4-8 7-18M17 6l2 1M16 9l2 1M15 12l2 1"></path></svg>Red yucca</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.shrubs.open }}" onClick="{{ ag.shrubs.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.shrubs.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Shrubs and flowers</span><span class="addgn">3</span></button>
-                <sc-if value="{{ ag.shrubs.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
-                  <button type="button" class="btn" onClick="{{ addG.creosote }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-5-5M12 14l5-6M12 14V7M4 15a8 7 0 0 1 16 0"></path></svg>Creosote bush</button>
-                  <button type="button" class="btn" onClick="{{ addG.brittle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20a9 6 0 0 1 18 0zM8 9v5M12 7v6M16 9v5M7 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM11 5.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM15 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0z"></path></svg>Brittlebush</button>
+                <sc-if value="{{ ag.shrubs.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addPlant }}" title="Plant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
+                  <button type="button" class="btn" onClick="{{ addG.creosote }}" title="Creosote bush"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-5-5M12 14l5-6M12 14V7M4 15a8 7 0 0 1 16 0"></path></svg>Creosote bush</button>
+                  <button type="button" class="btn" onClick="{{ addG.brittle }}" title="Brittlebush"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20a9 6 0 0 1 18 0zM8 9v5M12 7v6M16 9v5M7 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM11 5.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM15 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0z"></path></svg>Brittlebush</button>
                 </div></sc-if>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.moving.open }}" onClick="{{ ag.moving.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.moving.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Moving</span><span class="addgn">2</span></button>
-                <sc-if value="{{ ag.moving.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
-                  <button type="button" class="btn" onClick="{{ addCar }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>Moving car</button>
-                  <button type="button" class="btn" onClick="{{ addPerson }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v7M8 11l4-3 4 3M9 21l3-7 3 7"></path></svg>Walking person</button>
+                <sc-if value="{{ ag.moving.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
+                  <button type="button" class="btn" onClick="{{ addCar }}" title="Moving car"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>Moving car</button>
+                  <button type="button" class="btn" onClick="{{ addPerson }}" title="Walking person"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v7M8 11l4-3 4 3M9 21l3-7 3 7"></path></svg>Walking person</button>
                 </div></sc-if>
               </div>
               <sc-if value="{{ bridgeHint }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Shift-click two buildings on the map, then choose Sky bridge to connect them.</p></sc-if>
@@ -1909,6 +1921,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 var FLOOR_H = 14;
 var LS_KEY = 'campus-it-readiness:v1';
 var LOOK_KEY = 'campus-it-readiness:look';
+var ADDVIEW_KEY = 'campus-it-readiness:add-view';
 var STAT = {
   ready:    { label: 'IT ready',    text: '#1E6B4E', soft: '#E6F0EB', roof: '#4E9A7C', edge: '#3A7F64' },
   progress: { label: 'In progress', text: '#285A99', soft: '#E6EDF6', roof: '#6F95C6', edge: '#5379AD' },
@@ -3091,7 +3104,7 @@ class Component extends DCLogic {
     super(...arguments);
     this.state = Object.assign({}, this.state || {}, {
       mode: 'present',
-      addShut: {}, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
+      addShut: {}, addIco: false, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
       data: sampleData(),
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
@@ -3152,6 +3165,7 @@ class Component extends DCLogic {
       var lk = JSON.parse(window.localStorage.getItem(LOOK_KEY) || 'null');
       if (lk) this.setState({ look: lk.look === 'real' ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
     } catch (e) {}
+    try { if (window.localStorage.getItem(ADDVIEW_KEY) === 'icons') this.setState({ addIco: true }); } catch (e) {}
     this.attachWheel();
     var self = this;
     this._onResize = function () { if (self._real) { self.syncReal(); } };
@@ -5093,6 +5107,10 @@ class Component extends DCLogic {
       tabLayout: function () { self.setState({ editTab: 'layout' }); },
       tabSop: function () { self.setState({ editTab: 'sop' }); },
       addG: addG, ag: ag,
+      addGridCls: 'addgrid' + (s.addIco ? ' ico' : ''), addIcoOn: !!s.addIco, addNameOn: !s.addIco,
+      addIcoCls: 'tab' + (s.addIco ? ' on' : ''), addNameCls: 'tab' + (s.addIco ? '' : ' on'),
+      setAddIco: function () { self.setState({ addIco: true }); try { window.localStorage.setItem(ADDVIEW_KEY, 'icons'); } catch (e) {} },
+      setAddName: function () { self.setState({ addIco: false }); try { window.localStorage.setItem(ADDVIEW_KEY, 'names'); } catch (e) {} },
       addBuilding: function () { self.addObj('building'); },
       addRoad: function () { self.addObj('road'); },
       addTree: function () { self.addObj('tree'); },
