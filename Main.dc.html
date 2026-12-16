@@ -176,7 +176,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .addgn{margin-left:auto;font-size:12px;font-weight:500;color:#667085}
 .addhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
 .addhead .sh{margin:0}
-.addhead .tab{flex:none;height:32px;padding:0 12px;font-size:12.5px}
+.pillsw{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:500;color:#475467;cursor:pointer}
+.pillsw .trk{position:relative;width:32px;height:18px;border-radius:9px;background:#C9CFD8;transition:background .15s;flex:none}
+.pillsw .knb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(14,23,38,.25);transition:transform .15s}
+.pillsw.on .trk{background:#1B2E4B}
+.pillsw.on .knb{transform:translateX(14px)}
+.pillsw:focus-visible{outline:2px solid #1B2E4B;outline-offset:2px}
 .addgrid.ico{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .addgrid.ico .btn{font-size:0;gap:0;padding:0;min-height:44px;grid-column:auto !important}
 .addgrid.ico .btn svg{width:20px;height:20px}
@@ -1452,10 +1457,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <section>
               <div class="addhead">
                 <h3 class="sh">Add to map</h3>
-                <div class="tabs" role="group" aria-label="Show objects as" style="border: 1px solid #D5DAE1">
-                  <button type="button" class="{{ addIcoCls }}" aria-pressed="{{ addIcoOn }}" onClick="{{ setAddIco }}">Icons</button>
-                  <button type="button" class="{{ addNameCls }}" aria-pressed="{{ addNameOn }}" onClick="{{ setAddName }}">Icons and names</button>
-                </div>
+                <button type="button" class="{{ addNameCls }}" role="switch" aria-checked="{{ addNameOn }}" onClick="{{ toggleAddName }}">Show names<span class="trk"><span class="knb"></span></span></button>
               </div>
               <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">5</span></button>
@@ -3104,7 +3106,7 @@ class Component extends DCLogic {
     super(...arguments);
     this.state = Object.assign({}, this.state || {}, {
       mode: 'present',
-      addShut: {}, addIco: false, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
+      addShut: {}, addIco: true, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
       data: sampleData(),
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
@@ -3165,7 +3167,7 @@ class Component extends DCLogic {
       var lk = JSON.parse(window.localStorage.getItem(LOOK_KEY) || 'null');
       if (lk) this.setState({ look: lk.look === 'real' ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
     } catch (e) {}
-    try { if (window.localStorage.getItem(ADDVIEW_KEY) === 'icons') this.setState({ addIco: true }); } catch (e) {}
+    try { if (window.localStorage.getItem(ADDVIEW_KEY) === 'names') this.setState({ addIco: false }); } catch (e) {}
     this.attachWheel();
     var self = this;
     this._onResize = function () { if (self._real) { self.syncReal(); } };
@@ -5107,10 +5109,9 @@ class Component extends DCLogic {
       tabLayout: function () { self.setState({ editTab: 'layout' }); },
       tabSop: function () { self.setState({ editTab: 'sop' }); },
       addG: addG, ag: ag,
-      addGridCls: 'addgrid' + (s.addIco ? ' ico' : ''), addIcoOn: !!s.addIco, addNameOn: !s.addIco,
-      addIcoCls: 'tab' + (s.addIco ? ' on' : ''), addNameCls: 'tab' + (s.addIco ? '' : ' on'),
-      setAddIco: function () { self.setState({ addIco: true }); try { window.localStorage.setItem(ADDVIEW_KEY, 'icons'); } catch (e) {} },
-      setAddName: function () { self.setState({ addIco: false }); try { window.localStorage.setItem(ADDVIEW_KEY, 'names'); } catch (e) {} },
+      addGridCls: 'addgrid' + (s.addIco ? ' ico' : ''), addNameOn: !s.addIco,
+      addNameCls: 'pillsw' + (s.addIco ? '' : ' on'),
+      toggleAddName: function () { var ico = !self.state.addIco; self.setState({ addIco: ico }); try { window.localStorage.setItem(ADDVIEW_KEY, ico ? 'icons' : 'names'); } catch (e) {} },
       addBuilding: function () { self.addObj('building'); },
       addRoad: function () { self.addObj('road'); },
       addTree: function () { self.addObj('tree'); },
