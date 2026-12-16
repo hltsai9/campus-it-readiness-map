@@ -3101,6 +3101,23 @@ Object.keys(GREEN_SVG).forEach(function (k) {
 var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1 };
 var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
+// Screen box of the map plate (and its buildings) for a camera, relative to the map area's center.
+// Matches the CSS scene: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
+function projBox(mapW, mapD, rot, tilt, zoom) {
+  var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(function (c) {
+    [0, 60].forEach(function (h) {
+      var xr = c[0] * Math.cos(r) - c[1] * Math.sin(r), yr = c[0] * Math.sin(r) + c[1] * Math.cos(r);
+      var yt = yr * Math.cos(t) - h * Math.sin(t), zt = yr * Math.sin(t) + h * Math.cos(t);
+      var k = P / Math.max(P - zt, 200);
+      var sx = xr * zoom * k, sy = yt * zoom * k;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    });
+  });
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+}
+
 class Component extends DCLogic {
   constructor() {
     super(...arguments);
@@ -3172,9 +3189,19 @@ class Component extends DCLogic {
     var self = this;
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
+    this._leftOn = (this.props.leftCards ?? true) !== false;
     requestAnimationFrame(function () { self.fitView(null, true); });
   }
-  componentDidUpdate() { this.attachWheel(); this.syncReal(); }
+  componentDidUpdate() {
+    this.attachWheel(); this.syncReal();
+    var leftOn = (this.props.leftCards ?? true) !== false;
+    if (this._leftOn === undefined) this._leftOn = leftOn;
+    else if (this._leftOn !== leftOn) {
+      this._leftOn = leftOn;
+      var self = this;
+      if (this.state.mode !== 'edit' && !(this.state.sel && this.state.sel.t === 'b')) requestAnimationFrame(function () { self.fitView(self._fitAngles, false); });
+    }
+  }
   setLook(patch) {
     var self = this;
     this.setState(patch, function () {
@@ -3263,6 +3290,7 @@ class Component extends DCLogic {
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
+    if (this._ro) this._ro.disconnect();
     clearTimeout(this._saveT);
     cancelAnimationFrame(this._anim);
   }
@@ -3326,9 +3354,28 @@ class Component extends DCLogic {
       if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
       el.addEventListener('wheel', this.onWheel, { passive: false });
       this._wheelEl = el;
+      var self = this;
+      if (this._ro) this._ro.disconnect();
+      if (window.ResizeObserver) {
+        var last = el.clientWidth + 'x' + el.clientHeight;
+        this._ro = new ResizeObserver(function () {
+          var now = el.clientWidth + 'x' + el.clientHeight;
+          if (now === last) return;
+          last = now;
+          if (self.atFit()) self.fitView(self._fitAngles, true);
+        });
+        this._ro.observe(el);
+      }
     }
   }
 
+  // True while the camera still sits where the last "fit" put it (not moved by hand, no building in focus).
+  atFit() {
+    var f = this._fitView, v = this.state.view;
+    if (!f || !v || this.state.mode === 'edit') return false;
+    if (this.state.sel && this.state.sel.t === 'b') return false;
+    return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
+  }
   fitView(angles, instant, modeHint) {
     var el = this._wheelEl;
     var vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800;
@@ -3338,9 +3385,16 @@ class Component extends DCLogic {
     var ex = Math.abs(d.mapW * Math.cos(r)) + Math.abs(d.mapD * Math.sin(r));
     var ey = (Math.abs(d.mapW * Math.sin(r)) + Math.abs(d.mapD * Math.cos(r))) * Math.cos(t) + 140 * Math.sin(t);
     var m = modeHint || this.state.mode;
-    var side = (m !== 'edit' && vw > 900) ? 330 : 0;
+    var leftOn = (this.props.leftCards ?? true) !== false;
+    var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : 0;
     var zoom = clamp(0.84 * Math.min((vw - side - 40) / ex, (vh - 80) / ey), 0.15, 3);
     var target = { rot: a.rot, tilt: a.tilt, zoom: zoom, panX: side / 2, panY: a.tilt > 0 ? 30 : 0 };
+    if (!leftOn) {
+      // Cards hidden: put what you see (the map plate, with room for its buildings) in the middle of the map area.
+      var bb = projBox(d.mapW, d.mapD, a.rot, a.tilt, zoom);
+      target.panX = -bb.cx; target.panY = -bb.cy;
+    }
+    this._fitView = target; this._fitAngles = angles || null;
     if (instant) this.setState({ view: target });
     else this.animateTo(target, 650);
   }
