@@ -81,6 +81,18 @@ const preact = fs.readFileSync(path.join(__dirname, 'node_modules/preact/dist/pr
 const runtime = fs.readFileSync(path.join(__dirname, 'runtime.js'), 'utf8');
 const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || 'Map';
 
+// Libraries the design loads in <head> by asset url (three.js for the Realistic 3D look).
+// They are mapped to files in tools/vendor and inlined, so index.html works offline and on file://.
+const vendorMap = JSON.parse(fs.readFileSync(path.join(__dirname, 'vendor/vendor.json'), 'utf8'));
+const headHtml = (html.match(/<head>([\s\S]*?)<\/head>/) || [])[1] || '';
+const vendor = [];
+for (const m of headHtml.matchAll(/<script src="([^"]+)"><\/script>/g)) {
+  if (/support\.js$/.test(m[1])) continue;
+  const file = vendorMap[m[1]];
+  if (!file) throw new Error('No vendor file for head script ' + m[1] + ' (add it to tools/vendor/vendor.json)');
+  vendor.push('<script>\n' + fs.readFileSync(path.join(__dirname, 'vendor', file), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>');
+}
+
 const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -88,6 +100,7 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 ${helmet.trim()}
+${vendor.join('\n')}
 </head>
 <body>
 <div id="app"></div>

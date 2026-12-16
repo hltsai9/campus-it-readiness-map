@@ -40,6 +40,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
     inside `<select>`.
   - the `<script type="text/x-dc" data-props=…>` logic (`class Component extends DCLogic`) and its
     `data-props` tweak spec (`DC_PROPS` defaults, `DC_PROP_SPEC`).
+  - other `<script src="/_blob/…">` lines in the design's head (three.js for the Realistic 3D look) → inlined
+    from `tools/vendor/` through `tools/vendor/vendor.json`, which maps each blob address to a local file.
+    The build stops on a head script it can't map. Keep the design's blob uploads and `tools/vendor/` the same version.
 - `tools/runtime.js` is the tiny runtime that replaces Claude's `support.js`:
   - `DCLogic` = `preact.Component`. `render()` = template tree + `this.renderVals()`.
   - Supports `{{ dotted.path }}` bindings (whole-value keeps type; mixed strings interpolate), `<sc-if value>`,
