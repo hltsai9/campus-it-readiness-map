@@ -3090,7 +3090,7 @@ class Component extends DCLogic {
       curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
       comparing: comparing, cmp: cmp, bud: bud,
       campusBudget: cB.planned > 0 && !isOv, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
-      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack && selBs.length ? ' wide' : '')),
+      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack ? ' wide' : '')),
       clearSel: function () { self.backToCampus(); },
 
       tabIsLayout: s.editTab === 'layout', tabIsSop: s.editTab === 'sop',
