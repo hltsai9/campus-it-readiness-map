@@ -3101,13 +3101,13 @@ Object.keys(GREEN_SVG).forEach(function (k) {
 var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1 };
 var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
-// Screen box of the map plate (and its buildings) for a camera, relative to the map area's center.
+// Screen box of the map plate (and the buildings and their cards on it) for a camera, relative to the map area's center.
 // Matches the CSS scene: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
 function projBox(mapW, mapD, rot, tilt, zoom) {
   var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;
   var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(function (c) {
-    [0, 60].forEach(function (h) {
+    [0, 140].forEach(function (h) {
       var xr = c[0] * Math.cos(r) - c[1] * Math.sin(r), yr = c[0] * Math.sin(r) + c[1] * Math.cos(r);
       var yt = yr * Math.cos(t) - h * Math.sin(t), zt = yr * Math.sin(t) + h * Math.cos(t);
       var k = P / Math.max(P - zt, 200);
@@ -3190,6 +3190,7 @@ class Component extends DCLogic {
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     this._leftOn = (this.props.leftCards ?? true) !== false;
+    this.fitView(null, true);
     requestAnimationFrame(function () { self.fitView(null, true); });
   }
   componentDidUpdate() {
