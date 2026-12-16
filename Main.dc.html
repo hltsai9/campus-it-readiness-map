@@ -3152,6 +3152,28 @@ var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
 // Screen box of the map plate (and the buildings and their cards on it) for a camera, relative to the map area's center.
 // Matches the CSS scene: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
+// A footprint on the ground for finding free spots: center, half sizes, angle (degrees), and its bounding half sizes.
+function footBox(x, y, hw, hd, ang) {
+  var a = (Number(ang) || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return { x: Number(x) || 0, y: Number(y) || 0, hw: hw, hd: hd, c: c, s: s, bx: Math.abs(c) * hw + Math.abs(s) * hd, by: Math.abs(s) * hw + Math.abs(c) * hd };
+}
+// True when two footprints overlap (separating axis test on the two boxes' edges).
+function footHit(A, B) {
+  if (Math.abs(A.x - B.x) >= A.bx + B.bx || Math.abs(A.y - B.y) >= A.by + B.by) return false;
+  var dx = B.x - A.x, dy = B.y - A.y, axes = [[A.c, A.s], [-A.s, A.c], [B.c, B.s], [-B.s, B.c]];
+  for (var i = 0; i < 4; i++) {
+    var ux = axes[i][0], uy = axes[i][1];
+    var ra = A.hw * Math.abs(A.c * ux + A.s * uy) + A.hd * Math.abs(-A.s * ux + A.c * uy);
+    var rb = B.hw * Math.abs(B.c * ux + B.s * uy) + B.hd * Math.abs(-B.s * ux + B.c * uy);
+    if (Math.abs(dx * ux + dy * uy) >= ra + rb) return false;
+  }
+  return true;
+}
+// Half the ground width a plant or tree takes up.
+function greenHalf(kind, s) {
+  var def = GREEN_DEF[kind], w = def && def.w ? def.w : kind === 'tree' ? 30 : 22;
+  return Math.max(6, w * clamp(Number(s) || 1, 0.5, 2) * 0.4);
+}
 // Where a sky bridge runs between buildings A and B. Buildings side by side get a straight bridge across their shared span;
 // off shifts it along that span (map px from the middle), kept inside the walls. Returns null when they touch or overlap.
 function bridgeGeom(A, B, kw, off) {
@@ -3788,18 +3810,56 @@ class Component extends DCLogic {
     var m = 40;
     var snap = function (n, lo, hi) { return Math.round(clamp(n, lo, hi) / 5) * 5; };
     var cx = snap(x + mapW / 2, m, mapW - m), cy = snap(y + mapD / 2, m, mapD - m);
-    var all = [].concat(d.buildings || [], d.roads || [], d.greens || [], d.movers || []);
-    for (var i = 0; i < 12; i++) {
-      var hit = all.some(function (o) { return Math.abs((Number(o.x) || 0) - cx) < 8 && Math.abs((Number(o.y) || 0) - cy) < 8; });
-      if (!hit) break;
-      cx = snap(cx + 20, m, mapW - m); cy = snap(cy + 20, m, mapD - m);
-    }
     return { x: cx, y: cy };
+  }
+  // Footprints (center, half sizes, angle) of what is already on the map, for finding a free spot.
+  // Cars and people move along their paths, and sky bridges sit above the ground, so they don't block a spot.
+  mapFootprints() {
+    var d = this.state.data, out = [];
+    (d.buildings || []).forEach(function (b) { out.push(footBox(b.x, b.y, (Number(b.w) || 100) / 2, (Number(b.d) || 80) / 2, 0)); });
+    (d.roads || []).forEach(function (r) { var round = r.shape === 'round'; out.push(footBox(r.x, r.y, (Number(r.w) || 100) / 2, (round ? Number(r.w) || 100 : Number(r.d) || 30) / 2, round ? 0 : Number(r.ang) || 0)); });
+    (d.greens || []).forEach(function (g) { var h = greenHalf(g.kind, g.s); out.push(footBox(g.x, g.y, h, h, 0)); });
+    return out;
+  }
+  // The closest spot to (cx, cy) where a box of half sizes hw × hd (turned ang degrees) overlaps nothing on the map,
+  // searched in growing rings and kept inside the map. Falls back to (cx, cy) when the map has no room.
+  freeSpotNear(cx, cy, hw, hd, ang) {
+    var d = this.state.data, mapW = Number(d.mapW) || 1400, mapD = Number(d.mapD) || 900, gap = 6;
+    var obs = this.mapFootprints();
+    var probe = footBox(0, 0, hw + gap / 2, hd + gap / 2, ang);
+    var ex = probe.bx, ey = probe.by;
+    var loX = Math.min(ex + 4, mapW / 2), hiX = Math.max(mapW - ex - 4, mapW / 2), loY = Math.min(ey + 4, mapD / 2), hiY = Math.max(mapD - ey - 4, mapD / 2);
+    var fits = function (x, y) {
+      var me = footBox(x, y, hw + gap / 2, hd + gap / 2, ang);
+      for (var i = 0; i < obs.length; i++) if (footHit(me, obs[i])) return false;
+      return true;
+    };
+    var sx = Math.round(clamp(cx, loX, hiX) / 5) * 5, sy = Math.round(clamp(cy, loY, hiY) / 5) * 5;
+    if (fits(sx, sy)) return { x: sx, y: sy };
+    var maxR = Math.sqrt(mapW * mapW + mapD * mapD), seen = {};
+    for (var rad = 10; rad <= maxR; rad += 10) {
+      var n = Math.max(8, Math.ceil(2 * Math.PI * rad / 10)), best = null, bd = Infinity;
+      for (var k = 0; k < n; k++) {
+        var a = k / n * 2 * Math.PI;
+        var x = Math.round(clamp(cx + Math.cos(a) * rad, loX, hiX) / 5) * 5, y = Math.round(clamp(cy + Math.sin(a) * rad, loY, hiY) / 5) * 5;
+        var key = x + ',' + y;
+        if (seen[key]) continue;
+        seen[key] = 1;
+        var dd = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+        if (dd < bd && fits(x, y)) { best = { x: x, y: y }; bd = dd; }
+      }
+      if (best) return best;
+    }
+    return { x: sx, y: sy };
   }
   addObj(kind) {
     var d = this.state.data;
     // New objects appear in the middle of what you see on screen.
+    // If something is already there, it goes to the closest spot nearby that overlaps nothing.
     var at = this.viewCenterOnMap();
+    var size = { building: [70, 50], road: [150, 14], roundabout: [55, 55], lot: [100, 30], pond: [80, 55], person: [6, 6] }[kind];
+    if (!size && kind !== 'car') { var gh = greenHalf(kind, 1); size = [gh, gh]; }
+    if (size) at = this.freeSpotNear(at.x, at.y, size[0], size[1], 0);
     var cx = at.x, cy = at.y;
     var obj, t;
     if (kind === 'building') {
