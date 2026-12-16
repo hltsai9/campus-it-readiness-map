@@ -116,7 +116,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .viewport.look-real.light-dusk{background:linear-gradient(180deg,#1E2740 0%,#463F55 60%,#6F5A60 100%) !important}
 .look-real .ground{background-color:transparent !important;background-image:none !important;box-shadow:none !important}
 .mode-edit .look-real .ground{background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) !important}
-.look-real .slab,.look-real .foot,.look-real .face,.look-real .roof,.look-real .cr3,.look-real .wk,.look-real .wkpath,.look-real .gshadow,.look-real .gwrap svg,.look-real .kf,.look-real .mv{opacity:0 !important}
+.look-real .slab,.look-real .foot,.look-real .face,.look-real .roof,.look-real .cr3,.look-real .wk,.look-real .wkpath,.look-real .gshadow,.look-real .gwrap svg,.look-real .gwrap .gimg,.look-real .kf,.look-real .mv{opacity:0 !important}
 .look-real .blogo{display:none}
 .look-real .road{background:none !important;box-shadow:none !important}
 .look-real .road > :not(.selbox){opacity:0 !important}
@@ -167,6 +167,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gshadow{position:absolute;left:-12px;top:-5px;width:24px;height:10px;border-radius:50%;background:rgba(14,23,38,.15)}
 .bill{position:absolute;left:0;top:0;width:0;height:0}
 .bill-in{position:absolute;left:0;bottom:0;transform:translateX(-50%);line-height:0}
+.gimg{display:block}
+.addgrp{border-top:1px solid #E4E7EC}
+.addgrp:last-child{border-bottom:1px solid #E4E7EC}
+.addgh{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 2px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#0E1726;cursor:pointer;text-align:left}
+.addgh:hover{color:#1B2E4B}
+.addgh svg{color:#475467;flex:none}
+.addgn{margin-left:auto;font-size:12px;font-weight:500;color:#667085}
+.addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 12px}
 .gsel{position:absolute;left:50%;bottom:-6px;width:40px;height:40px;margin-left:-20px;border:2px dashed #1B2E4B}
 .lblpos{position:absolute;width:0;height:0}
 .lbl{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
@@ -573,7 +581,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
         <sc-for list="{{ greens }}" as="g" hint-placeholder-count="12">
           <div class="gwrap" data-obj="g:{{ g.id }}" style="left: {{ g.x }}px; top: {{ g.y }}px">
-            <sc-if value="{{ g.isTree }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(0.8px)"></div></sc-if>
+            <sc-if value="{{ g.shadow }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(0.8px)"></div></sc-if>
             <div class="bill" style="transform: {{ g.tf }}">
               <div class="bill-in">
                 <sc-if value="{{ g.sel }}" hint-placeholder-val="{{ false }}"><div class="gsel"></div></sc-if>
@@ -589,6 +597,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <sc-if value="{{ g.isAgave }}" hint-placeholder-val="{{ false }}">
                   <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="15" cy="18.6" rx="10" ry="1.4" fill="rgba(14,23,38,.16)"></ellipse><g fill="#7FA6A0" stroke="#5E8580" stroke-width=".6"><path d="M15 18L2 8.5L15 15.5z"></path><path d="M15 18L28 8.5L15 15.5z"></path><path d="M15 18L6 2.5L16 15z"></path><path d="M15 18L24 2.5L14 15z"></path></g><g fill="#93BAB3" stroke="#5E8580" stroke-width=".6"><path d="M15 18L11 1L17 16z"></path><path d="M15 18L19 1L13 16z"></path><path d="M15 18L0.5 14L15 16.5z"></path><path d="M15 18L29.5 14L15 16.5z"></path></g></svg>
                 </sc-if>
+                <sc-if value="{{ g.isImg }}" hint-placeholder-val="{{ false }}"><img class="gimg" src="{{ g.src }}" width="{{ g.iw }}" height="{{ g.ih }}" alt=""></sc-if>
               </div>
             </div>
           </div>
@@ -1436,18 +1445,58 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
             <section>
               <h3 class="sh">Add to map</h3>
-              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-                <button type="button" class="btn" onClick="{{ addBuilding }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
-                <button type="button" class="btn" onClick="{{ addRoad }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
-                <button type="button" class="btn" onClick="{{ addRoundabout }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
-                <button type="button" class="btn" onClick="{{ addLot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
-                <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
-                <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
-                <button type="button" class="btn" onClick="{{ addBarrel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"></ellipse><path d="M12 6v14M8 7q-2 6 0 12M16 7q2 6 0 12"></path></svg>Golden barrel</button>
-                <button type="button" class="btn" onClick="{{ addAgave }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L4 9l8 9 8-9zM12 21L9 3l3 15 3-15z"></path></svg>Agave</button>
-                <button type="button" class="btn" onClick="{{ addCar }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>Moving car</button>
-                <button type="button" class="btn" onClick="{{ addPerson }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v7M8 11l4-3 4 3M9 21l3-7 3 7"></path></svg>Walking person</button>
-                <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">5</span></button>
+                <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addBuilding }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
+                  <button type="button" class="btn" onClick="{{ addRoad }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
+                  <button type="button" class="btn" onClick="{{ addRoundabout }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
+                  <button type="button" class="btn" onClick="{{ addLot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
+                  <button type="button" class="btn" onClick="{{ addBridge }}" style="grid-column: span 2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
+                </div></sc-if>
+              </div>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.trees.open }}" onClick="{{ ag.trees.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.trees.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Trees</span><span class="addgn">5</span></button>
+                <sc-if value="{{ ag.trees.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addTree }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"></path><path d="M12 3l6 9h-3l4 5H5l4-5H6z"></path></svg>Tree</button>
+                  <button type="button" class="btn" onClick="{{ addG.paloverde }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M12 15l-4-4M12 15l4-5M3 9c2-3 5-4 9-4s7 1 9 4c-3 2-15 2-18 0z"></path></svg>Palo verde</button>
+                  <button type="button" class="btn" onClick="{{ addG.mesquite }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21c1-3-1-4 0-7M11 14l-4-3M11 14l5-3M2 9q10-7 20 0q-10 3-20 0z"></path></svg>Mesquite</button>
+                  <button type="button" class="btn" onClick="{{ addG.ironwood }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6M5 11a7 6 0 1 1 14 0a7 5 0 0 1-14 0z"></path></svg>Ironwood</button>
+                  <button type="button" class="btn" onClick="{{ addG.dwillow }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V3M12 8c-3 0-6 2-7 6M12 8c3 0 6 2 7 6M12 12c-2 0-4 2-4 4M12 12c2 0 4 2 4 4"></path></svg>Desert willow</button>
+                </div></sc-if>
+              </div>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.cacti.open }}" onClick="{{ ag.cacti.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.cacti.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Cacti</span><span class="addgn">4</span></button>
+                <sc-if value="{{ ag.cacti.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addG.saguaro }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21V5a2 2 0 0 1 4 0v16M10 14H7a1.5 1.5 0 0 1-1.5-1.5V9M14 11h3a1.5 1.5 0 0 0 1.5-1.5V7"></path></svg>Saguaro</button>
+                  <button type="button" class="btn" onClick="{{ addBarrel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="13" rx="8" ry="7"></ellipse><path d="M12 6v14M8 7q-2 6 0 12M16 7q2 6 0 12"></path></svg>Golden barrel</button>
+                  <button type="button" class="btn" onClick="{{ addG.pear }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 5 0 1 0 8 0a4 5 0 1 0-8 0zM14 8a3 4 0 1 0 6 0a3 4 0 1 0-6 0zM4 8a2.5 3.5 0 1 0 5 0a2.5 3.5 0 1 0-5 0z"></path></svg>Prickly pear</button>
+                  <button type="button" class="btn" onClick="{{ addG.cholla }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-4-4V6M12 14l4-5V5M12 14V9"></path></svg>Cholla</button>
+                </div></sc-if>
+              </div>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.succ.open }}" onClick="{{ ag.succ.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.succ.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Succulents</span><span class="addgn">4</span></button>
+                <sc-if value="{{ ag.succ.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addAgave }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L4 9l8 9 8-9zM12 21L9 3l3 15 3-15z"></path></svg>Agave</button>
+                  <button type="button" class="btn" onClick="{{ addG.ocotillo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21L5 4M12 21L9 3M12 21V2M12 21l3-19M12 21l7-17"></path></svg>Ocotillo</button>
+                  <button type="button" class="btn" onClick="{{ addG.spoon }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20L4 6M12 20L2 12M12 20L8 4M12 20V3M12 20l4-16M12 20l8-14M12 20l10-8"></path></svg>Desert spoon</button>
+                  <button type="button" class="btn" onClick="{{ addG.ryucca }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21q-4-5-5-8M10 21q-1-5 0-8M10 21q3-4 4-7M11 21q4-8 7-18M17 6l2 1M16 9l2 1M15 12l2 1"></path></svg>Red yucca</button>
+                </div></sc-if>
+              </div>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.shrubs.open }}" onClick="{{ ag.shrubs.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.shrubs.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Shrubs and flowers</span><span class="addgn">3</span></button>
+                <sc-if value="{{ ag.shrubs.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addPlant }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"></path><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 13c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path></svg>Plant</button>
+                  <button type="button" class="btn" onClick="{{ addG.creosote }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14l-5-5M12 14l5-6M12 14V7M4 15a8 7 0 0 1 16 0"></path></svg>Creosote bush</button>
+                  <button type="button" class="btn" onClick="{{ addG.brittle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20a9 6 0 0 1 18 0zM8 9v5M12 7v6M16 9v5M7 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM11 5.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0zM15 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0z"></path></svg>Brittlebush</button>
+                </div></sc-if>
+              </div>
+              <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.moving.open }}" onClick="{{ ag.moving.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.moving.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Moving</span><span class="addgn">2</span></button>
+                <sc-if value="{{ ag.moving.open }}" hint-placeholder-val="{{ true }}"><div class="addgrid">
+                  <button type="button" class="btn" onClick="{{ addCar }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="19" r="1.5"></circle><circle cx="16.5" cy="19" r="1.5"></circle></svg>Moving car</button>
+                  <button type="button" class="btn" onClick="{{ addPerson }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"></circle><path d="M12 7v7M8 11l4-3 4 3M9 21l3-7 3 7"></path></svg>Walking person</button>
+                </div></sc-if>
               </div>
               <sc-if value="{{ bridgeHint }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Shift-click two buildings on the map, then choose Sky bridge to connect them.</p></sc-if>
             </section>
@@ -2290,7 +2339,7 @@ function normMapBase(d, legacy) {
       return { id: String(m.id), kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
         speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C' };
     }),
-    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: ['plant', 'barrel', 'agave'].indexOf(g.kind) >= 0 ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
+    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
   };
 }
 
@@ -2523,6 +2572,12 @@ function makeRealMap(THREE, canvas) {
     water: mat(null, { color: 0x2e4a52, r: 0.1, m: 0.2, env: 1.2 }), side: mat(null, { color: 0xb6bcc4, r: 0.9 }),
     trunk: mat(null, { color: 0x5b4632, r: 1 }), leaf: mat(null, { color: 0x4e6b38, r: 0.95 }), leaf2: mat(null, { color: 0x3f5a31, r: 0.95 }),
     bush: mat(null, { color: 0x5d7a45, r: 0.95 }), cactus: mat(null, { color: 0x6e9a4e, r: 0.7 }), agave: mat(null, { color: 0x7fa6a0, r: 0.75 }),
+    pvBark: mat(null, { color: 0x7e9b4f, r: 0.8 }), pvLeaf: mat(null, { color: 0xa8b862, r: 0.95 }), mqBark: mat(null, { color: 0x4d3a2a, r: 1 }), mqLeaf: mat(null, { color: 0x56693a, r: 0.95 }),
+    iwBark: mat(null, { color: 0x58534d, r: 1 }), iwLeaf: mat(null, { color: 0x75866f, r: 0.95 }), dwBark: mat(null, { color: 0x6b5644, r: 1 }), dwLeaf: mat(null, { color: 0x86a058, r: 0.95 }),
+    saguaro: mat(null, { color: 0x557f44, r: 0.65 }), pear: mat(null, { color: 0x789a50, r: 0.7 }), cholla: mat(null, { color: 0xcbc685, r: 0.9 }), chTrunk: mat(null, { color: 0x4a3b2e, r: 1 }),
+    ocCane: mat(null, { color: 0x6b6048, r: 0.9 }), spoon: mat(null, { color: 0x9dac87, r: 0.8 }), ryLeaf: mat(null, { color: 0x6c8a60, r: 0.85 }), ryStalk: mat(null, { color: 0x7d3a32, r: 0.9 }),
+    creo: mat(null, { color: 0x67773d, r: 0.95 }), crStem: mat(null, { color: 0x5c5540, r: 1 }), britt: mat(null, { color: 0xaab49d, r: 0.95 }), brStem: mat(null, { color: 0x8a967a, r: 1 }),
+    bloomY: mat(null, { color: 0xe8c23c, r: 0.8 }), bloomP: mat(null, { color: 0xd88ab2, r: 0.8 }), bloomM: mat(null, { color: 0xa8325f, r: 0.7 }), bloomR: mat(null, { color: 0xc8402b, r: 0.8 }), bloomC: mat(null, { color: 0xe0573f, r: 0.8 }),
     crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
     dash: new THREE.MeshBasicMaterial({ map: T.dash, transparent: true, depthWrite: false })
@@ -2749,6 +2804,105 @@ function makeRealMap(THREE, canvas) {
     var c = new THREE.Mesh(crownG, r2() < 0.5 ? M.leaf : M.leaf2); c.scale.set(10 * s, 10 * s * (1 + r2() * 0.3), 10 * s);
     c.castShadow = true; c.receiveShadow = true; put(parent, c, x, y + 19 * s, z);
   }
+  ['trunk','leaf','leaf2','bush','cactus','agave','pvBark','pvLeaf','mqBark','mqLeaf','iwBark','iwLeaf','dwBark','dwLeaf','saguaro','pear','cholla','chTrunk','ocCane','spoon','ryLeaf','ryStalk','creo','crStem','britt','brStem','bloomY','bloomP','bloomM','bloomR','bloomC'].forEach(function (k) { M[k].color.convertSRGBToLinear(); });
+  // Arizona native plants (map px; about 3.6 px per metre)
+  var UPV = new THREE.Vector3(0, 1, 0);
+  function limb(parent, a, b, r, m, seg) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
+    var c = cyl(r, len, m, seg || 8);
+    c.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    c.quaternion.setFromUnitVectors(UPV, new THREE.Vector3(dx / len, dy / len, dz / len));
+    parent.add(c); return c;
+  }
+  function blob(parent, geo, m, x, y, z, sx, sy, sz) {
+    var o = new THREE.Mesh(geo, m); o.scale.set(sx, sy, sz); o.castShadow = true; o.receiveShadow = true; return put(parent, o, x, y, z);
+  }
+  function spike(parent, m, base, dir, len, r) {
+    var o = new THREE.Mesh(coneG, m); o.scale.set(r, len, r); o.castShadow = true;
+    var v = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize();
+    o.quaternion.setFromUnitVectors(UPV, v);
+    o.position.set(base[0] + v.x * len / 2, base[1] + v.y * len / 2, base[2] + v.z * len / 2);
+    parent.add(o); return o;
+  }
+  var NEWG = {
+    paloverde: function (g, s, r) {
+      [[-6, 13, -2], [6, 14, 2], [0, 15, 5], [1, 16, -5]].forEach(function (p) { limb(g, [0, 0, 0], [p[0] * s, p[1] * s, p[2] * s], 0.8 * s, M.pvBark); });
+      [[-6, 16, -2, 8], [6, 17, 2, 8], [0, 18, 5, 7], [1, 19, -5, 7], [0, 20, 0, 6]].forEach(function (p) { blob(g, crownG, M.pvLeaf, p[0] * s, p[1] * s, p[2] * s, p[3] * s, 3.2 * s, p[3] * s); });
+      for (var i = 0; i < 10; i++) { var a = r() * Math.PI * 2, d = 3 + r() * 7; blob(g, sphG, M.bloomY, Math.cos(a) * d * s, (19 + r() * 3) * s, Math.sin(a) * d * s, 1.1 * s, 0.8 * s, 1.1 * s); }
+    },
+    mesquite: function (g, s) {
+      limb(g, [0, 0, 0], [-1.5 * s, 7 * s, 1 * s], 1.3 * s, M.mqBark);
+      [[-9, 13, -2], [9, 13, 3], [1, 14, 8], [2, 14, -8]].forEach(function (p) { limb(g, [-1.5 * s, 7 * s, 1 * s], [p[0] * s, p[1] * s, p[2] * s], 0.8 * s, M.mqBark); });
+      [[-9, 15, -2], [9, 15, 3], [1, 16, 8], [2, 16, -8], [0, 17, 0]].forEach(function (p) { blob(g, crownG, M.mqLeaf, p[0] * s, p[1] * s, p[2] * s, 9 * s, 3.4 * s, 9 * s); });
+    },
+    ironwood: function (g, s) {
+      limb(g, [0, 0, 0], [0, 9 * s, 0], 1.2 * s, M.iwBark);
+      blob(g, crownG, M.iwLeaf, 0, 15 * s, 0, 10 * s, 8 * s, 10 * s);
+      blob(g, crownG, M.iwLeaf, 3 * s, 19 * s, -2 * s, 6 * s, 5 * s, 6 * s);
+    },
+    dwillow: function (g, s, r) {
+      [[-3, 12, -1], [3, 13, 2], [0, 15, -3]].forEach(function (p) { limb(g, [0, 0, 0], [p[0] * s, p[1] * s, p[2] * s], 0.6 * s, M.dwBark); });
+      [[-4, 16, -1], [4, 17, 2], [0, 20, -2], [1, 15, 4]].forEach(function (p) { blob(g, crownG, M.dwLeaf, p[0] * s, p[1] * s, p[2] * s, 4.5 * s, 7 * s, 4.5 * s); });
+      for (var i = 0; i < 9; i++) { var a = r() * Math.PI * 2, d = 2 + r() * 4.5; blob(g, sphG, M.bloomP, Math.cos(a) * d * s, (15 + r() * 9) * s, Math.sin(a) * d * s, 1.2 * s, 1.2 * s, 1.2 * s); }
+    },
+    saguaro: function (g, s) {
+      var c = cyl(2.6 * s, 38 * s, M.saguaro, 14); put(g, c, 0, 19 * s, 0);
+      blob(g, sphG, M.saguaro, 0, 38 * s, 0, 2.6 * s, 2.6 * s, 2.6 * s);
+      limb(g, [0, 15 * s, 0], [5.5 * s, 15 * s, 0], 1.9 * s, M.saguaro, 12); blob(g, sphG, M.saguaro, 5.5 * s, 15 * s, 0, 1.9 * s, 1.9 * s, 1.9 * s);
+      limb(g, [5.5 * s, 15 * s, 0], [5.5 * s, 26 * s, 0], 1.9 * s, M.saguaro, 12); blob(g, sphG, M.saguaro, 5.5 * s, 26 * s, 0, 1.9 * s, 1.9 * s, 1.9 * s);
+      limb(g, [0, 20 * s, 0], [-5 * s, 20 * s, 0.5 * s], 1.8 * s, M.saguaro, 12); blob(g, sphG, M.saguaro, -5 * s, 20 * s, 0.5 * s, 1.8 * s, 1.8 * s, 1.8 * s);
+      limb(g, [-5 * s, 20 * s, 0.5 * s], [-5 * s, 30 * s, 0.5 * s], 1.8 * s, M.saguaro, 12); blob(g, sphG, M.saguaro, -5 * s, 30 * s, 0.5 * s, 1.8 * s, 1.8 * s, 1.8 * s);
+    },
+    pear: function (g, s) {
+      var pads = [[0, 5, 0, 0, 0, 4.5, 5.5], [-4, 11, 0.5, 0.5, 0.3, 3.5, 4.5], [4, 11.5, -0.5, -0.5, -0.4, 3.5, 4.5], [0.5, 12, 2.5, 0.1, 1.2, 3.2, 4], [-6, 5, 1.5, 0.3, 0.8, 3.5, 4.5]];
+      pads.forEach(function (p) { var o = blob(g, sphG, M.pear, p[0] * s, p[1] * s, p[2] * s, p[5] * s, p[6] * s, 1.1 * s); o.rotation.set(0, p[4], p[3]); });
+      [[-5, 15.5, 0.5], [-3, 15.8, 0.5], [5, 16, -0.5], [3, 16.2, -0.5], [1, 15.8, 2.5]].forEach(function (p) { blob(g, sphG, M.bloomM, p[0] * s, p[1] * s, p[2] * s, 1 * s, 1.3 * s, 1 * s); });
+    },
+    cholla: function (g, s) {
+      limb(g, [0, 0, 0], [0, 6 * s, 0], 0.9 * s, M.chTrunk);
+      [[-4, 10, 1], [4, 11, -1], [0, 12, 4], [1, 12, -4], [0, 13, 0]].forEach(function (p) {
+        limb(g, [0, 6 * s, 0], [p[0] * s, p[1] * s, p[2] * s], 1.4 * s, M.cholla);
+        blob(g, sphG, M.cholla, p[0] * s, p[1] * s, p[2] * s, 1.6 * s, 2.2 * s, 1.6 * s);
+      });
+    },
+    ocotillo: function (g, s, r) {
+      for (var i = 0; i < 12; i++) {
+        var a = i / 12 * Math.PI * 2 + r() * 0.4, d = 5 + r() * 3, h = 24 + r() * 7, tip = [Math.cos(a) * d * s, h * s, Math.sin(a) * d * s];
+        limb(g, [0, 0, 0], tip, 0.45 * s, M.ocCane, 6);
+        spike(g, M.bloomR, tip, [tip[0], tip[1], tip[2]], 2.6 * s, 0.7 * s);
+      }
+    },
+    spoon: function (g, s, r) {
+      for (var i = 0; i < 36; i++) {
+        var a = r() * Math.PI * 2, el = r() * 1.3 + 0.05;
+        spike(g, M.spoon, [0, 3 * s, 0], [Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)], 9 * s, 0.45 * s);
+      }
+    },
+    ryucca: function (g, s, r) {
+      for (var i = 0; i < 18; i++) {
+        var a = r() * Math.PI * 2, el = 0.7 + r() * 0.7;
+        spike(g, M.ryLeaf, [0, 0.5 * s, 0], [Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)], 8 * s, 0.35 * s);
+      }
+      for (var j = 0; j < 4; j++) {
+        var b = j / 4 * Math.PI * 2 + r(), top = [Math.cos(b) * 4 * s, (17 + r() * 4) * s, Math.sin(b) * 4 * s];
+        limb(g, [0, 1 * s, 0], top, 0.25 * s, M.ryStalk, 5);
+        for (var k = 0; k < 4; k++) { var t = 0.55 + k * 0.15; blob(g, sphG, M.bloomC, top[0] * t, top[1] * t, top[2] * t, 0.9 * s, 1.2 * s, 0.9 * s); }
+      }
+    },
+    creosote: function (g, s, r) {
+      [[-4, 7, -1], [4, 8, 1], [0, 9, 3], [1, 8, -4]].forEach(function (p) { limb(g, [0, 0, 0], [p[0] * s, p[1] * s, p[2] * s], 0.4 * s, M.crStem, 5); });
+      [[-4, 8, -1], [4, 9, 1], [0, 10, 3], [1, 9, -4], [0, 6, 0]].forEach(function (p) { blob(g, crownG, M.creo, p[0] * s, p[1] * s, p[2] * s, 4 * s, 3.5 * s, 4 * s); });
+      for (var i = 0; i < 7; i++) { var a = r() * Math.PI * 2, d = 2 + r() * 5; blob(g, sphG, M.bloomY, Math.cos(a) * d * s, (9 + r() * 3) * s, Math.sin(a) * d * s, 0.7 * s, 0.7 * s, 0.7 * s); }
+    },
+    brittle: function (g, s, r) {
+      blob(g, sphG, M.britt, 0, 2.5 * s, 0, 8 * s, 4.5 * s, 8 * s);
+      for (var i = 0; i < 12; i++) {
+        var a = r() * Math.PI * 2, d = r() * 6, p = [Math.cos(a) * d * s, (7.5 + r() * 1.5) * s, Math.sin(a) * d * s];
+        limb(g, [p[0] * 0.8, 5 * s, p[2] * 0.8], p, 0.2 * s, M.brStem, 4);
+        blob(g, sphG, M.bloomY, p[0], p[1], p[2], 1.4 * s, 0.6 * s, 1.4 * s);
+      }
+    }
+  };
   function makeGreen(gr) {
     var g = new THREE.Group(), s = Number(gr.s) || 1, seed = hs(gr.id);
     if (gr.kind === 'plant') {
@@ -2764,6 +2918,9 @@ function makeRealMap(THREE, canvas) {
         lf.position.set(Math.cos(a) * 4 * s, 6 * s, Math.sin(a) * 4 * s);
         lf.rotation.set(Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); g.add(lf);
       }
+    } else if (NEWG[gr.kind]) {
+      NEWG[gr.kind](g, s, rnd(seed));
+      g.rotation.y = (seed % 360) * Math.PI / 180;
     } else tree(g, 0, 0, 0, s, seed);
     g.position.set(gr.x, 0, gr.y);
     return g;
@@ -2899,12 +3056,42 @@ function makeRealMap(THREE, canvas) {
   return api;
 }
 
+// ---- placeable greenery: labels, groups and flat pictures for the Current look ----
+var GREEN_SVG = {
+  paloverde: [36, 40, "<g stroke='#7F9A55' stroke-width='2' stroke-linecap='round' fill='none'><path d='M18 40V28M18 30L11 20M18 29L25 19M18 28V18'/></g><ellipse cx='11' cy='17' rx='9' ry='5' fill='#A9B86E'/><ellipse cx='25' cy='16' rx='10' ry='5.5' fill='#A9B86E'/><ellipse cx='18' cy='12' rx='10' ry='6' fill='#BCC983'/><g fill='#E3C24E'><circle cx='9' cy='15' r='1.1'/><circle cx='14' cy='11' r='1.1'/><circle cx='21' cy='10' r='1.1'/><circle cx='27' cy='14' r='1.1'/><circle cx='18' cy='16' r='1.1'/><circle cx='31' cy='17' r='1'/></g>"],
+  mesquite: [42, 34, "<path d='M21 34c0-4-2-6-1-10M20 25l-7-6M20 24l8-7M20 24V17' stroke='#5E4A38' stroke-width='2.4' stroke-linecap='round' fill='none'/><ellipse cx='12' cy='16' rx='11' ry='5' fill='#5F7444'/><ellipse cx='30' cy='15' rx='11' ry='5' fill='#5F7444'/><ellipse cx='21' cy='11' rx='13' ry='6' fill='#71864F'/>"],
+  ironwood: [30, 38, "<rect x='13.7' y='24' width='2.6' height='14' fill='#5A5550'/><circle cx='15' cy='15' r='12.5' fill='#7B8B77'/><circle cx='11' cy='11' r='6.5' fill='#94A28F'/>"],
+  dwillow: [26, 42, "<path d='M13 42V22M13 26l-5-6M13 25l5-7' stroke='#6E5A47' stroke-width='1.8' stroke-linecap='round' fill='none'/><ellipse cx='9' cy='17' rx='6' ry='8' fill='#8AA05C'/><ellipse cx='17' cy='15' rx='6' ry='9' fill='#8AA05C'/><ellipse cx='13' cy='10' rx='6' ry='8' fill='#9DB06E'/><g fill='#D88AB2'><circle cx='8' cy='13' r='1.3'/><circle cx='16' cy='9' r='1.3'/><circle cx='18' cy='18' r='1.3'/><circle cx='11' cy='19' r='1.3'/><circle cx='14' cy='5' r='1.3'/></g>"],
+  saguaro: [22, 54, "<ellipse cx='11' cy='53' rx='6' ry='1' fill='rgba(14,23,38,.18)'/><g stroke='#5E8A4C' stroke-width='4.5' stroke-linecap='round' fill='none'><path d='M8 30H5.5a1.5 1.5 0 0 1-1.5-1.5V18'/><path d='M14 24h2.5a1.5 1.5 0 0 0 1.5-1.5V13'/></g><rect x='8' y='3' width='6' height='50' rx='3' fill='#5E8A4C'/><path d='M10 6V51M12 6V51' stroke='#79A463' stroke-width='.8'/>"],
+  pear: [30, 26, "<ellipse cx='15' cy='24.8' rx='11' ry='1.2' fill='rgba(14,23,38,.16)'/><g fill='#7B9B54' stroke='#5D7B40' stroke-width='.7'><ellipse cx='8' cy='11' rx='4.5' ry='6' transform='rotate(-20 8 11)'/><ellipse cx='22' cy='10' rx='4.5' ry='6' transform='rotate(18 22 10)'/><ellipse cx='15' cy='17' rx='6' ry='7.5'/></g><g fill='#B23A6E'><circle cx='5.5' cy='5.5' r='1.4'/><circle cx='9.5' cy='5' r='1.4'/><circle cx='21' cy='4.5' r='1.4'/><circle cx='25' cy='5.5' r='1.4'/></g>"],
+  cholla: [22, 30, "<ellipse cx='11' cy='29' rx='7' ry='1' fill='rgba(14,23,38,.16)'/><path d='M11 29v-8' stroke='#4B3D30' stroke-width='2.4' stroke-linecap='round'/><g stroke='#C9C482' stroke-width='3.6' stroke-linecap='round' fill='none'><path d='M11 22l-5-6M11 21l5-7M11 21v-8M6 16l-2-4M16 14l2-4'/></g>"],
+  ocotillo: [30, 46, "<g stroke='#6E5E48' stroke-width='1.3' stroke-linecap='round' fill='none'><path d='M15 46L3 7M15 46L8 3M15 46L14 1M15 46L20 2M15 46L26 5M15 46L29 13M15 46L1 14'/></g><g stroke='#7C9A4A' stroke-width='1.3' stroke-dasharray='2 2.5' fill='none'><path d='M15 46L3 7M15 46L8 3M15 46L14 1M15 46L20 2M15 46L26 5M15 46L29 13M15 46L1 14'/></g><g fill='#D2452F'><circle cx='3' cy='7' r='1.4'/><circle cx='8' cy='3' r='1.4'/><circle cx='14' cy='1.5' r='1.4'/><circle cx='20' cy='2' r='1.4'/><circle cx='26' cy='5' r='1.4'/><circle cx='29' cy='13' r='1.4'/><circle cx='1.5' cy='14' r='1.4'/></g>"],
+  spoon: [32, 26, "<ellipse cx='16' cy='24.5' rx='11' ry='1.3' fill='rgba(14,23,38,.16)'/><g stroke='#9FAE89' stroke-width='1.3' stroke-linecap='round'><path d='M16 23L1 14M16 23L2 8M16 23L5 4M16 23L9 1.5M16 23L13 .5M16 23L19 .5M16 23L23 1.5M16 23L27 4M16 23L30 8M16 23L31 14M16 23L4 19M16 23L28 19M16 23L8 11M16 23L24 11M16 23V3'/></g>"],
+  ryucca: [26, 38, "<g stroke='#6F8D63' stroke-width='1.4' stroke-linecap='round' fill='none'><path d='M11 38Q5 30 3 25M11 38Q8 30 8 23M11 38Q12 30 14 24M11 38Q15 32 19 28M11 38Q3 34 1 32'/></g><g stroke='#8C3B33' stroke-width='1' fill='none'><path d='M12 37Q14 20 18 4M11 37Q9 22 7 8'/></g><g fill='#E0573F'><circle cx='18' cy='4' r='1.2'/><circle cx='17.5' cy='7' r='1.2'/><circle cx='16.8' cy='10' r='1.2'/><circle cx='16' cy='13' r='1.2'/><circle cx='7' cy='8' r='1.2'/><circle cx='7.3' cy='11' r='1.2'/><circle cx='7.8' cy='14' r='1.2'/></g>"],
+  creosote: [32, 24, "<ellipse cx='16' cy='23' rx='11' ry='1.2' fill='rgba(14,23,38,.16)'/><path d='M16 23l-6-9M16 23l6-10M16 23V12' stroke='#5F5A40' stroke-width='1' fill='none'/><g fill='#6D7C42'><ellipse cx='8' cy='12' rx='7' ry='5.5'/><ellipse cx='24' cy='11' rx='8' ry='6'/><ellipse cx='16' cy='8' rx='7' ry='6'/></g><g fill='#E3C440'><circle cx='6' cy='10' r='.9'/><circle cx='14' cy='5' r='.9'/><circle cx='21' cy='8' r='.9'/><circle cx='27' cy='12' r='.9'/><circle cx='11' cy='13' r='.9'/></g>"],
+  brittle: [30, 22, "<ellipse cx='15' cy='21' rx='12' ry='1.2' fill='rgba(14,23,38,.16)'/><path d='M7 12l0-5M12 11l0-7M17 11l0-5M22 11l0-7M25 13l0-5M15 12V9' stroke='#8E9A7E' stroke-width='.8'/><ellipse cx='15' cy='16' rx='13' ry='6' fill='#AEB7A1'/><ellipse cx='11' cy='14' rx='6' ry='3.5' fill='#C2CAB6'/><g fill='#EFC63A'><circle cx='7' cy='6' r='1.8'/><circle cx='12' cy='3.5' r='1.8'/><circle cx='17' cy='5' r='1.8'/><circle cx='22' cy='3' r='1.8'/><circle cx='25' cy='7' r='1.8'/><circle cx='15' cy='8.5' r='1.8'/></g>"]
+};
+var GREEN_DEF = {
+  tree: { label: 'Tree' }, plant: { label: 'Plant' }, barrel: { label: 'Golden barrel cactus' }, agave: { label: 'Agave' },
+  paloverde: { label: 'Palo verde' }, mesquite: { label: 'Mesquite' }, ironwood: { label: 'Ironwood' }, dwillow: { label: 'Desert willow' },
+  saguaro: { label: 'Saguaro' }, pear: { label: 'Prickly pear' }, cholla: { label: 'Cholla' },
+  ocotillo: { label: 'Ocotillo' }, spoon: { label: 'Desert spoon' }, ryucca: { label: 'Red yucca' },
+  creosote: { label: 'Creosote bush' }, brittle: { label: 'Brittlebush' }
+};
+Object.keys(GREEN_SVG).forEach(function (k) {
+  var v = GREEN_SVG[k];
+  GREEN_DEF[k].w = v[0]; GREEN_DEF[k].h = v[1];
+  GREEN_DEF[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + v[0] + "' height='" + v[1] + "' viewBox='0 0 " + v[0] + ' ' + v[1] + "'>" + v[2] + '</svg>');
+});
+var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1 };
+var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
+
 class Component extends DCLogic {
   constructor() {
     super(...arguments);
     this.state = Object.assign({}, this.state || {}, {
       mode: 'present',
-      look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
+      addShut: {}, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
       data: sampleData(),
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
@@ -4235,7 +4422,7 @@ class Component extends DCLogic {
       };
     });
     var greens = d.greens.map(function (g) {
-      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !g.kind, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
     });
 
     // KPIs
@@ -4597,7 +4784,7 @@ class Component extends DCLogic {
     } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, kindLabel: '', kindLower: 'road' };
     var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
-    var GK = { tree: 'Tree', plant: 'Plant', barrel: 'Golden barrel cactus', agave: 'Agave' };
+    var GK = {}; Object.keys(GREEN_DEF).forEach(function (k) { GK[k] = GREEN_DEF[k].label; });
     var gk = selIsG ? (GK[selObj.kind] ? selObj.kind : 'tree') : 'tree';
     var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: GK[gk], kindLower: GK[gk].toLowerCase() };
     var fieldB = function (field, isNum) {
@@ -4734,6 +4921,8 @@ class Component extends DCLogic {
       : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
     hint += toolHint;
+    var addG = {}; Object.keys(GREEN_SVG).forEach(function (k) { addG[k] = function () { self.addObj(k); }; });
+    var ag = {}; ADD_GROUPS.forEach(function (k) { var open = !(s.addShut || {})[k]; ag[k] = { open: open, chev: open ? 'none' : 'rotate(-90deg)', toggle: function () { self.setState(function (st) { var o = Object.assign({}, st.addShut); o[k] = !o[k]; return { addShut: o }; }); } }; });
     var isReal = s.look === 'real';
     if (isReal) {
       this._realIn = {
@@ -4903,6 +5092,7 @@ class Component extends DCLogic {
       tabLayoutCls: 'tab' + (s.editTab === 'layout' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
       tabLayout: function () { self.setState({ editTab: 'layout' }); },
       tabSop: function () { self.setState({ editTab: 'sop' }); },
+      addG: addG, ag: ag,
       addBuilding: function () { self.addObj('building'); },
       addRoad: function () { self.addObj('road'); },
       addTree: function () { self.addObj('tree'); },
