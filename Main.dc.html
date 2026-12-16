@@ -1598,6 +1598,14 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn" onClick="{{ al.samed }}">Match depth</button>
                 </div>
                 <p class="muted" style="font-size: 12px; margin-top: 8px">Edges are measured from the outer bounds of the selection. Match width and depth copy the first object you selected.</p>
+                <p class="muted" style="font-size: 12.5px; margin: 14px 0 6px">Resize all selected</p>
+                <div style="display: flex; gap: 6px; align-items: center">
+                  <button type="button" class="btn" onClick="{{ sizeDown }}" title="Make the selected objects 10% smaller">−10%</button>
+                  <label style="display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0"><input class="inp" type="number" min="10" max="1000" step="5" value="{{ sizePct }}" onChange="{{ setSizePct }}" aria-label="New size in percent" style="min-width: 0"><span class="muted" style="font-size: 13px">%</span></label>
+                  <button type="button" class="btn" onClick="{{ sizeUp }}" title="Make the selected objects 10% larger">+10%</button>
+                  <button type="button" class="btn primary" onClick="{{ sizeApply }}">Apply</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ sizeText }}</p>
                 <div style="display: flex; margin-top: 14px">
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete selected</button>
                 </div>
@@ -3315,6 +3323,7 @@ class Component extends DCLogic {
       labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
       marquee: null,
       clipInfo: '',
+      sizePct: 100, sizeNote: '',
       spaceHand: false,
       showTplPick: false,
       copied: false
@@ -3727,6 +3736,28 @@ class Component extends DCLogic {
       });
     }
     this.applyUpdates(upd);
+  }
+  selKey() { return this.selList().map(function (o) { return o.t + ':' + o.id; }).sort().join(','); }
+  scaleSel(pct, how) {
+    var self = this, f = Number(pct) / 100, upd = {}, n = 0, lim = 0, skip = 0;
+    if (!isFinite(f) || f <= 0) return;
+    var sc = function (v, lo, hi) { var raw = v * f, c = clamp(raw, lo, hi); if (Math.abs(c - raw) > 0.001) lim++; return c; };
+    this.selList().forEach(function (o) {
+      var it = self.findObj(o); if (!it) return;
+      if (o.t === 'b') { upd['b:' + o.id] = { w: r1(sc(clamp(Number(it.w) || 30, 20, 1200), 20, 1200)), d: r1(sc(clamp(Number(it.d) || 30, 20, 1200), 20, 1200)) }; n++; }
+      else if (o.t === 'r') {
+        var lo = it.shape === 'fence' ? 2 : 10, rw = r1(sc(clamp(Number(it.w) || 30, lo, 4000), lo, 4000));
+        upd['r:' + o.id] = it.shape === 'round' ? { w: rw, d: rw } : { w: rw, d: r1(sc(clamp(Number(it.d) || 30, lo, 4000), lo, 4000)) }; n++;
+      }
+      else if (o.t === 'g') { upd['g:' + o.id] = { s: Math.round(sc(clamp(Number(it.s) || 1, 0.5, 2), 0.5, 2) * 100) / 100 }; n++; }
+      else skip++;
+    });
+    if (!n) { this.setState({ sizeFor: this.selKey(), sizeNote: 'Cars, people and sky bridges keep their size, so nothing changed.' }); return; }
+    this.applyUpdates(upd);
+    var note = n + (n === 1 ? ' object' : ' objects') + (how ? ' made ' + how + '.' : ' resized to ' + Math.round(f * 100) + '% of their size.');
+    if (lim) note += ' ' + lim + (lim === 1 ? ' size' : ' sizes') + ' stopped at the smallest or largest allowed (plants go from 50% to 200% of normal).';
+    if (skip) note += ' Cars, people and sky bridges kept their size.';
+    this.setState({ sizeFor: this.selKey(), sizeNote: note });
   }
   nudge(dx, dy) {
     var self = this, d = this.state.data, upd = {};
@@ -5330,6 +5361,9 @@ class Component extends DCLogic {
       guidesX: guidesX, guidesY: guidesY, gridBg: gridBg,
       snapVal: String(snapN), setSnap: function (e) { self.setState({ snap: Number(e.target.value) || 0 }); },
       smartOn: !!s.smart, toggleSmart: function (e) { self.setState({ smart: !!e.target.checked }); },
+      sizePct: s.sizePct, sizeText: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
+      setSizePct: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.setState({ sizePct: clamp(Math.round(n), 10, 1000) }); },
+      sizeApply: function () { self.scaleSel(s.sizePct); }, sizeDown: function () { self.scaleSel(90, '10% smaller'); }, sizeUp: function () { self.scaleSel(110, '10% larger'); },
       selMulti: selMulti, selCount: selL.length, cantDist: selL.length < 3, al: al,
       selSingle: !!selObj && sel.t !== 'k',
       bridges: bridges, selIsK: selIsK, edK: edK,
