@@ -33,6 +33,25 @@ Notes:
 - Files that are missing or aren't valid map data are skipped. If nothing loads, the built-in sample is used.
 - Browsers block this loading when `index.html` is opened directly as a file (`file://`).
 
+## Logo folder (`demologo/`)
+
+When the page is served from a web server, the building settings in Edit mode show a **From logo folder** button next to **Upload a logo**. It lists the pictures in the `demologo/` folder, and clicking one puts it on the building, the same as uploading it.
+
+**To add a logo:**
+1. Put the picture in `demologo/`, for example `demologo/north-campus.png`. PNG, JPG, WebP, GIF and SVG work. A square or wide picture with a transparent background looks best.
+2. Add the file name to `demologo/index.json`:
+   ```json
+   ["sample-badge.svg", "north-campus.png"]
+   ```
+   To show a different name in the picker, write it as `{ "file": "north-campus.png", "name": "North campus" }`.
+3. Commit and push (or reload the page if you're testing locally with `python3 -m http.server`).
+
+Notes:
+- A static site can't list a folder, so `index.json` is what tells the page which pictures exist. A file that isn't listed doesn't show in the picker.
+- A picked logo is copied into the map's saved data, so it stays on the building even if the file is later removed from the folder.
+- Entries that point outside the folder, or aren't picture files, are skipped. If a listed file is missing, the page says so when you pick it.
+- The folder isn't read when `index.html` is opened directly as a file (`file://`), or in the design canvas.
+
 ## SOP templates (`demosop/`)
 
 Each SOP template lives in its own file in `demosop/`, listed in `demosop/index.json`:
@@ -60,6 +79,7 @@ Notes:
 - `demomap/index.json`: list of map files to load as tabs
 - `demomap/main-campus.json`: the default map (the sample campus), one map per file
 - `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
+- `demologo/index.json` and `demologo/*`: logo pictures that Edit mode can put on buildings
 - `CLAUDE.md`: how Claude syncs the design into this repo
 - `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
 

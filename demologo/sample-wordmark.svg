@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="320" viewBox="0 0 1024 320">
+  <rect x="0" y="0" width="1024" height="320" rx="24" fill="#FFFFFF"/>
+  <rect x="40" y="60" width="200" height="200" rx="16" fill="#C2410C"/>
+  <path d="M90 210 L140 110 L190 210 Z" fill="#FFFFFF"/>
+  <text x="280" y="196" font-family="Helvetica, Arial, sans-serif" font-size="120" font-weight="700" fill="#0E1726">SAMPLE</text>
+</svg>

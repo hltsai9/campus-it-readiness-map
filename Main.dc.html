@@ -141,6 +141,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lgpos button.on{background:#1B2E4B;border-color:#1B2E4B}
 .lgpos button.on span{background:#FFFFFF}
 .rng{width:100%;margin:4px 0 0;accent-color:#1B2E4B}
+.lgpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.lgpk{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:8px 6px;border:1px solid #C9CFD8;border-radius:2px;background:#FFFFFF;cursor:pointer;font:inherit;font-size:12px;color:#0E1726}
+.lgpk:hover{border-color:#8B95A5}
+.lgpk:focus-visible{outline:2px solid #1B2E4B;outline-offset:2px}
+.lgpk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .road.round{border-radius:50%;background:#5B6370;box-shadow:inset 0 0 0 2px #6C7480}
 .road.round .selbox{border-radius:50%}
 .rb-ring{position:absolute;inset:22%;border:2px dashed rgba(255,255,255,.7);border-radius:50%}
@@ -1674,7 +1679,14 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     </div>
                   </sc-for>
                   <sc-if value="{{ canAddLogo }}" hint-placeholder-val="{{ true }}">
-                    <div><label class="btn filebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Add a logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange="{{ addLogo }}"></label></div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px"><label class="btn filebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Upload a logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange="{{ addLogo }}"></label>
+                      <sc-if value="{{ demoLogoOn }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" aria-expanded="{{ lgPickOpen }}" onClick="{{ toggleLgPick }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8.5a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"></path></svg>From logo folder</button></sc-if>
+                    </div>
+                    <sc-if value="{{ lgPickShow }}" hint-placeholder-val="{{ false }}">
+                      <div class="lgpick" role="group" aria-label="Logos in the logo folder">
+                        <sc-for list="{{ demoLogoItems }}" as="dl" hint-placeholder-count="3"><button type="button" class="lgpk" title="{{ dl.label }}" aria-label="{{ dl.label }}" onClick="{{ dl.pick }}"><img class="lgthumb" src="{{ dl.url }}" alt=""><span>{{ dl.name }}</span></button></sc-for>
+                      </div>
+                    </sc-if>
                   </sc-if>
                   <sc-if value="{{ logoMsgOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12px; color: #B42318">{{ logoMsg }}</p></sc-if>
                 </div>
@@ -3146,7 +3158,7 @@ class Component extends DCLogic {
     super(...arguments);
     this.state = Object.assign({}, this.state || {}, {
       mode: 'present',
-      addShut: {}, addIco: true, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '',
+      addShut: {}, addIco: true, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '', demoLogos: [], lgPickOpen: false,
       data: sampleData(),
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
@@ -3197,6 +3209,7 @@ class Component extends DCLogic {
   }
 
   componentDidMount() {
+    this.loadDemoLogos();
     var saved = null;
     try {
       var raw = window.localStorage.getItem(LS_KEY);
@@ -3298,6 +3311,41 @@ class Component extends DCLogic {
     };
     rd.onerror = function () { self.setState({ logoMsg: "That file couldn't be read. Try again." }); };
     rd.readAsDataURL(file);
+  }
+  // Logo folder: when the page is served from a web server, demologo/index.json lists picture files in demologo/
+  // that can be put on a building without uploading them. A web page can't list a folder, so the list file is needed.
+  loadDemoLogos() {
+    var self = this;
+    if (typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return;
+    fetch('demologo/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
+      if (!Array.isArray(list)) return;
+      var seen = {}, out = [];
+      list.forEach(function (it) {
+        var file = typeof it === 'string' ? it : (it && typeof it.file === 'string' ? it.file : '');
+        file = file.trim().replace(/^\.?\/+/, '');
+        if (!file || seen[file] || /(^|\/)\.\.(\/|$)/.test(file) || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(file) || !/\.(png|jpe?g|webp|gif|svg)$/i.test(file)) return;
+        seen[file] = true;
+        var nm = it && typeof it === 'object' && typeof it.name === 'string' ? it.name.trim() : '';
+        if (!nm) nm = file.replace(/^.*\//, '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+        if (nm) nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+        out.push({ file: file, name: nm.slice(0, 60), url: 'demologo/' + file.split('/').map(encodeURIComponent).join('/') });
+      });
+      self.setState({ demoLogos: out.slice(0, 100) });
+    }).catch(function () {});
+  }
+  addDemoLogo(bid, item) {
+    var self = this;
+    this.setState({ logoMsg: '', lgPickOpen: false });
+    fetch(item.url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.blob(); }).then(function (blob) {
+      var type = String(blob.type || '').split(';')[0].trim().toLowerCase();
+      if (!/^image\//.test(type)) {
+        var ext = (item.file.match(/\.([a-z]+)$/i) || ['', ''])[1].toLowerCase();
+        type = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' }[ext] || '';
+      }
+      self.addLogoFile(bid, blob.type === type ? blob : new Blob([blob], { type: type }));
+    }).catch(function () {
+      self.setState({ logoMsg: item.name + " couldn't be loaded. Check that " + item.file + " is in the demologo folder and spelled the same in demologo/index.json." });
+    });
   }
   patchLogo(bid, lid, patch) {
     var b = (this.state.data.buildings || []).filter(function (x) { return x.id === bid; })[0];
@@ -5089,7 +5137,10 @@ class Component extends DCLogic {
       setLightDay: function () { self.setLook({ light: 'day' }); },
       setLightDusk: function () { self.setLook({ light: 'dusk' }); },
       realErr: !!s.realErr,
-      logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8, logoMsgOn: !!s.logoMsg && !!lgB, logoMsg: s.logoMsg || '',
+      logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
+      demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,
+      toggleLgPick: function () { self.setState({ lgPickOpen: !s.lgPickOpen }); },
+      demoLogoItems: (s.demoLogos || []).map(function (it) { return { name: it.name, url: it.url, label: 'Add ' + it.name, pick: function () { if (lgB) self.addDemoLogo(lgB.id, it); } }; }), logoMsgOn: !!s.logoMsg && !!lgB, logoMsg: s.logoMsg || '',
       addLogo: function (e) { var f = e.target.files && e.target.files[0]; if (lgB) self.addLogoFile(lgB.id, f); try { e.target.value = ''; } catch (err) {} },
       onKey: this.onKey,
       mapName: mapName, mapTabs: mapTabs,

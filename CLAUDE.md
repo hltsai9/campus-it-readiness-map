@@ -68,6 +68,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - To regenerate them from the design's `sampleData()`, load the built page headless and use
   `pack(sampleData())` → write each map (without templates) to `demomap/<slug>.json` and each template to
   `demosop/<slug>.json`, then update both `index.json` files.
+- **Logos** for buildings can live in `demologo/`, listed in `demologo/index.json` (file names, or
+  `{ "file", "name" }`). Unlike demomap/demosop, this is loaded by the design's own logic (`loadDemoLogos`),
+  not by `runtime.js`, so it needs no runtime change. Keep the sample logos generic (no real brands).
 - The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
   compatibility, not as the preferred format.
 
