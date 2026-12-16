@@ -172,6 +172,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc button:hover{background:#F2F4F7;color:#0E1726}
 .app{height:100vh;overflow:hidden}
 .panel.wide,.panel.xwide{flex-basis:50%;max-width:50%}
+.panel.custom{flex-basis:var(--pw);max-width:var(--pw);transition:none}
+.pgrip{flex:0 0 8px;margin-right:-8px;position:relative;z-index:6;cursor:col-resize;touch-action:none}
+.pgrip:hover,.pgrip.on{background:linear-gradient(to right,transparent 3px,#7A8AA0 3px,#7A8AA0 5px,transparent 5px)}
 .rhalf{position:absolute}
 /* building under construction */
 .face.uc{background-image:repeating-linear-gradient(to right,rgba(150,110,40,.55) 0 2px,transparent 2px 18px),repeating-linear-gradient(to bottom,rgba(150,110,40,.55) 0 2px,transparent 2px 14px),repeating-linear-gradient(45deg,transparent 0 12px,rgba(150,110,40,.3) 12px 13.5px,transparent 13.5px 25px) !important;background-color:#CFC7B8 !important}
@@ -401,6 +404,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   .main{flex-direction:column}
   .viewport{flex:none !important;height:72vh}
   .panel{max-width:none;border-left:0;border-top:1px solid #D5DAE1;overflow:visible}
+  .panel.custom{flex-basis:auto;max-width:none}
+  .pgrip{display:none}
   .kpi{width:240px !important}
   .kpi.wide{width:calc(100vw - 32px) !important}
   .hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -730,7 +735,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   </div>
 
   <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ false }}">
-    <aside class="{{ panelCls }}" aria-label="{{ panelLabel }}">
+    <div class="{{ gripCls }}" role="separator" aria-orientation="vertical" aria-label="Resize the panel" title="Drag to resize the panel. Double-click to reset." onPointerDown="{{ gripDown }}" onPointerMove="{{ gripMove }}" onPointerUp="{{ gripUp }}" onPointerCancel="{{ gripUp }}" onDblClick="{{ gripReset }}"></div>
+    <aside class="{{ panelCls }}" style="{{ panelStyle }}" aria-label="{{ panelLabel }}">
 
       <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
         <div class="tabs" role="tablist" aria-label="Tracking lists" style="padding: 0 12px">
@@ -1936,7 +1942,7 @@ function shortDay(s) {
   if (!s) return '';
   var p = String(s).split('-'); if (p.length !== 3) return String(s);
   var dt = new Date(+p[0], +p[1] - 1, +p[2]);
-  return isNaN(dt.getTime()) ? String(s) : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return isNaN(dt.getTime()) ? String(s) : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function fmtDay(s) {
   if (!s) return 'Not set';
@@ -2280,6 +2286,8 @@ class Component extends DCLogic {
       guides: null,
       filter: null,
       editTab: 'layout',
+      panelW: (function () { try { var v = JSON.parse(window.localStorage.getItem('campus-it-readiness:panelW')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),
+      gripOn: false,
       modal: null,
       importText: '',
       importErr: '',
@@ -3286,6 +3294,11 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, s = this.state, d = s.data, v = s.view;
     var mode = s.mode, isPresent = mode === 'present', isTrack = mode === 'track', isEdit = mode === 'edit';
+    var PANEL_MIN = 320;
+    var panelMax = function () { var vw = (typeof window !== 'undefined' && window.innerWidth) || 1400; return Math.max(PANEL_MIN, vw - 360); };
+    var pKind = isEdit ? (s.editTab === 'sop' ? 'sop' : 'edit') : 'track';
+    var pW = Number((s.panelW || {})[pKind]) || 0;
+    if (pW) pW = Math.round(clamp(pW, PANEL_MIN, panelMax()));
     var templates = d.templates || [];
     var tplById = {}; templates.forEach(function (t) { tplById[t.id] = t; });
     var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
@@ -4094,7 +4107,36 @@ class Component extends DCLogic {
       curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
       comparing: comparing, cmp: cmp, bud: bud,
       campusBudget: cB.planned > 0 && !isOv, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
-      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack ? ' wide' : '')),
+      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack ? ' wide' : '')) + (pW ? ' custom' : ''),
+      panelStyle: pW ? '--pw: ' + pW + 'px' : '',
+      gripCls: 'pgrip' + (s.gripOn ? ' on' : ''),
+      gripDown: function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+        self._grip = { kind: pKind };
+        self.setState({ gripOn: true });
+      },
+      gripMove: function (e) {
+        var g = self._grip; if (!g) return;
+        var host = e.currentTarget.parentElement, r = host ? host.getBoundingClientRect() : { right: window.innerWidth || 1400 };
+        var w = Math.round(clamp(r.right - e.clientX, PANEL_MIN, panelMax()));
+        g.w = w;
+        var pw = Object.assign({}, self.state.panelW); pw[g.kind] = w;
+        self.setState({ panelW: pw });
+      },
+      gripUp: function () {
+        var g = self._grip; if (!g) return;
+        self._grip = null;
+        var pw = Object.assign({}, self.state.panelW); if (g.w) pw[g.kind] = g.w;
+        self.setState({ gripOn: false, panelW: pw });
+        try { window.localStorage.setItem('campus-it-readiness:panelW', JSON.stringify(pw)); } catch (x) {}
+      },
+      gripReset: function () {
+        var pw = Object.assign({}, self.state.panelW); delete pw[pKind];
+        self.setState({ panelW: pw });
+        try { window.localStorage.setItem('campus-it-readiness:panelW', JSON.stringify(pw)); } catch (x) {}
+      },
       clearSel: function () { self.backToCampus(); },
 
       tabIsLayout: s.editTab === 'layout', tabIsSop: s.editTab === 'sop',
