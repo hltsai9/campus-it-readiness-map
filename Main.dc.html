@@ -284,6 +284,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cswatch{width:30px;height:30px;border:1px solid #C9CFD8;cursor:pointer;padding:0}
 .cswatch.on{outline:2px solid #1B2E4B;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.mrun,.wkrun,.oppl,.waf,.fabglow,.crslew,.crtrolley,.wk .bill-in,.leg{animation:none !important}}
+.still .mrun,.still .wkrun,.still .oppl,.still .waf,.still .fabglow,.still .crslew,.still .crtrolley,.still .wk .bill-in,.still .leg{animation-play-state:paused !important}
 .roofname{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .roofname span{display:block;color:#FFFFFF;font-weight:700;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(14,23,38,.55),0 0 6px rgba(14,23,38,.35)}
 .lblseg{display:flex;align-items:center;gap:2px;padding:3px}
@@ -407,7 +408,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 }
 </style>
 </helmet>
-<div class="app mode-{{ mode }} {{ fontCls }}" style="display: flex; flex-direction: column; background: #F2F4F7; color: #0E1726">
+<div class="app mode-{{ mode }} {{ fontCls }} {{ motionCls }}" style="display: flex; flex-direction: column; background: #F2F4F7; color: #0E1726">
 
 <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 20px; background: #0F1E33; border-bottom: 1px solid #0A1626">
   <div style="display: flex; align-items: center; gap: 12px; min-width: 0">
@@ -1761,7 +1762,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;typeface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claude-like&quot;,&quot;Source Sans + Serif&quot;,&quot;IBM Plex Sans&quot;,&quot;Inter&quot;,&quot;System UI&quot;],&quot;default&quot;:&quot;Claude-like&quot;,&quot;section&quot;:&quot;Type&quot;},&quot;labelScale&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.6,&quot;max&quot;:1.6,&quot;step&quot;:0.05,&quot;default&quot;:0.65,&quot;section&quot;:&quot;Map&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;typeface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claude-like&quot;,&quot;Source Sans + Serif&quot;,&quot;IBM Plex Sans&quot;,&quot;Inter&quot;,&quot;System UI&quot;],&quot;default&quot;:&quot;Claude-like&quot;,&quot;section&quot;:&quot;Type&quot;},&quot;labelScale&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0.6,&quot;max&quot;:1.6,&quot;step&quot;:0.05,&quot;default&quot;:0.65,&quot;section&quot;:&quot;Map&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;animation&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;leftCards&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;section&quot;:&quot;Map&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 var FLOOR_H = 14;
 var LS_KEY = 'campus-it-readiness:v1';
 var STAT = {
@@ -2338,6 +2339,7 @@ class Component extends DCLogic {
   animateTo(target, dur) {
     var self = this;
     cancelAnimationFrame(this._anim);
+    if (this.props.animation === false) { this.setState({ view: Object.assign({}, target) }); return; }
     var from = Object.assign({}, this.state.view);
     var dRot = target.rot - from.rot;
     dRot = ((dRot % 360) + 540) % 360 - 180;
@@ -3289,6 +3291,8 @@ class Component extends DCLogic {
     var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
     var lsProp = Number(this.props.labelScale ?? 1);
     var showNames = this.props.showNames ?? true;
+    var animOn = (this.props.animation ?? true) !== false;
+    var leftOn = (this.props.leftCards ?? true) !== false;
     var FONT_CLS = { 'Claude-like': 'font-claude', 'Source Sans + Serif': 'font-source', 'IBM Plex Sans': 'font-plex', 'Inter': 'font-inter', 'System UI': 'font-system' };
     var fontCls = FONT_CLS[this.props.typeface ?? 'Claude-like'] || 'font-claude';
     var today = todayStr();
@@ -4029,7 +4033,7 @@ class Component extends DCLogic {
       selPos: selObj ? { x: selObj.x, y: selObj.y } : { x: 0, y: 0 },
       setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
       setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
-      mode: mode, fontCls: fontCls, isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
+      mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
       segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''), segEdit: 'seg' + (isEdit ? ' on' : ''),
       setPresent: function () { self.setMode('present'); },
       setTrack: function () { self.setMode('track'); },
@@ -4052,7 +4056,7 @@ class Component extends DCLogic {
       resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
       faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
 
-      showKpi: isPresent || (isTrack && !focusId), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
+      showKpi: leftOn && (isPresent || (isTrack && !focusId)), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
       filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
       kpiTitle: isOv ? 'Campus overview' : isBud ? 'Campus IT budget' : 'Campus IT readiness',
       isOv: isOv, notOv: !isOv, headline: headline, kpiCls: 'card kpi' + (isOv ? ' wide' : ''), tileCols: isOv ? 3 : 2,
@@ -4069,7 +4073,7 @@ class Component extends DCLogic {
       viewSopCls: !isBud && !isOv ? 'on' : '', viewBudCls: isBud ? 'on' : '',
       setViewSop: function () { if (isPresent) { self.setState({ presView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'sop'); } catch (e) {} return; } self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
       setViewBud: function () { if (isPresent) { self.setState({ presView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'budget'); } catch (e) {} return; } self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
-      showAttention: isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
+      showAttention: leftOn && isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
       showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
       trackList: isTrack && !selInfo && !comparing, trackDetail: isTrack && !!selInfo,

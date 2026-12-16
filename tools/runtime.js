@@ -223,7 +223,7 @@ function dcAddNewDemoMaps(merged, sops) {
 // Standalone-only: the design's tweak controls (typeface, label size, show names),
 // shown in a "Display" panel and remembered in this browser.
 var DC_TWEAK_KEY = 'campus-it-readiness:tweaks';
-var DC_TWEAK_LABELS = { typeface: 'Typeface', labelScale: 'Label size', showNames: 'Show building names' };
+var DC_TWEAK_LABELS = { typeface: 'Typeface', labelScale: 'Label size', showNames: 'Show building names', animation: 'Animation (cars, people, cranes, camera)', leftCards: 'Show the cards on the left' };
 function dcTweakLabel(k) { return DC_TWEAK_LABELS[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); }); }
 function dcLoadTweaks() {
   var out = Object.assign({}, DC_PROPS), saved = null;
