@@ -6,6 +6,14 @@ Dates are in Phoenix time. Everything from December 15 on is on the `budget-view
 
 ## December 16, 2026
 
+**Traffic routes layer**
+- A Traffic switch, top right, shows or hides a layer of routes and signs drawn over the map, in either look. Drawing on it never moves buildings, roads or plants.
+- In Edit, the new Traffic tab lets you draw a route by clicking points in driving order. Each route gets a name, its own colour, moving arrows, and Start and End labels. Drag a route's points or a sign to move them.
+- Road closed and Detour signs can be placed, each with a short note such as "Until Jan 10".
+- Save version stores the layer with the date and a note, such as "Gate 2 closed for trenching". Any saved version can be viewed, compared with the current one, or restored.
+- Comparing two versions shows new routes in green, removed ones as red dashes and changed ones in amber over the old path in grey, with a list of every change.
+- In Presentation, a Traffic routes card lets people pick which version to show, compare two versions, and turn single routes on or off. The current version is the default.
+
 **Realistic 3D look**
 - A Look switch lets you choose between the current look and a new Realistic 3D look. Both are kept.
 - The realistic look has Daylight and Dusk.
