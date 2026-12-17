@@ -30,8 +30,8 @@ describe('PO upload parsing', () => {
     expect(poColKey('Amount')).toBe('amount');
   });
   it('formats money short and in full', () => {
-    expect(money(2100000)).toBe('$2.1M');
-    expect(money(12500)).toBe('$13K');
+    expect(money(2100000, false)).toBe('$2.1M');
+    expect(money(12500, false)).toBe('$13K');
     expect(money(1234.4, true)).toBe('$1,234');
   });
 });

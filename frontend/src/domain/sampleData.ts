@@ -4,7 +4,7 @@
 import { TRANCHE_MONTHS } from './constants';
 import { builtinMaps } from '../storage/builtinMaps';
 import { DEFAULT_STAGES, DEFAULT_STEPS } from './sop';
-import { unpack } from './normalize';
+import { normalize } from './normalize';
 
 var override = null;
 /** The starting data when nothing is saved yet. The storage layer sets this from the demo folders or the server. */
@@ -144,5 +144,5 @@ export function builtinSampleData() {
       return Math.abs(lx) < r.w / 2 + 12 && Math.abs(ly) < r.d / 2 + 12;
     });
   });
-  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases }].concat(builtinMaps()) });
+  return normalize({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases }].concat(builtinMaps()) });
 }

@@ -3,6 +3,7 @@
 // Typing this file is follow-up work; new code around it is strictly typed.
 import { ADDVIEW_KEY, BSTAT, BSTATE_LABEL, BSTAT_ORDER, CAR_COLORS, FLOOR_H, OVSTAT, OVSTAT_ORDER, PO_STAGE, SPEED, STAT, STAT_ORDER, TYPE_KEY, TYPE_LIST, TYPE_TONE, hashN } from '../domain/constants';
 import { budgetStatus, ovStatus } from '../domain/budget';
+import { poBuildingsText, poShare, posForBuilding } from '../domain/funding';
 import { clamp, daysBetween, fmtDay, fmtStamp, money, pctStr, r1, shortDay, shortStep, todayStr, uid } from '../domain/format';
 import { SNAP_LIST, SORT_RANK } from '../domain/sop';
 import { sampleData } from '../domain/sampleData';
@@ -45,7 +46,7 @@ export class ViewModel {
     var phases = d.phases || [];
     var phInfos = phases.map(function (ph) { return self.phaseInfo(ph, infos, today); });
     var phById = {}; phInfos.forEach(function (p) { phById[p.ph.id] = p; });
-    infos.forEach(function (it) { it.bi = self.budgetInfo(it.b, today, phById[it.b.phaseId] || null); it.bs = budgetStatus(it.bi); it.ov = ovStatus(it); });
+    infos.forEach(function (it) { it.bi = self.budgetInfo(it.b, today, (it.b.phaseIds || []).map(function (id) { return phById[id]; })); it.bs = budgetStatus(it.bi); it.ov = ovStatus(it); });
     var lens = isPresent ? s.presView : (s.mapView === 'budget' ? 'budget' : 'sop');
     var isOv = lens === 'overview', isBud = lens === 'budget';
     var tracked = infos.filter(function (it) { return !it.b.nonIT; });
@@ -332,17 +333,21 @@ export class ViewModel {
     // Waiting to be paid: every PO with money still to pay, grouped by phase
     var unpaid = { groups: [], total: 0, count: 0 };
     var ug = {};
-    tracked.forEach(function (it) {
-      var b = it.b, key = it.bi.phase ? it.bi.phase.ph.id : '';
-      ((b.budget || {}).pos || []).forEach(function (o) {
-        var due = o.amount - Math.min(o.paid, o.amount);
-        if (due <= 0) return;
-        if (!ug[key]) ug[key] = { name: it.bi.phase ? it.bi.phase.ph.name : 'Not in a phase', sum: 0, rows: [], ord: key ? phases.indexOf(it.bi.phase.ph) : 9999 };
-        ug[key].sum += due;
-        ug[key].rows.push({ ref: o.ref || '—', desc: o.desc || '', supplier: o.supplier || '', hasSupplier: !!o.supplier, code: b.code, raw: due, unpaid: money(due, true), paidText: money(Math.min(o.paid, o.amount), true) + ' of ' + money(o.amount, true) + ' paid',
-          pick: function () { self.focusBuilding(b.id); } });
-        unpaid.total += due; unpaid.count++;
-      });
+    // POs live on the map, each paid by one phase and serving one or more buildings
+    var bById = {}; d.buildings.forEach(function (b) { bById[b.id] = b; });
+    var nameOfB = function (id) { var b = bById[id]; return b ? (b.code || b.name) : '?'; };
+    var trackedSet = {}; tracked.forEach(function (it) { trackedSet[it.b.id] = true; });
+    (d.pos || []).forEach(function (o) {
+      if ((o.buildings || []).length && !(o.buildings || []).some(function (x) { return trackedSet[x.id]; })) return;
+      var due = o.amount - Math.min(o.paid, o.amount);
+      if (due <= 0) return;
+      var pi = o.phaseId ? phById[o.phaseId] : null, key = pi ? pi.ph.id : '';
+      if (!ug[key]) ug[key] = { name: pi ? pi.ph.name : 'Not in a phase', sum: 0, rows: [], ord: pi ? phases.indexOf(pi.ph) : 9999 };
+      var first = (o.buildings || [])[0];
+      ug[key].sum += due;
+      ug[key].rows.push({ ref: o.ref || '—', desc: o.desc || '', supplier: o.supplier || '', hasSupplier: !!o.supplier, code: poBuildingsText(o, nameOfB) || '—', raw: due, unpaid: money(due, true), paidText: money(Math.min(o.paid, o.amount), true) + ' of ' + money(o.amount, true) + ' paid',
+        pick: function () { if (first) self.focusBuilding(first.id); } });
+      unpaid.total += due; unpaid.count++;
     });
     unpaid.groups = Object.keys(ug).map(function (k) { return ug[k]; }).sort(function (a, c) { return a.ord - c.ord; }).map(function (g) {
       g.rows.sort(function (a, c) { return c.raw - a.raw; });
@@ -394,9 +399,10 @@ export class ViewModel {
         leadId: ph.leadId || '',
         setLead: function (e) { var v = e.target.value; self.editPhase(ph.id, function (q) { q.leadId = v; return q; }); },
         memberRows: trackedIds.map(function (b) {
-          var other = b.phaseId && b.phaseId !== ph.id && phById[b.phaseId] ? phById[b.phaseId].ph.name : '';
-          return { label: (b.code || '—') + ' · ' + (b.name || b.type), on: b.phaseId === ph.id, other: other, hasOther: !!other, otherText: 'now in ' + other,
-            toggle: function (e) { self.setBuildingPhase(b.id, e.target.checked ? ph.id : ''); } };
+          // A building can be in several phases; show the others it is also in
+          var other = (b.phaseIds || []).filter(function (id) { return id !== ph.id && phById[id]; }).map(function (id) { return phById[id].ph.name; }).join(', ');
+          return { label: (b.code || '—') + ' · ' + (b.name || b.type), on: (b.phaseIds || []).indexOf(ph.id) >= 0, other: other, hasOther: !!other, otherText: 'also in ' + other,
+            toggle: function (e) { self.setBuildingPhase(b.id, ph.id, !!e.target.checked); } };
         }),
         addTranche: function () { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.concat([{ id: uid('tr'), months: 6, amount: 0, received: false, gateStepId: '' }]); return q; }); },
         askDel: function () { self.setState({ confirmDelPh: true }); },
@@ -492,10 +498,15 @@ export class ViewModel {
         stepOpts: stepOpts,
         add: function () { self.editMs(bid, function (ls) { return ls.concat([{ id: uid('m'), name: '', date: '', stepId: '', done: false }]); }); }
       };
-      var bi = selInfo.bi, spi = bi.phase;
+      // A building can be funded by several phases. The budget card shows one at a time (budPh picks which).
+      var myPh = (sb.phaseIds || []).filter(function (id) { return !!phById[id]; });
+      var shownId = myPh.indexOf(s.budPh) >= 0 ? s.budPh : (myPh[0] || '');
+      var spi = shownId ? phById[shownId] : null;
+      var bi = self.budgetInfo(sb, today, spi ? [spi] : []);
+      var myPos = posForBuilding(d.pos || [], bid);
       var pctOf = function (a, b2) { return b2 > 0 ? Math.min(100, Math.round(a / b2 * 100)) : 0; };
       var setTr = function (tid, patch) { if (spi) self.editPhase(spi.ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
-      var setPo = function (pid2, patch) { self.editBudget(bid, function (bg) { bg.pos = bg.pos.map(function (o) { return o.id === pid2 ? Object.assign({}, o, patch) : o; }); return bg; }); };
+      var setPo = function (pid2, patch) { self.patchPo(pid2, patch); };
       var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
       var txtIn = function (pid2, f) { return function (e) { var pt = {}; pt[f] = e.target.value; setPo(pid2, pt); }; };
       var poSteps = selInfo.ord.filter(function (o) { return PO_STAGE.test(o.stage.id) || PO_STAGE.test(o.stage.name); });
@@ -504,9 +515,11 @@ export class ViewModel {
         editing: !!s.budEdit, viewing: !s.budEdit, editLabel: s.budEdit ? 'Done' : 'Edit',
         toggleEdit: function () { self.setState({ budEdit: !self.state.budEdit }); },
         inPhase: !!spi, noPhase: !spi,
-        phaseId: sb.phaseId || '',
-        phaseOpts: phases.map(function (ph) { return { id: ph.id, label: ph.name || 'Untitled phase' }; }),
-        setPhase: function (e) { self.setBuildingPhase(bid, e.target.value); },
+        phaseChecks: phases.map(function (ph) { return { label: ph.name || 'Untitled phase', on: myPh.indexOf(ph.id) >= 0, toggle: function (e) { self.setBuildingPhase(bid, ph.id, !!e.target.checked); } }; }),
+        noPhaseOpts: !phases.length,
+        manyPhases: myPh.length > 1, shownId: shownId,
+        shownOpts: myPh.map(function (id) { return { id: id, label: phById[id].ph.name || 'Untitled phase' }; }),
+        setShown: function (e) { self.setState({ budPh: e.target.value }); },
         phaseName: spi ? spi.ph.name : '',
         phaseLine: spi ? 'Shared by ' + spi.members.length + (spi.members.length === 1 ? ' building' : ' buildings') + ' · lead ' + (spi.lead ? (spi.lead.b.code || spi.lead.b.name) : '—') + (spi.lead && spi.lead.b.id === bid ? ' (this building)' : '') : '',
         openPhase: function () { if (spi) { self.setState({ sel: null, extra: [], listTab: 'phases', phEdit: spi.ph.id }); requestAnimationFrame(function () { self.fitView(null, false, 'track'); }); } },
@@ -533,23 +546,46 @@ export class ViewModel {
           };
         }),
         hasRows: bi.tranches.length > 0,
-        pos: (sb.budget && sb.budget.pos || []).map(function (o) {
+        pos: myPos.map(function (o) {
           var pp = pctOf(Math.min(o.paid, o.amount), o.amount);
           var meta = [o.supplier, o.source, o.owner].filter(function (x) { return !!x; }).join(' · ');
+          var share = poShare(o, bid), multi = (o.buildings || []).length > 1;
+          var oph = o.phaseId && phById[o.phaseId] ? phById[o.phaseId].ph : null;
+          // Buildings to offer on this PO: those in its phase, plus any already on it
+          var offer = d.buildings.filter(function (b2) { return !b2.nonIT && ((o.phaseId && (b2.phaseIds || []).indexOf(o.phaseId) >= 0) || b2.id === bid || (o.buildings || []).some(function (x) { return x.id === b2.id; })); });
           return {
             ref: o.ref || '—', desc: o.desc || '', amount: money(o.amount, true), paid: money(Math.min(o.paid, o.amount), true), pct: pp,
             meta: meta, hasMeta: !!meta, notes: o.notes || '', hasNotes: !!o.notes,
+            whereText: (oph ? oph.name : 'No phase') + (multi ? ' · ' + poBuildingsText(o, nameOfB) + ' · this building ' + money(o.amount * share, true) : ''),
             barColor: pp >= 100 ? '#3A7F64' : '#5379AD',
             refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid, sourceRaw: o.source || '', ownerRaw: o.owner || '', supplierRaw: o.supplier || '', notesRaw: o.notes || '',
             setRef: txtIn(o.id, 'ref'), setDesc: txtIn(o.id, 'desc'), setSource: txtIn(o.id, 'source'), setOwner: txtIn(o.id, 'owner'), setSupplier: txtIn(o.id, 'supplier'), setNotes: txtIn(o.id, 'notes'),
             setAmount: numIn(function (n) { setPo(o.id, { amount: n }); }),
             setPaid: numIn(function (n) { setPo(o.id, { paid: n }); }),
-            remove: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.filter(function (x) { return x.id !== o.id; }); return bg; }); }
+            phaseIdRaw: o.phaseId || '',
+            phaseOpts: phases.map(function (ph) { return { id: ph.id, label: ph.name || 'Untitled phase' }; }),
+            setPhase: function (e) { setPo(o.id, { phaseId: e.target.value }); },
+            bOpts: offer.map(function (b2) {
+              var on = (o.buildings || []).filter(function (x) { return x.id === b2.id; })[0];
+              return {
+                label: (b2.code || '—') + ' · ' + (b2.name || b2.type), on: !!on, locked: b2.id === bid,
+                shareRaw: on && on.share !== null && on.share !== undefined ? on.share : '',
+                evenText: on ? String(Math.round(poShare(o, b2.id) * 100)) : '',
+                shareLabel: 'Share of this PO for ' + (b2.code || b2.name) + ', in percent',
+                toggle: function (e) { self.setPoBuilding(o.id, b2.id, !!e.target.checked); },
+                setShare: function (e) { var t = String(e.target.value).trim(), n = parseFloat(t); self.setPoBuilding(o.id, b2.id, true, t === '' || !isFinite(n) ? null : Math.max(0, Math.min(100, n))); }
+              };
+            }),
+            // A PO that serves several buildings is only taken off this one; otherwise it is deleted
+            remove: function () {
+              if (multi) self.setPoBuilding(o.id, bid, false);
+              else self.editPos(function (list) { return list.filter(function (x) { return x.id !== o.id; }); });
+            }
           };
         }),
-        noPos: !(sb.budget && sb.budget.pos && sb.budget.pos.length),
+        noPos: !myPos.length,
         poTotal: money(bi.ownCommitted, true), paidTotal: money(bi.ownPaid, true),
-        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '' }]); return bg; }); }
+        addPo: function () { self.editPos(function (list) { return list.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '', phaseId: spi ? spi.ph.id : '', buildings: [{ id: bid, share: null }] }]); }); }
       };
       tr = {
         toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },

@@ -12,7 +12,7 @@ const steps = [
   { id: 's4', name: 'Wi-Fi', stageId: 'co' },
 ];
 function building(over: Record<string, unknown> = {}) {
-  return { id: 'b1', code: 'B-1', name: 'One', type: 'Office', stages, steps, parts: [{ id: 'p1', name: 'Whole building', done: [] as string[] }], milestones: [], target: '', blocked: false, phaseId: 'ph1', ...over };
+  return { id: 'b1', code: 'B-1', name: 'One', type: 'Office', stages, steps, parts: [{ id: 'p1', name: 'Whole building', done: [] as string[] }], milestones: [], target: '', blocked: false, phaseIds: ['ph1'], ...over };
 }
 
 describe('buildingInfo', () => {
@@ -49,9 +49,13 @@ describe('phaseInfo', () => {
       { id: 't2', months: 0, amount: 1000, received: false, gateStepId: 's2' },
     ],
   };
-  it('adds up planned, received, and PO money', () => {
-    const b = building({ budget: { tranches: [], pos: [{ id: 'po1', ref: 'PO-1', amount: 600, paid: 200 }] }, parts: [{ id: 'p1', name: 'All', done: ['s1'] }] });
-    const pi = phaseInfo(ph, [buildingInfo(b, '2026-12-17')], '2026-12-17');
+  it('adds up planned, received, and the money of the POs this phase pays', () => {
+    const b = building({ phaseIds: ['ph1'], parts: [{ id: 'p1', name: 'All', done: ['s1'] }] });
+    const pos = [
+      { id: 'po1', ref: 'PO-1', amount: 600, paid: 200, phaseId: 'ph1', buildings: [{ id: 'b1', share: null }, { id: 'b2', share: null }] },
+      { id: 'po2', ref: 'PO-2', amount: 999, paid: 999, phaseId: 'other', buildings: [{ id: 'b1', share: null }] },
+    ];
+    const pi = phaseInfo(ph, [buildingInfo(b, '2026-12-17')], '2026-12-17', pos);
     expect(pi.planned).toBe(2000);
     expect(pi.received).toBe(1000);
     expect(pi.committed).toBe(600);
@@ -61,8 +65,8 @@ describe('phaseInfo', () => {
     expect(pi.lead.b.id).toBe('b1');
   });
   it('marks a gated tranche late once its step is done and the money has not come', () => {
-    const b = building({ parts: [{ id: 'p1', name: 'All', done: ['s1', 's2'] }] });
-    const pi = phaseInfo(ph, [buildingInfo(b, '2026-12-17')], '2026-12-17');
+    const b = building({ phaseIds: ['ph1'], parts: [{ id: 'p1', name: 'All', done: ['s1', 's2'] }] });
+    const pi = phaseInfo(ph, [buildingInfo(b, '2026-12-17')], '2026-12-17', []);
     expect(pi.overdue.map((x: { label: string }) => x.label)).toEqual(['T2']);
   });
 });

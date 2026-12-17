@@ -11,7 +11,6 @@ export function budgetStatus(bi) {
   if (bi.recN === bi.n && bi.committed > 0 && bi.paid >= bi.committed) return 'done';
   return 'ok';
 }
-export function defaultBudget() { return { tranches: [], pos: [] }; }
 export function defaultTranches() { return TRANCHE_MONTHS.map(function (m) { return { id: uid('tr'), months: m, amount: 0, received: false, gateStepId: '' }; }); }
 // Overview color for one building; the first rule that matches wins
 export function ovStatus(it) {
@@ -31,7 +30,13 @@ export function normPo(o, num) {
 }
 export function normTranche(t, num) { return { id: String(t.id), months: clamp(num(t.months, 12), 0, 120), amount: Math.max(0, num(t.amount, 0)), received: !!t.received, gateStepId: String(t.gateStepId || '') }; }
 // Phases hold the tranches; buildings point to one phase. Older files: each building's own tranches become a phase of one building.
-export function fixPhases(m, raw) {
+// Funding: phases, their tranches, and the POs they pay for. Also moves old data to the current shape:
+//  - very old maps kept tranches on a building: each such building becomes its own phase;
+//  - schema 1 kept a single phaseId on a building and the POs on the building (budget.pos);
+//  - schema 2 (now): a building lists every phase that funds it (phaseIds), and POs live on the map,
+//    each linked to the phase that pays it and to the buildings it serves, with an optional share.
+//    An old PO moves to its building's phase and serves that one building in full.
+export function fixPhases(m, raw, rawPos) {
   var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
   var phases;
   if (Array.isArray(raw)) {
@@ -50,15 +55,33 @@ export function fixPhases(m, raw) {
       b.phaseId = id;
     });
   }
-  var known = {}, inPh = {};
+  var known = {}, byId = {};
   phases.forEach(function (p) { known[p.id] = true; });
   m.buildings.forEach(function (b) {
-    if (!known[b.phaseId]) b.phaseId = '';
-    b.budget = { tranches: [], pos: (b.budget && b.budget.pos) || [] };
-    inPh[b.id] = b.phaseId;
+    var ids = Array.isArray(b.phaseIds) ? b.phaseIds : (b.phaseId ? [b.phaseId] : []);
+    b.phaseIds = ids.filter(function (id, i) { return known[id] && ids.indexOf(id) === i; });
+    byId[b.id] = b;
   });
-  phases.forEach(function (p) { if (inPh[p.leadId] !== p.id) p.leadId = ''; });
+  phases.forEach(function (p) { var lb = byId[p.leadId]; if (!lb || lb.phaseIds.indexOf(p.id) < 0) p.leadId = ''; });
+  var pos = [];
+  if (Array.isArray(rawPos)) {
+    rawPos.filter(function (o) { return o && o.id; }).forEach(function (o) {
+      var seen = {};
+      var bl = (Array.isArray(o.buildings) ? o.buildings : []).map(function (x) { return typeof x === 'string' ? { id: x } : x; })
+        .filter(function (x) { return x && byId[x.id] && !seen[x.id] && (seen[x.id] = true); })
+        .map(function (x) { var sh = x.share === null || x.share === undefined || x.share === '' ? null : num(x.share, null); return { id: String(x.id), share: sh === null ? null : clamp(sh, 0, 100) }; });
+      pos.push(Object.assign(normPo(o, num), { phaseId: known[o.phaseId] ? String(o.phaseId) : '', buildings: bl }));
+    });
+  } else {
+    m.buildings.forEach(function (b) {
+      ((b.budget && b.budget.pos) || []).filter(function (o) { return o && o.id; }).forEach(function (o) {
+        pos.push(Object.assign(normPo(o, num), { phaseId: b.phaseIds[0] || '', buildings: [{ id: b.id, share: null }] }));
+      });
+    });
+  }
+  m.buildings.forEach(function (b) { delete b.budget; delete b.phaseId; });
   m.phases = phases;
+  m.pos = pos;
   return m;
 }
 export function addMonthsStr(s, n) {

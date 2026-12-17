@@ -249,26 +249,38 @@ export function BuildingDetail({ v }: { v: VM }) {
                 </button>
               </div>
               {" "}
-              <label className="fld" style={{"marginTop":"8px"}}>
-                <span>
-                  {"Budget phase"}
+              <div className="fld" style={{"marginTop":"8px"}}>
+                <span id="lbl-bud-phases">
+                  {"Funding phases"}
                 </span>
-                {" "}
-                <select className="inp" value={v.bud?.phaseId} onChange={ev(v.bud?.setPhase)}>
-                  <option value="">
-                    {"Not in a phase"}
-                  </option>
-                  {" "}
-                  {((v.bud?.phaseOpts) || []).map((po2: any, i9: number) => (
-                    <Fragment key={i9}>
-                      <option value={po2?.id}>
-                        {tx(po2?.label)}
-                      </option>
-                    </Fragment>
+                <div role="group" aria-labelledby="lbl-bud-phases" style={{"display":"flex","flexWrap":"wrap","gap":"6px 14px","marginTop":"2px"}}>
+                  {((v.bud?.phaseChecks) || []).map((pc: any, i9: number) => (
+                    <label key={i9} style={{"display":"flex","alignItems":"center","gap":"6px","fontSize":"13px","cursor":"pointer"}}>
+                      <input type="checkbox" checked={!!pc?.on} onChange={ev(pc?.toggle)} />
+                      {tx(pc?.label)}
+                    </label>
                   ))}
-                </select>
-              </label>
-              {" "}
+                  {v.bud?.noPhaseOpts ? (
+                    <span className="muted" style={{"fontSize":"12.5px"}}>
+                      {"No phases yet. Set them up in the Phases list."}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              {v.bud?.manyPhases ? (
+                <label className="fld" style={{"marginTop":"8px"}}>
+                  <span>
+                    {"Showing phase"}
+                  </span>
+                  <select className="inp" value={v.bud?.shownId} onChange={ev(v.bud?.setShown)}>
+                    {((v.bud?.shownOpts) || []).map((so: any, i9: number) => (
+                      <option key={i9} value={so?.id}>
+                        {tx(so?.label)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               {v.bud?.noPhase ? (
                 <>
                   <p className="muted" style={{"fontSize":"12.5px","marginTop":"8px"}}>
@@ -537,6 +549,9 @@ export function BuildingDetail({ v }: { v: VM }) {
                                   </span>
                                 </>
                               ) : null}
+                              <span style={{"display":"block","fontSize":"11.5px","color":"#475467"}}>
+                                {tx(po?.whereText)}
+                              </span>
                             </td>
                             {" "}
                             <td className="mono" style={{"textAlign":"right"}}>
@@ -654,6 +669,44 @@ export function BuildingDetail({ v }: { v: VM }) {
                             </span>
                             <input className="inp sm" type="text" value={po?.notesRaw} onChange={ev(po?.setNotes)} />
                           </label>
+                          <label className="fld" style={{"gridColumn":"1 / -1"}}>
+                            <span>
+                              {"Paid by phase"}
+                            </span>
+                            <select className="inp sm" value={po?.phaseIdRaw} onChange={ev(po?.setPhase)}>
+                              <option value="">
+                                {"No phase"}
+                              </option>
+                              {((po?.phaseOpts) || []).map((pho: any, i12: number) => (
+                                <option key={i12} value={pho?.id}>
+                                  {tx(pho?.label)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <div className="fld" style={{"gridColumn":"1 / -1"}}>
+                            <span>
+                              {"Buildings it serves, with an optional share (blank = split evenly)"}
+                            </span>
+                            <div style={{"display":"flex","flexDirection":"column","gap":"4px"}}>
+                              {((po?.bOpts) || []).map((bo: any, i12: number) => (
+                                <div key={i12} style={{"display":"flex","alignItems":"center","gap":"8px","fontSize":"13px"}}>
+                                  <label style={{"display":"flex","alignItems":"center","gap":"6px","flex":"1 1 auto","cursor":"pointer"}}>
+                                    <input type="checkbox" checked={!!bo?.on} disabled={!!bo?.locked} onChange={ev(bo?.toggle)} />
+                                    {tx(bo?.label)}
+                                  </label>
+                                  {bo?.on ? (
+                                    <>
+                                      <input className="inp sm mono" type="number" min="0" max="100" step="1" placeholder={bo?.evenText} aria-label={bo?.shareLabel} value={bo?.shareRaw} onChange={ev(bo?.setShare)} style={{"width":"72px"}} />
+                                      <span className="muted" style={{"fontSize":"12px"}}>
+                                        {"%"}
+                                      </span>
+                                    </>
+                                  ) : null}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       </Fragment>
                     ))}

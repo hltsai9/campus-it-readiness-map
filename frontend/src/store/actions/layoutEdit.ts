@@ -2,7 +2,6 @@
 // Ported from the frozen design (Main.dc.html) by design/tools/split_logic.py.
 // Typing this file is follow-up work; new code around it is strictly typed.
 import { CAR_COLORS } from '../../domain/constants';
-import { defaultBudget } from '../../domain/budget';
 import { clamp, r1, uid } from '../../domain/format';
 import { footBox, footHit, greenHalf } from '../../domain/roads';
 import { bridgeGeom } from '../../domain/geometry';
@@ -100,7 +99,7 @@ export class LayoutEditActions {
     var obj, t;
     if (kind === 'building') {
       t = 'b';
-      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, bstate: 'built', budget: defaultBudget(), phaseId: '', templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
+      obj = { id: uid('b'), code: 'NEW-' + (d.buildings.length + 1), name: 'New building', type: 'Office', x: cx, y: cy, w: 140, d: 100, floors: 3, bstate: 'built', phaseIds: [], templateId: '', stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: 'IT Infrastructure', blocked: false, blockNote: '', updatedAt: new Date().toISOString() };
     } else if (kind === 'road') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 300, d: 28, ang: 0, shape: 'road' };
     } else if (kind === 'roundabout') {

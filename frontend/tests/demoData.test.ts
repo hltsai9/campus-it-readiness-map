@@ -5,7 +5,7 @@ import path from 'node:path';
 import { normalize, pack } from '../src/domain/normalize';
 import { dcNormTemplates, dcWrapSingleMap } from '../src/storage/demoFiles';
 
-const repo = path.resolve(__dirname, '../..');
+const repo = path.resolve(import.meta.dirname, '../..');
 const list = (dir: string): string[] => JSON.parse(fs.readFileSync(path.join(repo, dir, 'index.json'), 'utf8'));
 const read = (dir: string, f: string) => JSON.parse(fs.readFileSync(path.join(repo, dir, f), 'utf8'));
 

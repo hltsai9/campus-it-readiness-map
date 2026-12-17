@@ -4,6 +4,7 @@
 import { BUD_STAGE, BUILD_STAGE } from './constants';
 import { addMonthsStr } from './budget';
 import { orderSteps } from './sop';
+import { phasePoMoney } from './funding';
 
 export function buildingInfo(b, today) {
   var ord = orderSteps(b.stages, b.steps), n = ord.length;
@@ -46,8 +47,8 @@ export function buildingInfo(b, today) {
 }
 
 // Money and progress for one phase, from the infos of its member buildings
-export function phaseInfo(ph, infos, today) {
-  var members = infos.filter(function (it) { return it.b.phaseId === ph.id && !it.b.nonIT; });
+export function phaseInfo(ph, infos, today, pos) {
+  var members = infos.filter(function (it) { return (it.b.phaseIds || []).indexOf(ph.id) >= 0 && !it.b.nonIT; });
   var lead = null;
   members.forEach(function (it) { if (!lead && it.b.id === ph.leadId) lead = it; });
   var leadPicked = !!lead;
@@ -70,13 +71,15 @@ export function phaseInfo(ph, infos, today) {
   });
   var ready = 0, nR = 0;
   members.forEach(function (it) {
-    ((it.b.budget || {}).pos || []).forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
     var ids = it.ord.filter(function (o) { return BUILD_STAGE.test(o.stage.id) || BUILD_STAGE.test(o.stage.name); }).map(function (o) { return o.st.id; });
     if (!ids.length) ids = it.ord.map(function (o) { return o.st.id; });
     if (!ids.length) return;
     var dn = 0; it.parts.forEach(function (x) { ids.forEach(function (id) { if (x.set[id]) dn++; }); });
     ready += dn / (ids.length * it.parts.length); nR++;
   });
+  // POs belong to a phase, so the phase's PO money is every PO it pays for, counted once.
+  var pm = phasePoMoney(pos || [], ph.id);
+  committed = pm.committed; paid = pm.paid;
   var buildReady = nR ? Math.round(ready / nR * 100) : 0;
   var usedPct = planned > 0 ? Math.round(committed / planned * 100) : 0;
   var next = null; tr.forEach(function (x) { if (!next && !x.t.received) next = x; });

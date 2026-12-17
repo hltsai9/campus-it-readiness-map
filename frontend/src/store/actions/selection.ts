@@ -199,7 +199,6 @@ export class SelectionActions {
       return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
         id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
         parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
-        budget: { tranches: [], pos: [] },
         milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
       });
     });
