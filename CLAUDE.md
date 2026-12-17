@@ -74,11 +74,16 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
   compatibility, not as the preferred format.
 
+## Release notes
+
+`RELEASE_NOTES.md` lists what changed each day, newest first, in plain words for the owner (dates in
+Phoenix time). Add to it in the same commit as every user-facing change.
+
 ## Behavior notes and gotchas
 
 - **Roof halves:** each building has `splitDir`. `"ew"` (the default, also used when the field is missing)
-  means the dividing line runs east–west, so the halves are **north / south**. `"ns"` means the halves
-  are **west / east**. The default must stay north/south.
+  means the dividing line runs east–west, so the halves are **north / south**, and the first half is drawn on
+  the **south** side. `"ns"` means the halves are **west / east** (first half west). The default must stay north/south.
 - **Browser storage wins.** Saved edits in localStorage (`campus-it-readiness:v1`) take priority over
   built-in defaults and demo files. Newly listed maps/templates are added as new tabs/templates, but changed
   content only shows after **Reset** in Edit mode or clearing site data. When the owner says "it's not

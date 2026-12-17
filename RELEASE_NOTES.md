@@ -1,0 +1,67 @@
+# Release notes
+
+What was added or changed in the Campus IT Readiness Map, day by day, newest first.
+Dates are in Phoenix time. Everything from December 15 on is on the `budget-view` branch;
+`main` still has the December 9 version.
+
+## December 16, 2026
+
+**Realistic 3D look**
+- A Look switch lets you choose between the current look and a new Realistic 3D look. Both are kept.
+- The realistic look has Daylight and Dusk.
+
+**Building logos**
+- Each building can carry up to 8 logos, set in the building settings: which wall or the roof, a 3×3 position, size, and small shifts.
+- Logos can be uploaded, or picked from the `demologo` folder (files listed in `demologo/index.json`, when the map is opened from a web server).
+
+**Objects you can add to the map**
+- 12 Arizona native plants: palo verde, mesquite, ironwood, desert willow, saguaro, prickly pear, cholla, ocotillo, desert spoon, red yucca, creosote bush and brittlebush.
+- Add to map is grouped into Site, Trees, Cacti, Succulents, Shrubs and flowers, and Moving.
+- The buttons show icons only, with a Show names switch to add the names.
+- New objects: Pond, Walkway (walking people snap onto it), Palm tree and Metal fence.
+- Roads, parking lots, ponds and fences can be turned to any whole degree.
+- A roundabout's inner circle can be sized (the ring around it is the road), and there's no longer a tree in its middle in the realistic look.
+
+**Placing and editing**
+- A new object appears in the middle of the screen, or at the nearest spot that doesn't overlap anything.
+- Several selected objects can be resized together by a percentage (−10%, +10%, or type a % and Apply).
+- Mirror left–right and Mirror top–bottom flip one object, or several across the middle of the selection.
+- Several sky bridges can join the same two buildings, and each one can be moved along the walls it joins.
+
+**Map view**
+- The map centres itself when the left cards are hidden and when the page is refreshed.
+- A fab split into north and south halves now shows its First half on the south side.
+- On-screen wording says "construction" instead of "SOP" (for example Construction progress and Construction templates).
+
+**Demo maps**
+- A second demo map, Desert roundabout: a roundabout 140 across, ringed with palms and native plants, with plants along the roads.
+
+## December 15, 2026
+
+**Budget view**
+- Buildings belong to phases, and each phase has its funding tranches.
+- A new Overview opens first in Presentation: planned, received, used on POs, execution rate and readiness, building cards with Done % and Used % bars, and a Needs attention list.
+- New warnings, for example a tranche that should have arrived, or money spent ahead of the build steps.
+- Tracking has three lists: Buildings, Waiting to be paid, and Phases. The right panel widens for them.
+- Each phase can take a PO list upload (10 columns) with a preview before saving, and a template to download.
+- Finished buildings that are fully paid show as Done.
+
+**Display and layout**
+- Display panel switches for Animation and Show the cards on the left.
+- Card dates show the year.
+- The right panel can be resized by dragging its edge.
+
+## December 9, 2026
+
+- Construction steps can be split into stages, and a fab can be tracked as two halves, each with its own status colour on the roof.
+- Each building chooses which way its halves split (north/south or west/east).
+- Label styles, comparing buildings, and a template editor.
+- Demo maps and step templates load from the `demomap` and `demosop` folders.
+
+## December 8, 2026
+
+- First version of the map: buildings, roads and plants on a 3D campus, with Presentation, Tracking and Edit modes.
+- A standalone `index.html` that opens in any browser.
+- Select and hand tools, box selection, and copy, paste and duplicate in Edit mode.
+- More than one map, shown as tabs.
+- Display panel: typeface, label size and show names.
