@@ -6,6 +6,16 @@ Dates are in Phoenix time. Everything from December 15 on is on the `budget-view
 
 ## December 16, 2026
 
+**Satellite campus demo map**
+- A third demo map tab, Satellite campus, traced by eye from a satellite picture of a construction campus: the road grid, the highway along the south edge with its ramps, fabs, warehouse, offices and support buildings, two gas plants with storage tanks, a substation, parking lots, solar parking, laydown yards, ponds, desert plants and moving cars.
+- Names are generic (Fab A, Warehouse, Gas plant A, and so on) and can be renamed in Edit. Your own maps are not changed.
+- Positions and sizes are approximate. Plants and cars are drawn larger than real so they show up, the highway is made of straight pieces, and the yards are simplified.
+
+**New objects under Site**
+- Solar parking: a parking lot covered by rows of solar panel canopies. Long and narrow ones turn their rows to match.
+- Laydown yard: a bare dirt area with containers and stacks of material on it. A Gravel ground switch turns it grey.
+- Storage tank: a white tank with a ladder, for gas plants and utility yards.
+
 **Traffic routes layer**
 - A Traffic switch, top right, shows or hides a layer of routes and signs drawn over the map, in either look. Drawing on it never moves buildings, roads or plants.
 - In Edit, the new Traffic tab lets you draw a route by clicking points in driving order. Each route gets a name, its own colour, moving arrows, and Start and End labels. Drag a route's points or a sign to move them.

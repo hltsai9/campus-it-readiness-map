@@ -195,6 +195,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .road.curve{background:none;box-shadow:none;pointer-events:none}
 .road.curve svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .road.curve path{pointer-events:visibleStroke;cursor:pointer}
+.road.solar{background:#717884;box-shadow:inset 0 0 0 2px #C9CED6;transform-style:preserve-3d}
+.solar-sh{position:absolute;left:5px;right:5px;top:5px;bottom:5px;transform:translate(6px,8px);background-image:repeating-linear-gradient(to bottom,rgba(14,23,38,.22) 0 20px,transparent 20px 27px)}
+.solar-p{position:absolute;left:5px;right:5px;top:5px;bottom:5px;transform:translateZ(9px);background-image:repeating-linear-gradient(to bottom,#243A63 0 9.5px,#4D6A9A 9.5px 10.5px,#1E3156 10.5px 20px,transparent 20px 27px),repeating-linear-gradient(to right,transparent 0 13px,rgba(150,175,210,.45) 13px 14px)}
+.road.solar.tall .solar-sh{background-image:repeating-linear-gradient(to right,rgba(14,23,38,.22) 0 20px,transparent 20px 27px)}
+.road.solar.tall .solar-p{background-image:repeating-linear-gradient(to right,#243A63 0 9.5px,#4D6A9A 9.5px 10.5px,#1E3156 10.5px 20px,transparent 20px 27px),repeating-linear-gradient(to bottom,transparent 0 13px,rgba(150,175,210,.45) 13px 14px)}
+.road.yard{background-color:#C9A67A;background-image:radial-gradient(rgba(92,70,44,.32) 1px,transparent 1.6px),radial-gradient(rgba(255,250,238,.35) 1px,transparent 1.6px);background-size:9px 9px,13px 13px;background-position:0 0,5px 7px;box-shadow:inset 0 0 0 1.5px rgba(122,94,60,.55)}
+.road.yard.gravel{background-color:#9A968E;box-shadow:inset 0 0 0 1.5px rgba(80,78,72,.5)}
+.yard-i{position:absolute;box-shadow:2px 3px 0 rgba(14,23,38,.22);border:1px solid rgba(14,23,38,.18)}
 .road.median{background:#7FA65A;box-shadow:inset 0 0 0 1.5px #D8D4CA,0 1px 0 rgba(14,23,38,.25);border-radius:3px}
 .road.fence{background:rgba(14,23,38,.22);box-shadow:none;transform-style:preserve-3d}
 .fence-p{position:absolute;left:0;top:50%;width:100%;height:9px;transform-origin:0 0;transform:rotateX(90deg);background-image:linear-gradient(to bottom,#39414B 0 1.4px,transparent 1.4px 6.4px,#39414B 6.4px 7.6px,transparent 7.6px),repeating-linear-gradient(to right,#2B3138 0 1.8px,transparent 1.8px 16px),repeating-linear-gradient(to right,rgba(64,72,82,.9) 0 .8px,transparent .8px 3.2px)}
@@ -584,6 +592,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-ring" style="{{ r.ringSt }}"></div><div class="rb-island" style="{{ r.islSt }}"></div></sc-if>
             <sc-if value="{{ r.isLot }}" hint-placeholder-val="{{ false }}"><div class="lot-row a"></div><div class="lot-row b"></div></sc-if>
             <sc-if value="{{ r.isPond }}" hint-placeholder-val="{{ false }}"><div class="pond-w"><div class="pond-r"></div></div></sc-if>
+            <sc-if value="{{ r.isSolar }}" hint-placeholder-val="{{ false }}"><div class="solar-sh"></div><div class="solar-p"></div></sc-if>
+            <sc-if value="{{ r.isYard }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ r.yItems }}" as="yi" hint-placeholder-count="0"><div class="yard-i" style="{{ yi.st }}"></div></sc-for></sc-if>
             <sc-if value="{{ r.isFence }}" hint-placeholder-val="{{ false }}"><div class="{{ r.fenceCls }}"></div></sc-if>
             <sc-if value="{{ r.isCurve }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ r.arcD }}" fill="none" stroke="#4A515C" stroke-width="{{ r.arcEdge }}"></path><path d="{{ r.arcD }}" fill="none" stroke="#5B6370" stroke-width="{{ r.arcW }}"></path><path d="{{ r.arcD }}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="{{ r.arcDashW }}" stroke-dasharray="{{ r.arcDash }}"></path></svg></sc-if>
             <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
@@ -1668,7 +1678,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <button type="button" class="{{ addNameCls }}" role="switch" aria-checked="{{ addNameOn }}" onClick="{{ toggleAddName }}">Show names<span class="trk"><span class="knb"></span></span></button>
               </div>
               <div class="addgrp">
-                <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">10</span></button>
+                <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">13</span></button>
                 <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
                   <button type="button" class="btn" onClick="{{ addBuilding }}" title="Building"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
                   <button type="button" class="btn" onClick="{{ addRoad }}" title="Road"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
@@ -1678,6 +1688,9 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn" onClick="{{ addFence }}" title="Metal fence"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6M10 20V6M16 20V6M22 20V6M7 20V9M13 20V9M19 20V9M2 9h21M2 17h21"></path></svg>Metal fence</button>
                   <button type="button" class="btn" onClick="{{ addRoundabout }}" title="Roundabout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 2v5M12 17v5M2 12h5M17 12h5"></path></svg>Roundabout</button>
                   <button type="button" class="btn" onClick="{{ addLot }}" title="Parking lot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
+                  <button type="button" class="btn" onClick="{{ addSolar }}" title="Solar parking"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5zM9 4l-1 5M15 4l1 5M5 6.5h14M8 9v10M16 9v10M3 19h18"></path></svg>Solar parking</button>
+                  <button type="button" class="btn" onClick="{{ addYard }}" title="Laydown yard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" stroke-dasharray="3 2"></rect><rect x="6" y="12" width="7" height="4"></rect><path d="M15 16l2-6 2 6z"></path></svg>Laydown yard</button>
+                  <button type="button" class="btn" onClick="{{ addG.tank }}" title="Storage tank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"></ellipse><path d="M5 6v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M16 7v13"></path></svg>Storage tank</button>
                   <button type="button" class="btn" onClick="{{ addPond }}" title="Pond"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6.5"></ellipse><path d="M8 11.5c1.2-1 2.4-1 3.6 0s2.4 1 3.6 0M9.5 14.5c.9-.7 1.8-.7 2.7 0"></path></svg>Pond</button>
                   <button type="button" class="btn" onClick="{{ addBridge }}" title="Sky bridge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
                 </div></sc-if>
@@ -1983,6 +1996,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                       </div>
                       <input class="rng" type="range" min="-180" max="180" step="1" value="{{ edR.ang }}" onChange="{{ edRoad.ang }}" aria-label="Angle in degrees" style="height: 28px">
                     </label>
+                    <sc-if value="{{ edR.isYard }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.gravelCls }}" role="switch" aria-checked="{{ edR.gravel }}" onClick="{{ edR.toggleGravel }}" style="grid-column: span 2"><span class="trk"><span class="knb"></span></span>Gravel ground</button></sc-if>
                   </div>
                 </sc-if>
                 <div style="display: flex; gap: 8px; margin-top: 14px">
@@ -2619,7 +2633,7 @@ function normMapBase(d, legacy) {
         logos: normLogos(b.logos, num)
       };
     }),
-    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median') ? r.shape : 'road', d: num(r.d, 30), sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined }; }),
+    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median' || r.shape === 'solar' || r.shape === 'yard') ? r.shape : 'road', d: num(r.d, 30), gravel: r.shape === 'yard' && r.gravel ? true : undefined, sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined }; }),
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14), off: num(k.off, 0) }; }),
     movers: (Array.isArray(d.movers) ? d.movers : []).filter(function (m) { return m && m.id; }).map(function (m) {
       return { id: String(m.id), kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
@@ -2867,7 +2881,8 @@ function makeRealMap(THREE, canvas) {
     ocCane: mat(null, { color: 0x6b6048, r: 0.9 }), spoon: mat(null, { color: 0x9dac87, r: 0.8 }), ryLeaf: mat(null, { color: 0x6c8a60, r: 0.85 }), ryStalk: mat(null, { color: 0x7d3a32, r: 0.9 }),
     creo: mat(null, { color: 0x67773d, r: 0.95 }), crStem: mat(null, { color: 0x5c5540, r: 1 }), britt: mat(null, { color: 0xaab49d, r: 0.95 }), brStem: mat(null, { color: 0x8a967a, r: 1 }),
     bloomY: mat(null, { color: 0xe8c23c, r: 0.8 }), bloomP: mat(null, { color: 0xd88ab2, r: 0.8 }), bloomM: mat(null, { color: 0xa8325f, r: 0.7 }), bloomR: mat(null, { color: 0xc8402b, r: 0.8 }), bloomC: mat(null, { color: 0xe0573f, r: 0.8 }),
-    crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
+    crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }),
+    tankW: mat(null, { color: 0xe8ebed, r: 0.32, m: 0.3, env: 1 }), panel: mat(null, { color: 0x1d2f52, r: 0.22, m: 0.55, env: 1.1 }), dirt: mat(null, { color: 0xb8956a, r: 1 }), gravel: mat(null, { color: 0x8e8a82, r: 1 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
     dash: new THREE.MeshBasicMaterial({ map: T.dash, transparent: true, depthWrite: false })
   };
@@ -3066,6 +3081,28 @@ function makeRealMap(THREE, canvas) {
         var t0 = -sw + (di * 18 + 4) / cR, seg = new THREE.Mesh(new THREE.RingGeometry(cR - 0.8, cR + 0.8, 4, 1, t0, 9 / cR), M.cline);
         seg.rotation.x = -Math.PI / 2; seg.renderOrder = 1; put(g, seg, 0, 0.9, 0);
       }
+    } else if (r.isSolar) {
+      // solar parking: paved lot with rows of tilted panel canopies on posts
+      var sTall = d > w, SL = sTall ? d : w, SS = sTall ? w : d;
+      var sb = plane(w, d, M.asphalt); put(g, sb, 0, 0.5, 0);
+      var nRow = Math.max(1, Math.floor((SS - 10 + 7) / 27)), sg = new THREE.Group();
+      var postG = new THREE.CylinderGeometry(0.5, 0.5, 9, 6), nPost = Math.max(2, Math.round(SL / 40) + 1);
+      for (var sr = 0; sr < nRow; sr++) {
+        var zc = -SS / 2 + 5 + 10 + sr * 27;
+        var pnl = new THREE.Mesh(new THREE.BoxGeometry(SL - 10, 0.6, 20), M.panel); pnl.castShadow = true; pnl.receiveShadow = true;
+        pnl.position.set(0, 9.6, zc); pnl.rotation.x = 0.14; sg.add(pnl);
+        for (var pp2 = 0; pp2 < nPost; pp2++) { var pst = new THREE.Mesh(postG, M.steel); pst.castShadow = true; pst.position.set(-(SL - 16) / 2 + pp2 * (SL - 16) / (nPost - 1), 4.6, zc); sg.add(pst); }
+      }
+      if (sTall) sg.rotation.y = Math.PI / 2;
+      g.add(sg);
+    } else if (r.isYard) {
+      // a laydown yard: bare dirt (or gravel) with containers and material stacks
+      var yb = plane(w, d, r.gravel ? M.gravel : M.dirt); yb.receiveShadow = true; put(g, yb, 0, 0.45, 0);
+      (r.items || []).forEach(function (it) {
+        var ym = new THREE.MeshStandardMaterial({ color: new THREE.Color(it.c).convertSRGBToLinear(), roughness: 0.7, metalness: 0.2 }); ym.userData.own = true;
+        var yx = new THREE.Mesh(new THREE.BoxGeometry(it.w, it.h, it.d), ym); yx.castShadow = true; yx.receiveShadow = true;
+        put(g, yx, it.x, 0.5 + it.h / 2, it.y);
+      });
     } else if (r.isMedian) {
       // a raised road median: concrete curb with grass on top
       var mc = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), M.concrete); mc.castShadow = true; mc.receiveShadow = true; put(g, mc, 0, 0.8, 0);
@@ -3134,7 +3171,7 @@ function makeRealMap(THREE, canvas) {
     g.rotation.y = -(Number(r.ang) || 0) * Math.PI / 180;
     return g;
   }
-  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? 1 : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.id].join('|'); }
+  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? 1 : 0, r.isSolar ? 1 : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.id].join('|'); }
 
   // ---- greens ----
   var crownG = new THREE.IcosahedronGeometry(1, 1), sphG = new THREE.SphereGeometry(1, 16, 12), coneG = new THREE.ConeGeometry(1, 1, 6);
@@ -3145,7 +3182,7 @@ function makeRealMap(THREE, canvas) {
     var c = new THREE.Mesh(crownG, r2() < 0.5 ? M.leaf : M.leaf2); c.scale.set(10 * s, 10 * s * (1 + r2() * 0.3), 10 * s);
     c.castShadow = true; c.receiveShadow = true; put(parent, c, x, y + 19 * s, z);
   }
-  ['trunk','leaf','leaf2','bush','cactus','agave','pvBark','pvLeaf','mqBark','mqLeaf','iwBark','iwLeaf','dwBark','dwLeaf','palmBark','palmRing','palmLeaf','palmLeaf2','saguaro','pear','cholla','chTrunk','ocCane','spoon','ryLeaf','ryStalk','creo','crStem','britt','brStem','bloomY','bloomP','bloomM','bloomR','bloomC'].forEach(function (k) { M[k].color.convertSRGBToLinear(); });
+  ['trunk','leaf','leaf2','bush','cactus','agave','pvBark','pvLeaf','mqBark','mqLeaf','iwBark','iwLeaf','dwBark','dwLeaf','palmBark','palmRing','palmLeaf','palmLeaf2','saguaro','pear','cholla','chTrunk','ocCane','spoon','ryLeaf','ryStalk','creo','crStem','britt','brStem','bloomY','bloomP','bloomM','bloomR','bloomC','tankW','panel','dirt','gravel'].forEach(function (k) { M[k].color.convertSRGBToLinear(); });
   // Arizona native plants (map px; about 3.6 px per metre)
   var UPV = new THREE.Vector3(0, 1, 0);
   function limb(parent, a, b, r, m, seg) {
@@ -3166,6 +3203,14 @@ function makeRealMap(THREE, canvas) {
     parent.add(o); return o;
   }
   var NEWG = {
+    tank: function (g, s) {
+      // a white storage tank: base ring, body, shallow dome, side ladder
+      put(g, cyl(8.6 * s, 1.2 * s, M.concrete, 24), 0, 0.6 * s, 0);
+      var body = cyl(7.5 * s, 18 * s, M.tankW, 28); put(g, body, 0, 9.6 * s, 0);
+      blob(g, sphG, M.tankW, 0, 18.6 * s, 0, 7.5 * s, 2.4 * s, 7.5 * s);
+      [-1, 1].forEach(function (sd) { var rl = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 18 * s, 0.3 * s), M.steel); put(g, rl, 7.9 * s, 9.6 * s, sd * 0.9 * s); });
+      for (var k = 0; k < 6; k++) { var rg = new THREE.Mesh(new THREE.BoxGeometry(0.25 * s, 0.25 * s, 1.8 * s), M.steel); put(g, rg, 7.9 * s, (2 + k * 3) * s, 0); }
+    },
     paloverde: function (g, s, r) {
       [[-6, 13, -2], [6, 14, 2], [0, 15, 5], [1, 16, -5]].forEach(function (p) { limb(g, [0, 0, 0], [p[0] * s, p[1] * s, p[2] * s], 0.8 * s, M.pvBark); });
       [[-6, 16, -2, 8], [6, 17, 2, 8], [0, 18, 5, 7], [1, 19, -5, 7], [0, 20, 0, 6]].forEach(function (p) { blob(g, crownG, M.pvLeaf, p[0] * s, p[1] * s, p[2] * s, p[3] * s, 3.2 * s, p[3] * s); });
@@ -3424,6 +3469,7 @@ function makeRealMap(THREE, canvas) {
 
 // ---- placeable greenery: labels, groups and flat pictures for the Current look ----
 var GREEN_SVG = {
+  tank: [30, 36, "<defs><linearGradient id='tk' x1='0' x2='1'><stop offset='0' stop-color='#C9CED3'/><stop offset='.35' stop-color='#F7F8F8'/><stop offset='1' stop-color='#A9B0B7'/></linearGradient></defs><rect x='3' y='7' width='24' height='26' fill='url(#tk)'/><ellipse cx='15' cy='33' rx='12' ry='3' fill='#A9B0B7'/><ellipse cx='15' cy='7' rx='12' ry='4' fill='#E9ECEE' stroke='#B8BEC5' stroke-width='.8'/><path d='M21 8v25M24 8v25' stroke='#7C858E' stroke-width='.7'/><path d='M21 11h3M21 15h3M21 19h3M21 23h3M21 27h3M21 31h3' stroke='#7C858E' stroke-width='.6'/><path d='M3 16h24M3 25h24' stroke='#B8BEC5' stroke-width='.6'/>"],
   paloverde: [36, 40, "<g stroke='#7F9A55' stroke-width='2' stroke-linecap='round' fill='none'><path d='M18 40V28M18 30L11 20M18 29L25 19M18 28V18'/></g><ellipse cx='11' cy='17' rx='9' ry='5' fill='#A9B86E'/><ellipse cx='25' cy='16' rx='10' ry='5.5' fill='#A9B86E'/><ellipse cx='18' cy='12' rx='10' ry='6' fill='#BCC983'/><g fill='#E3C24E'><circle cx='9' cy='15' r='1.1'/><circle cx='14' cy='11' r='1.1'/><circle cx='21' cy='10' r='1.1'/><circle cx='27' cy='14' r='1.1'/><circle cx='18' cy='16' r='1.1'/><circle cx='31' cy='17' r='1'/></g>"],
   mesquite: [42, 34, "<path d='M21 34c0-4-2-6-1-10M20 25l-7-6M20 24l8-7M20 24V17' stroke='#5E4A38' stroke-width='2.4' stroke-linecap='round' fill='none'/><ellipse cx='12' cy='16' rx='11' ry='5' fill='#5F7444'/><ellipse cx='30' cy='15' rx='11' ry='5' fill='#5F7444'/><ellipse cx='21' cy='11' rx='13' ry='6' fill='#71864F'/>"],
   ironwood: [30, 38, "<rect x='13.7' y='24' width='2.6' height='14' fill='#5A5550'/><circle cx='15' cy='15' r='12.5' fill='#7B8B77'/><circle cx='11' cy='11' r='6.5' fill='#94A28F'/>"],
@@ -3443,7 +3489,7 @@ var GREEN_DEF = {
   paloverde: { label: 'Palo verde' }, mesquite: { label: 'Mesquite' }, ironwood: { label: 'Ironwood' }, dwillow: { label: 'Desert willow' }, palm: { label: 'Palm tree' },
   saguaro: { label: 'Saguaro' }, pear: { label: 'Prickly pear' }, cholla: { label: 'Cholla' },
   ocotillo: { label: 'Ocotillo' }, spoon: { label: 'Desert spoon' }, ryucca: { label: 'Red yucca' },
-  creosote: { label: 'Creosote bush' }, brittle: { label: 'Brittlebush' }
+  creosote: { label: 'Creosote bush' }, brittle: { label: 'Brittlebush' }, tank: { label: 'Storage tank' }
 };
 Object.keys(GREEN_SVG).forEach(function (k) {
   var v = GREEN_SVG[k];
@@ -3534,6 +3580,22 @@ function trDiff(A, B) {
   });
   A.marks.forEach(function (m) { if (!mb[m.id]) { marks.push({ st: 'del', a: m }); lines.push({ st: 'del', text: 'Removed sign: ' + nm(m) }); } });
   return { routes: routes, marks: marks, lines: lines };
+}
+// Laydown yard contents: containers, pipe and material stacks, in the yard's own frame (centre 0,0). Same in both looks.
+var YARD_COLS = ['#B0482F', '#2F6E8E', '#D7D2C4', '#8A7B5E', '#5D6B55', '#C08A2E', '#6E737A'];
+function yardItems(r) {
+  var w = Number(r.w) || 100, d = Number(r.d) || 100, h = 0, sid = String(r.id);
+  for (var i = 0; i < sid.length; i++) h = (h * 31 + sid.charCodeAt(i)) | 0;
+  var st = (Math.abs(h) % 2147483646) + 1, rn = function () { st = (st * 16807) % 2147483647; return (st - 1) / 2147483646; };
+  var n = Math.round(clamp(w * d / 9000, 2, 18)), out = [];
+  for (var k = 0; k < n; k++) {
+    var big = rn() < 0.5, iw = big ? 24 : 10 + rn() * 10, id = big ? 9 : 8 + rn() * 8;
+    if (iw > w - 12 || id > d - 12) continue;
+    var rot = rn() < 0.5;
+    var ew = rot ? id : iw, ed = rot ? iw : id;
+    out.push({ x: r1((rn() - 0.5) * (w - ew - 10)), y: r1((rn() - 0.5) * (d - ed - 10)), w: r1(ew), d: r1(ed), h: big ? 9 : r1(2 + rn() * 4), c: YARD_COLS[Math.floor(rn() * YARD_COLS.length)] });
+  }
+  return out;
 }
 function curveGeo(r) {
   // a curved road: w = size across the outside of the curve, d = road width, sweep = how far it bends (degrees)
@@ -4317,7 +4379,7 @@ class Component extends DCLogic {
     // New objects appear in the middle of what you see on screen.
     // If something is already there, it goes to the closest spot nearby that overlaps nothing.
     var at = this.viewCenterOnMap();
-    var size = { building: [70, 50], road: [150, 14], roundabout: [55, 55], lot: [100, 30], pond: [80, 55], walk: [100, 7], fence: [80, 3], person: [6, 6] }[kind];
+    var size = { building: [70, 50], road: [150, 14], roundabout: [55, 55], lot: [100, 30], solar: [120, 60], yard: [110, 80], pond: [80, 55], walk: [100, 7], fence: [80, 3], person: [6, 6] }[kind];
     // A person walks along the nearest walkway when the map has one.
     var walkSnap = kind === 'person' ? this.roadLane(at.x, at.y, false, true) : null;
     if (walkSnap) size = null;
@@ -4338,6 +4400,10 @@ class Component extends DCLogic {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 160, d: 110, ang: 0, shape: 'pond' };
     } else if (kind === 'curve') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 260, d: 28, ang: 0, sweep: 90, shape: 'curve' };
+    } else if (kind === 'solar') {
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 240, d: 120, ang: 0, shape: 'solar' };
+    } else if (kind === 'yard') {
+      t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 220, d: 160, ang: 0, shape: 'yard' };
     } else if (kind === 'median') {
       t = 'r'; obj = { id: uid('r'), x: cx, y: cy, w: 160, d: 8, ang: 0, shape: 'median' };
     } else if (kind === 'fence') {
@@ -5407,15 +5473,18 @@ class Component extends DCLogic {
 
     var T = this.trRender(d, s, v, billTf, lblScale, isEdit);
     var roads = d.roads.map(function (r) {
-      var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot', isPond = shape === 'pond', isWalk = shape === 'walk', isFence = shape === 'fence', isCurve = shape === 'curve', isMedian = shape === 'median';
+      var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot', isPond = shape === 'pond', isWalk = shape === 'walk', isFence = shape === 'fence', isCurve = shape === 'curve', isMedian = shape === 'median', isSolar = shape === 'solar', isYard = shape === 'yard';
       var w = clamp(Number(r.w) || 30, isFence || isMedian ? 2 : 10, 4000), dd = clamp(Number(r.d) || 30, isFence || isMedian ? 2 : 10, 4000);
       var cv = isCurve ? curveGeo(r) : null;
       if (isRound) dd = w;
       if (isCurve) { w = cv.box; dd = cv.box; }
       return {
         id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
-        z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : 0.6,
-        cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : ''),
+        z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : isSolar ? 0.52 : isYard ? 0.45 : 0.6,
+        cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
+        isSolar: isSolar, isYard: isYard, gravel: !!r.gravel,
+        items: isYard ? yardItems({ id: r.id, w: w, d: dd }) : null,
+        yItems: isYard ? yardItems({ id: r.id, w: w, d: dd }).map(function (it) { return { st: 'left:' + r1(w / 2 + it.x - it.w / 2) + 'px;top:' + r1(dd / 2 + it.y - it.d / 2) + 'px;width:' + it.w + 'px;height:' + it.d + 'px;background:' + it.c }; }) : [],
         isCurve: isCurve, isMedian: isMedian, rad: cv ? cv.rad : 0, cw: cv ? cv.cw : 0, sweep: cv ? cv.sweep : 0,
         arcD: cv ? cv.path : '', arcW: cv ? cv.sw : 0, arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0, arcDashW: cv ? 100 / cv.box * 1.6 : 0, arcDash: cv ? (100 / cv.box * 9).toFixed(2) + ' ' + (100 / cv.box * 9).toFixed(2) : '',
         horiz: shape === 'road' && w >= dd, vert: shape === 'road' && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
@@ -5798,9 +5867,11 @@ class Component extends DCLogic {
     var edR = selIsR ? {
       w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
       isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
-      kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : 'Road',
-      kindLower: rShape === 'round' ? 'roundabout' : rShape === 'lot' ? 'parking lot' : rShape === 'pond' ? 'pond' : rShape === 'walk' ? 'walkway' : rShape === 'fence' ? 'metal fence' : rShape === 'curve' ? 'curved road' : rShape === 'median' ? 'road median' : 'road'
-    } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road' };
+      kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : rShape === 'solar' ? 'Solar parking' : rShape === 'yard' ? 'Laydown yard' : 'Road',
+      kindLower: rShape === 'round' ? 'roundabout' : rShape === 'lot' ? 'parking lot' : rShape === 'pond' ? 'pond' : rShape === 'walk' ? 'walkway' : rShape === 'fence' ? 'metal fence' : rShape === 'curve' ? 'curved road' : rShape === 'median' ? 'road median' : rShape === 'solar' ? 'solar parking' : rShape === 'yard' ? 'laydown yard' : 'road',
+      isYard: rShape === 'yard', gravel: rShape === 'yard' && !!selObj.gravel, gravelCls: 'pillsw' + (rShape === 'yard' && selObj.gravel ? ' on' : ''),
+      toggleGravel: function () { self.patchObj('r', sel.id, { gravel: !selObj.gravel }); }
+    } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road', isYard: false, gravel: false, gravelCls: 'pillsw', toggleGravel: function () {} };
     var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
     var GK = {}; Object.keys(GREEN_DEF).forEach(function (k) { GK[k] = GREEN_DEF[k].label; });
@@ -6155,6 +6226,7 @@ class Component extends DCLogic {
       addFence: function () { self.addObj('fence'); },
       addCurve: function () { self.addObj('curve'); },
       addMedian: function () { self.addObj('median'); },
+      addSolar: function () { self.addObj('solar'); }, addYard: function () { self.addObj('yard'); },
       edGreen: { s: fieldNum('g', 's') },
       addBarrel: function () { self.addObj('barrel'); },
       addAgave: function () { self.addObj('agave'); },
