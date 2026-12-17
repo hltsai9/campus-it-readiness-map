@@ -6,6 +6,13 @@ Dates are in Phoenix time. Everything from December 15 on is on the `budget-view
 
 ## December 16, 2026
 
+**Cars drive along the roads**
+- Moving cars now follow the road network instead of looping back and forth on one straight road. Roads whose ends touch, cross or meet each other are joined, so cars carry on through straight roads, curved roads, intersections and roundabouts, and pick a way at each junction.
+- Cars drive on the right side of the road, as in the US, and go counterclockwise around roundabouts.
+- At the edge of the map a car leaves and comes back in on another road that reaches the edge. At a dead end it turns around.
+- This works on every map, in both the current look and the Realistic 3D look (where moving cars now show too).
+- A new car added in Edit starts in the right-hand lane. A car that is not near any road keeps its old back-and-forth path. Turning Animation off stops the cars.
+
 **Satellite campus demo map**
 - A third demo map tab, Satellite campus, traced by eye from a satellite picture of a construction campus: the road grid, the highway along the south edge with its ramps, fabs, warehouse, offices and support buildings, two gas plants with storage tanks, a substation, parking lots, solar parking, laydown yards, ponds, desert plants and moving cars.
 - Names are generic (Fab A, Warehouse, Gas plant A, and so on) and can be renamed in Edit. Your own maps are not changed.

@@ -358,6 +358,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 @keyframes walkx{from{left:0}to{left:100%}}
 .carbody{position:absolute;left:-9px;top:-4.5px;width:18px;height:9px;border-radius:2.5px;box-shadow:0 1.5px 2px rgba(14,23,38,.35),inset 0 0 0 1px rgba(14,23,38,.25);transform:translateZ(1px)}
 .carbody.rev{transform:translateZ(1px) rotate(180deg)}
+.mrun.net{display:none}
+.ncar{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.look-real .ncar{opacity:0 !important}
 .carbody::before{content:'';position:absolute;left:10px;top:1.5px;width:4px;height:6px;border-radius:1px;background:rgba(20,32,52,.75)}
 .carbody::after{content:'';position:absolute;left:3px;top:1.5px;width:3px;height:6px;border-radius:1px;background:rgba(20,32,52,.55)}
 .pbill{position:absolute;width:0;height:0}
@@ -694,6 +697,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </div>
             </div>
           </div>
+        </sc-for>
+
+        <sc-for list="{{ netCars }}" as="nc" hint-placeholder-count="0">
+          <div class="ncar" data-ncar="{{ nc.id }}"><div class="carbody" style="background-color: {{ nc.color }}"></div></div>
         </sc-for>
 
         <sc-for list="{{ guidesX }}" as="gv" hint-placeholder-count="0">
@@ -3469,6 +3476,33 @@ function makeRealMap(THREE, canvas) {
     camera.updateProjectionMatrix();
   }
   function render() { if (!api.dead) renderer.render(scene, camera); }
+  // ---- moving cars on the road network ----
+  var carG = { n: 0, body: null, top: null };
+  var carBodyG = new THREE.BoxGeometry(1.8 * K, 0.8 * K, 4.4 * K), carTopG = new THREE.BoxGeometry(1.6 * K, 0.62 * K, 2.3 * K);
+  var carBodyM = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.6, envMapIntensity: 1 });
+  var carTopM = new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.15, metalness: 0.5 });
+  var cMtx = new THREE.Matrix4(), cQ = new THREE.Quaternion(), cUp = new THREE.Vector3(0, 1, 0), cPos = new THREE.Vector3(), cOne = new THREE.Vector3(1, 1, 1), cCol = new THREE.Color();
+  function setCars(list) {
+    if (list.length > carG.n || !carG.body) {
+      if (carG.body) { root.remove(carG.body); root.remove(carG.top); carG.body.dispose(); carG.top.dispose(); }
+      carG.n = Math.max(8, list.length);
+      carG.body = new THREE.InstancedMesh(carBodyG, carBodyM, carG.n); carG.top = new THREE.InstancedMesh(carTopG, carTopM, carG.n);
+      carG.body.castShadow = carG.top.castShadow = true;
+      carG.body.frustumCulled = carG.top.frustumCulled = false;
+      root.add(carG.body); root.add(carG.top);
+    }
+    list.forEach(function (c, i) {
+      cQ.setFromAxisAngle(cUp, Math.PI / 2 - c.a);
+      cMtx.compose(cPos.set(c.x, 0.55 * K + 0.7, c.y), cQ, cOne); carG.body.setMatrixAt(i, cMtx);
+      var bx = -Math.cos(c.a) * 0.2 * K, bz = -Math.sin(c.a) * 0.2 * K;
+      cMtx.compose(cPos.set(c.x + bx, 1.25 * K + 0.7, c.y + bz), cQ, cOne); carG.top.setMatrixAt(i, cMtx);
+      carG.body.setColorAt(i, cCol.set(c.color || '#2F5D9C').convertSRGBToLinear());
+    });
+    carG.body.count = carG.top.count = list.length;
+    carG.body.instanceMatrix.needsUpdate = carG.top.instanceMatrix.needsUpdate = true;
+    if (carG.body.instanceColor) carG.body.instanceColor.needsUpdate = true;
+  }
+  api.setCars = setCars;
   api.sync = sync; api.setLight = setLight; api.setView = setView; api.render = render;
   api.frame = function () {
     if (api.dead || api.frameReq) return;
@@ -3629,6 +3663,254 @@ function curveGeo(r) {
   return { box: box, cw: cw, rad: rad, sweep: sweep, path: path, sw: +(cw * k).toFixed(2) };
 }
 function rbInner(r) { var w = clamp(Number(r.w) || 30, 10, 4000), n = Number(r.inner); return n > 0 ? clamp(n, Math.min(10, w - 20), Math.max(10, w - 20)) : Math.round(w * 0.36); }
+// ---- Road network: cars drive from road to road ----
+// Straight roads, curved roads and roundabouts whose ends touch, cross or meet are joined into one
+// network. Cars keep to the right (US traffic) and go counterclockwise around roundabouts.
+function roadNet(roads, mapW, mapD) {
+  var pieces = [], rings = [];
+  (roads || []).forEach(function (r) {
+    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0;
+    if (sh === 'road') {
+      var w = Math.max(1, Number(r.w) || 100), d = Math.max(1, Number(r.d) || 30);
+      var a = (Number(r.ang) || 0) * Math.PI / 180, along = w >= d ? a : a + Math.PI / 2, L = Math.max(w, d), W = Math.min(w, d);
+      var ux = Math.cos(along), uy = Math.sin(along);
+      pieces.push({ t: 'line', x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W });
+    } else if (sh === 'curve') {
+      var cv = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
+      pieces.push({ t: 'arc', cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw });
+    } else if (sh === 'round') {
+      var ow = clamp(Number(r.w) || 30, 10, 4000), inn = rbInner(r);
+      rings.push({ cx: x, cy: y, ro: ow / 2, R: (ow / 2 + inn / 2) / 2, w: (ow - inn) / 2, stops: [] });
+    }
+  });
+  // cut straight roads where they run through a roundabout; the cut ends join the ring
+  var lines = [];
+  pieces.filter(function (p) { return p.t === 'line'; }).forEach(function (p) {
+    var segs = [{ x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, j0: null, j1: null }];
+    rings.forEach(function (g, gi) {
+      var out = [];
+      segs.forEach(function (s) {
+        var dx = s.x1 - s.x0, dy = s.y1 - s.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+        var fx = s.x0 - g.cx, fy = s.y0 - g.cy, b = fx * ux + fy * uy, c = fx * fx + fy * fy - g.ro * g.ro, disc = b * b - c;
+        if (disc <= 0) { out.push(s); return; }
+        var q = Math.sqrt(disc), tA = -b - q, tB = -b + q;
+        if (tB <= 0 || tA >= L) { out.push(s); return; }
+        if (tA > 1) out.push({ x0: s.x0, y0: s.y0, x1: s.x0 + ux * tA, y1: s.y0 + uy * tA, j0: s.j0, j1: gi });
+        if (tB < L - 1) out.push({ x0: s.x0 + ux * tB, y0: s.y0 + uy * tB, x1: s.x1, y1: s.y1, j0: gi, j1: s.j1 });
+      });
+      segs = out;
+    });
+    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, j0: s.j0, j1: s.j1 }); });
+  });
+  var arcs = pieces.filter(function (p) { return p.t === 'arc'; });
+  var all = lines.concat(arcs);
+  all.forEach(function (p, i) {
+    p.i = i;
+    if (p.t === 'line') { p.L = Math.hypot(p.x1 - p.x0, p.y1 - p.y0); p.ux = (p.x1 - p.x0) / p.L; p.uy = (p.y1 - p.y0) / p.L; }
+    else p.L = p.R * (p.a1 - p.a0);
+    p.stops = [];
+  });
+  var at = function (p, s) {
+    if (p.t === 'line') return { x: p.x0 + p.ux * s, y: p.y0 + p.uy * s };
+    var a = p.a0 + s / p.R; return { x: p.cx + p.R * Math.cos(a), y: p.cy + p.R * Math.sin(a) };
+  };
+  // anchors joined by union-find become nodes
+  var anc = [], par = [];
+  var mk = function (o) { anc.push(o); par.push(anc.length - 1); return anc.length - 1; };
+  var find = function (k) { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; };
+  var join = function (a, b) { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  var stop = function (p, s, fixed) { var q = at(p, s), k = mk({ x: q.x, y: q.y, fixed: fixed || p.t === 'arc' }); p.stops.push({ s: s, k: k }); return k; };
+  // every piece's two ends
+  all.forEach(function (p) { p.e0 = stop(p, 0); p.e1 = stop(p, p.L); });
+  // ends that meet a roundabout (cut ends, or a road or curve that ends at its edge)
+  all.forEach(function (p) {
+    [[p.e0, 0, p.j0], [p.e1, p.L, p.j1]].forEach(function (e) {
+      var gi = e[2];
+      if (gi == null) {
+        var q = at(p, e[1]);
+        rings.forEach(function (g, i) { if (gi == null && Math.hypot(q.x - g.cx, q.y - g.cy) <= g.ro + p.w / 2 + 6) gi = i; });
+      }
+      if (gi == null) return;
+      var g = rings[gi], q2 = at(p, e[1]), th = Math.atan2(q2.y - g.cy, q2.x - g.cx);
+      var k = mk({ x: g.cx + g.R * Math.cos(th), y: g.cy + g.R * Math.sin(th), fixed: true, ring: true });
+      g.stops.push({ th: th, k: k }); join(e[0], k);
+    });
+  });
+  // ends that touch other ends
+  var ends = [];
+  all.forEach(function (p) { ends.push({ p: p, k: p.e0, s: 0 }); ends.push({ p: p, k: p.e1, s: p.L }); });
+  for (var i = 0; i < ends.length; i++) for (var j = i + 1; j < ends.length; j++) {
+    var A = ends[i], B = ends[j]; if (A.p === B.p) continue;
+    var ka = anc[A.k], kb = anc[B.k];
+    if (Math.hypot(ka.x - kb.x, ka.y - kb.y) <= (A.p.w + B.p.w) / 2 * 0.7 + 4) join(A.k, B.k);
+  }
+  // straight roads that cross or meet (T, X or corner)
+  for (i = 0; i < lines.length; i++) for (j = i + 1; j < lines.length; j++) {
+    var P = lines[i], Q = lines[j];
+    var den = P.ux * Q.uy - P.uy * Q.ux;
+    if (Math.abs(den) < 0.17) continue; // about 10 degrees: nearly parallel roads don't cross here
+    var wx = Q.x0 - P.x0, wy = Q.y0 - P.y0;
+    var sp = (wx * Q.uy - wy * Q.ux) / den, sq = (wx * P.uy - wy * P.ux) / den;
+    var tp = Q.w / 2 + 6, tq = P.w / 2 + 6;
+    if (sp < -tp || sp > P.L + tp || sq < -tq || sq > Q.L + tq) continue;
+    var hit = function (p, s, tol) {
+      if (s <= tol) return p.e0;
+      if (s >= p.L - tol) return p.e1;
+      return stop(p, s);
+    };
+    var kp = hit(P, sp, tp), kq = hit(Q, sq, tq);
+    if (find(kp) === find(kq)) continue;
+    join(kp, kq);
+  }
+  // curve ends that land on the middle of a straight road, and straight ends on the middle of a curve
+  arcs.forEach(function (A) {
+    [[A.e0, 0], [A.e1, A.L]].forEach(function (e) {
+      var q = anc[e[0]];
+      lines.forEach(function (P) {
+        var s = (q.x - P.x0) * P.ux + (q.y - P.y0) * P.uy, off = Math.abs(-(q.x - P.x0) * P.uy + (q.y - P.y0) * P.ux);
+        if (s > P.w && s < P.L - P.w && off <= (P.w + A.w) / 2 * 0.7 + 4) join(e[0], stop(P, s));
+      });
+    });
+  });
+  lines.forEach(function (P) {
+    [[P.e0, 0], [P.e1, P.L]].forEach(function (e) {
+      var q = anc[e[0]];
+      lines.forEach(function (Q) {
+        if (Q === P) return;
+        var s = (q.x - Q.x0) * Q.ux + (q.y - Q.y0) * Q.uy, off = Math.abs(-(q.x - Q.x0) * Q.uy + (q.y - Q.y0) * Q.ux);
+        if (s > Q.w && s < Q.L - Q.w && off <= (P.w + Q.w) / 2 * 0.7 + 4) join(e[0], stop(Q, s));
+      });
+      arcs.forEach(function (A) {
+        var dd = Math.hypot(q.x - A.cx, q.y - A.cy), th = Math.atan2(q.y - A.cy, q.x - A.cx);
+        if (Math.abs(dd - A.R) > (P.w + A.w) / 2 * 0.7 + 4) return;
+        var rel = th - A.a0; while (rel < 0) rel += Math.PI * 2; while (rel >= Math.PI * 2) rel -= Math.PI * 2;
+        var s = rel * A.R;
+        if (s > A.w && s < A.L - A.w) join(e[0], stop(A, s));
+      });
+    });
+  });
+  // nodes: a fixed point (on a curve or a ring) wins, otherwise the average
+  var nodeOf = {}, nodes = [];
+  anc.forEach(function (o, k) {
+    var r = find(k), n = nodeOf[r];
+    if (n == null) { n = nodeOf[r] = nodes.length; nodes.push({ x: 0, y: 0, c: 0, fx: null, edges: [] }); }
+    var N = nodes[n];
+    if (o.fixed) { if (!N.fx || o.ring) N.fx = o; }
+    N.x += o.x; N.y += o.y; N.c++;
+  });
+  nodes.forEach(function (N) { if (N.fx) { N.x = N.fx.x; N.y = N.fx.y; } else { N.x /= N.c; N.y /= N.c; } delete N.fx; delete N.c; });
+  var nk = function (k) { return nodeOf[find(k)]; };
+  var edges = [];
+  var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
+  all.forEach(function (p) {
+    var st = p.stops.slice().sort(function (a, b) { return a.s - b.s; });
+    for (var m = 0; m + 1 < st.length; m++) {
+      var na = nk(st[m].k), nb = nk(st[m + 1].k);
+      if (na === nb || st[m + 1].s - st[m].s < 0.5) continue;
+      if (p.t === 'line') {
+        var A0 = nodes[na], B0 = nodes[nb], L0 = Math.hypot(B0.x - A0.x, B0.y - A0.y);
+        if (L0 < 0.5) continue;
+        addE({ t: 'line', a: na, b: nb, L: L0, w: p.w, lane: p.w / 4 });
+      } else {
+        addE({ t: 'arc', a: na, b: nb, cx: p.cx, cy: p.cy, R: p.R, t0: p.a0 + st[m].s / p.R, t1: p.a0 + st[m + 1].s / p.R, L: st[m + 1].s - st[m].s, w: p.w, lane: p.w / 4 });
+      }
+    }
+  });
+  // roundabouts: one-way ring, counterclockwise on the map (the angle goes down)
+  rings.forEach(function (g) {
+    var st = g.stops.map(function (o) { return { th: o.th, n: nk(o.k) }; });
+    var seen = {}; st = st.filter(function (o) { if (seen[o.n]) return false; seen[o.n] = 1; return true; });
+    if (!st.length) return;
+    st.sort(function (a, b) { return b.th - a.th; });
+    for (var m = 0; m < st.length; m++) {
+      var A1 = st[m], B1 = st[(m + 1) % st.length], t1 = B1.th;
+      while (t1 >= A1.th) t1 -= Math.PI * 2;
+      addE({ t: 'arc', a: A1.n, b: B1.n, cx: g.cx, cy: g.cy, R: g.R, t0: A1.th, t1: t1, L: g.R * (A1.th - t1), w: g.w, lane: 0, one: true, loop: st.length === 1 });
+    }
+  });
+  // free ends at the edge of the map: cars leave there and come back in at another one
+  var mw = Number(mapW) || 1400, md = Number(mapD) || 900;
+  nodes.forEach(function (N) { N.gate = N.edges.length === 1 && (N.x < 30 || N.y < 30 || N.x > mw - 30 || N.y > md - 30); });
+  return { nodes: nodes, edges: edges };
+}
+// Where a car is: u = distance from the edge's start node, dir 1 = from a to b, -1 = from b to a
+function netAt(net, e, u, dir) {
+  var x, y, hx, hy;
+  if (e.t === 'line') {
+    var A = net.nodes[e.a], B = net.nodes[e.b], k = u / e.L;
+    x = A.x + (B.x - A.x) * k; y = A.y + (B.y - A.y) * k; hx = (B.x - A.x) / e.L; hy = (B.y - A.y) / e.L;
+  } else {
+    var t = e.t0 + (e.t1 - e.t0) * u / e.L, sg = e.t1 > e.t0 ? 1 : -1;
+    x = e.cx + e.R * Math.cos(t); y = e.cy + e.R * Math.sin(t); hx = -Math.sin(t) * sg; hy = Math.cos(t) * sg;
+  }
+  if (dir < 0) { hx = -hx; hy = -hy; }
+  // keep right: the right-hand side on a north-up map (y down) is (-hy, hx)
+  return { x: x - hy * e.lane, y: y + hx * e.lane, hx: hx, hy: hy };
+}
+// Pick the road a car takes at a node: no U-turns unless it is a dead end, straight on is likelier
+function netNext(net, car, rnd) {
+  var e = net.edges[car.e], n = car.dir > 0 ? e.b : e.a, N = net.nodes[n];
+  var here = netAt(net, e, car.dir > 0 ? e.L : 0, car.dir);
+  if (N.gate) {
+    var gates = net.nodes.map(function (g, i) { return i; }).filter(function (i) { return i !== n && net.nodes[i].gate; });
+    if (gates.length) {
+      var gn = gates[Math.floor(rnd() * gates.length)], ge = net.edges[net.nodes[gn].edges[0]];
+      if (!(ge.one && ge.b === gn)) return { e: ge.i, dir: ge.a === gn ? 1 : -1, u: 0, jump: true };
+    }
+  }
+  var opts = [];
+  N.edges.forEach(function (ei) {
+    var x = net.edges[ei];
+    [[x.a === n, 1], [x.b === n, -1]].forEach(function (o) {
+      if (!o[0] || (x.one && o[1] < 0)) return;
+      if (ei === car.e && o[1] === -car.dir) return;
+      var h = netAt(net, x, o[1] > 0 ? 0 : x.L, o[1]), dot = h.hx * here.hx + h.hy * here.hy;
+      if (dot < -0.85) return; // too sharp: a U-turn by another road
+      opts.push({ e: ei, dir: o[1], wt: dot > 0.7 ? 3 : 1 });
+    });
+  });
+  if (!opts.length) return e.one ? null : { e: e.i, dir: -car.dir, u: 0 };
+  var sum = 0; opts.forEach(function (o) { sum += o.wt; });
+  var r = rnd() * sum;
+  for (var i = 0; i < opts.length; i++) { r -= opts[i].wt; if (r <= 0) return { e: opts[i].e, dir: opts[i].dir, u: 0 }; }
+  return { e: opts[0].e, dir: opts[0].dir, u: 0 };
+}
+// Put a car on the road nearest its start point, facing its set direction
+function netPlace(net, x, y, ang, rev) {
+  var tx = Math.cos(ang * Math.PI / 180) * (rev ? -1 : 1), ty = Math.sin(ang * Math.PI / 180) * (rev ? -1 : 1);
+  var best = null, bd = Infinity;
+  net.edges.forEach(function (e) {
+    var u, dist, hx, hy;
+    if (e.t === 'line') {
+      var A = net.nodes[e.a], B = net.nodes[e.b], ux = (B.x - A.x) / e.L, uy = (B.y - A.y) / e.L;
+      u = clamp((x - A.x) * ux + (y - A.y) * uy, 0, e.L);
+      dist = Math.hypot(A.x + ux * u - x, A.y + uy * u - y); hx = ux; hy = uy;
+    } else {
+      var th = Math.atan2(y - e.cy, x - e.cx), lo = Math.min(e.t0, e.t1), hi = Math.max(e.t0, e.t1);
+      while (th < lo) th += Math.PI * 2; while (th > lo + Math.PI * 2) th -= Math.PI * 2;
+      if (th > hi) th = (th - hi < lo + Math.PI * 2 - th) ? hi : lo;
+      u = (th - e.t0) / (e.t1 - e.t0) * e.L;
+      var px = e.cx + e.R * Math.cos(th), py = e.cy + e.R * Math.sin(th);
+      dist = Math.hypot(px - x, py - y); var sg = e.t1 > e.t0 ? 1 : -1; hx = -Math.sin(th) * sg; hy = Math.cos(th) * sg;
+    }
+    if (dist > e.w / 2 + 40 || dist >= bd) return;
+    bd = dist; best = { e: e.i, u: u, dir: e.one || hx * tx + hy * ty >= 0 ? 1 : -1 };
+  });
+  return best;
+}
+// Move a car d pixels along the network
+function netStep(net, car, d, rnd) {
+  var guard = 0;
+  while (d > 0 && guard++ < 50) {
+    var e = net.edges[car.e], left = car.dir > 0 ? e.L - car.u : car.u;
+    if (d < left) { car.u += car.dir * d; return; }
+    d -= left;
+    var nx = netNext(net, car, rnd);
+    if (!nx) { car.u = car.dir > 0 ? e.L : 0; return; }
+    car.e = nx.e; car.dir = nx.dir; car.u = nx.dir > 0 ? 0 : net.edges[nx.e].L;
+    if (nx.jump) { car.jump = true; }
+  }
+}
 function footBox(x, y, hw, hd, ang) {
   var a = (Number(ang) || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   return { x: Number(x) || 0, y: Number(y) || 0, hw: hw, hd: hd, c: c, s: s, bx: Math.abs(c) * hw + Math.abs(s) * hd, by: Math.abs(s) * hw + Math.abs(c) * hd };
@@ -3772,9 +4054,10 @@ class Component extends DCLogic {
     this._leftOn = (this.props.leftCards ?? true) !== false;
     this.fitView(null, true);
     requestAnimationFrame(function () { self.fitView(null, true); });
+    this.netSync();
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal();
+    this.attachWheel(); this.syncReal(); this.netSync();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {
@@ -3821,6 +4104,87 @@ class Component extends DCLogic {
       this._real = null;
       this.setLook({ look: 'current', realErr: true });
     }
+  }
+  // Road network for moving cars, rebuilt only when the roads change
+  roadNetFor(d) {
+    var sig = [d.mapW, d.mapD].concat((d.roads || []).filter(function (r) { var sh = r.shape || 'road'; return sh === 'road' || sh === 'curve' || sh === 'round'; })
+      .map(function (r) { return [r.shape || 'road', r.x, r.y, r.w, r.d, r.ang || 0, r.sweep || 0, r.inner || 0].join(','); })).join('|');
+    if (!this._netC || this._netC.sig !== sig) {
+      var net;
+      try { net = roadNet(d.roads, d.mapW, d.mapD); } catch (e) { net = { nodes: [], edges: [] }; }
+      this._netC = { sig: sig, net: net };
+    }
+    return this._netC.net;
+  }
+  // Keep each car's place on the network and run the drive loop while there are cars to move
+  netSync() {
+    var self = this, inp = this._netIn;
+    if (!inp) return;
+    var old = this._cars || {}, cars = {};
+    if (this._carNet !== inp.net) old = {};
+    this._carNet = inp.net;
+    inp.cars.forEach(function (c) {
+      var o = old[c.id];
+      if (o && o.sig === c.sig) { o.color = c.color; o.px = c.px; cars[c.id] = o; return; }
+      var car = { id: c.id, sig: c.sig, color: c.color, px: c.px, e: c.start.e, u: c.start.u, dir: c.start.dir };
+      netStep(inp.net, car, c.pre, Math.random);
+      var p = netAt(inp.net, inp.net.edges[car.e], car.u, car.dir);
+      car.x = p.x; car.y = p.y; car.hx = p.hx; car.hy = p.hy; car.jump = false;
+      cars[c.id] = car;
+    });
+    this._cars = cars;
+    this._carEls = null;
+    this.netDraw();
+    var n = Object.keys(cars).length;
+    if (n && !this._netRaf) { this._netT = 0; this._netRaf = requestAnimationFrame(function (t) { self.netTick(t); }); }
+  }
+  netTick(t) {
+    var self = this;
+    this._netRaf = 0;
+    var cars = this._cars || {}, ids = Object.keys(cars), inp = this._netIn;
+    if (!ids.length || !inp) return;
+    var dt = this._netT ? Math.min((t - this._netT) / 1000, 0.1) : 0;
+    this._netT = t;
+    var still = (this.props.animation ?? true) === false;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) still = true; } catch (e) {}
+    if (!still && dt > 0) {
+      var net = inp.net, k = Math.min(1, dt * 10);
+      ids.forEach(function (id) {
+        var c = cars[id];
+        if (!net.edges[c.e]) return;
+        netStep(net, c, c.px * dt, Math.random);
+        var p = netAt(net, net.edges[c.e], c.u, c.dir);
+        if (c.jump) { c.x = p.x; c.y = p.y; c.hx = p.hx; c.hy = p.hy; c.jump = false; return; }
+        var nx = c.x + (p.x - c.x) * k, ny = c.y + (p.y - c.y) * k, mx = nx - c.x, my = ny - c.y, ml = Math.hypot(mx, my);
+        if (ml > 0.02) { c.hx = mx / ml; c.hy = my / ml; }
+        c.x = nx; c.y = ny;
+      });
+      this.netDraw(true);
+    }
+    this._netRaf = requestAnimationFrame(function (tt) { self.netTick(tt); });
+  }
+  netDraw(moving) {
+    var cars = this._cars || {}, ids = Object.keys(cars);
+    if (this.state.look === 'real') {
+      if (!this._real || !this._real.setCars) return;
+      var now = Date.now();
+      if (moving && this._carDrawn && now - this._carDrawn < 40) return; // about 25 frames a second in the 3D look
+      this._carDrawn = now;
+      this._real.setCars(ids.map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color }; }));
+      this._real.render();
+      return;
+    }
+    var els = this._carEls;
+    if (!els || els.length !== ids.length || (els[0] && !els[0].isConnected)) {
+      els = [];
+      try { els = Array.prototype.slice.call(document.querySelectorAll('.ncar[data-ncar]')); } catch (e) { els = []; }
+      this._carEls = els;
+    }
+    els.forEach(function (el) {
+      var c = cars[el.getAttribute('data-ncar')];
+      if (!c) return;
+      el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,1.2px) rotate(' + (Math.atan2(c.hy, c.hx) * 180 / Math.PI).toFixed(1) + 'deg)';
+    });
   }
   // Logos: read the picture, keep it small enough to save, and add it to the building
   addLogoFile(bid, file) {
@@ -3909,6 +4273,7 @@ class Component extends DCLogic {
     if (this._ro) this._ro.disconnect();
     clearTimeout(this._saveT);
     cancelAnimationFrame(this._anim);
+    cancelAnimationFrame(this._netRaf); this._netRaf = 0; this._cars = null;
   }
 
   animateTo(target, dur) {
@@ -4332,7 +4697,7 @@ class Component extends DCLogic {
       if (dist < bd) { bd = dist; best = { r: r, along: along, L: L, W: W }; }
     });
     if (!best) return null;
-    var off = walk ? 0 : best.W / 4 * (rev ? 1 : -1);
+    var off = walk ? 0 : best.W / 4 * (rev ? -1 : 1); // keep right (US traffic)
     return { x: r1(best.r.x - Math.sin(best.along) * off), y: r1(best.r.y + Math.cos(best.along) * off), ang: Math.round(best.along * 180 / Math.PI), len: Math.round(best.L * 0.94) };
   }
   // The map point under the middle of the map area (the map area already leaves out the right panel),
@@ -5515,20 +5880,27 @@ class Component extends DCLogic {
         sel: isEdit && inSel('r', r.id)
       };
     });
+    var rNet = this.roadNetFor(d), netCars = [], netSpec = [];
     var movers = (d.movers || []).map(function (m) {
       var isCar = m.kind !== 'person', len = clamp(Number(m.len) || 100, 20, 4000), ang = r1(Number(m.ang) || 0);
+      var onNet = isCar && rNet.edges.length ? netPlace(rNet, Number(m.x) || 0, Number(m.y) || 0, Number(m.ang) || 0, !!m.rev) : null;
+      if (onNet) {
+        netCars.push({ id: m.id, color: m.color || '#2F5D9C' });
+        netSpec.push({ id: m.id, color: m.color || '#2F5D9C', start: onNet, sig: [m.x, m.y, m.ang, m.rev ? 1 : 0, m.speed].join(','), px: SPEED.car[m.speed] || 70, pre: hashN(m.id) % 1000 / 1000 * 600 });
+      }
       var px = SPEED[isCar ? 'car' : 'person'][m.speed] || (isCar ? 70 : 10);
       var dur = r1(Math.max(len / px, isCar ? 2 : 3)), h = hashN(m.id);
       var isSelM = isEdit && inSel('m', m.id);
       return {
         id: m.id, x: m.x, y: m.y, ang: ang, len: len, half: r1(-len / 2), isCar: isCar, isPerson: !isCar,
         dur: dur, delay: -r1((h % 1000) / 1000 * dur), color: m.color || '#2F5D9C',
-        cls: 'mpath' + (isSelM ? ' sel' : ''), runCls: 'mrun ' + (isCar ? 'car' : 'walk') + (m.rev ? ' rev' : ''),
+        cls: 'mpath' + (isSelM ? ' sel' : ''), runCls: 'mrun ' + (isCar ? 'car' : 'walk') + (m.rev ? ' rev' : '') + (onNet ? ' net' : ''),
         carCls: 'carbody' + (m.rev ? ' rev' : ''),
         ptf: 'rotateZ(' + r1(-ang) + 'deg) ' + billTf,
         legDur: r1(0.5 + (h % 5) / 20)
       };
     });
+    this._netIn = { net: rNet, cars: netSpec };
     var greens = d.greens.map(function (g) {
       return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' + (g.fx ? ' scaleX(-1)' : '') };
     });
@@ -6256,7 +6628,7 @@ class Component extends DCLogic {
       addAgave: function () { self.addObj('agave'); },
       addCar: function () { self.addObj('car'); },
       addPerson: function () { self.addObj('person'); },
-      movers: movers, selIsM: selIsM,
+      movers: movers, netCars: netCars, selIsM: selIsM,
       edMv: {
         title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
         speeds: segs3(edM.speed || 'normal', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], function (v) { mvPatch({ speed: v }); }),
