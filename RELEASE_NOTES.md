@@ -9,6 +9,7 @@ Dates are in Phoenix time. Everything from December 15 on is on the `budget-view
 **Satellite campus demo map**
 - A third demo map tab, Satellite campus, traced by eye from a satellite picture of a construction campus: the road grid, the highway along the south edge with its ramps, fabs, warehouse, offices and support buildings, two gas plants with storage tanks, a substation, parking lots, solar parking, laydown yards, ponds, desert plants and moving cars.
 - Names are generic (Fab A, Warehouse, Gas plant A, and so on) and can be renamed in Edit. Your own maps are not changed.
+- The Satellite campus map now uses curved roads where the picture bends: the highway sweeps in one long curve, the ramps and the entry road bend, the west road curves into the main road, and road corners are rounded.
 - The Satellite campus map is built into the page itself, so its tab also shows in the design and when the page is opened without a web server. It is added once; if you delete its tab, it stays deleted.
 - Positions and sizes are approximate. Plants and cars are drawn larger than real so they show up, the highway is made of straight pieces, and the yards are simplified.
 
