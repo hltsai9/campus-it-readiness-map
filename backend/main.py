@@ -1,4 +1,4 @@
-"""The JSON API. Run it with:  uvicorn app.main:app --port 8000   (from the backend/ folder)
+"""The JSON API. Run it with:  uvicorn main:app --port 8000   (from the backend/ folder)
 
 It also serves the demo folders (so the page's logo picker and demo loading keep working) and the
 built front end at /, so one process runs the whole app.
@@ -12,10 +12,10 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request,
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __doc__ as app_doc
-from .config import Settings
-from .models import AppData, CampusMap, ChangeDetail, ChangeEntry, Health, ImportResult, LogoItem, SaveResult, Template
-from .store import FolderStore, NotFound
+from app import __doc__ as app_doc
+from app.config import Settings
+from app.models import AppData, CampusMap, ChangeDetail, ChangeEntry, Health, ImportResult, LogoItem, SaveResult, Template
+from app.store import FolderStore, NotFound
 
 VERSION = "0.2.0"
 MAX_LOGO_BYTES = 10 * 1024 * 1024

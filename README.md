@@ -11,7 +11,7 @@ Since December 17, 2026 the app is real code: a **React + TypeScript** front end
 ```sh
 cd frontend && npm ci && npx vite build && cd ..
 pip install -r backend/requirements.txt
-cd backend && uvicorn app.main:app --port 8000
+cd backend && uvicorn main:app --port 8000
 ```
 
 Open http://localhost:8000. Every edit is saved to the server: each map is a file in `demomap/`, each construction template a file in `demosop/`, and uploaded logos go to `demologo/`. The button next to **Display** shows whether edits are saved, the change history with **Undo**, and **Move my browser data to the server** (for maps you made before the server existed).
@@ -52,7 +52,7 @@ Run the server checks against a copy of the demo folders (`CAMPUS_DATA_DIR=/tmp/
 - `frontend/src/store/`: the controller that holds the open data and UI state (`Controller.tsx`), its actions by job (`actions/`), and the view model the screens render (`viewModel.ts`).
 - `frontend/src/storage/`: the one storage interface, with a browser version and a server version.
 - `frontend/src/shared/`: TypeScript types generated from the server's OpenAPI schema. Refresh with `python3 backend/export_openapi.py && cd frontend && npm run gen:api`.
-- `backend/app/`: the API (`main.py`), the Pydantic models that are the schema (`models.py`), the migration of old map JSON (`migrate.py`) and folder storage with the change log (`store.py`).
+- `backend/main.py`: the API. `backend/app/`: the Pydantic models that are the schema (`models.py`), the migration of old map JSON (`migrate.py`) and folder storage with the change log (`store.py`).
 - `design/`: the frozen `Main.dc.html`, `canvas.json`, the old standalone page (`standalone.html`) and its build tools, plus the one-time converters that started `frontend/src`.
 
 Much of the ported code (the controller, view model and older rules) still carries `// @ts-nocheck` from the move. New code is strictly typed. Typing the ported files, screen by screen, is follow-up work.
@@ -75,4 +75,4 @@ Every save on the server is recorded with who made it and the whole map or templ
 
 ## What's next
 
-MariaDB replaces the folders after phase 2 (the storage interface on the server is the only part that changes). SSO sign-in through the campus identity provider is phase 3; `current_user()` in `backend/app/main.py` is where it plugs in.
+MariaDB replaces the folders after phase 2 (the storage interface on the server is the only part that changes). SSO sign-in through the campus identity provider is phase 3; `current_user()` in `backend/main.py` is where it plugs in.

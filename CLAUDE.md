@@ -10,6 +10,7 @@ The **Campus IT Readiness Map**. Since December 17, 2026 it is real code:
   (both are kept for good), rules in `src/domain/`, the controller in `src/store/`, saving in `src/storage/`.
 - `backend/`: Python, FastAPI + Pydantic. Phase 2 saves to the `demomap/`, `demosop/` and `demologo/` folders
   and keeps a change log for undo. MariaDB replaces the folders later; SSO (OIDC) is phase 3.
+  The app starts with `cd backend && uvicorn main:app` (the API is `backend/main.py`, the rest lives in `backend/app/`).
 - `design/`: the frozen design (`Main.dc.html`, `canvas.json`) the code was ported from, the old standalone page
   (`standalone.html`) and its build tools, and the one-time converters (`dc2tsx.js`, `split_logic.py`).
 

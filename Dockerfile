@@ -26,4 +26,4 @@ ENV CAMPUS_DATA_DIR=/data CAMPUS_STATIC_DIR=/app/frontend/dist
 VOLUME /data
 EXPOSE 8000
 WORKDIR /app/backend
-CMD ["sh", "-c", "for d in demomap demosop demologo; do [ -e /data/$d/index.json ] || cp -r /seed/$d /data/; done; exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "for d in demomap demosop demologo; do [ -e /data/$d/index.json ] || cp -r /seed/$d /data/; done; exec uvicorn main:app --host 0.0.0.0 --port 8000"]

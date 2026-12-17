@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import REPO_ROOT, Settings
-from app.main import create_app
+from main import create_app
 
 
 @pytest.fixture()

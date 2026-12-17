@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from app.config import REPO_ROOT, Settings
-from app.main import create_app
+from main import create_app
 
 tmp = Path(tempfile.mkdtemp())
 app = create_app(Settings(data_dir=tmp, change_dir=tmp / ".changes", owner="owner", static_dir=None))

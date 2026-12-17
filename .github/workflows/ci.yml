@@ -57,7 +57,7 @@ jobs:
       - name: Start the server on a copy of the demo folders
         run: |
           mkdir -p /tmp/data && cp -r demomap demosop demologo /tmp/data/
-          cd backend && CAMPUS_DATA_DIR=/tmp/data nohup python -m uvicorn app.main:app --port 8000 > /tmp/server.log 2>&1 &
+          cd backend && CAMPUS_DATA_DIR=/tmp/data nohup python -m uvicorn main:app --port 8000 > /tmp/server.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health && break; sleep 1; done
       - name: Smoke test and server checks in the browser
         working-directory: frontend
