@@ -487,7 +487,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </div>
     <div style="min-width: 0">
       <h1 class="hd" style="margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF">Campus IT Readiness</h1>
-      <p style="margin: 2px 0 0; font-size: 12.5px; color: #A9B6C8">{{ mapName }} · IT infrastructure build-out against the construction SOP · {{ nBuildings }} buildings · {{ nTemplates }} SOP templates</p>
+      <p style="margin: 2px 0 0; font-size: 12.5px; color: #A9B6C8">{{ mapName }} · IT infrastructure build-out against the construction steps · {{ nBuildings }} buildings · {{ nTemplates }} construction templates</p>
     </div>
   </div>
   <nav aria-label="Map mode" style="display: flex; gap: 2px; padding: 3px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12)">
@@ -552,7 +552,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"><sc-if value="{{ b.offOp }}" hint-placeholder-val="{{ false }}"><div class="occ"><sc-for list="{{ b.occS }}" as="pp" hint-placeholder-count="0"><span class="{{ pp.cls }}" style="left: {{ pp.left }}px; bottom: {{ pp.bottom }}px; background: {{ pp.color }}; animation-delay: {{ pp.delay }}s"></span></sc-for></div></sc-if></div>
             <div class="{{ b.fvcls }}" style="width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cW }}; opacity: {{ b.op }}"></div>
             <div class="{{ b.fvcls }}" style="left: {{ b.w }}px; width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cE }}; opacity: {{ b.op }}"></div>
-            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="rhalf" style="left: 0; top: 0; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div><sc-if value="{{ b.fabOp }}" hint-placeholder-val="{{ false }}"><div class="fabglow"></div><div class="{{ b.fabCls }}"><div class="waf"></div><div class="waf"></div><div class="waf"></div></div></sc-if></div>
+            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="{{ b.aCls }}" style="left: {{ b.ax }}%; top: {{ b.ay }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div><sc-if value="{{ b.fabOp }}" hint-placeholder-val="{{ false }}"><div class="fabglow"></div><div class="{{ b.fabCls }}"><div class="waf"></div><div class="waf"></div><div class="waf"></div></div></sc-if></div>
             <sc-if value="{{ b.uc }}" hint-placeholder-val="{{ false }}">
               <div class="cr3" style="left: {{ b.craneL }}px; top: {{ b.craneT }}px; opacity: {{ b.op }}">
                 <div class="crmast">
@@ -769,7 +769,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       <div class="card lblseg" role="group" aria-label="Map view">
         <span>View</span>
         <sc-if value="{{ showOvBtn }}" hint-placeholder-val="{{ true }}"><button type="button" class="{{ viewOvCls }}" aria-pressed="{{ isOv }}" onClick="{{ setViewOv }}">Overview</button></sc-if>
-        <button type="button" class="{{ viewSopCls }}" aria-pressed="{{ isSop }}" onClick="{{ setViewSop }}">SOP progress</button>
+        <button type="button" class="{{ viewSopCls }}" aria-pressed="{{ isSop }}" onClick="{{ setViewSop }}">Construction progress</button>
         <button type="button" class="{{ viewBudCls }}" aria-pressed="{{ isBud }}" onClick="{{ setViewBud }}">Budget</button>
       </div>
       <div class="card lblseg" role="group" aria-label="Building labels">
@@ -832,7 +832,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <sc-if value="{{ tabBuildings }}" hint-placeholder-val="{{ true }}">
         <div style="padding: 16px 20px 8px">
           <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
-          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its SOP progress. Shift-click several to compare them. Stuck items are listed first.</p>
+          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its construction progress. Shift-click several to compare them. Stuck items are listed first.</p>
         </div>
         <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
           <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">
@@ -1214,7 +1214,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </sc-for>
               </div>
               <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ ms.add }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add milestone</button></div>
-              <p class="muted" style="font-size: 12px; margin-top: 8px">Link a milestone to an SOP step and it is reached automatically when that step is ticked.</p>
+              <p class="muted" style="font-size: 12px; margin-top: 8px">Link a milestone to a construction step and it is reached automatically when that step is ticked.</p>
             </sc-if>
           </div>
           <div>
@@ -1327,7 +1327,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </div>
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-              <h3 class="sh" style="margin: 0">SOP checklist</h3>
+              <h3 class="sh" style="margin: 0">Construction checklist</h3>
               <div style="display: flex; gap: 2px">
                 <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
                   <button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
@@ -1399,7 +1399,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </div>
             </sc-if>
             <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
-            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no SOP steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
+            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no construction steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
             <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #E4E7EC">
               <sc-for list="{{ selStages }}" as="sg" hint-placeholder-count="5">
                 <div class="stage">
@@ -1442,7 +1442,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <div style="padding: 8px 20px 0">
           <div class="tabs" role="tablist" aria-label="Edit sections">
             <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map layout</button>
-            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">SOP templates</button>
+            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Construction templates</button>
           </div>
         </div>
 
@@ -1606,6 +1606,11 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn primary" onClick="{{ sizeApply }}">Apply</button>
                 </div>
                 <p class="muted" style="font-size: 12px; margin-top: 6px">{{ sizeText }}</p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
+                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
                 <div style="display: flex; margin-top: 14px">
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete selected</button>
                 </div>
@@ -1615,6 +1620,13 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <label class="fld"><span>Centre X (E–W)</span><input class="inp" type="number" step="5" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
                   <label class="fld"><span>Centre Y (N–S)</span><input class="inp" type="number" step="5" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
                 </div>
+                <sc-if value="{{ canMirror1 }}" hint-placeholder-val="{{ false }}"><div style="margin: -4px 0 14px">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0">
+                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
+                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
+                </div></sc-if>
               </sc-if>
               <sc-if value="{{ selIsB }}" hint-placeholder-val="{{ false }}">
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -1659,7 +1671,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </div>
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 6px">
                   <label class="ckrow"><input type="checkbox" checked="{{ edNonIT }}" onChange="{{ toggleNonIT }}">Not an IT building</label>
-                  <p class="muted" style="font-size: 12px">Shown on the map in grey with no card. Left out of readiness, budget totals, the building list and Needs attention. Its SOP and budget data are kept.</p>
+                  <p class="muted" style="font-size: 12px">Shown on the map in grey with no card. Left out of readiness, budget totals, the building list and Needs attention. Its construction and budget data are kept.</p>
                 </div>
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 10px">
                   <p class="subh">Logos</p>
@@ -1724,12 +1736,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         </div>
                       </div>
                       <p class="muted" style="font-size: 12px">{{ splitHint }}</p>
-                      <p class="muted" style="font-size: 12px">Each part has its own ticks against the same SOP steps. The roof shows each half in its own status colour.</p>
+                      <p class="muted" style="font-size: 12px">Each part has its own ticks against the same construction steps. The roof shows each half in its own status colour.</p>
                     </sc-if>
                   </div>
                 </sc-if>
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
-                  <p class="subh">SOP template</p>
+                  <p class="subh">Construction template</p>
                   <p class="muted" style="font-size: 12.5px">{{ tgtSum.tplLabel }} · {{ tgtSum.tplNote }} · {{ tgtStepCount }} steps</p>
                   <sc-if value="{{ showTplPick }}" hint-placeholder-val="{{ false }}">
               <div class="tplpick">
@@ -1866,7 +1878,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <sc-if value="{{ tabIsSop }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
             <div>
-              <h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">SOP template editor</h2>
+              <h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Construction template editor</h2>
               <p class="muted" style="margin-top: 4px">A template is a list of stages, each with its own steps. Buildings that start from a template get their own copy, which they can customize. Changing a template only affects buildings that start from it afterwards.</p>
             </div>
             <div class="sopgrid">
@@ -1961,7 +1973,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       </sc-if>
       <sc-if value="{{ modalImport }}" hint-placeholder-val="{{ false }}">
         <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Import map data</h2>
-        <p class="muted">Paste JSON exported from this map. It replaces all maps and SOP templates.</p>
+        <p class="muted">Paste JSON exported from this map. It replaces all maps and construction templates.</p>
         <textarea class="inp mono" rows="14" value="{{ importText }}" onChange="{{ setImportText }}" style="font-size: 12px"></textarea>
         <sc-if value="{{ hasImportErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B42318">{{ importErr }}</p></sc-if>
         <div style="display: flex; justify-content: flex-end; gap: 8px">
@@ -2354,7 +2366,7 @@ function normalize(d) {
     templates = d.templates.filter(function (t) { return t && t.id; }).map(function (t) { var f = fixSop(normStages(t.stages), normSteps(t.steps)); return { id: String(t.id), name: String(t.name || 'Untitled template'), stages: f.stages, steps: f.steps }; });
   } else if (Array.isArray(d.steps)) {
     legacy = fixSop([], normSteps(d.steps));
-    templates = [{ id: 't1', name: 'Standard SOP', stages: legacy.stages, steps: legacy.steps }];
+    templates = [{ id: 't1', name: 'Standard construction steps', stages: legacy.stages, steps: legacy.steps }];
   } else return null;
   var maps = null;
   if (Array.isArray(d.maps) && d.maps.length) maps = d.maps.map(function (m) { return normMap(m, legacy); }).filter(function (m) { return !!m; });
@@ -2410,7 +2422,7 @@ function normMapBase(d, legacy) {
       return { id: String(m.id), kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
         speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C' };
     }),
-    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2) }; })
+    greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2), fx: !!g.fx, fz: !!g.fz }; })
   };
 }
 
@@ -3053,10 +3065,11 @@ function makeRealMap(THREE, canvas) {
       NEWG[gr.kind](g, s, rnd(seed));
       g.rotation.y = (seed % 360) * Math.PI / 180;
     } else tree(g, 0, 0, 0, s, seed);
-    g.position.set(gr.x, 0, gr.y);
-    return g;
+    var gm = new THREE.Group(); gm.add(g); gm.scale.set(gr.fx ? -1 : 1, 1, gr.fz ? -1 : 1);
+    gm.position.set(gr.x, 0, gr.y);
+    return gm;
   }
-  function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.id].join('|'); }
+  function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.id].join('|'); }
 
   // ---- skybridges ----
   function makeBridge(k) {
@@ -3762,6 +3775,46 @@ class Component extends DCLogic {
     if (lim) note += ' ' + lim + (lim === 1 ? ' size' : ' sizes') + ' stopped at the smallest or largest allowed (plants go from 50% to 200% of normal).';
     if (skip) note += ' Cars, people and sky bridges kept their size.';
     this.setState({ sizeFor: this.selKey(), sizeNote: note });
+  }
+  // Mirror the selection across its middle: 'x' flips left and right (east and west), 'y' flips top and bottom (north and south).
+  mirrorSel(axis) {
+    var self = this, d = this.state.data, list = this.selList(), items = list.filter(function (o) { return o.t !== 'k'; });
+    if (!items.length) return;
+    var na = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
+    var L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    items.forEach(function (o) { var it = self.findObj(o), e = self.ext(o.t, it); L = Math.min(L, Number(it.x) - e.hw); R = Math.max(R, Number(it.x) + e.hw); T = Math.min(T, Number(it.y) - e.hd); B = Math.max(B, Number(it.y) + e.hd); });
+    var cx = (L + R) / 2, cy = (T + B) / 2, upd = {}, bIds = {};
+    var flipCol = { tl: 'tr', tr: 'tl', ml: 'mr', mr: 'ml', bl: 'br', br: 'bl' }, flipRow = { tl: 'bl', bl: 'tl', tc: 'bc', bc: 'tc', tr: 'br', br: 'tr' };
+    items.forEach(function (o) {
+      var it = self.findObj(o), u = axis === 'x' ? { x: clamp(r1(2 * cx - Number(it.x)), 0, d.mapW) } : { y: clamp(r1(2 * cy - Number(it.y)), 0, d.mapD) };
+      if (o.t === 'r' && it.shape !== 'round') u.ang = na(-(Number(it.ang) || 0));
+      if (o.t === 'm') u.ang = na(axis === 'x' ? 180 - (Number(it.ang) || 0) : -(Number(it.ang) || 0));
+      if (o.t === 'g') { if (axis === 'x') u.fx = !it.fx; else u.fz = !it.fz; }
+      if (o.t === 'b') {
+        bIds[o.id] = true;
+        if ((it.logos || []).length) u.logos = it.logos.map(function (lg) {
+          var n = Object.assign({}, lg), roof = lg.face === 'roof';
+          if (axis === 'x') { if (lg.face === 'east') n.face = 'west'; else if (lg.face === 'west') n.face = 'east'; }
+          else { if (lg.face === 'north') n.face = 'south'; else if (lg.face === 'south') n.face = 'north'; }
+          if (roof && axis === 'y') { n.pos = flipRow[lg.pos] || lg.pos; n.oy = -(Number(lg.oy) || 0); }
+          else { n.pos = flipCol[lg.pos] || lg.pos; n.ox = -(Number(lg.ox) || 0); }
+          return n;
+        });
+      }
+      upd[o.t + ':' + o.id] = u;
+    });
+    this.applyUpdates(upd);
+    // a sky bridge between two mirrored buildings keeps its place on their walls
+    this.setData(function (dd) {
+      var bi = {}; dd.buildings.forEach(function (b) { bi[b.id] = b; });
+      return Object.assign({}, dd, { skybridges: (dd.skybridges || []).map(function (k) {
+        if (!bIds[k.a] || !bIds[k.b] || !Number(k.off)) return k;
+        var A = bi[k.a], Bb = bi[k.b]; if (!A || !Bb) return k;
+        var oy = Math.min(A.y + A.d / 2, Bb.y + Bb.d / 2) - Math.max(A.y - A.d / 2, Bb.y - Bb.d / 2), ox = Math.min(A.x + A.w / 2, Bb.x + Bb.w / 2) - Math.max(A.x - A.w / 2, Bb.x - Bb.w / 2);
+        var flip = oy > 20 ? axis === 'y' : ox > 20 ? axis === 'x' : true;
+        return flip ? Object.assign({}, k, { off: -Number(k.off) }) : k;
+      }) });
+    });
   }
   nudge(dx, dy) {
     var self = this, d = this.state.data, upd = {};
@@ -4697,7 +4750,7 @@ class Component extends DCLogic {
           return r1(clamp(fs, 7, 40));
         })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
         roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
-        aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: b.splitDir === 'ns' ? 0 : 50, bCls: 'rhalf ' + (b.splitDir === 'ns' ? 'bv' : 'bh') });
+        aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, ax: 0, ay: b.splitDir === 'ns' ? 0 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: 0, aCls: 'rhalf' + (b.splitDir === 'ns' ? '' : ' bh'), bCls: 'rhalf' + (b.splitDir === 'ns' ? ' bv' : '') });
       if (!dim && !b.nonIT && s.labelMode !== 'names') {
         var nt = nextTranche(it.bi);
         var oc = OVSTAT[it.ov], opi = it.bi.phase;
@@ -4713,7 +4766,7 @@ class Component extends DCLogic {
           text: oc.text, soft: oc.soft, roof: oc.roof, pct: it.pct, pctText: '', statusLabel: oc.label,
           isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
           isOvCard: true, ovDone: it.pct, ovUsed: opi ? Math.min(100, opi.usedPct) : 0, ovUsedText: opi ? opi.usedPct + '%' : '—',
-          ovLabel: 'Done ' + it.pct + '% of SOP steps' + (opi ? ', ' + opi.ph.name + ' has used ' + opi.usedPct + '% of its budget on POs' : ', not in a budget phase'),
+          ovLabel: 'Done ' + it.pct + '% of construction steps' + (opi ? ', ' + opi.ph.name + ' has used ' + opi.usedPct + '% of its budget on POs' : ', not in a budget phase'),
           hasParts: false, partsText: '',
           hasMs: !!ovMs, msCls: 'lbl-ms' + (lateM || lateTr ? ' late' : ''), msText: ovMs
         } : isBud ? {
@@ -4805,7 +4858,7 @@ class Component extends DCLogic {
       };
     });
     var greens = d.greens.map(function (g) {
-      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' };
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' + (g.fx ? ' scaleX(-1)' : '') };
     });
 
     // KPIs
@@ -4835,7 +4888,7 @@ class Component extends DCLogic {
       { k: 'Received', v: money(cB.received), s: pctStr(cB.received, cB.planned) + ' of planned' },
       { k: 'Used on POs', v: money(cB.committed), s: pctStr(cB.committed, cB.planned) + ' of planned' },
       { k: 'Execution rate', v: pctStr(cB.committed, cB.received), s: 'Used ÷ received' },
-      { k: 'Readiness', v: readiness + '%', s: 'Of SOP steps done' }
+      { k: 'Readiness', v: readiness + '%', s: 'Of construction steps done' }
     ];
 
     // Needs attention: one list, most urgent first
@@ -5316,7 +5369,7 @@ class Component extends DCLogic {
         scene: {
           mapW: mapW, mapD: mapD,
           blds: blds.map(function (b) { return { id: b.id, left: b.left, top: b.top, w: b.w, d: b.d, h: b.h, tk: b.tk, fl: b.fl, bst: b.bst, ring: b.roof, dim: b.op < 1, logos: b.rawLogos }; }),
-          roads: roads, greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2) }; }), bridges: bridges
+          roads: roads, greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }), bridges: bridges
         }
       };
     } else this._realIn = null;
@@ -5368,6 +5421,9 @@ class Component extends DCLogic {
       sizePct: s.sizePct, sizeText: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
       setSizePct: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.setState({ sizePct: clamp(Math.round(n), 10, 1000) }); },
       sizeApply: function () { self.scaleSel(s.sizePct); }, sizeDown: function () { self.scaleSel(90, '10% smaller'); }, sizeUp: function () { self.scaleSel(110, '10% larger'); },
+      mirrorX: function () { self.mirrorSel('x'); }, mirrorY: function () { self.mirrorSel('y'); },
+      canMirror1: !!selObj && sel.t !== 'k',
+      mirrorHint: selMulti ? 'Flips the selected objects across the middle of the selection. Logo pictures keep reading the right way round.' : 'Flips this object where it stands. Logo pictures keep reading the right way round.',
       selMulti: selMulti, selCount: selL.length, cantDist: selL.length < 3, al: al,
       selSingle: !!selObj && sel.t !== 'k',
       bridges: bridges, selIsK: selIsK, edK: edK,
@@ -5426,7 +5482,7 @@ class Component extends DCLogic {
       listTabs: listTabs, tabBuildings: listTab === 'buildings', tabUnpaid: listTab === 'unpaid', tabPhases: listTab === 'phases',
       unpaid: unpaid, phCards: phCards, noPhases: noPhases, addPhase: function () { self.addPhase(); },
       kpiNum: isBud ? (cB.planned ? Math.round(cB.received / cB.planned * 100) : 0) : readiness,
-      kpiSub: isBud ? 'of planned budget received' : 'of SOP steps complete',
+      kpiSub: isBud ? 'of planned budget received' : 'of construction steps complete',
       isBud: isBud, isSop: !isBud && !isOv,
       viewSopCls: !isBud && !isOv ? 'on' : '', viewBudCls: isBud ? 'on' : '',
       setViewSop: function () { if (isPresent) { self.setState({ presView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'sop'); } catch (e) {} return; } self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
@@ -5444,7 +5500,7 @@ class Component extends DCLogic {
       setSplitNs: function () { if (selIsB) self.patchObj('b', selObj.id, { splitDir: 'ns' }); },
       splitHint: selIsB ? (selObj.splitDir === 'ns'
         ? 'Dividing line runs north–south: ' + ((selObj.parts || [])[0] || {}).name + ' is the west half, ' + ((selObj.parts || [])[1] || {}).name + ' the east half.'
-        : 'Dividing line runs east–west: ' + ((selObj.parts || [])[0] || {}).name + ' is the north half, ' + ((selObj.parts || [])[1] || {}).name + ' the south half.') : '',
+        : 'Dividing line runs east–west: ' + ((selObj.parts || [])[0] || {}).name + ' is the south half, ' + ((selObj.parts || [])[1] || {}).name + ' the north half.') : '',
       edNonIT: selIsB && !!selObj.nonIT,
       toggleNonIT: function (e) { if (selIsB) self.patchObj('b', selObj.id, { nonIT: !!e.target.checked }); },
       toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
