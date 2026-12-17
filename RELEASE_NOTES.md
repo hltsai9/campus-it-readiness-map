@@ -19,6 +19,8 @@ Dates are in Phoenix time. Everything from December 15 on is on the `budget-view
 - Add to map is grouped into Site, Trees, Cacti, Succulents, Shrubs and flowers, and Moving.
 - The buttons show icons only, with a Show names switch to add the names.
 - New objects: Pond, Walkway (walking people snap onto it), Palm tree and Metal fence.
+- Curved road: set its radius, width and how far it bends (15° to 270°), and turn it to any angle. Join several to make an S-bend.
+- Road median: a raised curb strip with grass on top; set its length, width and angle and place it on a road.
 - Roads, parking lots, ponds and fences can be turned to any whole degree.
 - A roundabout's inner circle can be sized (the ring around it is the road), and there's no longer a tree in its middle in the realistic look.
 
