@@ -1,0 +1,1061 @@
+// @ts-nocheck
+// Ported from the frozen design (Main.dc.html) by design/tools/split_logic.py.
+// Typing this file is follow-up work; new code around it is strictly typed.
+import { ADDVIEW_KEY, BSTAT, BSTATE_LABEL, BSTAT_ORDER, CAR_COLORS, FLOOR_H, OVSTAT, OVSTAT_ORDER, PO_STAGE, SPEED, STAT, STAT_ORDER, TYPE_KEY, TYPE_LIST, TYPE_TONE, hashN } from '../domain/constants';
+import { budgetStatus, ovStatus } from '../domain/budget';
+import { clamp, daysBetween, fmtDay, fmtStamp, money, pctStr, r1, shortDay, shortStep, todayStr, uid } from '../domain/format';
+import { SNAP_LIST, SORT_RANK } from '../domain/sop';
+import { sampleData } from '../domain/sampleData';
+import { linkText, normalize, pack, safeUrl } from '../domain/normalize';
+import { LOGO_FACES, LOGO_POS_LIST, logoCss } from '../domain/logos';
+import { ADD_GROUPS, GREEN_DEF, GREEN_SVG, GREEN_TREES } from '../domain/greens';
+import { curveGeo, netPlace, rbInner, yardItems } from '../domain/roads';
+import { bridgeGeom } from '../domain/geometry';
+
+export class ViewModel {
+  renderVals() {
+    var self = this, s = this.state, d = s.data, v = s.view;
+    var mode = s.mode, isPresent = mode === 'present', isTrack = mode === 'track', isEdit = mode === 'edit';
+    var PANEL_MIN = 320;
+    var panelMax = function () { var vw = (typeof window !== 'undefined' && window.innerWidth) || 1400; return Math.max(PANEL_MIN, vw - 360); };
+    var pKind = isEdit ? (s.editTab === 'sop' ? 'sop' : 'edit') : 'track';
+    var pW = Number((s.panelW || {})[pKind]) || 0;
+    if (pW) pW = Math.round(clamp(pW, PANEL_MIN, panelMax()));
+    var templates = d.templates || [];
+    var tplById = {}; templates.forEach(function (t) { tplById[t.id] = t; });
+    var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
+    var lsProp = Number(this.props.labelScale ?? 1);
+    var showNames = this.props.showNames ?? true;
+    var animOn = (this.props.animation ?? true) !== false;
+    var leftOn = (this.props.leftCards ?? true) !== false;
+    var FONT_CLS = { 'Claude-like': 'font-claude', 'Source Sans + Serif': 'font-source', 'IBM Plex Sans': 'font-plex', 'Inter': 'font-inter', 'System UI': 'font-system' };
+    var fontCls = FONT_CLS[this.props.typeface ?? 'Claude-like'] || 'font-claude';
+    var today = todayStr();
+    var sel = s.sel;
+
+    var rr = v.rot * Math.PI / 180;
+    var shade = function (nx, ny, tone) {
+      tone = tone || [216, 12, 0];
+      var rx = nx * Math.cos(rr) - ny * Math.sin(rr), ry = nx * Math.sin(rr) + ny * Math.cos(rr);
+      var L = clamp(80 + (rx * -0.55 + ry * 0.83) * 11 + tone[2], 18, 96);
+      return 'hsl(' + tone[0] + ', ' + tone[1] + '%, ' + L.toFixed(1) + '%)';
+    };
+
+    var infos = d.buildings.map(function (b) { return self.info(b, today); });
+    var phases = d.phases || [];
+    var phInfos = phases.map(function (ph) { return self.phaseInfo(ph, infos, today); });
+    var phById = {}; phInfos.forEach(function (p) { phById[p.ph.id] = p; });
+    infos.forEach(function (it) { it.bi = self.budgetInfo(it.b, today, phById[it.b.phaseId] || null); it.bs = budgetStatus(it.bi); it.ov = ovStatus(it); });
+    var lens = isPresent ? s.presView : (s.mapView === 'budget' ? 'budget' : 'sop');
+    var isOv = lens === 'overview', isBud = lens === 'budget';
+    var tracked = infos.filter(function (it) { return !it.b.nonIT; });
+    var nextTranche = function (bi) { var x = null; bi.tranches.forEach(function (t) { if (!x && !t.t.received) x = t; }); return x; };
+    var selL = this.selList();
+    var selBs = isTrack ? selL.filter(function (o) { return o.t === 'b'; }) : [];
+    var focusId = selBs.length === 1 ? selBs[0].id : null;
+    var comparing = selBs.length >= 2;
+    var mapName = '';
+    var mapTabs = d.maps.map(function (m) {
+      var on = m.id === d.activeMapId;
+      if (on) mapName = m.name;
+      var bs = on ? d.buildings : m.buildings, tot = 0;
+      bs = bs.filter(function (b) { return !b.nonIT; });
+      bs.forEach(function (b) { tot += self.info(b, today).pct; });
+      return { name: m.name || 'Untitled map', on: on, cls: 'maptab' + (on ? ' on' : ''), pct: bs.length ? Math.round(tot / bs.length) : 0, pick: function () { self.switchMap(m.id); } };
+    });
+    var inSel = function (t, id) { return self.isInSel(selL, t, id); };
+    var billTf = 'rotateZ(' + r1(-v.rot) + 'deg) rotateX(' + r1(-v.tilt) + 'deg)';
+    var lblScale = clamp(lsProp, 0.6, 1.6) / Math.max(v.zoom, 0.15);
+
+    var blds = [], labels = [];
+    infos.forEach(function (it) {
+      var b = it.b, st = STAT[it.status];
+      var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
+      var fl = clamp(Math.round(Number(b.floors) || 1), 1, 40), h = fl * FLOOR_H;
+      var isSel = !isPresent && inSel('b', b.id);
+      var dim = focusId ? b.id !== focusId : comparing ? !inSel('b', b.id) : !!(s.filter && s.filter !== (isOv ? it.ov : isBud ? it.bs : it.status));
+      var lc = isOv ? OVSTAT[it.ov] : isBud ? BSTAT[it.bs] : st;
+      var bsc = BSTAT[it.bs];
+      var tk = TYPE_KEY[b.type] || 'sup', tone = TYPE_TONE[tk];
+      var bst = b.bstate || 'built', uc = bst === 'construction', fabOp = bst === 'operation' && b.type === 'Fab', offOp = bst === 'operation' && b.type === 'Office';
+      var hb = hashN(b.id);
+      var occ = function (faceW, salt) {
+        if (!offOp) return [];
+        var out = [], nf = Math.min(fl, 10), per = Math.max(1, Math.min(3, Math.round(faceW / 70)));
+        for (var k = 0; k < nf; k++) for (var q = 0; q < per; q++) {
+          var hh = hashN(b.id + ':' + salt + ':' + k + ':' + q);
+          out.push({ left: r1(6 + (hh % 70) / 100 * (faceW - 30)), bottom: k * FLOOR_H + 2, cls: 'oppl w' + (hh % 3 + 1), delay: -((hh >> 3) % 70) / 10, color: ['#2B3445', '#3B4A63', '#4A3B2E', '#24405F'][hh % 4] });
+        }
+        return out;
+      };
+      var cH = h + 46;
+      blds.push({ id: b.id, left: r1(b.x - w / 2), top: r1(b.y - dd / 2), w: w, d: dd, h: h, tk: tk, fl: fl, bst: bst,
+        logos: (b.logos || []).map(function (lg) { return logoCss(lg, w, dd, h); }).filter(Boolean), rawLogos: b.logos || [],
+        cN: shade(0, -1, tone), cS: shade(0, 1, tone), cW: shade(-1, 0, tone), cE: shade(1, 0, tone),
+        rtop: 'rtop ty-' + tk, roof: b.nonIT ? '#D5D9DF' : lc.roof, edge: b.nonIT ? '#B7BEC8' : lc.edge, op: dim ? ((focusId || comparing) ? 0.4 : 0.18) : 1, roofCls: isSel ? 'roof sel' : 'roof',
+        uc: uc, fabOp: fabOp, offOp: offOp,
+        fcls: 'face ty-' + tk + (uc ? ' uc' : ''), fvcls: 'face v ty-' + tk + (uc ? ' uc' : ''),
+        occN: occ(w, 'n'), occS: occ(w, 's'),
+        fabCls: 'fabops ' + (w >= dd ? 'h' : 'v'),
+        craneL: r1(w + 14), craneT: -14, crH: cH, crCj: 30, crJl: Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), crSpan: 30 + Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), crCable: Math.round(Math.max(20, cH - h - 18)), billTf: billTf,
+        tie1L: r1(Math.hypot(30, 24)), tie1A: r1(Math.atan2(24, 30) * 180 / Math.PI),
+        tie2L: r1(Math.hypot(Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320)), 24)), tie2A: r1(180 - Math.atan2(24, Math.round(clamp(Math.hypot(w, dd) * 0.75, 80, 320))) * 180 / Math.PI),
+        workers: uc ? [{ left: r1(w * 0.22), top: dd + 14, cls: 'wk bob' }, { left: r1(w * 0.62), top: dd + 18, cls: 'wk bob2' }, { left: -16, top: r1(dd * 0.5), cls: 'wk bob' }] : [],
+        walkW: r1(w * 0.8), walkT: dd + 24, walkDur: r1(Math.max(w / 14, 4)),
+        split: it.split && !isBud && !isOv && !b.nonIT, hv: w >= dd,
+        showRoofName: s.labelMode === 'names', hz: h + 1.5, rname: b.name || b.code || '',
+        nrot: (dd > w * 1.25) ? -90 : 0,
+        nfs: (function () {
+          var txt = String(b.name || b.code || ''), along = dd > w * 1.25 ? dd : w, across = dd > w * 1.25 ? w : dd;
+          var words = txt.split(/\s+/), longest = Math.max.apply(null, words.map(function (x) { return x.length; }).concat([3]));
+          var fs = Math.min(across * 0.3, along * 0.88 / (longest * 0.6), 40);
+          for (var k = 0; k < 30 && fs > 7; k++) {
+            var lines = Math.ceil(txt.length * 0.58 * fs / (along * 0.88));
+            if (lines * fs * 1.1 <= across * 0.86) break;
+            fs *= 0.92;
+          }
+          return r1(clamp(fs, 7, 40));
+        })(), nmax: r1((dd > w * 1.25 ? dd : w) * 0.88),
+        roofA: it.split ? STAT[it.parts[0].status].roof : st.roof, roofB: it.split ? STAT[it.parts[1].status].roof : st.roof,
+        aw: b.splitDir === 'ns' ? 50 : 100, ah: b.splitDir === 'ns' ? 100 : 50, ax: 0, ay: b.splitDir === 'ns' ? 0 : 50, bx: b.splitDir === 'ns' ? 50 : 0, by: 0, aCls: 'rhalf' + (b.splitDir === 'ns' ? '' : ' bh'), bCls: 'rhalf' + (b.splitDir === 'ns' ? ' bv' : '') });
+      if (!dim && !b.nonIT && s.labelMode !== 'names') {
+        var nt = nextTranche(it.bi);
+        var oc = OVSTAT[it.ov], opi = it.bi.phase;
+        var lateTr = opi && opi.overdue.length ? opi.overdue[0] : null;
+        var lateM = it.lateMs > 0 ? it.nextMs : null;
+        var ovMs = lateM ? 'Late: ' + (lateM.m.name || 'Milestone') + (lateM.m.date ? ' · ' + shortDay(lateM.m.date) : '')
+          : lateTr ? 'Late tranche: ' + lateTr.label + ' ' + money(lateTr.t.amount)
+          : (it.nextMs && it.status !== 'ready') ? 'Next: ' + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '';
+        labels.push(isOv ? {
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: oc.text, soft: oc.soft, roof: oc.roof, pct: it.pct, pctText: '', statusLabel: oc.label,
+          isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
+          isOvCard: true, ovDone: it.pct, ovUsed: opi ? Math.min(100, opi.usedPct) : 0, ovUsedText: opi ? opi.usedPct + '%' : '—',
+          ovLabel: 'Done ' + it.pct + '% of construction steps' + (opi ? ', ' + opi.ph.name + ' has used ' + opi.usedPct + '% of its budget on POs' : ', not in a budget phase'),
+          hasParts: false, partsText: '',
+          hasMs: !!ovMs, msCls: 'lbl-ms' + (lateM || lateTr ? ' late' : ''), msText: ovMs
+        } : isBud ? {
+          isOvCard: false, ovDone: 0, ovUsed: 0, ovUsedText: '', ovLabel: '',
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: bsc.text, soft: '#FFFFFF', roof: bsc.roof, pct: 0,
+          statusLabel: bsc.label, pctText: it.bi.planned ? money(it.bi.planned) : '',
+          isBudCard: it.bi.any,
+          wRec: it.bi.planned ? Math.min(100, Math.round(it.bi.received / Math.max(it.bi.planned, it.bi.committed) * 100)) : 0,
+          wCom: Math.min(100, Math.round(it.bi.committed / Math.max(it.bi.planned, it.bi.committed, 1) * 100)),
+          wPaid: Math.min(100, Math.round(it.bi.paid / Math.max(it.bi.planned, it.bi.committed, 1) * 100)),
+          barLabel: 'Received ' + money(it.bi.received) + ', on purchase orders ' + money(it.bi.committed) + ', paid ' + money(it.bi.paid) + ' of ' + money(it.bi.planned),
+          dots: it.bi.tranches.map(function (x) { return { cls: x.t.received ? 'rec' : x.late ? 'late' : '' }; }),
+          dotsLabel: it.bi.recN + ' of ' + it.bi.n + ' tranches received' + (it.bi.overdue.length ? ', ' + it.bi.overdue.length + ' late' : ''),
+          paidText: money(it.bi.paid) + ' paid',
+          hasParts: false, partsText: '',
+          hasMs: !!nt, msCls: 'lbl-ms' + (nt && nt.late ? ' late' : ''),
+          msText: nt ? (nt.late ? 'Late tranche: ' : 'Next tranche: ') + money(nt.t.amount) + (nt.gate ? (nt.reached ? ' · gate reached' : ' · at ' + shortStep(nt.gateName)) : nt.due ? ' · ' + shortDay(nt.due) : '') : ''
+        } : {
+          id: b.id, cx: b.x, cy: b.y,
+          tf: 'translateZ(' + (h + 4) + 'px) ' + billTf + ' scale(' + lblScale.toFixed(3) + ')',
+          cls: isSel ? 'lbl sel' : 'lbl', code: b.code || '—', name: b.name, showName: !!showNames && !!b.name,
+          text: st.text, soft: st.soft, roof: st.roof, pct: it.pct, pctText: it.pct + '%', isBudCard: false, wRec: 0, wCom: 0, wPaid: 0, dots: [], barLabel: '', dotsLabel: '', paidText: '',
+          isOvCard: false, ovDone: 0, ovUsed: 0, ovUsedText: '', ovLabel: '',
+          statusLabel: (it.status === 'progress' && it.curStage) ? it.curStage : (it.status === 'blocked' && it.curStage) ? 'Blocked · ' + it.curStage : st.label,
+          hasParts: isBud ? it.bi.any : (it.split && it.status !== 'ready'),
+          partsText: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
+          hasMs: isBud ? !!nextTranche(it.bi) : (!!it.nextMs && it.status !== 'ready'),
+          msCls: 'lbl-ms' + (it.nextMs && it.nextMs.late ? ' late' : ''),
+          msText: it.nextMs ? (it.nextMs.late ? 'Late: ' : 'Next: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + shortDay(it.nextMs.m.date) : '') : '',
+          isReady: it.status === 'ready', isProgress: it.status === 'progress', isBlocked: it.status === 'blocked', isNone: it.status === 'none'
+        });
+      }
+    });
+
+    var bIndex = {}, bDim = {};
+    d.buildings.forEach(function (b) { bIndex[b.id] = b; });
+    blds.forEach(function (bb) { bDim[bb.id] = bb.op; });
+    var bridges = [];
+    var kInfo = {};
+    (d.skybridges || []).forEach(function (k) {
+      var A = bIndex[k.a], B = bIndex[k.b];
+      if (!A || !B) return;
+      var kw = clamp(Number(k.w) || 14, 6, 60);
+      var gm = bridgeGeom(A, B, kw, k.off);
+      if (!gm) return;
+      kInfo[k.id] = gm;
+      var ax = gm.x, ay = gm.y, len = gm.len, deg = gm.deg, ang = deg * Math.PI / 180;
+      var maxL = Math.max(1, Math.min(Math.round(Number(A.floors) || 1), Math.round(Number(B.floors) || 1)));
+      var lvl = clamp(Math.round(Number(k.level) || 1), 1, maxL);
+      var kt = FLOOR_H - 4;
+      var glass = [205, 22, -6];
+      var sd = function (nx, ny) { return shade(nx * Math.cos(ang) - ny * Math.sin(ang), nx * Math.sin(ang) + ny * Math.cos(ang), glass); };
+      var isSelK = isEdit && inSel('k', k.id);
+      bridges.push({
+        id: k.id, x: r1(ax), y: r1(ay), z: (lvl - 1) * FLOOR_H + 2, ang: r1(deg), len: r1(len), w: kw, t: kt,
+        y0: -kw / 2, y1: kw / 2, op: Math.min(bDim[k.a] ?? 1, bDim[k.b] ?? 1),
+        c1: sd(0, -1), c2: sd(0, 1), cTop: shade(0, 0, [210, 10, 4]), cBot: shade(0, 0, [210, 10, -20]),
+        topCls: 'kf top' + (isSelK ? ' sel' : '')
+      });
+    });
+
+    var T = this.trRender(d, s, v, billTf, lblScale, isEdit);
+    var roads = d.roads.map(function (r) {
+      var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot', isPond = shape === 'pond', isWalk = shape === 'walk', isFence = shape === 'fence', isCurve = shape === 'curve', isMedian = shape === 'median', isSolar = shape === 'solar', isYard = shape === 'yard';
+      var w = clamp(Number(r.w) || 30, isFence || isMedian ? 2 : 10, 4000), dd = clamp(Number(r.d) || 30, isFence || isMedian ? 2 : 10, 4000);
+      var cv = isCurve ? curveGeo(r) : null;
+      if (isRound) dd = w;
+      if (isCurve) { w = cv.box; dd = cv.box; }
+      return {
+        id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
+        z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : isSolar ? 0.52 : isYard ? 0.45 : 0.6,
+        cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
+        isSolar: isSolar, isYard: isYard, gravel: !!r.gravel,
+        items: isYard ? yardItems({ id: r.id, w: w, d: dd }) : null,
+        yItems: isYard ? yardItems({ id: r.id, w: w, d: dd }).map(function (it) { return { st: 'left:' + r1(w / 2 + it.x - it.w / 2) + 'px;top:' + r1(dd / 2 + it.y - it.d / 2) + 'px;width:' + it.w + 'px;height:' + it.d + 'px;background:' + it.c }; }) : [],
+        isCurve: isCurve, isMedian: isMedian, rad: cv ? cv.rad : 0, cw: cv ? cv.cw : 0, sweep: cv ? cv.sweep : 0,
+        arcD: cv ? cv.path : '', arcW: cv ? cv.sw : 0, arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0, arcDashW: cv ? 100 / cv.box * 1.6 : 0, arcDash: cv ? (100 / cv.box * 9).toFixed(2) + ' ' + (100 / cv.box * 9).toFixed(2) : '',
+        horiz: shape === 'road' && w >= dd, vert: shape === 'road' && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
+        sel: isEdit && inSel('r', r.id)
+      };
+    });
+    var rNet = this.roadNetFor(d), netCars = [], netSpec = [];
+    var movers = (d.movers || []).map(function (m) {
+      var isCar = m.kind !== 'person', len = clamp(Number(m.len) || 100, 20, 4000), ang = r1(Number(m.ang) || 0);
+      var onNet = isCar && rNet.edges.length ? netPlace(rNet, Number(m.x) || 0, Number(m.y) || 0, Number(m.ang) || 0, !!m.rev) : null;
+      if (onNet) {
+        netCars.push({ id: m.id, color: m.color || '#2F5D9C' });
+        netSpec.push({ id: m.id, color: m.color || '#2F5D9C', start: onNet, sig: [m.x, m.y, m.ang, m.rev ? 1 : 0, m.speed].join(','), px: SPEED.car[m.speed] || 70, pre: hashN(m.id) % 1000 / 1000 * 600 });
+      }
+      var px = SPEED[isCar ? 'car' : 'person'][m.speed] || (isCar ? 70 : 10);
+      var dur = r1(Math.max(len / px, isCar ? 2 : 3)), h = hashN(m.id);
+      var isSelM = isEdit && inSel('m', m.id);
+      return {
+        id: m.id, x: m.x, y: m.y, ang: ang, len: len, half: r1(-len / 2), isCar: isCar, isPerson: !isCar,
+        dur: dur, delay: -r1((h % 1000) / 1000 * dur), color: m.color || '#2F5D9C',
+        cls: 'mpath' + (isSelM ? ' sel' : ''), runCls: 'mrun ' + (isCar ? 'car' : 'walk') + (m.rev ? ' rev' : '') + (onNet ? ' net' : ''),
+        carCls: 'carbody' + (m.rev ? ' rev' : ''),
+        ptf: 'rotateZ(' + r1(-ang) + 'deg) ' + billTf,
+        legDur: r1(0.5 + (h % 5) / 20)
+      };
+    });
+    this._netIn = { net: rNet, cars: netSpec };
+    var greens = d.greens.map(function (g) {
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' + (g.fx ? ' scaleX(-1)' : '') };
+    });
+
+    // KPIs
+    var counts = { ready: 0, progress: 0, blocked: 0, none: 0 }, sum = 0;
+    tracked.forEach(function (it) { counts[it.status]++; sum += it.pct; });
+    var total = tracked.length;
+    var readiness = total ? Math.round(sum / total) : 0;
+    var cB = { planned: 0, received: 0, committed: 0, paid: 0 };
+    phInfos.forEach(function (p) { cB.planned += p.planned; cB.received += p.received; });
+    tracked.forEach(function (it) { cB.committed += it.bi.ownCommitted; cB.paid += it.bi.ownPaid; });
+    var bCounts = { done: 0, ok: 0, late: 0, over: 0, none: 0 };
+    tracked.forEach(function (it) { bCounts[it.bs]++; });
+    var oCounts = { blocked: 0, over: 0, ahead: 0, late: 0, ok: 0, done: 0, none: 0 };
+    tracked.forEach(function (it) { oCounts[it.ov]++; });
+    var KS = isOv ? OVSTAT : isBud ? BSTAT : STAT, KO = isOv ? OVSTAT_ORDER : isBud ? BSTAT_ORDER : STAT_ORDER, KC = isOv ? oCounts : isBud ? bCounts : counts;
+    var segs = KO.filter(function (k) { return KC[k] > 0; }).map(function (k) { return { w: r1(KC[k] / total * 100), color: KS[k].roof }; });
+    var tiles = KO.filter(function (k) { return !((isBud || isOv) && !KC[k] && s.filter !== k); }).map(function (k) {
+      var on = s.filter === k;
+      return {
+        label: KS[k].label, count: KC[k], color: KS[k].roof, on: on,
+        cls: 'tile' + (on ? ' on' : '') + (s.filter && !on ? ' off' : ''),
+        toggle: function () { self.setState({ filter: self.state.filter === k ? null : k }); }
+      };
+    });
+    var headline = [
+      { k: 'Planned', v: money(cB.planned), s: phInfos.length === 1 ? '1 phase' : phInfos.length + ' phases' },
+      { k: 'Received', v: money(cB.received), s: pctStr(cB.received, cB.planned) + ' of planned' },
+      { k: 'Used on POs', v: money(cB.committed), s: pctStr(cB.committed, cB.planned) + ' of planned' },
+      { k: 'Execution rate', v: pctStr(cB.committed, cB.received), s: 'Used ÷ received' },
+      { k: 'Readiness', v: readiness + '%', s: 'Of construction steps done' }
+    ];
+
+    // Needs attention: one list, most urgent first
+    var attention = [];
+    var A = function (rank, bud, code, name, tag, c, line, note) { attention.push({ rank: rank, bud: bud, code: code, name: name, tag: tag, sw: c.roof, text: c.text, soft: c.soft, line: line, note: note || '', hasNote: !!note }); };
+    tracked.forEach(function (it) {
+      var b = it.b;
+      if (it.status === 'blocked') {
+        var stp = it.stuckAt;
+        A(0, false, b.code, b.name, 'Blocked', OVSTAT.blocked, stp ? 'Stuck in ' + stp.stage.name + ', step ' + stp.num + ': ' + stp.st.name : 'Flagged as blocked', b.blockNote);
+      } else if (it.lateMs > 0) {
+        var lm = it.nextMs;
+        A(2, false, b.code, b.name, 'Milestone late', OVSTAT.late, (lm.m.name || 'Milestone') + ' was due ' + fmtDay(lm.m.date) + (it.lateMs > 1 ? ' (+' + (it.lateMs - 1) + ' more late)' : ''));
+      } else if (it.overdue) {
+        A(2, false, b.code, b.name, 'Past target', OVSTAT.late, 'Target ' + fmtDay(b.target) + ' · ' + it.pct + '% complete');
+      }
+      var poSteps = it.ord.filter(function (o) { return PO_STAGE.test(o.stage.id) || PO_STAGE.test(o.stage.name); });
+      var poTicked = poSteps.some(function (o) { return it.parts.some(function (x) { return !!x.set[o.st.id]; }); });
+      if (poTicked && it.bi.ownCommitted === 0) A(5, true, b.code, b.name, 'Steps and money disagree', OVSTAT.none, 'Purchase ordering steps are ticked, but no POs are recorded for this building.');
+    });
+    phInfos.forEach(function (p) {
+      if (!p.members.length) return;
+      var nm = p.lead ? 'Lead ' + (p.lead.b.code || p.lead.b.name) : '';
+      if (p.over) A(1, true, p.ph.name, nm, 'Over budget', OVSTAT.over, 'POs ' + money(p.committed) + ' vs ' + money(p.received) + ' received (' + money(p.committed - p.received) + ' over)');
+      p.overdue.forEach(function (x) {
+        A(2, true, p.ph.name, nm, x.gate ? 'Tranche not received' : 'Tranche late', OVSTAT.late,
+          x.gate ? x.label + ', ' + money(x.t.amount) + ': gate reached (' + shortStep(x.gateName) + ' at ' + (p.lead.b.code || 'the lead') + '), tranche not received'
+            : x.label + ', ' + money(x.t.amount) + ': due ' + fmtDay(x.due) + ' (' + x.t.months + ' months before target), not received');
+      });
+      if (p.ahead && !p.over) A(3, true, p.ph.name, nm, 'Spend ahead', OVSTAT.ahead, p.usedPct + '% of the budget is on POs, with ' + p.buildReady + '% of build steps done');
+      if (p.idle && !p.over) A(4, true, p.ph.name, nm, 'Money not used', OVSTAT.ok, money(p.unspent) + ' received and not on POs yet (' + pctStr(p.unspent, p.received) + ' of received)');
+      p.early.forEach(function (x) { A(5, true, p.ph.name, nm, 'Received before gate', OVSTAT.none, x.label + ', ' + money(x.t.amount) + ', is marked received before ' + shortStep(x.gateName) + ' at ' + (p.lead.b.code || 'the lead')); });
+      if (p.budgetGap) A(5, true, p.ph.name, nm, 'Steps and money disagree', OVSTAT.none, 'A tranche is received, but the budgeting steps at ' + (p.lead.b.code || 'the lead') + ' are not all ticked.');
+    });
+    attention = attention.filter(function (a) { return isBud ? !!a.bud : isOv ? true : !a.bud; });
+    attention.sort(function (a, b) { return a.rank - b.rank; });
+    var attnTotal = attention.length, attnCut = isPresent && !s.attnAll && attnTotal > 5;
+    if (attnCut) attention = attention.slice(0, 5);
+
+    // Tracking list
+    var listRows = tracked.slice().sort(function (a, b) {
+      return (SORT_RANK[a.status] - SORT_RANK[b.status]) || String(a.b.code).localeCompare(String(b.b.code));
+    }).map(function (it) {
+      var st = STAT[it.status], b = it.b;
+      return { code: b.code, name: b.name, pct: it.pct, text: st.text, soft: st.soft, roof: st.roof, statusLabel: it.status === 'progress' && it.curStage ? it.curStage : st.label, hasNote: it.status === 'blocked' && !!b.blockNote, note: b.blockNote,
+        pick: function (e) {
+          if (e && (e.shiftKey || e.metaKey || e.ctrlKey)) { self.toggleSel({ t: 'b', id: b.id }); return; }
+          self.focusBuilding(b.id);
+        },
+        hasMs: !!it.nextMs, msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#475467',
+        msText: it.nextMs ? (it.nextMs.late ? 'Late milestone: ' : 'Next milestone: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : '' };
+    });
+
+    // Tracking list tabs
+    var listTab = ['unpaid', 'phases'].indexOf(s.listTab) >= 0 ? s.listTab : 'buildings';
+    var listTabs = [['buildings', 'Buildings'], ['unpaid', 'Waiting to be paid'], ['phases', 'Phases']].map(function (o) {
+      return { label: o[1], on: listTab === o[0], cls: 'tab' + (listTab === o[0] ? ' on' : ''), pick: function () { self.setState({ listTab: o[0], confirmDelPh: false }); } };
+    });
+    // Waiting to be paid: every PO with money still to pay, grouped by phase
+    var unpaid = { groups: [], total: 0, count: 0 };
+    var ug = {};
+    tracked.forEach(function (it) {
+      var b = it.b, key = it.bi.phase ? it.bi.phase.ph.id : '';
+      ((b.budget || {}).pos || []).forEach(function (o) {
+        var due = o.amount - Math.min(o.paid, o.amount);
+        if (due <= 0) return;
+        if (!ug[key]) ug[key] = { name: it.bi.phase ? it.bi.phase.ph.name : 'Not in a phase', sum: 0, rows: [], ord: key ? phases.indexOf(it.bi.phase.ph) : 9999 };
+        ug[key].sum += due;
+        ug[key].rows.push({ ref: o.ref || '—', desc: o.desc || '', supplier: o.supplier || '', hasSupplier: !!o.supplier, code: b.code, raw: due, unpaid: money(due, true), paidText: money(Math.min(o.paid, o.amount), true) + ' of ' + money(o.amount, true) + ' paid',
+          pick: function () { self.focusBuilding(b.id); } });
+        unpaid.total += due; unpaid.count++;
+      });
+    });
+    unpaid.groups = Object.keys(ug).map(function (k) { return ug[k]; }).sort(function (a, c) { return a.ord - c.ord; }).map(function (g) {
+      g.rows.sort(function (a, c) { return c.raw - a.raw; });
+      return { name: g.name, total: money(g.sum, true), count: g.rows.length + (g.rows.length === 1 ? ' PO' : ' POs'), rows: g.rows };
+    });
+    unpaid.totalText = money(unpaid.total, true); unpaid.countText = unpaid.count + (unpaid.count === 1 ? ' PO' : ' POs');
+    unpaid.empty = !unpaid.count; unpaid.any = unpaid.count > 0;
+
+    // Phases tab
+    var phEditId = s.phEdit;
+    var trackedIds = tracked.map(function (it) { return it.b; });
+    var phCards = phInfos.map(function (p) {
+      var ph = p.ph, editing = phEditId === ph.id;
+      var leadSteps = p.lead ? p.lead.ord.map(function (o) { var nm = o.st.name.length > 40 ? o.st.name.slice(0, 39) + '…' : o.st.name; return { id: o.st.id, label: 'Step ' + o.num + ': ' + nm }; }) : [];
+      var setT = function (tid, patch) { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
+      var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
+      return {
+        id: ph.id, name: ph.name || 'Untitled phase', editing: editing, viewing: !editing, editLabel: editing ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ phEdit: editing ? null : ph.id, confirmDelPh: false, poUp: null }); },
+        leadText: p.lead ? (p.lead.b.code || p.lead.b.name) + (p.leadPicked ? '' : ' (picked for you: ' + (p.lead.b.type === 'Fab' ? 'first fab' : 'first building') + ')') : 'No buildings yet',
+        leadWarn: p.fabs > 1 && !p.leadPicked, leadWarnText: 'This phase has ' + p.fabs + ' fabs. Pick the one whose steps release the money.',
+        noLeadWarn: p.members.length > 0 && p.fabs === 0 && !p.leadPicked,
+        membersText: p.members.length ? p.members.map(function (it) { return it.b.code || it.b.name; }).join(', ') : 'None yet',
+        countText: p.members.length + (p.members.length === 1 ? ' building' : ' buildings'),
+        planned: money(p.planned), received: money(p.received), used: money(p.committed), paid: money(p.paid),
+        recSub: p.recN + ' of ' + p.n + ' tranches', usedSub: p.execPct + '% of received', paidSub: pctStr(p.paid, p.committed) + ' of POs',
+        readyText: p.buildReady + '% of build steps done · ' + p.usedPct + '% of budget on POs',
+        over: p.over, overText: 'POs (' + money(p.committed) + ') are more than the money received (' + money(p.received) + ').',
+        ahead: p.ahead && !p.over, aheadText: p.usedPct + '% of the budget is on POs, but only ' + p.buildReady + '% of build steps are done.',
+        rows: p.tranches.map(function (x) {
+          var state = x.t.received ? (x.early ? 'Received before its gate' : 'Received') : x.late ? (x.gate ? 'Gate reached, not received' : 'Late, not received') : 'Waiting';
+          return {
+            label: x.label, amount: money(x.t.amount, true), received: !!x.t.received,
+            gateText: x.gate ? shortStep(x.gateName) + (x.reached ? ' · reached' : '') : x.due ? fmtDay(x.due) : (x.t.months + ' mo. before target'),
+            state: state, color: x.t.received ? (x.early ? '#7A5400' : '#1E6B4E') : x.late ? '#B42318' : '#475467',
+            toggle: function (e) { setT(x.t.id, { received: !!e.target.checked }); },
+            amountRaw: x.t.amount, setAmount: numIn(function (n) { setT(x.t.id, { amount: n }); }),
+            gateId: x.t.gateStepId || '', setGate: function (e) { setT(x.t.id, { gateStepId: e.target.value }); },
+            noGate: !x.gate, months: x.t.months,
+            setMonths: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) setT(x.t.id, { months: clamp(Math.round(n), 0, 120) }); },
+            remove: function () { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.filter(function (t) { return t.id !== x.t.id; }); return q; }); }
+          };
+        }),
+        noTranches: !p.tranches.length,
+        totalText: money(p.planned, true),
+        leadSteps: leadSteps, hasLeadSteps: leadSteps.length > 0,
+        rename: function (e) { var v = e.target.value; self.editPhase(ph.id, function (q) { q.name = v; return q; }); },
+        leadOpts: p.members.map(function (it) { return { id: it.b.id, label: (it.b.code || '—') + ' · ' + (it.b.name || it.b.type) }; }),
+        leadId: ph.leadId || '',
+        setLead: function (e) { var v = e.target.value; self.editPhase(ph.id, function (q) { q.leadId = v; return q; }); },
+        memberRows: trackedIds.map(function (b) {
+          var other = b.phaseId && b.phaseId !== ph.id && phById[b.phaseId] ? phById[b.phaseId].ph.name : '';
+          return { label: (b.code || '—') + ' · ' + (b.name || b.type), on: b.phaseId === ph.id, other: other, hasOther: !!other, otherText: 'now in ' + other,
+            toggle: function (e) { self.setBuildingPhase(b.id, e.target.checked ? ph.id : ''); } };
+        }),
+        addTranche: function () { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.concat([{ id: uid('tr'), months: 6, amount: 0, received: false, gateStepId: '' }]); return q; }); },
+        askDel: function () { self.setState({ confirmDelPh: true }); },
+        canAskDel: editing && !s.confirmDelPh, confirmDel: editing && !!s.confirmDelPh,
+        cancelDel: function () { self.setState({ confirmDelPh: false }); },
+        doDel: function () { self.deletePhase(ph.id); },
+        early: p.early.length > 0, earlyText: p.early.map(function (x) { return x.label; }).join(', ') + (p.early.length === 1 ? ' is' : ' are') + ' marked received before ' + (p.early.length === 1 ? 'its gate' : 'their gates') + ' at ' + (p.lead ? p.lead.b.code : 'the lead') + '.',
+        budgetGap: p.budgetGap, budgetGapText: 'A tranche is received, but the budgeting steps at ' + (p.lead ? p.lead.b.code : 'the lead') + ' are not all ticked.',
+        poUpload: self.poUploadVals(ph, p)
+      };
+    });
+    var noPhases = !phCards.length;
+
+    // Selected building (tracking)
+    var selInfo = null;
+    if (focusId) infos.forEach(function (it) { if (it.b.id === focusId) selInfo = it; });
+    var selB = { bstateLabel: '', nSteps: 0, noSteps: true, tplLabel: '', customized: false, code: '', name: '', type: '', floors: 0, statusLabel: '', text: '#4A5565', soft: '#EEF0F3', roof: '#C3C9D1', pct: 0, doneN: 0, targetText: '', targetColor: '#0E1726', ownerText: '', updatedText: '', blocked: false, blockNote: '', blockCls: 'blockbox' };
+    var bud = { rows: [], pos: [] };
+    var selStages = [], partTabs = [], selParts = [], curPart = null, tr = {}, ms = { rows: [], edRows: [], stepOpts: [], viewing: true, editing: false, empty: true, summary: false, summaryText: '', editLabel: 'Edit' };
+    if (selInfo) {
+      var sb = selInfo.b, sst = STAT[selInfo.status], bid = sb.id;
+      selB = {
+        code: sb.code, name: sb.name || 'Untitled building', type: sb.type, bstateLabel: BSTATE_LABEL[sb.bstate || 'built'], floors: clamp(Math.round(Number(sb.floors) || 1), 1, 40),
+        statusLabel: sst.label, text: sst.text, soft: sst.soft, roof: sst.roof, pct: selInfo.pct, doneN: selInfo.doneN,
+        targetText: fmtDay(sb.target) + (selInfo.overdue ? ' · past' : ''), targetColor: selInfo.overdue ? '#B42318' : '#0E1726',
+        ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(String(sb.updatedAt).slice(0, 10)) : '—',
+        blocked: !!sb.blocked, blockNote: sb.blockNote, blockCls: sb.blocked ? 'blockbox on' : 'blockbox',
+        nSteps: selInfo.n, noSteps: !selInfo.n, split: selInfo.split
+      };
+      Object.assign(selB, self.tplSummary(sb, tplById));
+      var pIdx = clamp(Number(s.partSel) || 0, 0, selInfo.parts.length - 1);
+      curPart = selInfo.parts[pIdx];
+      var pid = curPart.p.id;
+      partTabs = selInfo.parts.map(function (x, i) {
+        return { name: x.p.name, pct: x.pct, on: i === pIdx, cls: 'tab' + (i === pIdx ? ' on' : ''), pick: function () { self.setState({ partSel: i }); } };
+      });
+      selParts = selInfo.parts.map(function (x) { return { name: x.p.name, pct: x.pct, roof: STAT[x.status].roof, stage: x.complete ? 'Complete' : (x.stage || 'Not started') }; });
+      var openMap = s.stageOpen || {};
+      selStages = (sb.stages || []).map(function (sg, si) {
+        var rows = selInfo.ord.filter(function (o) { return o.stage.id === sg.id; });
+        var dn = rows.filter(function (o) { return !!curPart.set[o.st.id]; }).length;
+        var hasNext = rows.some(function (o) { return selInfo.ord.indexOf(o) === curPart.first; });
+        var key = bid + ':' + pid + ':' + sg.id;
+        var open = openMap[key] !== undefined ? openMap[key] : (dn < rows.length || !rows.length);
+        return {
+          n: si + 1, name: sg.name, done: dn, total: rows.length, pct: rows.length ? Math.round(dn / rows.length * 100) : 0,
+          complete: rows.length > 0 && dn === rows.length, open: open, chev: open ? 'rotate(0deg)' : 'rotate(-90deg)',
+          headCls: 'stghead' + (hasNext ? ' cur' : ''), stateText: !rows.length ? 'No steps' : dn === rows.length ? 'Complete' : hasNext ? 'In progress' : dn ? dn + ' of ' + rows.length : 'Not started',
+          barColor: dn === rows.length && rows.length ? STAT.ready.roof : STAT.progress.roof,
+          toggle: function () { var o = Object.assign({}, self.state.stageOpen || {}); o[key] = !open; self.setState({ stageOpen: o }); },
+          steps: rows.map(function (o) {
+            var st = o.st, done = !!curPart.set[st.id], isNext = selInfo.ord.indexOf(o) === curPart.first, stuck = isNext && curPart.status === 'blocked';
+            return {
+              n: o.num, name: st.name, done: done,
+              cls: 'step' + (done ? ' done' : '') + (stuck ? ' stuck' : isNext ? ' next' : ''),
+              links: (st.links || []).filter(function (l) { return !!safeUrl(l.url); }).map(function (l) { return { href: safeUrl(l.url), text: linkText(l) }; }),
+              hasLinks: (st.links || []).some(function (l) { return !!safeUrl(l.url); }),
+              tag: stuck ? 'Blocked here' : isNext ? 'Next' : '', tagColor: stuck ? '#A4461C' : '#285A99',
+              toggle: function () { self.toggleStep(bid, pid, st.id); }
+            };
+          })
+        };
+      });
+      var stepOpts = selInfo.ord.map(function (o) { var nm = o.st.name.length > 36 ? o.st.name.slice(0, 35) + '…' : o.st.name; return { id: o.st.id, label: 'When step ' + o.num + ' is ticked: ' + nm }; });
+      var setMs = function (mid, patch) { self.editMs(bid, function (ls) { return ls.map(function (m) { return m.id === mid ? Object.assign({}, m, patch) : m; }); }); };
+      var reachedN = selInfo.ms.filter(function (x) { return x.reached; }).length;
+      ms = {
+        editing: !!s.msEdit, viewing: !s.msEdit, editLabel: s.msEdit ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ msEdit: !self.state.msEdit }); },
+        empty: !selInfo.ms.length,
+        summary: selInfo.ms.length > 0,
+        summaryText: reachedN + ' of ' + selInfo.ms.length + ' reached' + (selInfo.nextMs ? ' · heading for ' + (selInfo.nextMs.m.name || 'next milestone') + (selInfo.nextMs.m.date ? ' by ' + fmtDay(selInfo.nextMs.m.date) : '') : ' · all milestones reached'),
+        rows: selInfo.ms.map(function (x) {
+          var isNext = x === selInfo.nextMs, dd = x.m.date ? daysBetween(today, x.m.date) : null;
+          var state = x.reached ? 'Reached' : x.late ? (-dd) + (dd === -1 ? ' day' : ' days') + ' late' : dd === null ? 'No date set' : dd === 0 ? 'Due today' : 'Due in ' + dd + (dd === 1 ? ' day' : ' days');
+          return {
+            name: x.m.name || 'Untitled milestone', dateText: x.m.date ? fmtDay(x.m.date) : '—', state: state,
+            color: x.reached ? '#1E6B4E' : x.late ? '#B42318' : isNext ? '#285A99' : '#344054',
+            dotCls: 'msdot' + (x.reached ? ' done' : x.late ? ' late' : isNext ? ' next' : ''),
+            basis: x.linked ? 'when step ' + x.num + ' is ticked' + (selInfo.split ? ' in every part' : '') : 'marked by hand'
+          };
+        }),
+        edRows: (sb.milestones || []).map(function (m) {
+          return {
+            name: m.name, date: m.date, stepId: m.stepId, done: !!m.done, manual: !m.stepId,
+            setName: function (e) { setMs(m.id, { name: e.target.value }); },
+            setDate: function (e) { setMs(m.id, { date: e.target.value }); },
+            setStep: function (e) { setMs(m.id, { stepId: e.target.value }); },
+            toggleDone: function (e) { setMs(m.id, { done: !!e.target.checked }); },
+            remove: function () { self.editMs(bid, function (ls) { return ls.filter(function (x) { return x.id !== m.id; }); }); }
+          };
+        }),
+        stepOpts: stepOpts,
+        add: function () { self.editMs(bid, function (ls) { return ls.concat([{ id: uid('m'), name: '', date: '', stepId: '', done: false }]); }); }
+      };
+      var bi = selInfo.bi, spi = bi.phase;
+      var pctOf = function (a, b2) { return b2 > 0 ? Math.min(100, Math.round(a / b2 * 100)) : 0; };
+      var setTr = function (tid, patch) { if (spi) self.editPhase(spi.ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
+      var setPo = function (pid2, patch) { self.editBudget(bid, function (bg) { bg.pos = bg.pos.map(function (o) { return o.id === pid2 ? Object.assign({}, o, patch) : o; }); return bg; }); };
+      var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
+      var txtIn = function (pid2, f) { return function (e) { var pt = {}; pt[f] = e.target.value; setPo(pid2, pt); }; };
+      var poSteps = selInfo.ord.filter(function (o) { return PO_STAGE.test(o.stage.id) || PO_STAGE.test(o.stage.name); });
+      var poTicked = poSteps.some(function (o) { return selInfo.parts.some(function (x) { return !!x.set[o.st.id]; }); });
+      bud = {
+        editing: !!s.budEdit, viewing: !s.budEdit, editLabel: s.budEdit ? 'Done' : 'Edit',
+        toggleEdit: function () { self.setState({ budEdit: !self.state.budEdit }); },
+        inPhase: !!spi, noPhase: !spi,
+        phaseId: sb.phaseId || '',
+        phaseOpts: phases.map(function (ph) { return { id: ph.id, label: ph.name || 'Untitled phase' }; }),
+        setPhase: function (e) { self.setBuildingPhase(bid, e.target.value); },
+        phaseName: spi ? spi.ph.name : '',
+        phaseLine: spi ? 'Shared by ' + spi.members.length + (spi.members.length === 1 ? ' building' : ' buildings') + ' · lead ' + (spi.lead ? (spi.lead.b.code || spi.lead.b.name) : '—') + (spi.lead && spi.lead.b.id === bid ? ' (this building)' : '') : '',
+        openPhase: function () { if (spi) { self.setState({ sel: null, extra: [], listTab: 'phases', phEdit: spi.ph.id }); requestAnimationFrame(function () { self.fitView(null, false, 'track'); }); } },
+        hasTarget: !!(spi && spi.lead && spi.lead.b.target), noTarget: !!spi && spi.tranches.some(function (x) { return !x.gate; }) && !(spi.lead && spi.lead.b.target),
+        planned: money(bi.planned), received: money(bi.received), committed: money(bi.committed), paid: money(bi.paid),
+        recSub: bi.recN + ' of ' + bi.n + ' tranches', comSub: (bi.received > 0 ? Math.round(bi.committed / bi.received * 100) + '% of received' : (bi.committed > 0 ? 'No budget received yet' : '0% of received')), paidSub: pctOf(bi.paid, bi.committed) + '% of POs',
+        wRec: pctOf(bi.received, bi.planned), wCom: pctOf(bi.committed, Math.max(bi.planned, bi.committed)), wPaid: pctOf(bi.paid, Math.max(bi.planned, bi.committed)),
+        ownText: 'This building: ' + money(bi.ownCommitted) + ' on POs, ' + money(bi.ownPaid) + ' paid',
+        over: !!spi && bi.over, overText: spi ? spi.ph.name + "'s POs (" + money(bi.committed) + ') are more than the money received so far (' + money(bi.received) + ') by ' + money(bi.committed - bi.received) + '.' : '',
+        ahead: !!spi && spi.ahead && !spi.over, aheadText: spi ? spi.usedPct + '% of ' + spi.ph.name + "'s budget is on POs, but only " + spi.buildReady + '% of its build steps are done.' : '',
+        late: bi.overdue.length > 0, lateText: bi.overdue.map(function (x) { return x.label + ' (' + money(x.t.amount) + ')'; }).join(', ') + (bi.overdue.length === 1 ? ' is' : ' are') + ' due and not received.',
+        early: bi.early.length > 0, earlyText: bi.early.map(function (x) { return x.label; }).join(', ') + (bi.early.length === 1 ? ' is' : ' are') + ' marked received before the lead building reached ' + (bi.early.length === 1 ? 'its gate.' : 'their gates.'),
+        poGap: poTicked && bi.ownCommitted === 0, poGapText: 'Purchase ordering steps are ticked here, but this building has no POs recorded.',
+        budgetGap: !!spi && spi.budgetGap, budgetGapText: 'A tranche is marked received, but the budgeting steps at ' + (spi && spi.lead ? spi.lead.b.code : 'the lead building') + ' are not all ticked.',
+        noPhaseText: bi.ownCommitted > 0 ? 'Not in a budget phase, so its ' + money(bi.ownCommitted) + ' of POs count against no budget. Pick a phase above.' : 'Not in a budget phase yet. Pick one above, or set up phases in the Phases list.',
+        rows: bi.tranches.map(function (x) {
+          var dd = x.due ? daysBetween(today, x.due) : null;
+          return {
+            label: x.label, gateText: x.gate ? shortStep(x.gateName) : x.due ? fmtDay(x.due) : x.t.months + ' mo. before target',
+            amount: money(x.t.amount, true), received: !!x.t.received,
+            state: x.t.received ? (x.early ? 'Received early' : 'Received') : x.late ? (x.gate ? 'Gate reached, not received' : 'Not received · ' + (-dd) + ' days late') : x.gate ? 'Waiting for gate' : dd === null ? 'Not received' : 'Expected in ' + dd + (dd === 1 ? ' day' : ' days'),
+            color: x.t.received ? (x.early ? '#7A5400' : '#1E6B4E') : x.late ? '#B42318' : '#475467',
+            toggle: function (e) { setTr(x.t.id, { received: !!e.target.checked }); }
+          };
+        }),
+        hasRows: bi.tranches.length > 0,
+        pos: (sb.budget && sb.budget.pos || []).map(function (o) {
+          var pp = pctOf(Math.min(o.paid, o.amount), o.amount);
+          var meta = [o.supplier, o.source, o.owner].filter(function (x) { return !!x; }).join(' · ');
+          return {
+            ref: o.ref || '—', desc: o.desc || '', amount: money(o.amount, true), paid: money(Math.min(o.paid, o.amount), true), pct: pp,
+            meta: meta, hasMeta: !!meta, notes: o.notes || '', hasNotes: !!o.notes,
+            barColor: pp >= 100 ? '#3A7F64' : '#5379AD',
+            refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid, sourceRaw: o.source || '', ownerRaw: o.owner || '', supplierRaw: o.supplier || '', notesRaw: o.notes || '',
+            setRef: txtIn(o.id, 'ref'), setDesc: txtIn(o.id, 'desc'), setSource: txtIn(o.id, 'source'), setOwner: txtIn(o.id, 'owner'), setSupplier: txtIn(o.id, 'supplier'), setNotes: txtIn(o.id, 'notes'),
+            setAmount: numIn(function (n) { setPo(o.id, { amount: n }); }),
+            setPaid: numIn(function (n) { setPo(o.id, { paid: n }); }),
+            remove: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.filter(function (x) { return x.id !== o.id; }); return bg; }); }
+          };
+        }),
+        noPos: !(sb.budget && sb.budget.pos && sb.budget.pos.length),
+        poTotal: money(bi.ownCommitted, true), paidTotal: money(bi.ownPaid, true),
+        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '' }]); return bg; }); }
+      };
+      tr = {
+        toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
+        note: function (e) { self.patchObj('b', bid, { blockNote: e.target.value }, true); },
+        all: function () { self.setAllSteps(bid, pid, true); },
+        none: function () { self.setAllSteps(bid, pid, false); }
+      };
+    }
+
+    // Edit selections
+    var selObj = isEdit && selL.length === 1 ? this.findObj(sel) : null;
+    var selMulti = isEdit && selL.length > 1;
+    var al = {};
+    ['left', 'hcenter', 'right', 'top', 'vmiddle', 'bottom', 'hdist', 'vdist', 'samew', 'samed'].forEach(function (k) { al[k] = function () { self.alignSel(k); }; });
+    var gd = s.guides, guidesX = [], guidesY = [];
+    if (isEdit && gd && gd.x !== null && gd.x !== undefined) guidesX.push({ x: gd.x - 1, h: mapD });
+    if (isEdit && gd && gd.y !== null && gd.y !== undefined) guidesY.push({ y: gd.y - 1, w: mapW });
+    var snapN = Number(s.snap) || 0;
+    var gridBg = isEdit ? (snapN >= 10 ? snapN : 25) : 50;
+    var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k', selIsM = !!selObj && sel.t === 'm';
+    var edM = selIsM ? selObj : { kind: 'car', len: 0, ang: 0, speed: 'normal', rev: false, color: '#2F5D9C' };
+    var mvPatch = function (p) { if (selIsM) self.patchObj('m', sel.id, p); };
+    var segs3 = function (cur, opts, set) { return opts.map(function (o) { return { label: o[1], on: cur === o[0], cls: 'tab' + (cur === o[0] ? ' on' : ''), pick: function () { set(o[0]); } }; }); };
+    var edK = { aName: '', bName: '', level: 1, w: 14, maxLevel: 1, off: 0, minOff: 0, maxOff: 0, canShift: false, offHint: '' };
+    if (selIsK) {
+      var KA = bIndex[selObj.a], KB = bIndex[selObj.b];
+      edK = {
+        aName: KA ? (KA.code || KA.name) : '?', bName: KB ? (KB.code || KB.name) : '?',
+        level: selObj.level, w: selObj.w,
+        off: kInfo[selObj.id] ? kInfo[selObj.id].off : 0, maxOff: kInfo[selObj.id] ? kInfo[selObj.id].maxOff : 0,
+        minOff: kInfo[selObj.id] ? -kInfo[selObj.id].maxOff : 0, canShift: !!kInfo[selObj.id] && kInfo[selObj.id].maxOff > 0,
+        offHint: kInfo[selObj.id] && kInfo[selObj.id].maxOff > 0 ? 'Moves the bridge along the walls it joins, up to ' + kInfo[selObj.id].maxOff + ' either way. 0 is the middle.' : 'These walls leave no room to move this bridge. Make it narrower, or move the buildings so more of their walls face each other.',
+        maxLevel: Math.max(1, Math.min(KA ? Math.round(Number(KA.floors) || 1) : 1, KB ? Math.round(Number(KB.floors) || 1) : 1))
+      };
+    }
+    var ddOpen = isEdit ? s.dd : null;
+    var curType = selIsB ? selObj.type : '';
+    var typeOpts = TYPE_LIST.map(function (t) {
+      var on = t.label === curType;
+      return { label: t.label, hint: t.hint, on: on, cls: 'ddopt' + (on ? ' on' : ''), sw: 'tysw ty-' + TYPE_KEY[t.label], pick: function () { if (selIsB) self.patchObj('b', sel.id, { type: t.label }); self.setState({ dd: null }); } };
+    });
+    var snapCur = Number(s.snap) || 0, snapLabel = 'Off';
+    var snapOpts = SNAP_LIST.map(function (o) {
+      var on = o[0] === snapCur; if (on) snapLabel = o[1];
+      return { label: o[1], on: on, cls: 'ddopt' + (on ? ' on' : ''), pick: function () { self.setState({ snap: o[0], dd: null }); } };
+    });
+    var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
+    var rShape = selIsR ? (selObj.shape || 'road') : 'road';
+    var edR = selIsR ? {
+      w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
+      isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
+      kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : rShape === 'solar' ? 'Solar parking' : rShape === 'yard' ? 'Laydown yard' : 'Road',
+      kindLower: rShape === 'round' ? 'roundabout' : rShape === 'lot' ? 'parking lot' : rShape === 'pond' ? 'pond' : rShape === 'walk' ? 'walkway' : rShape === 'fence' ? 'metal fence' : rShape === 'curve' ? 'curved road' : rShape === 'median' ? 'road median' : rShape === 'solar' ? 'solar parking' : rShape === 'yard' ? 'laydown yard' : 'road',
+      isYard: rShape === 'yard', gravel: rShape === 'yard' && !!selObj.gravel, gravelCls: 'pillsw' + (rShape === 'yard' && selObj.gravel ? ' on' : ''),
+      toggleGravel: function () { self.patchObj('r', sel.id, { gravel: !selObj.gravel }); }
+    } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road', isYard: false, gravel: false, gravelCls: 'pillsw', toggleGravel: function () {} };
+    var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
+    var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
+    var GK = {}; Object.keys(GREEN_DEF).forEach(function (k) { GK[k] = GREEN_DEF[k].label; });
+    var gk = selIsG ? (GK[selObj.kind] ? selObj.kind : 'tree') : 'tree';
+    var edG = { s: gS, sText: Math.round(gS * 100) + '%', kindLabel: GK[gk], kindLower: GK[gk].toLowerCase() };
+    var fieldB = function (field, isNum) {
+      return function (e) {
+        if (!selIsB) return;
+        var val = e.target.value;
+        if (isNum) { var n = parseFloat(val); if (!isFinite(n)) return; val = n; }
+        var p = {}; p[field] = val;
+        self.patchObj('b', sel.id, p);
+      };
+    };
+    var fieldNum = function (t, field) {
+      return function (e) { var n = parseFloat(e.target.value); if (!isFinite(n)) return; var p = {}; p[field] = n; self.patchObj(t, sel.id, p); };
+    };
+
+    var makeStageEd = function (owner, stages, steps) {
+      stages = stages || []; steps = steps || [];
+      return stages.map(function (sg, si) {
+        var list = steps.filter(function (st) { return st.stageId === sg.id; });
+        return {
+          n: si + 1, name: sg.name, count: list.length, first: si === 0, last: si === stages.length - 1,
+          rename: function (e) { self.renameStage(owner, sg.id, e.target.value); },
+          up: function () { self.moveStage(owner, sg.id, -1); },
+          down: function () { self.moveStage(owner, sg.id, 1); },
+          remove: function () { self.removeStage(owner, sg.id); },
+          addStep: function () { self.addStep(owner, sg.id); },
+          rows: list.map(function (st, i) {
+            return {
+              n: (si + 1) + '.' + (i + 1), name: st.name, first: i === 0, last: i === list.length - 1,
+              links: (st.links || []).map(function (l) {
+                var bad = !!String(l.url || '').trim() && !safeUrl(l.url);
+                return {
+                  label: l.label, url: l.url, urlCls: 'inp sm' + (bad ? ' bad' : ''),
+                  setLabel: function (e) { self.setLink(owner, st.id, l.id, { label: e.target.value }); },
+                  setUrl: function (e) { self.setLink(owner, st.id, l.id, { url: e.target.value }); },
+                  remove: function () { self.removeLink(owner, st.id, l.id); }
+                };
+              }),
+              addLink: function () { self.addLink(owner, st.id); },
+              rename: function (e) { self.renameStep(owner, st.id, e.target.value); },
+              up: function () { self.moveStep(owner, st.id, -1); },
+              down: function () { self.moveStep(owner, st.id, 1); },
+              remove: function () { self.removeStep(owner, st.id); }
+            };
+          })
+        };
+      });
+    };
+
+    // usage counts across all maps
+    var used = {};
+    pack(d).maps.forEach(function (m) { m.buildings.forEach(function (b) { if (b.templateId) used[b.templateId] = (used[b.templateId] || 0) + 1; }); });
+    var tplSelId = s.tplSel && tplById[s.tplSel] ? s.tplSel : (templates[0] ? templates[0].id : null);
+    var tplCur = tplSelId ? tplById[tplSelId] : null;
+    var tplRows = templates.map(function (t) {
+      return { name: t.name || 'Untitled template', n: (t.steps || []).length, ns: (t.stages || []).length, used: used[t.id] || 0, cls: 'tplrow' + (t.id === tplSelId ? ' on' : ''), pick: function () { self.setState({ tplSel: t.id, confirmDelTpl: false }); } };
+    });
+    var sopStages = tplCur ? makeStageEd({ k: 't', id: tplCur.id }, tplCur.stages, tplCur.steps) : [];
+
+    // which building the template picker / step editor targets
+    var tgtB = null;
+    if (isTrack && selInfo) tgtB = selInfo.b;
+    if (isEdit && selObj && sel.t === 'b') tgtB = selObj;
+    var bsStages = tgtB ? makeStageEd({ k: 'b', id: tgtB.id }, tgtB.stages, tgtB.steps) : [];
+    var tplChoices = templates.map(function (t) {
+      return { name: t.name || 'Untitled template', n: (t.steps || []).length, cls: 'tplbtn' + (tgtB && tgtB.templateId === t.id ? ' on' : ''), pick: function () { if (tgtB) self.applyTemplate(tgtB.id, t.id); } };
+    });
+    var tgtSum = tgtB ? this.tplSummary(tgtB, tplById) : { tplLabel: '', customized: false };
+
+    var cmp = { rows: [], cols: [], matrix: [], ticks: [], tl: [], hasTl: false, noTl: true, todayLeft: 0, count: 0 };
+    if (comparing) {
+      var cInfos = selBs.map(function (o) { var f = null; infos.forEach(function (it) { if (it.b.id === o.id) f = it; }); return f; }).filter(function (x) { return !!x; });
+      cmp.count = cInfos.length;
+      cmp.rows = cInfos.map(function (it) {
+        var st = STAT[it.status], b = it.b;
+        return {
+          code: b.code, name: b.name, pct: it.pct, roof: st.roof, statusLabel: st.label,
+          stage: it.status === 'ready' ? 'All stages complete' : (it.curStage || 'Not started'),
+          parts: it.split ? it.parts.map(function (x) { return x.p.name + ' ' + x.pct + '%'; }).join(' · ') : '',
+          hasParts: it.split,
+          ms: it.nextMs ? (it.nextMs.late ? 'Late: ' : '') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : (it.ms.length ? 'All reached' : 'None set'),
+          msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#344054',
+          focus: function () { self.focusBuilding(b.id); },
+          remove: function () { self.toggleSel({ t: 'b', id: b.id }); },
+          bRec: it.bi.phase ? money(it.bi.received) + ' / ' + money(it.bi.planned) : 'No phase',
+          bCom: money(it.bi.ownCommitted), bPaid: money(it.bi.ownPaid),
+          bLate: it.bi.overdue.length > 0, bOver: !!it.bi.phase && it.bi.over
+        };
+      });
+      var colNames = [];
+      cInfos.forEach(function (it) { it.stageProg.forEach(function (g) { if (colNames.indexOf(g.name) < 0) colNames.push(g.name); }); });
+      cmp.cols = colNames.map(function (nm) { return { name: nm }; });
+      cmp.matrix = cInfos.map(function (it) {
+        return {
+          code: it.b.code,
+          cells: colNames.map(function (nm) {
+            var g = null; it.stageProg.forEach(function (x) { if (x.name === nm) g = x; });
+            if (!g || !g.total) return { text: '—', bg: 'transparent', color: '#98A2B3' };
+            return { text: g.pct + '%', bg: g.pct === 100 ? '#DCEBE3' : g.pct > 0 ? '#E3EBF6' : '#F4F5F7', color: g.pct === 100 ? '#1E6B4E' : g.pct > 0 ? '#285A99' : '#667085' };
+          })
+        };
+      });
+      var dates = [today];
+      cInfos.forEach(function (it) { it.ms.forEach(function (x) { if (x.m.date) dates.push(x.m.date); }); });
+      cmp.hasTl = dates.length > 1; cmp.noTl = !cmp.hasTl;
+      if (cmp.hasTl) {
+        dates.sort();
+        var d0 = dates[0], d1 = dates[dates.length - 1], span = Math.max(daysBetween(d0, d1), 30);
+        var pad = Math.round(span * 0.06), start = d0, total = span + 2 * pad;
+        var pos = function (dt) { return r1((daysBetween(start, dt) + pad) / total * 100); };
+        cmp.todayLeft = pos(today);
+        var q = d0.split('-'), y = +q[0], mo = +q[1], months = Math.ceil(total / 30.4), stepM = Math.max(1, Math.ceil(months / 6));
+        for (var k = 0; k < 14; k++) {
+          var mm = mo + k * stepM, yy = y + Math.floor((mm - 1) / 12), m2 = ((mm - 1) % 12) + 1;
+          var ds = yy + '-' + (m2 < 10 ? '0' : '') + m2 + '-01';
+          var lp = pos(ds);
+          if (lp > 100) break;
+          if (lp >= 0) cmp.ticks.push({ left: lp, label: new Date(yy, m2 - 1, 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' }) });
+        }
+        cmp.tl = cInfos.map(function (it) {
+          return {
+            code: it.b.code,
+            dots: it.ms.filter(function (x) { return !!x.m.date; }).map(function (x) {
+              var stt = x.reached ? 'reached' : x.late ? 'late' : 'upcoming';
+              return { left: pos(x.m.date), cls: 'msdot tl' + (x.reached ? ' done' : x.late ? ' late' : ' next'), tip: (x.m.name || 'Milestone') + ' · ' + fmtDay(x.m.date) + ' · ' + stt };
+            })
+          };
+        });
+      }
+    }
+
+    var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
+    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
+      : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
+      : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
+    hint += toolHint;
+    var addG = {}; Object.keys(GREEN_SVG).forEach(function (k) { addG[k] = function () { self.addObj(k); }; });
+    var ag = {}; ADD_GROUPS.forEach(function (k) { var open = !(s.addShut || {})[k]; ag[k] = { open: open, chev: open ? 'none' : 'rotate(-90deg)', toggle: function () { self.setState(function (st) { var o = Object.assign({}, st.addShut); o[k] = !o[k]; return { addShut: o }; }); } }; });
+    var isReal = s.look === 'real';
+    if (isReal) {
+      this._realIn = {
+        cam: { panX: r1(v.panX), panY: r1(v.panY), zoom: Number(v.zoom.toFixed(4)), tilt: r1(v.tilt), rot: r1(v.rot), gLeft: -mapW / 2, gTop: -mapD / 2 },
+        scene: {
+          mapW: mapW, mapD: mapD,
+          blds: blds.map(function (b) { return { id: b.id, left: b.left, top: b.top, w: b.w, d: b.d, h: b.h, tk: b.tk, fl: b.fl, bst: b.bst, ring: b.roof, dim: b.op < 1, logos: b.rawLogos }; }),
+          roads: roads, greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }), bridges: bridges
+        }
+      };
+    } else this._realIn = null;
+    var lgB = selIsB ? selObj : null, lgList = lgB ? (lgB.logos || []) : [];
+    var logoRows = lgList.map(function (lg, i) {
+      var open = s.logoOpen === lg.id, fName = (LOGO_FACES.filter(function (f) { return f[0] === lg.face; })[0] || ['', ''])[1];
+      var pName = (LOGO_POS_LIST.filter(function (p) { return p[0] === lg.pos; })[0] || ['', ''])[1];
+      var isRoof = lg.face === 'roof', set = function (patch) { self.patchLogo(lgB.id, lg.id, patch); };
+      var numIn = function (key, lo, hi) { return function (e) { var n = parseFloat(e.target.value); if (!isFinite(n)) return; var o = {}; o[key] = clamp(Math.round(n), lo, hi); set(o); }; };
+      return {
+        id: lg.id, src: lg.src, open: open, cls: 'lgrow' + (open ? ' open' : ''),
+        title: 'Logo ' + (i + 1), summary: (isRoof ? 'Roof' : fName + ' wall') + ' · ' + pName.toLowerCase() + ' · ' + lg.size + '%',
+        toggleLabel: open ? 'Done' : 'Edit', removeLabel: 'Remove logo ' + (i + 1),
+        toggle: function () { self.setState({ logoOpen: open ? '' : lg.id }); },
+        remove: function () { self.removeLogo(lgB.id, lg.id); if (open) self.setState({ logoOpen: '' }); },
+        faces: LOGO_FACES.map(function (f) { return { label: f[1], on: lg.face === f[0], cls: 'tab' + (lg.face === f[0] ? ' on' : ''), pick: function () { set({ face: f[0] }); } }; }),
+        spots: LOGO_POS_LIST.map(function (p) { return { label: p[1], on: lg.pos === p[0], cls: lg.pos === p[0] ? 'on' : '', pick: function () { set({ pos: p[0] }); } }; }),
+        posHint: isRoof ? 'Seen from above, with north at the top.' : 'Seen from outside, facing the ' + fName.toLowerCase() + ' wall.',
+        size: lg.size, sizeLabel: 'Size: ' + lg.size + '% of the ' + (isRoof ? "roof's" : "wall's") + ' width',
+        setSize: numIn('size', 5, 90), ox: lg.ox, oy: lg.oy, setOx: numIn('ox', -50, 50), setOy: numIn('oy', -50, 50)
+      };
+    });
+    return {
+      isReal: isReal, isCurLook: !isReal, isDay: s.light !== 'dusk', isDusk: s.light === 'dusk',
+      lookCurCls: isReal ? '' : 'on', lookRealCls: isReal ? 'on' : '',
+      lightDayCls: s.light !== 'dusk' ? 'on' : '', lightDuskCls: s.light === 'dusk' ? 'on' : '',
+      setLookCur: function () { self.setLook({ look: 'current' }); },
+      setLookReal: function () { self._realTries = 0; self.setLook({ look: 'real', realErr: false }); },
+      setLightDay: function () { self.setLook({ light: 'day' }); },
+      setLightDusk: function () { self.setLook({ light: 'dusk' }); },
+      realErr: !!s.realErr,
+      logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
+      demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,
+      toggleLgPick: function () { self.setState({ lgPickOpen: !s.lgPickOpen }); },
+      demoLogoItems: (s.demoLogos || []).map(function (it) { return { name: it.name, url: it.url, label: 'Add ' + it.name, pick: function () { if (lgB) self.addDemoLogo(lgB.id, it); } }; }), logoMsgOn: !!s.logoMsg && !!lgB, logoMsg: s.logoMsg || '',
+      addLogo: function (e) { var f = e.target.files && e.target.files[0]; if (lgB) self.addLogoFile(lgB.id, f); try { e.target.value = ''; } catch (err) {} },
+      onKey: this.onKey,
+      mapName: mapName, mapTabs: mapTabs,
+      addMapBlank: function () { self.addMap(false); },
+      addMapDup: function () { self.addMap(true); },
+      renameMap: function (e) { self.renameMap(e.target.value); },
+      onlyOneMap: d.maps.length < 2, canAskDelMap: d.maps.length > 1 && !s.confirmDelMap, confirmDelMap: d.maps.length > 1 && !!s.confirmDelMap,
+      askDelMap: function () { self.setState({ confirmDelMap: true }); },
+      cancelDelMap: function () { self.setState({ confirmDelMap: false }); },
+      doDelMap: function () { self.deleteMap(); },
+      guidesX: guidesX, guidesY: guidesY, gridBg: gridBg,
+      snapVal: String(snapN), setSnap: function (e) { self.setState({ snap: Number(e.target.value) || 0 }); },
+      smartOn: !!s.smart, toggleSmart: function (e) { self.setState({ smart: !!e.target.checked }); },
+      sizePct: s.sizePct, sizeText: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
+      setSizePct: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.setState({ sizePct: clamp(Math.round(n), 10, 1000) }); },
+      sizeApply: function () { self.scaleSel(s.sizePct); }, sizeDown: function () { self.scaleSel(90, '10% smaller'); }, sizeUp: function () { self.scaleSel(110, '10% larger'); },
+      mirrorX: function () { self.mirrorSel('x'); }, mirrorY: function () { self.mirrorSel('y'); },
+      canMirror1: !!selObj && sel.t !== 'k',
+      mirrorHint: selMulti ? 'Flips the selected objects across the middle of the selection. Logo pictures keep reading the right way round.' : 'Flips this object where it stands. Logo pictures keep reading the right way round.',
+      selMulti: selMulti, selCount: selL.length, cantDist: selL.length < 3, al: al,
+      selSingle: !!selObj && sel.t !== 'k',
+      bridges: bridges, selIsK: selIsK, edK: edK,
+      edBridge: {
+        level: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { level: clamp(Math.round(n), 1, edK.maxLevel) }); },
+        w: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { w: clamp(n, 6, 60) }); },
+        off: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { off: clamp(Math.round(n), -edK.maxOff, edK.maxOff) }); },
+        nudgeM10: (function (dlt) { return function () { if (selIsK) self.patchObj('k', sel.id, { off: clamp(Math.round(edK.off + dlt), -edK.maxOff, edK.maxOff) }); }; })(-10), nudgeM1: (function (dlt) { return function () { if (selIsK) self.patchObj('k', sel.id, { off: clamp(Math.round(edK.off + dlt), -edK.maxOff, edK.maxOff) }); }; })(-1), nudgeP1: (function (dlt) { return function () { if (selIsK) self.patchObj('k', sel.id, { off: clamp(Math.round(edK.off + dlt), -edK.maxOff, edK.maxOff) }); }; })(1), nudgeP10: (function (dlt) { return function () { if (selIsK) self.patchObj('k', sel.id, { off: clamp(Math.round(edK.off + dlt), -edK.maxOff, edK.maxOff) }); }; })(10),
+        centre: function () { if (selIsK) self.patchObj('k', sel.id, { off: 0 }); },
+        another: function () { if (selIsK) self.addBridgeBetween(selObj.a, selObj.b, selObj); }
+      },
+      addBridge: function () { self.addBridge(); },
+      bridgeHint: !!s.bridgeHint && isEdit,
+      canBridge: selL.length === 2 && selL[0].t === 'b' && selL[1].t === 'b',
+      typeOpts: typeOpts, ddTypeOpen: ddOpen === 'type', typeBtnCls: 'ddbtn' + (ddOpen === 'type' ? ' open' : ''),
+      edTypeSw: 'tysw ty-' + (TYPE_KEY[curType] || 'sup'),
+      toggleDDType: function () { self.setState({ dd: self.state.dd === 'type' ? null : 'type' }); },
+      snapOpts: snapOpts, snapLabel: snapLabel, ddSnapOpen: ddOpen === 'snap', snapBtnCls: 'ddbtn' + (ddOpen === 'snap' ? ' open' : ''),
+      toggleDDSnap: function () { self.setState({ dd: self.state.dd === 'snap' ? null : 'snap' }); },
+      closeDD: function () { self.setState({ dd: null }); },
+      selPos: selObj ? { x: selObj.x, y: selObj.y } : { x: 0, y: 0 },
+      setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
+      setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
+      mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
+      segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''), segEdit: 'seg' + (isEdit ? ' on' : ''),
+      setPresent: function () { self.setMode('present'); },
+      setTrack: function () { self.setMode('track'); },
+      setEdit: function () { self.setMode('edit'); },
+      nBuildings: total, isSample: !!d.sample, updatedText: fmtStamp(d.updatedAt),
+
+      onDown: this.onDown, onMove: this.onMove, onUp: this.onUp,
+      noMenu: function (e) { e.preventDefault(); },
+      stop: function (e) { e.stopPropagation(); },
+      noop: function () {},
+      camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ') rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
+      gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
+      roads: roads, blds: blds, greens: greens, labels: labels,
+      compassTf: 'rotate(' + r1(v.rot) + 'deg)',
+      hint: hint,
+      zoomIn: function () { self.zoomBy(1.2); },
+      backToCampus: function () { self.backToCampus(); },
+      zoomOut: function () { self.zoomBy(1 / 1.2); },
+      topView: function () { if (focusId) self.setState({ sel: null }); self.fitView({ rot: 0, tilt: 0 }); },
+      resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
+      faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
+
+      showKpi: leftOn && (isPresent || (isTrack && !focusId)), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
+      filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
+      kpiTitle: isOv ? 'Campus overview' : isBud ? 'Campus IT budget' : 'Campus IT readiness',
+      isOv: isOv, notOv: !isOv, headline: headline, kpiCls: 'card kpi' + (isOv ? ' wide' : ''), tileCols: isOv ? 3 : 2,
+      viewOvCls: isOv ? 'on' : '', showOvBtn: isPresent,
+      setViewOv: function () { self.setState({ presView: 'overview', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'overview'); } catch (e) {} },
+      attnTotal: attnTotal, attnCut: attnCut, attnMore: attnCut ? 'Show all ' + attnTotal : '', attnLess: isPresent && !!s.attnAll && attnTotal > 5,
+      showAllAttn: function () { self.setState({ attnAll: true }); }, showTopAttn: function () { self.setState({ attnAll: false }); },
+      attnCountText: attnCut ? 'Top 5 of ' + attnTotal : String(attnTotal),
+      listTabs: listTabs, tabBuildings: listTab === 'buildings', tabUnpaid: listTab === 'unpaid', tabPhases: listTab === 'phases',
+      unpaid: unpaid, phCards: phCards, noPhases: noPhases, addPhase: function () { self.addPhase(); },
+      kpiNum: isBud ? (cB.planned ? Math.round(cB.received / cB.planned * 100) : 0) : readiness,
+      kpiSub: isBud ? 'of planned budget received' : 'of construction steps complete',
+      isBud: isBud, isSop: !isBud && !isOv,
+      viewSopCls: !isBud && !isOv ? 'on' : '', viewBudCls: isBud ? 'on' : '',
+      setViewSop: function () { if (isPresent) { self.setState({ presView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'sop'); } catch (e) {} return; } self.setState({ mapView: 'sop', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'sop'); } catch (e) {} },
+      setViewBud: function () { if (isPresent) { self.setState({ presView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'budget'); } catch (e) {} return; } self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
+      showAttention: leftOn && isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
+
+      showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
+      trackList: isTrack && !selInfo && !comparing, trackDetail: isTrack && !!selInfo,
+      showSplit: selIsB && (selObj.type === 'Fab' || (selObj.parts || []).length > 1),
+      isSplit: selIsB && (selObj.parts || []).length > 1,
+      splitParts: selIsB ? (selObj.parts || []).map(function (p) { return { name: p.name, rename: function (e) { self.renamePart(selObj.id, p.id, e.target.value); } }; }) : [],
+      splitIsEw: selIsB && selObj.splitDir !== 'ns', splitIsNs: selIsB && selObj.splitDir === 'ns',
+      splitEwCls: 'tab' + (selIsB && selObj.splitDir !== 'ns' ? ' on' : ''), splitNsCls: 'tab' + (selIsB && selObj.splitDir === 'ns' ? ' on' : ''),
+      setSplitEw: function () { if (selIsB) self.patchObj('b', selObj.id, { splitDir: 'ew' }); },
+      setSplitNs: function () { if (selIsB) self.patchObj('b', selObj.id, { splitDir: 'ns' }); },
+      splitHint: selIsB ? (selObj.splitDir === 'ns'
+        ? 'Dividing line runs north–south: ' + ((selObj.parts || [])[0] || {}).name + ' is the west half, ' + ((selObj.parts || [])[1] || {}).name + ' the east half.'
+        : 'Dividing line runs east–west: ' + ((selObj.parts || [])[0] || {}).name + ' is the south half, ' + ((selObj.parts || [])[1] || {}).name + ' the north half.') : '',
+      edNonIT: selIsB && !!selObj.nonIT,
+      toggleNonIT: function (e) { if (selIsB) self.patchObj('b', selObj.id, { nonIT: !!e.target.checked }); },
+      toggleSplit: function (e) { if (selIsB) self.setSplit(selObj.id, !!e.target.checked); },
+      listRows: listRows, selB: selB, selStages: selStages, partTabs: partTabs, selParts: selParts, tr: tr, ms: ms,
+      curPartName: curPart ? curPart.p.name : '', curPartDone: curPart ? curPart.doneN : 0,
+      comparing: comparing, cmp: cmp, bud: bud,
+      campusBudget: cB.planned > 0 && !isOv, campusBudgetText: money(cB.received) + ' of ' + money(cB.planned) + ' received · ' + money(cB.committed) + ' on POs · ' + money(cB.paid) + ' paid',
+      panelCls: 'panel' + (isEdit && s.editTab === 'sop' ? ' xwide' : (isTrack ? ' wide' : '')) + (pW ? ' custom' : ''),
+      panelStyle: pW ? '--pw: ' + pW + 'px' : '',
+      gripCls: 'pgrip' + (s.gripOn ? ' on' : ''),
+      gripDown: function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+        self._grip = { kind: pKind };
+        self.setState({ gripOn: true });
+      },
+      gripMove: function (e) {
+        var g = self._grip; if (!g) return;
+        var host = e.currentTarget.parentElement, r = host ? host.getBoundingClientRect() : { right: window.innerWidth || 1400 };
+        var w = Math.round(clamp(r.right - e.clientX, PANEL_MIN, panelMax()));
+        g.w = w;
+        var pw = Object.assign({}, self.state.panelW); pw[g.kind] = w;
+        self.setState({ panelW: pw });
+      },
+      gripUp: function () {
+        var g = self._grip; if (!g) return;
+        self._grip = null;
+        var pw = Object.assign({}, self.state.panelW); if (g.w) pw[g.kind] = g.w;
+        self.setState({ gripOn: false, panelW: pw });
+        try { window.localStorage.setItem('campus-it-readiness:panelW', JSON.stringify(pw)); } catch (x) {}
+      },
+      gripReset: function () {
+        var pw = Object.assign({}, self.state.panelW); delete pw[pKind];
+        self.setState({ panelW: pw });
+        try { window.localStorage.setItem('campus-it-readiness:panelW', JSON.stringify(pw)); } catch (x) {}
+      },
+      clearSel: function () { self.backToCampus(); },
+
+      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic', tabIsSop: s.editTab === 'sop',
+      tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
+      tabLayout: function () { self.setState({ editTab: 'layout' }); },
+      tabSop: function () { self.setState({ editTab: 'sop' }); },
+      addG: addG, ag: ag,
+      addGridCls: 'addgrid' + (s.addIco ? ' ico' : ''), addNameOn: !s.addIco,
+      addNameCls: 'pillsw' + (s.addIco ? '' : ' on'),
+      toggleAddName: function () { var ico = !self.state.addIco; self.setState({ addIco: ico }); try { window.localStorage.setItem(ADDVIEW_KEY, ico ? 'icons' : 'names'); } catch (e) {} },
+      addBuilding: function () { self.addObj('building'); },
+      addRoad: function () { self.addObj('road'); },
+      addTree: function () { self.addObj('tree'); },
+      addPlant: function () { self.addObj('plant'); },
+      selNone: !selObj && !selMulti, selIsB: selIsB, selIsR: selIsR, selIsG: selIsG,
+      edB: edB, edR: edR, edG: edG,
+      ed: { code: fieldB('code'), name: fieldB('name'), type: fieldB('type'), owner: fieldB('owner'), target: fieldB('target'), w: fieldB('w', true), d: fieldB('d', true), floors: fieldB('floors', true) },
+      edRoad: {
+        w: fieldNum('r', 'w'), d: fieldNum('r', 'd'),
+        diam: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(n, 40, 600); var pr = { w: n, d: n }; if (Number(selObj.inner) > 0) pr.inner = Math.min(Number(selObj.inner), n - 20); self.patchObj('r', sel.id, pr); },
+        inner: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; self.patchObj('r', sel.id, { inner: clamp(Math.round(n), 10, Math.max(10, (Number(selObj.w) || 30) - 20)) }); },
+        ang: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; self.patchObj('r', sel.id, { ang: normAng(n) }); },
+        cw: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang + 15) }); },
+        ccw: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang - 15) }); },
+        cw1: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang + 1) }); },
+        rad: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(Math.round(n), 20, 1500); self.patchObj('r', sel.id, { w: 2 * n + edR.cw }); },
+        cwid: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(Math.round(n), 6, 120); self.patchObj('r', sel.id, { d: n, w: 2 * Math.max(edR.rad, n / 2 + 6) + n }); },
+        sweep: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; self.patchObj('r', sel.id, { sweep: clamp(Math.round(n), 15, 270) }); },
+        ccw1: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang - 1) }); }
+      },
+      addRoundabout: function () { self.addObj('roundabout'); },
+      addLot: function () { self.addObj('lot'); },
+      addPond: function () { self.addObj('pond'); },
+      addWalk: function () { self.addObj('walk'); },
+      addFence: function () { self.addObj('fence'); },
+      addCurve: function () { self.addObj('curve'); },
+      addMedian: function () { self.addObj('median'); },
+      addSolar: function () { self.addObj('solar'); }, addYard: function () { self.addObj('yard'); },
+      edGreen: { s: fieldNum('g', 's') },
+      addBarrel: function () { self.addObj('barrel'); },
+      addAgave: function () { self.addObj('agave'); },
+      addCar: function () { self.addObj('car'); },
+      addPerson: function () { self.addObj('person'); },
+      movers: movers, netCars: netCars, selIsM: selIsM,
+      edMv: {
+        title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
+        speeds: segs3(edM.speed || 'normal', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], function (v) { mvPatch({ speed: v }); }),
+        dirs: segs3(edM.rev ? 'rev' : 'fwd', [['fwd', 'Forward'], ['rev', 'Reverse']], function (v) { mvPatch({ rev: v === 'rev' }); }),
+        colors: CAR_COLORS.map(function (c) { return { c: c, on: edM.color === c, cls: 'cswatch' + (edM.color === c ? ' on' : ''), pick: function () { mvPatch({ color: c }); }, label: 'Car colour ' + c }; }),
+        setLen: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) mvPatch({ len: clamp(n, 20, 4000) }); },
+        setAng: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) mvPatch({ ang: normAng(n) }); },
+        cw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) + 15) }); },
+        ccw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) - 15) }); },
+        snap: function () { if (!selIsM) return; var sn = self.roadLane(selObj.x, selObj.y, !!selObj.rev); if (sn) mvPatch(sn); }
+      },
+      bstates: selIsB ? segs3(selObj.bstate || 'built', [['construction', 'Under construction'], ['built', 'Built'], ['operation', 'In operation']], function (v) { self.patchObj('b', sel.id, { bstate: v }); }) : [],
+      bstateHint: selIsB ? ((selObj.bstate === 'construction') ? 'Shows a crane and workers on site.' : (selObj.bstate === 'operation') ? (selObj.type === 'Fab' ? 'Shows wafers moving through the fab.' : selObj.type === 'Office' ? 'Shows people working inside.' : 'Shown as a normal working building.') : 'Building is finished but not in use yet.') : '',
+      rotateSel: function () { self.rotateSel(); },
+      deleteSel: function () { self.deleteSel(); },
+      setMapW: function (e) { self.setMap('mapW', e.target.value); },
+      setMapD: function (e) { self.setMap('mapD', e.target.value); },
+      sopStages: sopStages, addTplStage: function () { if (tplCur) self.addStage({ k: 't', id: tplCur.id }); }, tplRows: tplRows, hasTpl: !!tplCur, noTpl: !tplCur,
+      tplEd: tplCur ? { name: tplCur.name, used: used[tplCur.id] || 0 } : { name: '', used: 0 },
+      renameTpl: function (e) { if (tplCur) self.renameTemplate(tplCur.id, e.target.value); },
+      newTpl: function () { self.addTemplate(null); },
+      dupTpl: function () { if (tplCur) self.addTemplate(tplCur.id); },
+      canAskDelTpl: !!tplCur && !s.confirmDelTpl, confirmDelTpl: !!tplCur && !!s.confirmDelTpl,
+      askDelTpl: function () { self.setState({ confirmDelTpl: true }); },
+      cancelDelTpl: function () { self.setState({ confirmDelTpl: false }); },
+      doDelTpl: function () { if (tplCur) self.deleteTemplate(tplCur.id); },
+      bsStages: bsStages, addBStage: function () { if (tgtB) self.addStage({ k: 'b', id: tgtB.id }); }, tplChoices: tplChoices, tgtSum: tgtSum,
+      tgtHasSteps: !!tgtB && (tgtB.steps || []).length > 0,
+      blankCls: 'tplbtn' + (tgtB && !tgtB.templateId ? ' on' : ''),
+      pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
+      stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
+      notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
+      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic ? ' tr-edit' : '') + (T.trEditable && s.trTool ? ' tr-tool' : ''),
+      trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd,
+      trOn: T.trOn, trSwCls: T.trSwCls, toggleTr: T.toggleTr, trCardOn: T.trCardOn,
+      trViewId: T.trViewId, trCmpId: T.trCmpId, trVerOpts: T.trVerOpts, trCmpOpts: T.trCmpOpts, trHasVers: T.trHasVers, setTrView: T.setTrView, setTrCmp: T.setTrCmp,
+      trComparing: T.trComparing, trNotComparing: T.trNotComparing, trDiffLines: T.trDiffLines, trNoDiff: T.trNoDiff, trCmpTitle: T.trCmpTitle,
+      trRouteRows: T.trRouteRows, trNoRoutes: T.trNoRoutes, trSignCount: T.trSignCount, trSignText: T.trSignText,
+      tabIsTraffic: T.tabIsTraffic, tabTrCls: T.tabTrCls, tabTraffic: T.tabTraffic, trEditable: T.trEditable, trPaused: T.trPaused, trPausedText: T.trPausedText, trBackCur: T.trBackCur,
+      trToolNone: T.trToolNone, trToolRoute: T.trToolRoute, trToolSign: T.trToolSign, trSignToolName: T.trSignToolName, trDraftText: T.trDraftText, trCanFinish: T.trCanFinish, trCantFinish: T.trCantFinish,
+      trNewRoute: T.trNewRoute, trFinish: T.trFinish, trUndo: T.trUndo, trCancelTool: T.trCancelTool, trAddClosed: T.trAddClosed, trAddDetour: T.trAddDetour,
+      trRoutesEd: T.trRoutesEd, trNoRoutesEd: T.trNoRoutesEd, trMarksEd: T.trMarksEd, trNoMarksEd: T.trNoMarksEd,
+      trPendText: T.trPendText, trNote: T.trNote, setTrNote: T.setTrNote, trSave: T.trSave, trVersEd: T.trVersEd, trNoVers: T.trNoVers,
+      onKeyUp: this.onKeyUp, onVpBlur: function () { if (self.state.spaceHand) self.setState({ spaceHand: false }); },
+      isSelTool: s.tool !== 'hand', isHandTool: s.tool === 'hand',
+      toolSelCls: s.tool !== 'hand' ? 'on' : '', toolHandCls: s.tool === 'hand' ? 'on' : '',
+      pickSelect: function () { self.setState({ tool: 'select' }); },
+      pickHand: function () { self.setState({ tool: 'hand' }); },
+      noSelection: !selL.length, clipEmpty: !this.clip,
+      clipNote: isEdit && !!s.clipInfo, clipText: s.clipInfo,
+      copySel: function () { self.copySel(); },
+      pasteClip: function () { self.pasteClip(); },
+      dupSel: function () { self.copySel(); self.pasteClip(); },
+      hasMarquee: !!s.marquee && isEdit, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
+      lblIsCards: s.labelMode !== 'names', lblIsNames: s.labelMode === 'names',
+      lblCardsCls: s.labelMode !== 'names' ? 'on' : '', lblNamesCls: s.labelMode === 'names' ? 'on' : '',
+      setLblCards: function () { self.setState({ labelMode: 'cards' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'cards'); } catch (e) {} },
+      setLblNames: function () { self.setState({ labelMode: 'names' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'names'); } catch (e) {} },
+      hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
+      toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
+      showTplPick: !!s.showTplPick, toggleTplPick: function () { self.setState({ showTplPick: !self.state.showTplPick }); },
+      nTemplates: templates.length,
+
+      notConfirming: !s.confirmReset, confirmReset: !!s.confirmReset,
+      askReset: function () { self.setState({ confirmReset: true }); },
+      cancelReset: function () { self.setState({ confirmReset: false }); },
+      doReset: function () { self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
+      openExport: function () { self.setState({ modal: 'export', copied: false }); },
+      openImport: function () { self.setState({ modal: 'import', importText: '', importErr: '' }); },
+      closeModal: function () { self.setState({ modal: null }); },
+      hasModal: !!s.modal, modalExport: s.modal === 'export', modalImport: s.modal === 'import',
+      exportText: s.modal === 'export' ? JSON.stringify(Object.assign(pack(d), { sample: false }), null, 2) : '',
+      copyLabel: s.copied ? 'Copied' : 'Copy to clipboard',
+      copyExport: function () {
+        try {
+          navigator.clipboard.writeText(JSON.stringify(Object.assign(pack(self.state.data), { sample: false }), null, 2)).then(function () { self.setState({ copied: true }); }, function () {});
+        } catch (e) {}
+      },
+      importText: s.importText, importErr: s.importErr, hasImportErr: !!s.importErr,
+      setImportText: function (e) { self.setState({ importText: e.target.value, importErr: '' }); },
+      applyImport: function () {
+        var parsed = null;
+        try { parsed = normalize(JSON.parse(self.state.importText)); } catch (e) { parsed = null; }
+        if (!parsed) { self.setState({ importErr: 'That does not look like map data exported from here. Check that the whole JSON was pasted.' }); return; }
+        parsed.sample = false;
+        self.setState({ data: parsed, sel: null, extra: [], modal: null });
+        self.queueSave();
+        requestAnimationFrame(function () { self.fitView(); });
+      }
+    };
+  }
+}
