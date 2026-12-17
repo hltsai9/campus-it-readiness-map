@@ -1,8 +1,7 @@
 # Release notes
 
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
-Dates are in Phoenix time. Everything from December 15 on is on the `budget-view` branch;
-`main` still has the December 9 version.
+Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
 ## December 16, 2026
 
