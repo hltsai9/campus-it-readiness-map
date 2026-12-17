@@ -4,57 +4,41 @@ Instructions for Claude when working in this repository.
 
 ## What this repo is
 
-A standalone, static copy of the **Campus IT Readiness Map**. It is designed in a Claude design artifact
-(Claude Design canvas, artifact slug `422ad198-8a22-489c-9cf5-7d2cad3e3b2b`, file `project/Main.dc.html`).
-This repo turns that design into a plain web page (`index.html`) that runs in any browser and on GitHub Pages.
+The **Campus IT Readiness Map**. Since December 17, 2026 it is real code:
 
-The design is the source of truth for the app's look and behavior. The standalone page must behave exactly
-like the design. Never change the app logic in `index.html` by hand. Change the design, or `tools/runtime.js`
-for standalone-only features.
+- `frontend/`: React 18 + TypeScript + Vite. Screens in `src/screens/`, the two 3D looks in `src/map/`
+  (both are kept for good), rules in `src/domain/`, the controller in `src/store/`, saving in `src/storage/`.
+- `backend/`: Python, FastAPI + Pydantic. Phase 2 saves to the `demomap/`, `demosop/` and `demologo/` folders
+  and keeps a change log for undo. MariaDB replaces the folders later; SSO (OIDC) is phase 3.
+- `design/`: the frozen design (`Main.dc.html`, `canvas.json`) the code was ported from, the old standalone page
+  (`standalone.html`) and its build tools, and the one-time converters (`dc2tsx.js`, `split_logic.py`).
 
-## "Update it" = sync the design to this repo
+The design canvas is now only for sketching new screens. Behavior is built in the code, not in `Main.dc.html`.
+The old "update it = rebuild index.html from the design" flow is retired. If the owner says the design changed,
+ask what to bring over, then build it in `frontend/` by hand.
 
-When the owner says the design is updated ("update it", "push it to GitHub"):
+The plan is the Claude Doc "Campus IT Readiness Map: plan for moving to real code"
+(https://claude.ai/artifact/MXo6b2PBqgCEZYxyZRM4PS).
 
-1. **Pull** the latest `project/Main.dc.html` (and `project/canvas.json`) from the artifact, then save it as
-   `Main.dc.html` / `canvas.json` in the repo root. Summarize what changed (`git diff Main.dc.html`).
-2. **Rebuild** `index.html`:
-   ```sh
-   cd tools && npm install && npm run build     # node build.js ../Main.dc.html ../index.html
-   ```
-3. **Check the runtime still fits** the design (see "How the build works"). If the design uses a new
-   template feature (a new `sc-*` tag, a non-path `{{ }}` expression, new event props), extend `runtime.js`.
-4. **Check the default data.** If `sampleData()` changed in the design, regenerate the demo files, which are
-   one map per file and one template per file (see below). Otherwise the site keeps showing the old sample.
-5. **Test** in headless Chrome. Check page load with no console errors, Presentation, Tracking and Edit
-   modes, editing, box select and duplicate, the Display panel, and demomap/demosop loading over HTTP
-   (`python3 -m http.server`). The `fetch` loading is skipped on `file://`.
-6. **Commit and push** to `main`, describing the design change in the commit message.
+## Working on it
 
-## How the build works
+- All saving goes through the `AppStorage` interface (`frontend/src/storage/types.ts`): `BrowserStorage` or
+  `ServerStorage`. Screens never call `localStorage` or `fetch` for data directly.
+- The schema is written once, as Pydantic models in `backend/app/models.py`. After changing them run
+  `python3 backend/export_openapi.py && cd frontend && npm run gen:api` and commit `src/shared/openapi.json`
+  and `src/shared/api.ts`.
+- Many ported files still start with `// @ts-nocheck`. Don't add new ones; type new code strictly. When you
+  touch a ported file heavily, type it.
+- Before pushing, run: `npm run typecheck`, `npm test`, `npx vite build && node e2e/smoke.mjs` in `frontend/`,
+  and `python -m pytest -q` in `backend/`. For server changes, also start uvicorn on a **copy** of the demo
+  folders (`CAMPUS_DATA_DIR=/tmp/copy`) and run `node e2e/smoke.mjs <url>` and `node e2e/server.mjs <url>`.
+  Never run the e2e scripts against the repo's own demo folders: they edit data.
+- `node e2e/compare.mjs` screenshots every mode next to the frozen design build, for "looks the same" checks.
 
-- `tools/build.js` reads `Main.dc.html` and pulls out:
-  - `<helmet>` contents → `<head>` (fonts and CSS),
-  - the template between `</helmet>` and `</x-dc>` → parsed with a small case-preserving HTML tokenizer
-    into a JSON tree (`DC_TEMPLATE`). It doesn't use the browser HTML parser, which would drop `<sc-for>`
-    inside `<select>`.
-  - the `<script type="text/x-dc" data-props=…>` logic (`class Component extends DCLogic`) and its
-    `data-props` tweak spec (`DC_PROPS` defaults, `DC_PROP_SPEC`).
-  - other `<script src="/_blob/…">` lines in the design's head (three.js for the Realistic 3D look) → inlined
-    from `tools/vendor/` through `tools/vendor/vendor.json`, which maps each blob address to a local file.
-    The build stops on a head script it can't map. Keep the design's blob uploads and `tools/vendor/` the same version.
-- `tools/runtime.js` is the tiny runtime that replaces Claude's `support.js`:
-  - `DCLogic` = `preact.Component`. `render()` = template tree + `this.renderVals()`.
-  - Supports `{{ dotted.path }}` bindings (whole-value keeps type; mixed strings interpolate), `<sc-if value>`,
-    `<sc-for list as>`, and strips `hint-*` attributes. `onChange` is mapped to `onInput` (React semantics).
-  - Preact 10 (MIT) is inlined into `index.html`, so the page is a single file.
-- Standalone-only features in `runtime.js` must be **kept on every rebuild**:
-  - **demomap/** loading of maps, one file per map (below).
-  - **demosop/** loading of SOP templates, one file per template (below).
-  - **Display panel** (button at the right of the map tab bar) with the design's tweaks (typeface,
-    labelScale, showNames…), built generically from `data-props`. Choices are saved in localStorage
-    (`campus-it-readiness:tweaks`).
-  - **Download this map (.json)** and **Download this template (.json)** buttons in the Display panel.
+## Release notes
+
+`RELEASE_NOTES.md` lists what changed each day, newest first, in plain words for the owner (dates in
+Phoenix time). Add to it in the same commit as every user-facing change.
 
 ## Data format the owner wants
 
@@ -65,30 +49,27 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.
   A template file is `{ id, name, stages, steps }`. File name = slugified template name.
   demosop templates win over same-id copies inside map files.
-- To regenerate them from the design's `sampleData()`, load the built page headless and use
-  `pack(sampleData())` → write each map (without templates) to `demomap/<slug>.json` and each template to
-  `demosop/<slug>.json`, then update both `index.json` files.
 - **Logos** for buildings can live in `demologo/`, listed in `demologo/index.json` (file names, or
-  `{ "file", "name" }`). Unlike demomap/demosop, this is loaded by the design's own logic (`loadDemoLogos`),
-  not by `runtime.js`, so it needs no runtime change. Keep the sample logos generic (no real brands).
+  `{ "file", "name" }`). Keep the sample logos generic (no real brands).
+- **Funding (map schema 2):** buildings have `phaseIds` (several phases can fund one building); POs live on
+  the map in `pos`, each with one `phaseId` (the phase that pays it) and `buildings: [{ id, share }]`
+  (`share` = rough percent, `null` = even split of what's left). Old data (one `phaseId` per building, POs in
+  `budget.pos`) is migrated on load in both `frontend/src/domain/budget.ts` (`fixPhases`) and
+  `backend/app/migrate.py`. Keep the two in step and covered by tests.
 - The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
   compatibility, not as the preferred format.
-
-## Release notes
-
-`RELEASE_NOTES.md` lists what changed each day, newest first, in plain words for the owner (dates in
-Phoenix time). Add to it in the same commit as every user-facing change.
 
 ## Behavior notes and gotchas
 
 - **Roof halves:** each building has `splitDir`. `"ew"` (the default, also used when the field is missing)
   means the dividing line runs east–west, so the halves are **north / south**, and the first half is drawn on
   the **south** side. `"ns"` means the halves are **west / east** (first half west). The default must stay north/south.
-- **Browser storage wins.** Saved edits in localStorage (`campus-it-readiness:v1`) take priority over
+- **Browser storage wins (browser mode only).** Saved edits in localStorage (`campus-it-readiness:v1`) take priority over
   built-in defaults and demo files. Newly listed maps/templates are added as new tabs/templates, but changed
   content only shows after **Reset** in Edit mode or clearing site data. When the owner says "it's not
   showing the new ones", check this first.
 - Buildings carry their own copy of steps. Changing a template doesn't rewrite steps already on buildings.
 - `fetch` of demo files only works over HTTP(S), not `file://`.
+- On the server, a quick series of saves to one map by one person within two minutes is one change-log entry.
 - The repo is private. GitHub Pages is not enabled. The owner decides whether to make anything public.
 - Claude's GitHub access cannot create repositories. It can push to this one.

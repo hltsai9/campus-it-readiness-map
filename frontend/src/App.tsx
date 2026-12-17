@@ -4,6 +4,8 @@ import { Controller } from './store/Controller';
 import type { AppStorage } from './storage/types';
 import { cleanTweaks, defaultTweaks, TWEAK_KEY, type Tweaks } from './domain/tweaks';
 import { DisplayPanel } from './screens/DisplayPanel';
+import { ServerPanel } from './screens/ServerPanel';
+import { ServerStorage } from './storage/serverStorage';
 
 function loadTweaks(): Tweaks {
   try {
@@ -40,6 +42,7 @@ export function App({ storage, initialData }: { storage: AppStorage; initialData
         initialData={initialData}
         {...tweaks}
       />
+      {storage instanceof ServerStorage ? <ServerPanel storage={storage} /> : null}
       <DisplayPanel
         tweaks={tweaks}
         onChange={(t) => setTweaks(t)}

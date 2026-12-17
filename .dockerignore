@@ -1,0 +1,6 @@
+**/node_modules
+frontend/dist
+.git
+.changes
+**/__pycache__
+frontend/.scratch

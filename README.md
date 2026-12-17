@@ -1,86 +1,78 @@
 # Campus IT Readiness Map
 
-Interactive 3D map of campus buildings showing IT readiness status (IT ready, In progress, Blocked, Not started), with an SOP checklist, milestones and an editor for each building.
+Interactive 3D map of campus buildings showing IT readiness (IT ready, In progress, Blocked, Not started), construction steps, budget phases with tranches, purchase orders, traffic routes and an editor for every map.
 
-**Open `index.html` in any browser.** It is a single self-contained page (fonts load from Google Fonts), and it also works as a GitHub Pages site.
+Since December 17, 2026 the app is real code: a **React + TypeScript** front end in `frontend/` and a small **Python (FastAPI)** server in `backend/`. The design canvas file is kept, frozen, in `design/` as the reference the code was ported from.
 
-Changes you make (ticked steps, edits, new maps) are saved in your browser's local storage. Use Export / Import in Edit mode to move data between browsers.
+## Run it
 
-## Display settings
+**With the server (phase 2, saves to the demo folders):**
 
-The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from the design.
-
-## Demo map data (`demomap/`)
-
-When the page is served from a web server (GitHub Pages, or `python3 -m http.server` locally), it starts from the maps in the `demomap/` folder instead of the built-in sample data. Every map in every listed file shows up as a tab.
-
-**To add a map (one file per map):**
-1. Open the map tab in the page, click **Display**, then **Download this map (.json)**. That saves just that map, with the SOP templates it uses.
-2. Put the file in `demomap/`, for example `demomap/north.json`.
-3. Add the file name to `demomap/index.json`:
-   ```json
-   ["main-campus.json", "north.json"]
-   ```
-
-A single-map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`, `skybridges`, `movers`, plus an optional `templates` list. If `id` or `name` is left out, the file name is used. Templates a building refers to that no file provides are taken from the built-in defaults.
-
-Notes:
-- Files can be single-map files (from **Download this map**) or full exports (from Edit mode's **Export**, which holds every map). Both kinds can be mixed in `index.json`.
-- A static site can't list a folder, so `index.json` is what tells the page which files to load. Without it, the page looks for `demomap/map.json`.
-- If two files use the same map or template id, the later one is given a new id automatically.
-- Edits saved in a browser take priority over the files. Maps from newly listed files are still added as new tabs. To reload everything from the files, use **Reset** in Edit mode or clear the site's storage.
-- `index.html?map=north` still opens only `demomap/north.json`, if you ever want a single map.
-- Files that are missing or aren't valid map data are skipped. If nothing loads, the built-in sample is used.
-- Browsers block this loading when `index.html` is opened directly as a file (`file://`).
-
-## Logo folder (`demologo/`)
-
-When the page is served from a web server, the building settings in Edit mode show a **From logo folder** button next to **Upload a logo**. It lists the pictures in the `demologo/` folder, and clicking one puts it on the building, the same as uploading it.
-
-**To add a logo:**
-1. Put the picture in `demologo/`, for example `demologo/north-campus.png`. PNG, JPG, WebP, GIF and SVG work. A square or wide picture with a transparent background looks best.
-2. Add the file name to `demologo/index.json`:
-   ```json
-   ["sample-badge.svg", "north-campus.png"]
-   ```
-   To show a different name in the picker, write it as `{ "file": "north-campus.png", "name": "North campus" }`.
-3. Commit and push (or reload the page if you're testing locally with `python3 -m http.server`).
-
-Notes:
-- A static site can't list a folder, so `index.json` is what tells the page which pictures exist. A file that isn't listed doesn't show in the picker.
-- A picked logo is copied into the map's saved data, so it stays on the building even if the file is later removed from the folder.
-- Entries that point outside the folder, or aren't picture files, are skipped. If a listed file is missing, the page says so when you pick it.
-- The folder isn't read when `index.html` is opened directly as a file (`file://`), or in the design canvas.
-
-## SOP templates (`demosop/`)
-
-Each SOP template lives in its own file in `demosop/`, listed in `demosop/index.json`:
-
-```json
-["fab-cleanroom.json", "office-building.json", "utility-support.json", "data-center.json"]
+```sh
+cd frontend && npm ci && npx vite build && cd ..
+pip install -r backend/requirements.txt
+cd backend && uvicorn app.main:app --port 8000
 ```
 
-A template file is `{ "id": ..., "name": ..., "stages": [...], "steps": [...] }`. If `id` is left out, the file name is used.
+Open http://localhost:8000. Every edit is saved to the server: each map is a file in `demomap/`, each construction template a file in `demosop/`, and uploaded logos go to `demologo/`. The button next to **Display** shows whether edits are saved, the change history with **Undo**, and **Move my browser data to the server** (for maps you made before the server existed).
 
-**To add or change a template:**
-1. Edit it in the page (Edit mode, **SOP templates** tab), then click **Display**, pick it under **SOP template file**, and click **Download this template (.json)**. You can also copy an existing file and edit it by hand.
-2. Put the file in `demosop/` and add its name to `demosop/index.json`.
+Settings (environment variables):
 
-Notes:
-- Templates in `demosop/` win over any copy with the same `id` inside a map file.
-- Each building keeps its own copy of its steps. Changing a template file updates the template library, which is used when a template is picked or re-applied to a building. It doesn't rewrite steps already on buildings.
-- Browsers with saved edits get newly added templates. To pick up changes to existing templates, use **Reset** in Edit mode.
+| Variable | Default | What it does |
+|---|---|---|
+| `CAMPUS_DATA_DIR` | the repo root | Folder with `demomap/`, `demosop/` and `demologo/` |
+| `CAMPUS_CHANGE_DIR` | `<data dir>/.changes` | The change log, one JSON file per change |
+| `CAMPUS_OWNER` | `owner` | The one user until SSO sign-in (phase 3) |
+| `CAMPUS_STATIC_DIR` | `frontend/dist` | The built front end served at `/` |
 
-## Files
+Or as one container: `docker build -t campus-map .` then `docker run -p 8000:8000 -v /srv/campus-map:/data -e CAMPUS_OWNER=your-name campus-map`. An empty `/data` gets the demo folders on first start.
 
-- `index.html`: the standalone map page
-- `Main.dc.html`: the original design source from the Claude design canvas
-- `canvas.json`: canvas layout metadata
-- `demomap/index.json`: list of map files to load as tabs
-- `demomap/main-campus.json`: the default map (the sample campus), one map per file
-- `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
-- `demologo/index.json` and `demologo/*`: logo pictures that Edit mode can put on buildings
-- `CLAUDE.md`: how Claude syncs the design into this repo
-- `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
+**Without the server (phase 1, saves in the browser):** `cd frontend && npm run dev`, or serve `frontend/dist` from any web server. It loads `demomap/` and `demosop/` as starting data and saves edits in the browser, as the old standalone page did. Add `?storage=browser` to force this even when the server is there.
 
-The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.
+## Tests
+
+```sh
+cd frontend
+npm run typecheck          # TypeScript
+npm test                   # Vitest: progress, budget and PO rules, PO upload parsing, every demo file
+npx vite build && node e2e/smoke.mjs                 # headless Chrome: modes, editing, duplicate, traffic, PO upload, 3D, reload
+node e2e/smoke.mjs http://127.0.0.1:8000/            # the same against the server
+node e2e/server.mjs http://127.0.0.1:8000/           # server only: saving, change history and Undo, moving browser data
+node e2e/compare.mjs /tmp/compare                    # screenshots of every mode next to the frozen design build
+cd ../backend && python -m pytest -q                 # API, folders, change log, undo, migration, every demo file
+```
+
+Run the server checks against a copy of the demo folders (`CAMPUS_DATA_DIR=/tmp/copy`), because they edit data. GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`).
+
+## How the code is laid out
+
+- `frontend/src/screens/`: Presentation, Tracking and Edit panels, one file per panel, plus the Display and server panels.
+- `frontend/src/map/`: the Current look (CSS 3D) and the Realistic 3D look (three.js r147). Both stay.
+- `frontend/src/domain/`: the rules: progress, money (`progress.ts`, `funding.ts`), PO upload parsing, road network for cars, and the data migration (`normalize.ts`, `budget.ts`).
+- `frontend/src/store/`: the controller that holds the open data and UI state (`Controller.tsx`), its actions by job (`actions/`), and the view model the screens render (`viewModel.ts`).
+- `frontend/src/storage/`: the one storage interface, with a browser version and a server version.
+- `frontend/src/shared/`: TypeScript types generated from the server's OpenAPI schema. Refresh with `python3 backend/export_openapi.py && cd frontend && npm run gen:api`.
+- `backend/app/`: the API (`main.py`), the Pydantic models that are the schema (`models.py`), the migration of old map JSON (`migrate.py`) and folder storage with the change log (`store.py`).
+- `design/`: the frozen `Main.dc.html`, `canvas.json`, the old standalone page (`standalone.html`) and its build tools, plus the one-time converters that started `frontend/src`.
+
+Much of the ported code (the controller, view model and older rules) still carries `// @ts-nocheck` from the move. New code is strictly typed. Typing the ported files, screen by screen, is follow-up work.
+
+## Data format
+
+Maps, templates and logos are the same JSON as Edit mode's Export / Import, one file per map and one per template.
+
+- **Maps** (`demomap/*.json`, listed in `demomap/index.json`): `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`, `skybridges`, `movers`, `phases`, `pos`, `traffic`, and `schemaVersion`.
+- **Templates** (`demosop/*.json`, listed in `demosop/index.json`): `{ id, name, stages, steps }`. They win over same-id copies inside map files.
+- **Logos** (`demologo/`, listed in `demologo/index.json` as file names or `{ "file", "name" }`).
+
+**Funding (schema 2).** A building lists every funding phase that pays for it in `phaseIds`. Purchase orders live on the map in `pos`. Each PO is paid by one phase (`phaseId`) and serves one or more buildings (`buildings: [{ id, share }]`), where `share` is a rough percent for that building, or `null` to split what is left evenly. Older files, with one `phaseId` per building and POs under `budget.pos`, still load: each PO moves to its building's phase and serves that building in full. The browser and the server both do this.
+
+**PO upload.** The CSV columns are the same as before. The Building cell can name several buildings with optional shares: `FAB-A 60%; FAB-B 40%`. Every building must be in the phase the file is uploaded to.
+
+## Change log
+
+Every save on the server is recorded with who made it and the whole map or template before and after, so any change can be undone, even though campus IT also replicates the database later on (a replica copies a bad edit too). Quick repeat saves of the same map by the same person within two minutes count as one change.
+
+## What's next
+
+MariaDB replaces the folders after phase 2 (the storage interface on the server is the only part that changes). SSO sign-in through the campus identity provider is phase 3; `current_user()` in `backend/app/main.py` is where it plugs in.

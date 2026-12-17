@@ -4,11 +4,16 @@
 import { uid } from '../../domain/format';
 
 export class LogoActions {
-  addLogoFile(bid, file) {
+  addLogoFile(bid, file, fromFolder) {
     var self = this;
     if (!file) return;
     if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(file.type || '')) { this.setState({ logoMsg: "That file isn't a picture this map can use. Pick a PNG, JPG, WebP, GIF or SVG file." }); return; }
     if (file.size > 10 * 1024 * 1024) { this.setState({ logoMsg: 'That picture is over 10 MB. Pick a smaller file.' }); return; }
+    // On the server, an uploaded picture is also kept in the demologo folder, so it can be reused from the logo picker.
+    var st = this.props.storage;
+    if (!fromFolder && st && typeof st.uploadLogo === 'function') {
+      st.uploadLogo(file, file.name || 'logo.png').then(function () { self.loadDemoLogos(); }).catch(function (e) { console.warn(e); });
+    }
     var rd = new FileReader();
     rd.onload = function () {
       var img = new Image();
@@ -67,7 +72,7 @@ export class LogoActions {
         var ext = (item.file.match(/\.([a-z]+)$/i) || ['', ''])[1].toLowerCase();
         type = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' }[ext] || '';
       }
-      self.addLogoFile(bid, blob.type === type ? blob : new Blob([blob], { type: type }));
+      self.addLogoFile(bid, blob.type === type ? blob : new Blob([blob], { type: type }), true);
     }).catch(function () {
       self.setState({ logoMsg: item.name + " couldn't be loaded. Check that " + item.file + " is in the demologo folder and spelled the same in demologo/index.json." });
     });

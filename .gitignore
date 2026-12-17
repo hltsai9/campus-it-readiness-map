@@ -1,2 +1,5 @@
 node_modules/
 .scratch/
+.changes/
+__pycache__/
+.pytest_cache/

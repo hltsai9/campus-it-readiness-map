@@ -3,6 +3,23 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 17, 2026
+
+**The map is now real code (phases 1 and 2 of the plan)**
+- The map was moved from the design canvas into a React and TypeScript app in `frontend/`. Every mode, panel and both 3D looks work as before; screenshots of each mode on the three demo maps match the frozen design.
+- A small Python server in `backend/` saves your edits on a campus server instead of only in one browser. Each map is still a file in `demomap/`, each construction template a file in `demosop/`, and uploaded logos are also kept in `demologo/`.
+- A new button next to Display shows whether your edits are saved. It also lists every change with who made it and when, with Undo for each one.
+- If you made maps in your browser before, **Move my browser data to the server** in that panel copies them over.
+- Without the server, the app still runs as a plain web page and saves in the browser, as before.
+
+**Budget: POs belong to a funding phase, and a building can have several phases**
+- A building's budget now has **Funding phases** checkboxes, so one building can be paid for by several phases. When it has more than one, **Showing phase** picks which phase's money the card shows.
+- A purchase order is paid by one phase and can serve several buildings. When editing a PO you pick the phase that pays it and tick the buildings it serves, with an optional share in percent for each (blank splits the rest evenly).
+- A building's "on POs" amount counts its share of each PO. A phase's amount counts each of its POs once.
+- In a PO upload, the Building cell can name several buildings, such as `FAB-A 60%; FAB-B 40%`. The downloaded template writes them the same way.
+- Your existing POs moved over automatically: each one now belongs to its building's phase and serves that building in full.
+- In a phase's building list, ticking a building adds this phase to it without taking it out of its other phases.
+
 ## December 16, 2026
 
 **Cars drive along the roads**
