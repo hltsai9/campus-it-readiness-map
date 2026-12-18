@@ -21,9 +21,9 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        fsGroup: 10001      # makes the data volume writable for the app user
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001        # makes the data volume writable for the app user
         seccompProfile:
           type: RuntimeDefault
       containers:

@@ -25,7 +25,7 @@ Settings (environment variables):
 | `CAMPUS_OWNER` | `owner` | The one user until SSO sign-in (phase 3) |
 | `CAMPUS_STATIC_DIR` | `frontend/dist` | The built front end served at `/` |
 
-Or as one container: `docker build -t campus-map .` then `docker run -p 8000:8000 -v /srv/campus-map:/data -e CAMPUS_OWNER=your-name campus-map`. An empty `/data` gets the demo folders on first start.
+Or as one container: `docker build -t campus-map .` then `docker run -p 8000:8000 -v /srv/campus-map:/data -e CAMPUS_OWNER=your-name campus-map`. An empty `/data` gets the demo folders on first start. The container runs as user and group 1001, so the mounted folder must be writable by 1001 (`sudo chown -R 1001:1001 /srv/campus-map`).
 
 **Deploying to Kubernetes with Azure Pipelines:** the pipeline is `deploy/azure-pipelines/azure-pipelines.yml`, the Kubernetes files are in `deploy/k8s/`, and the steps (setup, deploy, rollback, backup) are in [deploy/DEPLOYMENT_SOP.md](deploy/DEPLOYMENT_SOP.md).
 

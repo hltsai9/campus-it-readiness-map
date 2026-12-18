@@ -8,6 +8,7 @@ How the Campus IT Readiness Map gets from GitHub to the Kubernetes cluster, how 
 | Kubernetes files | `deploy/k8s/` (Kustomize) |
 | Image | built from the repo's `Dockerfile` (front end + Python API in one container, port 8000) |
 | Namespace | `campus-map` |
+| User | the container runs as user and group id **1001** (set in the `Dockerfile` and the pod's `securityContext`) |
 | Data | one volume (`campus-map-data`) mounted at `/data`: `demomap/`, `demosop/`, `demologo/`, `.changes/` |
 
 ## 1. How it works
@@ -162,7 +163,7 @@ Deleting the namespace or the PVC deletes the data (unless the storage class's r
 | Deploy can't reach the cluster | The cluster is on the campus network: set `deployPool` to a self-hosted agent inside it. |
 | Pod stuck in `ImagePullBackOff` | `kubectl -n campus-map describe pod`: wrong `containerRegistry` value, or the cluster can't reach the registry. Check the `campus-map-registry` secret exists in the namespace. |
 | Pod stuck in `Pending` | `kubectl -n campus-map describe pvc campus-map-data`: no default storage class, or no `ReadWriteOnce` volumes available. |
-| Pod restarts, log shows `Permission denied` under `/data` | The volume doesn't honor `fsGroup` (common with NFS). Ask for a block-storage class, or have the NFS export owned by uid/gid 10001. |
+| Pod restarts, log shows `Permission denied` under `/data` | The volume doesn't honor `fsGroup` (common with NFS). Ask for a block-storage class, or have the NFS export owned by uid/gid 1001. |
 | Rollout times out after 5 minutes | `kubectl -n campus-map logs deploy/campus-map --previous`: the app failed to start. Roll back (section 6). |
 | Site loads but shows a 404 or the wrong site | Ingress host or class is wrong: `kubectl -n campus-map describe ingress campus-map`. |
 | Edits don't save | `/api/health` from the browser's network; the server panel next to Display shows the error. |
