@@ -27,7 +27,9 @@ Settings (environment variables):
 
 Or as one container: `docker build -t campus-map .` then `docker run -p 8000:8000 -v /srv/campus-map:/data -e CAMPUS_OWNER=your-name campus-map`. An empty `/data` gets the demo folders on first start.
 
-**Deploying to the campus server:** follow the deployment SOP, a Claude Doc at https://claude.ai/artifact/EfXCG1jncJuFCsEFuhyySk (systemd or Docker, nginx with HTTPS and campus-only access, updates, backups).
+**Deploying to Kubernetes with Azure Pipelines:** the pipeline is `deploy/azure-pipelines/azure-pipelines.yml`, the Kubernetes files are in `deploy/k8s/`, and the steps (setup, deploy, rollback, backup) are in [deploy/DEPLOYMENT_SOP.md](deploy/DEPLOYMENT_SOP.md).
+
+**Deploying to a single campus server (no Kubernetes):** follow the deployment SOP, a Claude Doc at https://claude.ai/artifact/EfXCG1jncJuFCsEFuhyySk (systemd or Docker, nginx with HTTPS and campus-only access, updates, backups).
 
 **Without the server (phase 1, saves in the browser):** `cd frontend && npm run dev`, or serve `frontend/dist` from any web server. It loads `demomap/` and `demosop/` as starting data and saves edits in the browser, as the old standalone page did. Add `?storage=browser` to force this even when the server is there.
 

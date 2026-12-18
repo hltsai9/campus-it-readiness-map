@@ -1,0 +1,24 @@
+# Use this instead of ingress.yaml on a cluster that routes with Gateway API.
+# Campus IT runs the Gateway (with the HTTPS listener and certificate); this only attaches the app to it.
+# Change parentRefs to their Gateway's name and namespace, and the hostname.
+# To use it, list optional/httproute.yaml in kustomization.yaml in place of ingress.yaml.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: campus-map
+  labels:
+    app.kubernetes.io/name: campus-map
+spec:
+  parentRefs:
+    - name: campus-gateway
+      namespace: gateway-system
+  hostnames:
+    - campus-map.example.edu
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: campus-map
+          port: 80

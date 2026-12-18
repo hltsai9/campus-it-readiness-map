@@ -1,0 +1,220 @@
+# Azure Pipelines: test, build the container image, deploy to Kubernetes.
+# Set up and day-to-day use: deploy/DEPLOYMENT_SOP.md.
+#
+# In Azure DevOps: Pipelines > New pipeline > GitHub > this repo > Existing Azure Pipelines YAML file
+#   > path: /deploy/azure-pipelines/azure-pipelines.yml
+#
+# Before the first run, fill in the four names under "variables" (service connections, registry)
+# and, if the cluster is on the campus network, the deploy agent pool under "parameters".
+
+trigger:
+  branches:
+    include:
+      - main
+      - rewrite-phase-1-2   # the app lives here until it is merged into main
+  paths:
+    exclude:
+      - design/*
+      - '**/*.md'
+
+pr:
+  branches:
+    include:
+      - main
+
+parameters:
+  # Leave empty to deploy from a Microsoft-hosted agent (cluster reachable from the internet, e.g. AKS).
+  # For a cluster on the campus network, name a self-hosted agent pool that runs inside it.
+  - name: deployPool
+    displayName: Agent pool for the deploy stage (empty = Microsoft-hosted)
+    type: string
+    default: ''
+  - name: deploy
+    displayName: Deploy after building
+    type: boolean
+    default: true
+
+variables:
+  # ---- fill these in -------------------------------------------------------------------------
+  dockerRegistryServiceConnection: 'campus-map-registry'   # Docker Registry service connection (ACR or other)
+  containerRegistry: 'myregistry.azurecr.io'               # that registry's login server
+  kubernetesServiceConnection: 'campus-map-k8s'            # Kubernetes service connection to the cluster
+  environmentName: 'campus-map-prod'                       # Azure DevOps environment (put approvals on it)
+  # ---- usually leave these ------------------------------------------------------------------
+  imageRepository: 'campus-map'
+  k8sNamespace: 'campus-map'
+  imagePullSecret: 'campus-map-registry'
+  tag: '$(Build.BuildId)'
+  nodeVersion: '22.x'
+  pythonVersion: '3.12'
+
+stages:
+  # ------------------------------------------------------------------------------------------------
+  - stage: Test
+    displayName: Test
+    jobs:
+      - job: Frontend
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(nodeVersion)
+          - script: npm ci
+            workingDirectory: frontend
+            displayName: npm ci
+          - script: npm run typecheck
+            workingDirectory: frontend
+            displayName: TypeScript
+          - script: npm test
+            workingDirectory: frontend
+            displayName: Unit tests (Vitest)
+          - script: npx vite build
+            workingDirectory: frontend
+            displayName: Build
+          - script: node e2e/smoke.mjs
+            workingDirectory: frontend
+            displayName: Browser smoke test (static build)
+            env:
+              CHROME: /usr/bin/google-chrome
+
+      - job: Backend
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: pip install -r requirements-dev.txt
+            workingDirectory: backend
+            displayName: pip install
+          - script: python -m pytest -q --junitxml=$(Agent.TempDirectory)/pytest.xml
+            workingDirectory: backend
+            displayName: API tests (pytest)
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: $(Agent.TempDirectory)/pytest.xml
+              testRunTitle: Backend
+
+      - job: ServerE2E
+        displayName: Server in the browser
+        dependsOn: [Frontend, Backend]
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: $(nodeVersion)
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: |
+              set -e
+              pip install -r backend/requirements.txt
+              cd frontend && npm ci && npx vite build
+            displayName: Install and build
+          - script: |
+              set -e
+              mkdir -p /tmp/data && cp -r demomap demosop demologo /tmp/data/
+              cd backend
+              CAMPUS_DATA_DIR=/tmp/data nohup python -m uvicorn main:app --port 8000 > /tmp/server.log 2>&1 &
+              for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health && exit 0; sleep 1; done
+              cat /tmp/server.log; exit 1
+            displayName: Start the server on a copy of the demo folders
+          - script: |
+              set -e
+              node e2e/smoke.mjs http://127.0.0.1:8000/
+              node e2e/server.mjs http://127.0.0.1:8000/
+            workingDirectory: frontend
+            displayName: Smoke test and server checks
+            env:
+              CHROME: /usr/bin/google-chrome
+          - script: cat /tmp/server.log
+            condition: failed()
+            displayName: Server log
+
+  # ------------------------------------------------------------------------------------------------
+  - stage: Build
+    displayName: Build image
+    dependsOn: Test
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: Image
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: Docker@2
+            displayName: Build and push $(imageRepository):$(tag)
+            inputs:
+              command: buildAndPush
+              containerRegistry: ${{ variables.dockerRegistryServiceConnection }}
+              repository: $(imageRepository)
+              dockerfile: $(Build.SourcesDirectory)/Dockerfile
+              buildContext: $(Build.SourcesDirectory)
+              tags: |
+                $(tag)
+                $(Build.SourceBranchName)
+          - script: |
+              set -e
+              IMG="$(containerRegistry)/$(imageRepository):$(tag)"
+              mkdir -p "$(Build.ArtifactStagingDirectory)/manifests"
+              OUT="$(Build.ArtifactStagingDirectory)/manifests/campus-map.yaml"
+              kubectl kustomize deploy/k8s > "$OUT"
+              cp deploy/k8s/namespace.yaml "$(Build.ArtifactStagingDirectory)/manifests/namespace.yaml"
+              sed -i "s|image: campus-map:latest|image: ${IMG}|" "$OUT"
+              grep -q "image: ${IMG}" "$OUT" || { echo "##vso[task.logissue type=error]image line not found in manifests"; exit 1; }
+              echo "Manifests for ${IMG}:"; cat "$OUT"
+            displayName: Render Kubernetes manifests
+          - publish: $(Build.ArtifactStagingDirectory)/manifests
+            artifact: manifests
+            displayName: Publish manifests
+
+  # ------------------------------------------------------------------------------------------------
+  - ${{ if eq(parameters.deploy, true) }}:
+    - stage: Deploy
+      displayName: Deploy to Kubernetes
+      dependsOn: Build
+      condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+      jobs:
+        - deployment: Deploy
+          displayName: Deploy campus-map
+          environment: ${{ variables.environmentName }}
+          pool:
+            ${{ if eq(parameters.deployPool, '') }}:
+              vmImage: ubuntu-latest
+            ${{ else }}:
+              name: ${{ parameters.deployPool }}
+          strategy:
+            runOnce:
+              deploy:
+                steps:
+                  # The manifests artifact is downloaded to $(Pipeline.Workspace)/manifests automatically.
+                  - task: KubernetesManifest@1
+                    displayName: Namespace (first deploy creates it)
+                    inputs:
+                      action: deploy
+                      connectionType: kubernetesServiceConnection
+                      kubernetesServiceConnection: ${{ variables.kubernetesServiceConnection }}
+                      manifests: $(Pipeline.Workspace)/manifests/namespace.yaml
+                  - task: KubernetesManifest@1
+                    displayName: Registry pull secret
+                    inputs:
+                      action: createSecret
+                      connectionType: kubernetesServiceConnection
+                      kubernetesServiceConnection: ${{ variables.kubernetesServiceConnection }}
+                      namespace: $(k8sNamespace)
+                      secretType: dockerRegistry
+                      secretName: $(imagePullSecret)
+                      dockerRegistryEndpoint: ${{ variables.dockerRegistryServiceConnection }}
+                  - task: KubernetesManifest@1
+                    displayName: Apply manifests and wait for the rollout
+                    inputs:
+                      action: deploy
+                      connectionType: kubernetesServiceConnection
+                      kubernetesServiceConnection: ${{ variables.kubernetesServiceConnection }}
+                      namespace: $(k8sNamespace)
+                      manifests: $(Pipeline.Workspace)/manifests/campus-map.yaml
+                      imagePullSecrets: $(imagePullSecret)
+                      rolloutStatusTimeout: '300'

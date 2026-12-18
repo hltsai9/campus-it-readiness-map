@@ -3,6 +3,12 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 18, 2026
+
+**Deploying with Azure Pipelines to Kubernetes**
+- New `deploy/` folder: an Azure Pipelines file that tests the app, builds the container and deploys it to Kubernetes after your approval, the Kubernetes files (one copy of the app, a volume for the map data, HTTPS entry), and a step-by-step deployment SOP.
+- Deploying never touches your maps, templates or logos: they live on the volume, not in the container.
+
 ## December 17, 2026
 
 **The map is now real code (phases 1 and 2 of the plan)**

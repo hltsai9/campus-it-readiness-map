@@ -1,0 +1,16 @@
+# The app's data: demomap/, demosop/, demologo/ and the change log (.changes/).
+# An empty volume gets the demo folders from the image on first start.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: campus-map-data
+  labels:
+    app.kubernetes.io/name: campus-map
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Leave out to use the cluster's default storage class, or name one, e.g. "managed-csi" on AKS.
+  # storageClassName: managed-csi
+  resources:
+    requests:
+      storage: 2Gi

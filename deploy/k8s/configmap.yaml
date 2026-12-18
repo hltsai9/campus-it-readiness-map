@@ -1,0 +1,11 @@
+# Settings the app reads at start (see backend/app/config.py).
+# CAMPUS_DATA_DIR and CAMPUS_STATIC_DIR are already set in the image; don't change them here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campus-map-config
+  labels:
+    app.kubernetes.io/name: campus-map
+data:
+  # The one user every change is recorded under, until SSO sign-in (phase 3).
+  CAMPUS_OWNER: "owner"

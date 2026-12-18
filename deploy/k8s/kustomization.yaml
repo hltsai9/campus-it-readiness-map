@@ -1,0 +1,18 @@
+# Everything the app needs, in the campus-map namespace.
+#   Preview:  kubectl kustomize deploy/k8s
+#   Apply by hand (the pipeline normally does this):  kubectl apply -k deploy/k8s
+# To apply by hand with a real image, change newName/newTag below first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: campus-map
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml          # or optional/httproute.yaml on a Gateway API cluster
+images:
+  - name: campus-map
+    newName: campus-map   # e.g. myregistry.azurecr.io/campus-map
+    newTag: latest        # e.g. a build id from Azure Pipelines

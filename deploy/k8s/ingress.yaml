@@ -1,0 +1,35 @@
+# HTTPS entry point. Until SSO sign-in (phase 3) anyone who reaches this host can edit,
+# so it must only be reachable from the campus network. See deploy/DEPLOYMENT_SOP.md, "Campus-only access".
+#
+# Change before the first deploy:
+#   - ingressClassName: the ingress controller your cluster runs (kubectl get ingressclass)
+#   - host (twice): the DNS name campus IT gives you
+#   - the TLS secret: create it yourself, or let cert-manager make it (uncomment the annotation)
+#
+# The community ingress-nginx controller was retired in March 2026. If your cluster uses
+# Gateway API instead, leave this file out of kustomization.yaml and use optional/httproute.yaml.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campus-map
+  labels:
+    app.kubernetes.io/name: campus-map
+  annotations: {}
+    # cert-manager.io/cluster-issuer: campus-issuer
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - campus-map.example.edu
+      secretName: campus-map-tls
+  rules:
+    - host: campus-map.example.edu
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campus-map
+                port:
+                  name: http
