@@ -3974,6 +3974,43 @@ function projBox(mapW, mapD, rot, tilt, zoom) {
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
 
+// Fit the whole map plate (with room for buildings) into the free map area, perspective included.
+// The CSS camera: perspective 2200px; translate(pan) · scale(zoom) · rotateX · rotateZ. scale() is 2D, so depth
+// is not scaled by zoom (the Realistic 3D camera does scale it: depthScale), and the pan is magnified by the
+// perspective too. Large maps get strong perspective, so their middle is not the middle of what you see.
+function fitBox(mapW, mapD, rot, tilt, zoom, panX, panY, depthScale) {
+  var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;
+  var b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+  [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(function (c) {
+    [0, 140].forEach(function (h) {
+      var xr = c[0] * Math.cos(r) - c[1] * Math.sin(r), yr = c[0] * Math.sin(r) + c[1] * Math.cos(r);
+      var yt = yr * Math.cos(t) - h * Math.sin(t), zt = yr * Math.sin(t) + h * Math.cos(t);
+      var k = P / Math.max(P - (depthScale ? zt * zoom : zt), 200);
+      var sx = (panX + xr * zoom) * k, sy = (panY + yt * zoom) * k;
+      b.x0 = Math.min(b.x0, sx); b.x1 = Math.max(b.x1, sx); b.y0 = Math.min(b.y0, sy); b.y1 = Math.max(b.y1, sy);
+    });
+  });
+  return b;
+}
+function fitCamera(o) {
+  var mapW = Math.max(Number(o.mapW) || 1400, 1), mapD = Math.max(Number(o.mapD) || 900, 1);
+  var availW = Math.max(o.vw - o.side - 40, 50), availH = Math.max(o.vh - 80, 50);
+  var tx = o.side / 2, ty = o.dy || 0, ds = !!o.depthScale;
+  var box = function (z, px, py) { return fitBox(mapW, mapD, o.rot, o.tilt, z, px, py, ds); };
+  var zoom = 1, panX = 0, panY = 0;
+  // Size and position depend on each other through the perspective, so settle them in a few rounds.
+  for (var i = 0; i < 8; i++) {
+    var b = box(zoom, panX, panY);
+    var next = clamp(zoom * 0.84 * Math.min(availW / Math.max(b.x1 - b.x0, 1), availH / Math.max(b.y1 - b.y0, 1)), 0.15, 3);
+    var nb = box(next, panX, panY), pb = box(next, panX + 1, panY + 1);
+    var kx = ((pb.x0 - nb.x0) + (pb.x1 - nb.x1)) / 2 || 1, ky = ((pb.y0 - nb.y0) + (pb.y1 - nb.y1)) / 2 || 1;
+    zoom = next;
+    panX += (tx - (nb.x0 + nb.x1) / 2) / kx;
+    panY += (ty - (nb.y0 + nb.y1) / 2) / ky;
+  }
+  return { zoom: zoom, panX: panX, panY: panY };
+}
+
 class Component extends DCLogic {
   constructor() {
     super(...arguments);
@@ -4068,7 +4105,10 @@ class Component extends DCLogic {
   }
   setLook(patch) {
     var self = this;
+    // The two looks draw perspective differently, so refit when switching if the camera is still at the fit.
+    var refit = patch.look && patch.look !== this.state.look && this.atFit();
     this.setState(patch, function () {
+      if (refit) self.fitView(self._fitAngles, false);
       try { window.localStorage.setItem(LOOK_KEY, JSON.stringify({ look: self.state.look, light: self.state.light })); } catch (e) {}
     });
   }
@@ -4362,19 +4402,14 @@ class Component extends DCLogic {
     var vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800;
     var d = this.state.data;
     var a = angles || { rot: -28, tilt: 56 };
-    var r = a.rot * Math.PI / 180, t = a.tilt * Math.PI / 180;
-    var ex = Math.abs(d.mapW * Math.cos(r)) + Math.abs(d.mapD * Math.sin(r));
-    var ey = (Math.abs(d.mapW * Math.sin(r)) + Math.abs(d.mapD * Math.cos(r))) * Math.cos(t) + 140 * Math.sin(t);
     var m = modeHint || this.state.mode;
     var leftOn = (this.props.leftCards ?? true) !== false;
     var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : 0;
-    var zoom = clamp(0.84 * Math.min((vw - side - 40) / ex, (vh - 80) / ey), 0.15, 3);
-    var target = { rot: a.rot, tilt: a.tilt, zoom: zoom, panX: side / 2, panY: a.tilt > 0 ? 30 : 0 };
-    if (!leftOn) {
-      // Cards hidden: put what you see (the map plate, with room for its buildings) in the middle of the map area.
-      var bb = projBox(d.mapW, d.mapD, a.rot, a.tilt, zoom);
-      target.panX = -bb.cx; target.panY = -bb.cy;
-    }
+    // Center what you see in the free map area, perspective included, so large maps are centered like small ones.
+    // In a narrow map area the cards sit above the map instead of beside it: push the map down a little.
+    var dy = (leftOn && m !== 'edit' && !side) ? 40 : 0;
+    var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.state.look === 'real' });
+    var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
     this._fitView = target; this._fitAngles = angles || null;
     if (instant) this.setState({ view: target });
     else this.animateTo(target, 650);

@@ -3,6 +3,11 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 18, 2026
+
+**Large maps are centered when they open (standalone page)**
+- Bigger maps (like Satellite campus) used to open low and to the left, with the near corner cut off. `index.html` and `Main.dc.html` now fit and center any map size beside the cards, in both looks; switching looks re-centers the map if you haven't moved it.
+
 ## December 16, 2026
 
 **Cars drive along the roads**
