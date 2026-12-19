@@ -78,9 +78,11 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Current look on big maps:** the CSS camera scales depth by `cssDepth(mapW, mapD)` (1 up to 3600 units, less above), or the near
   edge of a large tilted map passes the camera (perspective 2200px). `fitBox`, `viewCenterOnMap` and `camTf` all use it.
 - **Phones and big maps:** on touch devices (`isTouchDev()`) the app starts on a small map in the Current look (safe start).
-  A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`) and then opens in Realistic 3D (`lookNow()` with `bigReal`),
-  because the Current look makes one graphics layer per road/lot and crashed iOS on Fab 21. `campus-it-readiness:opening` marks a map
-  (or a switch to Realistic 3D) while it opens; if it is still set on the next start, the safe start is used on any device.
+  A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`, a centered modal). In the Current look such a map on a touch device
+  (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 4096 px) and leaves
+  the road elements out except in Edit mode, because one graphics layer per road crashed iOS on Fab 21. Keep `drawFlatRoads` in step
+  with the road CSS when road looks change. `campus-it-readiness:opening` marks a map (or a switch to Realistic 3D) while it opens;
+  if it is still set on the next start, the safe start is used on any device.
 - **Units:** positions and sizes in map files are map units, **3.6 units = 1 metre** (`U_PER_M`). The Edit panel shows
   metres and converts; the data stays in units. Plants are drawn at real height through `GREEN_REAL`.
 - **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.

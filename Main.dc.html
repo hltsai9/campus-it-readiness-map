@@ -135,6 +135,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .look-real .slab,.look-real .foot,.look-real .face,.look-real .roof,.look-real .cr3,.look-real .wk,.look-real .wkpath,.look-real .gshadow,.look-real .gwrap svg,.look-real .gwrap .gimg,.look-real .kf,.look-real .mv{opacity:0 !important}
 .look-real .blogo{display:none}
 .look-real .road{background:none !important;box-shadow:none !important}
+.flatroads .ground{background:none !important;box-shadow:none !important}
+.flatroads .road{background:none !important;box-shadow:none !important}
+.flatroads .road > :not(.selbox){display:none !important}
 .look-real .road > :not(.selbox){opacity:0 !important}
 .look-real .roof.sel{opacity:1 !important;background:transparent !important;border-color:transparent !important}
 .look-real .roof.sel > *{opacity:0 !important}
@@ -643,6 +646,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <div class="slab" style="width: 16px; height: {{ mapD }}px; transform: rotateY(90deg)"></div>
         <div class="slab" style="left: {{ mapW }}px; width: 16px; height: {{ mapD }}px; transform: rotateY(90deg); background: #A7AFBA"></div>
 
+        <sc-if value="{{ flatRoads }}" hint-placeholder-val="{{ false }}"><canvas data-roadcv="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{ mapW }}px; height: {{ mapD }}px; transform: translateZ(0.3px); pointer-events: none"></canvas></sc-if>
         <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
           <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
             <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
@@ -983,9 +987,6 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <span>Parking</span>
         <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
       </div>
-      <sc-if value="{{ bigAsk }}" hint-placeholder-val="{{ false }}">
-        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">{{ bigAsk.text }}<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="btn" onClick="{{ bigAsk.open }}">Open it</button><button type="button" class="btn" onClick="{{ bigAsk.cancel }}">Cancel</button></div></div>
-      </sc-if>
       <sc-if value="{{ lookNote }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">On a phone or tablet, maps over 1 km a side open in Realistic 3D. The current look is too heavy for them there.</div>
       </sc-if>
@@ -2558,6 +2559,18 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
   </sc-if>
 </div>
 
+<sc-if value="{{ bigAsk }}" hint-placeholder-val="{{ false }}">
+  <div class="modal-bg" onClick="{{ bigAsk.cancel }}">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bigask-title" onClick="{{ stop }}" style="width: min(420px, 100%)">
+      <h2 id="bigask-title" class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Open a large map?</h2>
+      <p class="muted" style="margin: 0">{{ bigAsk.text }}</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" class="btn" onClick="{{ bigAsk.cancel }}">Cancel</button>
+        <button type="button" class="btn primary" onClick="{{ bigAsk.open }}">Open it</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
 <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
   <div class="modal-bg" onClick="{{ closeModal }}">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick="{{ stop }}">
@@ -4642,6 +4655,58 @@ function isTouchDev() {
 }
 // Opening a map: a mark is kept while it opens. If the page dies before the mark is cleared, the next start opens another map.
 var OPENING_KEY = 'campus-it-readiness:opening';
+// Big maps on phones and tablets, Current look: roads, walkways, lots and yards are painted on one picture (drawFlatRoads)
+// instead of one graphics layer each. The road elements stay, unpainted, so clicking and selecting still work.
+var FLAT_PX = 4096;
+function drawFlatRoads(cv, mapW, mapD, roads) {
+  var k = Math.min(1, FLAT_PX / Math.max(mapW, mapD, 1));
+  cv.width = Math.max(1, Math.round(mapW * k)); cv.height = Math.max(1, Math.round(mapD * k));
+  var c = cv.getContext('2d'); if (!c) return;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#E3E6EA'; c.fillRect(0, 0, cv.width, cv.height);
+  c.scale(k, k);
+  var Z = { yard: 0.45, lot: 0.5, solar: 0.52, road: 0.6, curve: 0.6, walk: 0.65, fence: 0.66, pond: 0.7, round: 0.9, median: 1.4 };
+  var list = roads.slice().sort(function (a, b) { return (Z[a.shape || 'road'] || 0.6) - (Z[b.shape || 'road'] || 0.6); });
+  var px = 1 / k;
+  list.forEach(function (r) {
+    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0;
+    c.save(); c.translate(x, y);
+    if (sh === 'curve') {
+      var g = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
+      c.rotate(a0); c.lineCap = 'butt';
+      c.beginPath(); c.arc(0, 0, g.rad, 0, g.sweep * Math.PI / 180);
+      c.strokeStyle = '#4A515C'; c.lineWidth = g.cw + 2; c.stroke();
+      c.strokeStyle = '#5B6370'; c.lineWidth = Math.max(g.cw - 2, 1); c.stroke();
+      c.restore(); return;
+    }
+    var w = clamp(Number(r.w) || 30, 2, 4000), d = clamp(Number(r.d) || 30, 2, 4000);
+    if (sh === 'round') d = w;
+    if (sh !== 'round') c.rotate((Number(r.ang) || 0) * Math.PI / 180);
+    var fill = '#5B6370', edge = '#6C7480', ew = 2;
+    if (sh === 'lot') { fill = '#7A828E'; edge = '#D7DCE2'; }
+    else if (sh === 'walk') { fill = '#D9D3C5'; edge = '#B8AE98'; ew = 1; }
+    else if (sh === 'yard') { fill = '#C9A67A'; edge = null; }
+    else if (sh === 'solar') { fill = '#717884'; edge = '#C9CED6'; }
+    else if (sh === 'median') { fill = '#7FA65A'; edge = '#D8D4CA'; ew = 1.5; }
+    else if (sh === 'fence') { fill = 'rgba(14,23,38,.22)'; edge = null; }
+    else if (sh === 'pond') { fill = '#8DB9D6'; edge = '#B9A47A'; }
+    if (sh === 'round' || sh === 'pond') {
+      c.beginPath(); c.ellipse(0, 0, w / 2, d / 2, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
+      if (sh === 'round') { var ri = rbInner(r) / 2; c.beginPath(); c.arc(0, 0, ri, 0, Math.PI * 2); c.fillStyle = '#7FA65A'; c.fill(); }
+      c.restore(); return;
+    }
+    c.fillStyle = fill; c.fillRect(-w / 2, -d / 2, w, d);
+    if (edge && Math.min(w, d) * k > 3) { c.strokeStyle = edge; c.lineWidth = Math.max(ew, px * 0.6); c.strokeRect(-w / 2 + ew / 2, -d / 2 + ew / 2, w - ew, d - ew); }
+    if (sh === 'yard') yardItems({ id: r.id, w: w, d: d }).forEach(function (it) { c.fillStyle = it.c; c.fillRect(it.x - it.w / 2, it.y - it.d / 2, it.w, it.d); });
+    if (sh === 'road' && Math.min(w, d) >= 18) {
+      var L = Math.max(w, d), hz = w >= d;
+      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(2, px * 0.8); c.setLineDash([14, 14]);
+      c.beginPath(); if (hz) { c.moveTo(-L / 2 + 8, 0); c.lineTo(L / 2 - 8, 0); } else { c.moveTo(0, -L / 2 + 8); c.lineTo(0, L / 2 - 8); } c.stroke(); c.setLineDash([]);
+    }
+    c.restore();
+  });
+}
+
 function cssDepth(mapW, mapD) { return Math.min(1, 3600 / Math.max(Number(mapW) || 1400, Number(mapD) || 900, 1)); }
 function fitBox(mapW, mapD, rot, tilt, zoom, panX, panY, depthScale) {
   var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;
@@ -5227,7 +5292,7 @@ class Component extends DCLogic {
     }, 20000);
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal(); this.netSync();
+    this.attachWheel(); this.syncReal(); this.syncFlat(); this.netSync();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {
@@ -5249,10 +5314,18 @@ class Component extends DCLogic {
   lookNow() {
     var s = this.state, d = s.data || {};
     if (s.look === 'real') return 'real';
-    if (!s.realErr && s.bigReal && isTouchDev() && isBigMap(d.mapW, d.mapD)) return 'real';
     return 'current';
   }
   heavyCur() { var d = this.state.data || {}; return isTouchDev() && isBigMap(d.mapW, d.mapD); }
+  flatOn() { return this.heavyCur() && this.lookNow() !== 'real'; }
+  syncFlat() {
+    if (!this.flatOn()) { this._flatKey = null; return; }
+    var cv = null; try { cv = document.querySelector('[data-roadcv]'); } catch (e) { cv = null; }
+    var d = this.state.data;
+    if (!cv || (this._flatKey === d.roads && this._flatCv === cv)) return;
+    this._flatKey = d.roads; this._flatCv = cv;
+    try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || []); } catch (e) {}
+  }
   markOpening(id) {
     var self = this;
     try { window.localStorage.setItem(OPENING_KEY, JSON.stringify({ map: id, t: Date.now() })); } catch (e) {}
@@ -6315,7 +6388,7 @@ class Component extends DCLogic {
     if (!sure && tm && isTouchDev() && isBigMap(tm.mapW, tm.mapD)) { this.setState({ bigAsk: { id: id, name: tm.name, w: Math.round(tm.mapW / U_PER_M), d: Math.round(tm.mapD / U_PER_M), n: (tm.buildings || []).length + (tm.roads || []).length } }); return; }
     p.activeMapId = id;
     this.markOpening(id);
-    this.setState({ data: unpack(p), lookNote: false, openNote: '', bigAsk: null, bigReal: !!sure });
+    this.setState({ data: unpack(p), lookNote: false, openNote: '', bigAsk: null });
     this.queueSave();
     this.resetMapUi();
   }
@@ -8348,13 +8421,13 @@ class Component extends DCLogic {
       isReal: isReal, isCurLook: !isReal, isDay: s.light !== 'dusk', isDusk: s.light === 'dusk',
       lookCurCls: isReal ? '' : 'on', lookRealCls: isReal ? 'on' : '',
       lightDayCls: s.light !== 'dusk' ? 'on' : '', lightDuskCls: s.light === 'dusk' ? 'on' : '',
-      setLookCur: function () { if (self.heavyCur() && !s.realErr) { self.setState({ lookNote: !s.lookNote }); return; } self.setLook({ look: 'current' }); },
+      setLookCur: function () { self.setLook({ look: 'current' }); },
       setLookReal: function () { self._realTries = 0; self.markOpening(d.activeMapId); self.setLook({ look: 'real', realErr: false }); },
       setLightDay: function () { self.setLook({ light: 'day' }); },
       setLightDusk: function () { self.setLook({ light: 'dusk' }); },
       realErr: !!s.realErr,
-      bigAsk: s.bigAsk ? { text: '"' + s.bigAsk.name + '" is a large map (' + s.bigAsk.w + ' × ' + s.bigAsk.d + ' m, about ' + s.bigAsk.n + ' objects). It may be too heavy for this device. It opens in Realistic 3D.', open: function () { self.switchMap(s.bigAsk.id, true); }, cancel: function () { self.setState({ bigAsk: null }); } } : null,
-      lookNote: !!s.lookNote && this.heavyCur() && !s.realErr, openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
+      bigAsk: s.bigAsk ? { text: '"' + s.bigAsk.name + '" is a large map (' + s.bigAsk.w + ' × ' + s.bigAsk.d + ' m, about ' + s.bigAsk.n + ' objects). It may be slow on this device.', open: function () { self.switchMap(s.bigAsk.id, true); }, cancel: function () { self.setState({ bigAsk: null }); } } : null,
+      lookNote: false, flatRoads: this.flatOn(), openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
       logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
       demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,
       toggleLgPick: function () { self.setState({ lgPickOpen: !s.lgPickOpen }); },
@@ -8414,7 +8487,7 @@ class Component extends DCLogic {
       noop: function () {},
       camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) ' + (isReal || cssDepth(mapW, mapD) >= 1 ? 'scale(' + v.zoom.toFixed(4) + ')' : 'scale3d(' + v.zoom.toFixed(4) + ', ' + v.zoom.toFixed(4) + ', ' + cssDepth(mapW, mapD).toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
-      roads: roads, blds: blds, greens: greens, labels: labels,
+      roads: this.flatOn() && !isEdit ? [] : roads, blds: blds, greens: greens, labels: labels,
       compassTf: 'rotate(' + r1(v.rot + ((d.geo && d.geo.north) || 0)) + 'deg)',
       hint: hint,
       zoomIn: function () { self.zoomBy(1.2); },
@@ -8575,7 +8648,7 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
+      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
       trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
       trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
