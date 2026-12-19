@@ -68,6 +68,8 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   and whatever new fields the design adds. Straight roads may carry `lanesA` / `lanesB` (lanes on the left / right
   of the road's long axis, 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`. **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
+- **Units:** positions and sizes in map files are map units, **3.6 units = 1 metre** (`U_PER_M`). The Edit panel shows
+  metres and converts; the data stays in units. Plants are drawn at real height through `GREEN_REAL`.
 - **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.
   A template file is `{ id, name, stages, steps }`. File name = slugified template name.
   demosop templates win over same-id copies inside map files.
