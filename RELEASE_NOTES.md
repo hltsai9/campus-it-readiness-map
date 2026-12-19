@@ -5,6 +5,17 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 18, 2026
 
+**Undo and redo**
+- New Undo and Redo buttons above the Select and Hand tools, in Tracking and Edit. Ctrl+Z (Cmd+Z on a Mac) undoes; Ctrl+Y or Shift+Ctrl+Z (Shift+Cmd+Z) redoes.
+- One drag, one text box typed into, or one click counts as one step. Adding or deleting a map tab, Reset and Import can be undone too. Undo goes back up to 100 steps; the history starts fresh when the page is reloaded.
+- While typing in a text box, Ctrl+Z undoes the typing in that box as usual.
+
+**Your own object sets**
+- In Edit, select several objects (for example a parking lot, walkways and a road median) and choose **Save as set** under Selected. Give it a name such as "Parking block".
+- Sets show in a new **My sets** group at the top of Add to map. **Add** puts a copy in the middle of the view (or the closest free spot), selected so you can drag it into place. Rename or delete a set there.
+- Sets can be built from sets: add a block a few times, select them all, and save that as "Whole parking lot".
+- Sets work on every map and are saved with your data and in Export / Import. Buildings in a set come in with their steps cleared, like a paste.
+
 **Default settings file (standalone page)**
 - New `config.json` next to `index.html` sets how the page opens: look, light, labels, the Presentation view, the left cards, and the Display settings. See the README for the values.
 - Defaults are now: Realistic 3D, building names as labels, and the left cards hidden.

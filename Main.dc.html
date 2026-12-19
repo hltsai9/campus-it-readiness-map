@@ -287,6 +287,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc button{width:44px;height:44px;border:0;border-top:1px solid #E4E7EC;background:#FFFFFF;display:grid;place-items:center;color:#344054;cursor:pointer}
 .vc button:first-child{border-top:0}
 .vc button:hover{background:#F2F4F7;color:#0E1726}
+.vc button:disabled{color:#C0C6CF;cursor:default;background:#FFFFFF}
+.setlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.setrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.setrow .inp{min-width:0}
+.setn{font-size:12px;white-space:nowrap}
 .app{height:100vh;overflow:hidden}
 .panel.wide,.panel.xwide{flex-basis:50%;max-width:50%}
 .panel.custom{flex-basis:var(--pw);max-width:var(--pw);transition:none}
@@ -918,6 +923,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       </div>
     </sc-if>
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <sc-if value="{{ histOn }}" hint-placeholder-val="{{ true }}">
+        <div class="card vc" role="group" aria-label="Undo and redo">
+          <button type="button" aria-label="Undo" title="{{ undoTitle }}" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+          <button type="button" aria-label="Redo" title="{{ redoTitle }}" disabled="{{ cantRedo }}" onClick="{{ doRedo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+        </div>
+      </sc-if>
       <div class="card vc" role="group" aria-label="Pointer tool">
         <button type="button" class="{{ toolSelCls }}" aria-pressed="{{ isSelTool }}" aria-label="Select tool (V)" title="Select (V)" onClick="{{ pickSelect }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z"></path></svg></button>
         <button type="button" class="{{ toolHandCls }}" aria-pressed="{{ isHandTool }}" aria-label="Hand tool to pan (H)" title="Hand, pan the map (H, or hold Space)" onClick="{{ pickHand }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"></path><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v8"></path><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"></path><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L4.5 15a1.6 1.6 0 0 1 2.4-2.1L8 14"></path></svg></button>
@@ -1685,6 +1696,25 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <button type="button" class="{{ addNameCls }}" role="switch" aria-checked="{{ addNameOn }}" onClick="{{ toggleAddName }}">Show names<span class="trk"><span class="knb"></span></span></button>
               </div>
               <div class="addgrp">
+                <button type="button" class="addgh" aria-expanded="{{ ag.sets.open }}" onClick="{{ ag.sets.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.sets.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>My sets</span><span class="addgn">{{ nObjSets }}</span></button>
+                <sc-if value="{{ ag.sets.open }}" hint-placeholder-val="{{ true }}">
+                  <sc-if value="{{ noObjSets }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 6px 0 4px">Build something from several objects (for example a parking lot, walkways and a road median), select them, then choose Save as set under Selected. Sets can be placed on any map, and placed sets can go into bigger sets.</p></sc-if>
+                  <sc-if value="{{ hasObjSets }}" hint-placeholder-val="{{ true }}">
+                    <div class="setlist">
+                      <sc-for list="{{ objSets }}" as="os" hint-placeholder-count="2">
+                        <div class="setrow">
+                          <button type="button" class="btn" onClick="{{ os.place }}" title="Add this set to the map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><path d="M17 14v6M14 17h6"></path></svg>Add</button>
+                          <input class="inp" type="text" aria-label="Set name" value="{{ os.name }}" onChange="{{ os.rename }}">
+                          <span class="muted setn">{{ os.count }}</span>
+                          <sc-if value="{{ os.notAsking }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ os.askDel }}" style="color: #B42318">Delete</button></sc-if>
+                          <sc-if value="{{ os.asking }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px"><button type="button" class="btn danger" onClick="{{ os.doDel }}">Delete</button><button type="button" class="btn" onClick="{{ os.cancelDel }}">Keep</button></span></sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </sc-if>
+              </div>
+              <div class="addgrp">
                 <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">13</span></button>
                 <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
                   <button type="button" class="btn" onClick="{{ addBuilding }}" title="Building"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
@@ -1787,6 +1817,17 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </div>
               </div>
               <sc-if value="{{ clipNote }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ clipText }}</p></sc-if>
+              <sc-if value="{{ canSaveSet }}" hint-placeholder-val="{{ false }}">
+                <div style="margin: 0 0 12px"><button type="button" class="btn" onClick="{{ askSetName }}" title="Save the selected objects as a set you can add again from Add to map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>Save as set</button></div>
+              </sc-if>
+              <sc-if value="{{ setNaming }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; align-items: end; margin: 0 0 12px; flex-wrap: wrap">
+                  <label class="fld" style="flex: 1 1 160px; margin: 0"><span>Set name</span><input class="inp setname-inp" type="text" placeholder="e.g. Parking block" value="{{ setName }}" onChange="{{ typeSetName }}" onKeyDown="{{ setNameKey }}"></label>
+                  <button type="button" class="btn primary" onClick="{{ doSaveSet }}">Save</button>
+                  <button type="button" class="btn" onClick="{{ cancelSetName }}">Cancel</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ setInfoOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ setInfo }}</p></sc-if>
               <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
                 <p class="muted">Click a building, road, tree or plant on the map to edit it. New items appear in the middle of the map.</p>
               </sc-if>
@@ -2565,7 +2606,7 @@ function unpack(p) {
 }
 function pack(d) {
   return {
-    sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, activeMapId: d.activeMapId,
+    sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, objSets: d.objSets || [], activeMapId: d.activeMapId,
     maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic() } : m; })
   };
 }
@@ -2623,8 +2664,20 @@ function normalize(d) {
     updatedAt: d.updatedAt || new Date().toISOString(),
     activeMapId: String(d.activeMapId || maps[0].id),
     maps: maps,
-    templates: templates
+    templates: templates,
+    objSets: normObjSets(d.objSets)
   });
+}
+// Object sets: groups of map objects the owner saved to place again as one (e.g. a parking block).
+// Positions are relative to the set's top-left corner; w × d is the set's size. Shared by all maps.
+function normObjSets(arr) {
+  if (!Array.isArray(arr)) return [];
+  var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
+  return arr.filter(function (st) { return st && st.id; }).map(function (st) {
+    var m = normMapBase({ id: 'set', buildings: st.buildings, roads: st.roads, greens: st.greens, skybridges: st.skybridges, movers: st.movers }, null);
+    return { id: String(st.id), name: String(st.name || 'My set'), w: Math.max(1, num(st.w, 100)), d: Math.max(1, num(st.d, 100)),
+      buildings: m.buildings, roads: m.roads, greens: m.greens, skybridges: m.skybridges, movers: m.movers };
+  }).filter(function (st) { return st.buildings.length + st.roads.length + st.greens.length + st.movers.length > 0; });
 }
 function normMap(d, legacy) {
   var m = normMapBase(d, legacy);
@@ -3553,7 +3606,7 @@ Object.keys(GREEN_SVG).forEach(function (k) {
   GREEN_DEF[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + v[0] + "' height='" + v[1] + "' viewBox='0 0 " + v[0] + ' ' + v[1] + "'>" + v[2] + '</svg>');
 });
 var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1, palm: 1 };
-var ADD_GROUPS = ['site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
+var ADD_GROUPS = ['sets', 'site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
 // Screen box of the map plate (and the buildings and their cards on it) for a camera, relative to the map area's center.
 // Matches the CSS scene: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
@@ -3973,7 +4026,6 @@ function projBox(mapW, mapD, rot, tilt, zoom) {
   });
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
-
 // Fit the whole map plate (with room for buildings) into the free map area, perspective included.
 // The CSS camera: perspective 2200px; translate(pan) · scale(zoom) · rotateX · rotateZ. scale() is 2D, so depth
 // is not scaled by zoom (the Realistic 3D camera does scale it: depthScale), and the pan is magnified by the
@@ -4053,6 +4105,7 @@ class Component extends DCLogic {
       labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
       marquee: null,
       clipInfo: '',
+      histU: 0, histR: 0, setNaming: false, setName: '', setInfo: '', setDelAsk: '',
       sizePct: 100, sizeNote: '',
       trOn: (function () { try { return window.localStorage.getItem(TR_KEY) === '1'; } catch (e) { return false; } })(),
       trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, trNote: '',
@@ -4061,6 +4114,7 @@ class Component extends DCLogic {
       copied: false
     });
     this.drag = null;
+    this._undo = []; this._redo = [];
     this.onDown = this.onDown.bind(this);
     this.onMove = this.onMove.bind(this);
     this.onUp = this.onUp.bind(this);
@@ -4088,6 +4142,9 @@ class Component extends DCLogic {
     var self = this;
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
+    // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).
+    this._onUndoKey = function (e) { self.undoKey(e); };
+    window.addEventListener('keydown', this._onUndoKey);
     this._leftOn = (this.props.leftCards ?? true) !== false;
     this.fitView(null, true);
     requestAnimationFrame(function () { self.fitView(null, true); });
@@ -4307,6 +4364,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     if (this._onResize) window.removeEventListener('resize', this._onResize);
+    if (this._onUndoKey) window.removeEventListener('keydown', this._onUndoKey);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
@@ -4423,12 +4481,133 @@ class Component extends DCLogic {
     }, 300);
   }
   setData(fn) {
+    var self = this;
     this.setState(function (s) {
       var nd = fn(s.data);
       if (!nd || nd === s.data) return null;
-      return { data: Object.assign({}, nd, { updatedAt: new Date().toISOString() }) };
+      var h = self.histNote(s.data);
+      return Object.assign({ data: Object.assign({}, nd, { updatedAt: new Date().toISOString() }) }, h);
     });
     this.queueSave();
+  }
+
+  // ---- undo / redo ----
+  // Every change to the map data goes through setData, which keeps the data as it was before.
+  // One drag, one text box being typed in, or several changes made by one click count as one step.
+  histNote(prev, force) {
+    var ae = typeof document !== 'undefined' ? document.activeElement : null;
+    var typing = ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/i.test(ae.type || ''))) ? ae : null;
+    var tok = this.drag && this.drag.moved ? this.drag : typing;
+    if (this._hTick || (tok && tok === this._hTok)) { this._hTok = tok; return null; }
+    var self = this;
+    this._hTick = true;
+    setTimeout(function () { self._hTick = false; }, 0);
+    this._hTok = tok;
+    this._undo.push(prev);
+    if (this._undo.length > 100) this._undo.shift();
+    this._redo = [];
+    return { histU: this._undo.length, histR: 0 };
+  }
+  // For changes that replace the data without setData (reset, import, adding or deleting a map tab).
+  histPush() {
+    this._hTick = false; this._hTok = null;
+    var h = this.histNote(this.state.data);
+    if (h) this.setState(h);
+  }
+  histStep(back) {
+    var from = back ? this._undo : this._redo, to = back ? this._redo : this._undo;
+    if (!from.length) return;
+    var cur = this.state.data, nd = from.pop();
+    to.push(cur);
+    this._hTok = null;
+    var self = this, mapChanged = nd.activeMapId !== cur.activeMapId;
+    var keep = this.selList().filter(function (o) {
+      var arr = nd[self.listKey(o.t)] || [];
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === o.id) return true;
+      return false;
+    });
+    this.setState({ data: nd, histU: this._undo.length, histR: this._redo.length, sel: mapChanged ? null : keep[0] || null, extra: mapChanged ? [] : keep.slice(1), guides: null, setDelAsk: '', confirmDelMap: false, confirmReset: false });
+    this.queueSave();
+    if (mapChanged) this.resetMapUi();
+  }
+  undo() { this.histStep(true); }
+  redo() { this.histStep(false); }
+  undoKey(e) {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    var k = String(e.key).toLowerCase();
+    if (k !== 'z' && k !== 'y') return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (tag === 'INPUT' && !/^(checkbox|radio|button|submit|range|color)$/i.test(t.type || '')) return;
+    if (this.state.mode === 'present' || this.state.modal || this.drag) return;
+    e.preventDefault();
+    if (k === 'y' || e.shiftKey) this.redo(); else this.undo();
+  }
+
+  // ---- object sets ----
+  // The selection's objects, with positions relative to the selection's top-left corner.
+  setFromSel(name) {
+    var self = this, list = this.selList(), d = this.state.data;
+    var items = list.filter(function (o) { return o.t !== 'k'; });
+    if (!items.length) return null;
+    var L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    items.forEach(function (o) {
+      var it = self.findObj(o), e = self.ext(o.t, it);
+      if (o.t === 'g') { var gh = greenHalf(it.kind, it.s); e = { hw: gh, hd: gh }; }
+      L = Math.min(L, Number(it.x) - e.hw); R = Math.max(R, Number(it.x) + e.hw);
+      T = Math.min(T, Number(it.y) - e.hd); B = Math.max(B, Number(it.y) + e.hd);
+    });
+    var rel = function (it) { return Object.assign(JSON.parse(JSON.stringify(it)), { x: r1(Number(it.x) - L), y: r1(Number(it.y) - T) }); };
+    var pick = function (t) { return items.filter(function (o) { return o.t === t; }).map(function (o) { return rel(self.findObj(o)); }); };
+    var bs = pick('b'), ids = {};
+    bs.forEach(function (b) { ids[b.id] = true; });
+    var ks = (d.skybridges || []).filter(function (k) { return ids[k.a] && ids[k.b]; }).map(function (k) { return JSON.parse(JSON.stringify(k)); });
+    return { id: uid('set'), name: String(name || '').trim() || 'My set ' + ((d.objSets || []).length + 1), w: r1(Math.max(1, R - L)), d: r1(Math.max(1, B - T)),
+      buildings: bs, roads: pick('r'), greens: pick('g'), movers: pick('m'), skybridges: ks };
+  }
+  saveObjSet(name) {
+    var st = this.setFromSel(name);
+    if (!st) return;
+    this.setData(function (d) { return Object.assign({}, d, { objSets: (d.objSets || []).concat([st]) }); });
+    var n = st.buildings.length + st.roads.length + st.greens.length + st.movers.length;
+    this.setState(function (s) { var o = Object.assign({}, s.addShut); o.sets = false; return { setNaming: false, setName: '', addShut: o, setInfo: '“' + st.name + '” saved with ' + n + (n === 1 ? ' object' : ' objects') + '. Find it under My sets in Add to map.' }; });
+  }
+  renameObjSet(id, name) {
+    this.setData(function (d) { return Object.assign({}, d, { objSets: (d.objSets || []).map(function (st) { return st.id === id ? Object.assign({}, st, { name: name }) : st; }) }); });
+  }
+  deleteObjSet(id) {
+    this.setData(function (d) { return Object.assign({}, d, { objSets: (d.objSets || []).filter(function (st) { return st.id !== id; }) }); });
+    this.setState({ setDelAsk: '' });
+  }
+  // Puts a copy of a set in the middle of the view (or the closest free spot), and selects it so it can be dragged as one.
+  placeObjSet(id) {
+    var d = this.state.data, st = null;
+    (d.objSets || []).forEach(function (x) { if (x.id === id) st = x; });
+    if (!st) return;
+    var at = this.viewCenterOnMap();
+    at = this.freeSpotNear(at.x, at.y, st.w / 2, st.d / 2, 0);
+    var ox = at.x - st.w / 2, oy = at.y - st.d / 2, map = {}, now = new Date().toISOString();
+    var place = function (it) { return { x: clamp(r1(Number(it.x) + ox), 0, d.mapW), y: clamp(r1(Number(it.y) + oy), 0, d.mapD) }; };
+    var nb = st.buildings.map(function (b) {
+      var nid = uid('b'); map[b.id] = nid;
+      return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
+        id: nid, parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
+        budget: { tranches: [], pos: [] }, logos: (b.logos || []).map(function (lg) { return Object.assign({}, lg, { id: uid('lg') }); }),
+        milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
+      });
+    });
+    var nr = st.roads.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r') }); });
+    var ng = st.greens.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g') }); });
+    var nm = st.movers.map(function (m) { return Object.assign({}, m, place(m), { id: uid('m') }); });
+    var nk = st.skybridges.filter(function (k) { return map[k.a] && map[k.b]; }).map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
+    this.setData(function (dd) {
+      return Object.assign({}, dd, {
+        buildings: dd.buildings.concat(nb), roads: dd.roads.concat(nr), greens: dd.greens.concat(ng), movers: (dd.movers || []).concat(nm),
+        skybridges: (dd.skybridges || []).concat(nk)
+      });
+    });
+    var sel = nb.map(function (b) { return { t: 'b', id: b.id }; }).concat(nr.map(function (r) { return { t: 'r', id: r.id }; }), ng.map(function (g) { return { t: 'g', id: g.id }; }), nm.map(function (m) { return { t: 'm', id: m.id }; }));
+    this.setState({ sel: sel[0] || null, extra: sel.slice(1), showTplPick: false, bridgeHint: false, setInfo: '', clipInfo: '' });
   }
   listKey(t) { return t === 'b' ? 'buildings' : t === 'r' ? 'roads' : t === 'k' ? 'skybridges' : t === 'm' ? 'movers' : 'greens'; }
   findObj(obj) {
@@ -5009,6 +5188,7 @@ class Component extends DCLogic {
       ? Object.assign(JSON.parse(JSON.stringify(cur)), { id: uid('m'), name: cur.name + ' (copy)' })
       : { id: uid('m'), name: 'New map ' + (p.maps.length + 1), mapW: 1400, mapD: 900, buildings: [], roads: [], greens: [], skybridges: [], movers: [], phases: [] };
     p.maps = p.maps.concat([nm]); p.activeMapId = nm.id; p.updatedAt = new Date().toISOString();
+    this.histPush();
     this.setState({ data: unpack(p) });
     this.queueSave();
     this.resetMapUi();
@@ -5021,6 +5201,7 @@ class Component extends DCLogic {
     if (p.maps.length < 2) return;
     p.maps = p.maps.filter(function (m) { return m.id !== p.activeMapId; });
     p.activeMapId = p.maps[0].id; p.updatedAt = new Date().toISOString();
+    this.histPush();
     this.setState({ data: unpack(p) });
     this.queueSave();
     this.resetMapUi();
@@ -5268,6 +5449,7 @@ class Component extends DCLogic {
   }
 
   onDown(e) {
+    this._hTok = null;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
     var obj = null;
@@ -6438,7 +6620,7 @@ class Component extends DCLogic {
     }
 
     var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
+    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
       : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
     hint += toolHint;
@@ -6713,6 +6895,26 @@ class Component extends DCLogic {
       pickSelect: function () { self.setState({ tool: 'select' }); },
       pickHand: function () { self.setState({ tool: 'hand' }); },
       noSelection: !selL.length, clipEmpty: !this.clip,
+      histOn: !isPresent, cantUndo: !s.histU, cantRedo: !s.histR,
+      undoTitle: 'Undo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Cmd' : 'Ctrl') + '+Z)',
+      redoTitle: 'Redo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Shift+Cmd+Z' : 'Ctrl+Y') + ')',
+      doUndo: function () { self.undo(); }, doRedo: function () { self.redo(); },
+      canSaveSet: isEdit && selL.some(function (o) { return o.t !== 'k'; }) && !s.setNaming,
+      setNaming: isEdit && !!s.setNaming && selL.length > 0, setName: s.setName,
+      askSetName: function () { self.setState({ setNaming: true, setName: '', setInfo: '' }); requestAnimationFrame(function () { try { var el = document.querySelector('.setname-inp'); if (el) el.focus(); } catch (e) {} }); },
+      typeSetName: function (e) { self.setState({ setName: e.target.value }); },
+      setNameKey: function (e) { if (e.key === 'Enter') { e.preventDefault(); self.saveObjSet(self.state.setName); } else if (e.key === 'Escape') self.setState({ setNaming: false }); },
+      doSaveSet: function () { self.saveObjSet(self.state.setName); },
+      cancelSetName: function () { self.setState({ setNaming: false }); },
+      setInfoOn: isEdit && !!s.setInfo, setInfo: s.setInfo,
+      objSets: (d.objSets || []).map(function (st) {
+        var n = st.buildings.length + st.roads.length + st.greens.length + st.movers.length;
+        return { id: st.id, name: st.name, count: n + (n === 1 ? ' object' : ' objects'), place: function () { self.placeObjSet(st.id); },
+          rename: function (e) { self.renameObjSet(st.id, e.target.value); },
+          askDel: function () { self.setState({ setDelAsk: st.id }); }, notAsking: s.setDelAsk !== st.id, asking: s.setDelAsk === st.id,
+          doDel: function () { self.deleteObjSet(st.id); }, cancelDel: function () { self.setState({ setDelAsk: '' }); } };
+      }),
+      nObjSets: (d.objSets || []).length, noObjSets: !(d.objSets || []).length, hasObjSets: (d.objSets || []).length > 0,
       clipNote: isEdit && !!s.clipInfo, clipText: s.clipInfo,
       copySel: function () { self.copySel(); },
       pasteClip: function () { self.pasteClip(); },
@@ -6730,7 +6932,7 @@ class Component extends DCLogic {
       notConfirming: !s.confirmReset, confirmReset: !!s.confirmReset,
       askReset: function () { self.setState({ confirmReset: true }); },
       cancelReset: function () { self.setState({ confirmReset: false }); },
-      doReset: function () { self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
+      doReset: function () { self.histPush(); self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
       openExport: function () { self.setState({ modal: 'export', copied: false }); },
       openImport: function () { self.setState({ modal: 'import', importText: '', importErr: '' }); },
       closeModal: function () { self.setState({ modal: null }); },
@@ -6749,6 +6951,7 @@ class Component extends DCLogic {
         try { parsed = normalize(JSON.parse(self.state.importText)); } catch (e) { parsed = null; }
         if (!parsed) { self.setState({ importErr: 'That does not look like map data exported from here. Check that the whole JSON was pasted.' }); return; }
         parsed.sample = false;
+        self.histPush();
         self.setState({ data: parsed, sel: null, extra: [], modal: null });
         self.queueSave();
         requestAnimationFrame(function () { self.fitView(); });
