@@ -5,6 +5,16 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 19, 2026
 
+**Import a campus from OpenStreetMap**
+- In **Edit**, under **This map**, the new **Import from OpenStreetMap** button builds buildings, roads, walkways and parking lots at their real size from OpenStreetMap, the free world map made by volunteers.
+- Paste a link from openstreetmap.org or Google Maps (or type latitude, longitude), set the width and depth in metres, pick what to bring in, and press **Get OpenStreetMap data**. It shows how many objects it found before you press **Import**. If OpenStreetMap can't be reached, download the area from openstreetmap.org (Export) and use **Use a file** instead.
+- It can make **a new map** or **add to this map** (nothing already there is removed). Undo takes an import back in one step.
+- Buildings get their OpenStreetMap name, number of floors when it is known, and a type (office, warehouse, utility and so on). Buildings under construction are marked under construction. L- and U-shaped buildings become a main block plus wings. Buildings at an angle to the rest keep their real size but are drawn square to the map. Roads get their real width, walkways include sidewalks and crossings, and parking lots are drawn as paved lots.
+- **Keep buildings square to the map** turns the map so most buildings line up with it, when the campus is built at an angle to north. The compass then still points to true north, and pressing it turns the view to face north.
+- A map with imported data shows "Map data © OpenStreetMap contributors" at the bottom left, as OpenStreetMap's license asks.
+- Maps can now be up to 2,000 m on a side (was 1,111 m), and you can zoom out further to see a whole large campus.
+- New demo map **Fab 21 area (OpenStreetMap)**: 1,300 × 1,700 m around the location you sent, imported with this tool (45 buildings, 65 parking lots, roads and walkways). The four big fab buildings were set to the Fab type by hand, since OpenStreetMap only tags them as industrial.
+
 **Cones and barricades for route changes**
 - Turn on **Traffic** and open its Edit panel to find two new tools. **Cone line** lets you tap points to draw a row of cones; set the spacing in metres. **Close a lane** lets you tap a lane on a straight road; it adds a cone taper (up to 30 m long), a line of cones along the closed lane and a barricade facing traffic, with a shaded area marking the closed part. Set how long the closure is in metres.
 - Each closure can be tied to times of day (the same chips as routes), so it only shows when that time is picked. No time picked means all day.

@@ -179,6 +179,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tr-edit .ground [data-obj]{pointer-events:none !important}
 .tr-tool .ground *{pointer-events:none !important}
 .paste-pick .ground *{pointer-events:none !important}
+.osmattr{position:absolute;left:16px;bottom:58px;z-index:4;padding:3px 7px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(14,23,38,.12);font-size:11px;color:#344054;text-decoration:none}.osmattr:hover{text-decoration:underline}
 .scalebar{position:absolute;left:16px;bottom:16px;z-index:4;pointer-events:none;padding:6px 8px 4px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(14,23,38,.12);font-size:11.5px;color:#344054;font-variant-numeric:tabular-nums}
 .sbbar{height:6px;display:flex;border:1px solid #344054;border-top:0}
 .sbbar span{flex:1}
@@ -925,6 +926,9 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
     <sc-if value="{{ hasMarquee }}" hint-placeholder-val="{{ false }}">
       <div class="{{ mq.cls }}" style="left: {{ mq.x }}px; top: {{ mq.y }}px; width: {{ mq.w }}px; height: {{ mq.h }}px"></div>
+    </sc-if>
+    <sc-if value="{{ osmAttr }}" hint-placeholder-val="{{ false }}">
+      <a class="osmattr" data-ov="1" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" onPointerDown="{{ stop }}">Map data © OpenStreetMap contributors</a>
     </sc-if>
     <div class="scalebar" aria-label="Map scale" title="Scale at the middle of the view. Things farther away look smaller.">
       <div class="sbbar" style="width: {{ sbPx }}px"><span></span><span></span></div>
@@ -1973,6 +1977,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px">
                 <button type="button" class="btn" onClick="{{ addMapBlank }}">New blank map</button>
                 <button type="button" class="btn" onClick="{{ addMapDup }}">Duplicate map</button>
+                <button type="button" class="btn" onClick="{{ openOsm }}">Import from OpenStreetMap</button>
               </div>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
                 <sc-if value="{{ canAskDelMap }}" hint-placeholder-val="{{ true }}">
@@ -2433,8 +2438,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <section>
               <h3 class="sh">Map size</h3>
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="111" max="1111" step="10" value="{{ mapWm }}" onChange="{{ setMapWm }}"></label>
-                <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="111" max="1111" step="10" value="{{ mapDm }}" onChange="{{ setMapDm }}"></label>
+                <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="111" max="2000" step="10" value="{{ mapWm }}" onChange="{{ setMapWm }}"></label>
+                <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="111" max="2000" step="10" value="{{ mapDm }}" onChange="{{ setMapDm }}"></label>
               </div>
               <div style="margin-top: 10px"><button type="button" class="link-btn" onClick="{{ resetView }}">Fit map to view</button></div>
             </section>
@@ -2554,6 +2559,53 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <div style="display: flex; justify-content: flex-end; gap: 8px">
           <button type="button" class="btn" onClick="{{ closeModal }}">Close</button>
           <button type="button" class="btn primary" onClick="{{ copyExport }}">{{ copyLabel }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ modalOsm }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Import from OpenStreetMap</h2>
+        <p class="muted" style="margin: 0">Builds buildings, roads, walkways and parking lots at their real size from OpenStreetMap, a free world map made by volunteers. Check the result against what you know: some places are mapped in more detail than others.</p>
+        <label class="fld"><span>Place: a link from openstreetmap.org or Google Maps, or latitude, longitude</span><input class="inp" type="text" value="{{ osm.loc }}" onChange="{{ osm.setLoc }}" placeholder="https://www.openstreetmap.org/#map=17/33.42420/-111.92810"></label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="100" max="2000" step="50" value="{{ osm.wM }}" onChange="{{ osm.setW }}" disabled="{{ osm.isHere }}"></label>
+          <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="100" max="2000" step="50" value="{{ osm.dM }}" onChange="{{ osm.setD }}" disabled="{{ osm.isHere }}"></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 18px">
+          <button type="button" class="{{ osm.bCls }}" role="switch" aria-checked="{{ osm.b }}" onClick="{{ osm.toggleB }}"><span class="trk"><span class="knb"></span></span>Buildings</button>
+          <button type="button" class="{{ osm.rCls }}" role="switch" aria-checked="{{ osm.r }}" onClick="{{ osm.toggleR }}"><span class="trk"><span class="knb"></span></span>Roads</button>
+          <button type="button" class="{{ osm.wCls }}" role="switch" aria-checked="{{ osm.w }}" onClick="{{ osm.toggleW }}"><span class="trk"><span class="knb"></span></span>Walkways</button>
+          <button type="button" class="{{ osm.pCls }}" role="switch" aria-checked="{{ osm.p }}" onClick="{{ osm.togglePk }}"><span class="trk"><span class="knb"></span></span>Parking lots</button>
+          <button type="button" class="{{ osm.alignCls }}" role="switch" aria-checked="{{ osm.align }}" onClick="{{ osm.toggleAlign }}"><span class="trk"><span class="knb"></span></span>Keep buildings square to the map</button>
+        </div>
+        <div class="fld"><span>Put it on</span>
+          <div class="tabs" role="group" aria-label="Where the import goes" style="border: 1px solid #D5DAE1; align-self: flex-start">
+            <button type="button" class="{{ osm.newCls }}" aria-pressed="{{ osm.isNew }}" onClick="{{ osm.setNew }}">A new map</button>
+            <button type="button" class="{{ osm.hereCls }}" aria-pressed="{{ osm.isHere }}" onClick="{{ osm.setHere }}">This map (adds to it)</button>
+          </div>
+        </div>
+        <sc-if value="{{ osm.isNew }}" hint-placeholder-val="{{ true }}">
+          <label class="fld"><span>New map name</span><input class="inp" type="text" value="{{ osm.name }}" onChange="{{ osm.setName }}" placeholder="Campus from OpenStreetMap"></label>
+        </sc-if>
+        <sc-if value="{{ osm.isHere }}" hint-placeholder-val="{{ false }}">
+          <p class="muted" style="margin: 0; font-size: 12.5px">The place goes in the middle of this map, at this map’s size. Nothing already on the map is removed.</p>
+        </sc-if>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <button type="button" class="btn" onClick="{{ osm.fetch }}" disabled="{{ osm.isBusy }}">Get OpenStreetMap data</button>
+          <label class="btn filebtn">Use a file (.osm or .json)<input type="file" accept=".osm,.xml,.json,application/json,application/xml,text/xml" onChange="{{ osm.onFile }}"></label>
+          <sc-if value="{{ osm.isBusy }}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size: 13px">{{ osm.busy }}</span></sc-if>
+        </div>
+        <sc-if value="{{ osm.hasErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B42318">{{ osm.err }}</p></sc-if>
+        <sc-if value="{{ osm.hasPlan }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 10px 12px; background: #F2F4F7; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+            <span><b>{{ osm.summary }}</b></span>
+            <span class="muted">From {{ osm.src }}.</span>
+            <sc-if value="{{ osm.hasTurn }}" hint-placeholder-val="{{ false }}"><span class="muted">{{ osm.turn }}</span></sc-if>
+            <sc-if value="{{ osm.hasTilted }}" hint-placeholder-val="{{ false }}"><span class="muted">{{ osm.tilted }}</span></sc-if>
+          </div>
+        </sc-if>
+        <p class="muted" style="margin: 0; font-size: 12px">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, under the Open Database License. The map shows this credit while it has imported data.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button>
+          <button type="button" class="btn primary" onClick="{{ osm.apply }}" disabled="{{ osm.cantApply }}">Import</button>
         </div>
       </sc-if>
       <sc-if value="{{ modalImport }}" hint-placeholder-val="{{ false }}">
@@ -2731,6 +2783,8 @@ function orderSteps(stages, steps) {
 }
 // Map scale: 3.6 map units = 1 metre (the same scale the Realistic 3D look builds with). Sizes shown in the panel are metres.
 var U_PER_M = 3.6;
+// Largest map side in map units (2000 m). Imported campuses can be large.
+var MAP_MAX = 7200;
 function toM(u) { var n = Number(u); return isFinite(n) ? Math.round(n / U_PER_M * 10) / 10 : 0; }
 function fromM(m) { return Number(m) * U_PER_M; }
 // A number box that shows metres but feeds map units to the handler behind it.
@@ -2924,16 +2978,23 @@ function sampleData() {
   return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases, traffic: traffic, parking: parking }].concat(builtinMaps()) });
 }
 
+// Where a map came from, when it was imported from OpenStreetMap: the middle of the area (lat, lon), its size in metres,
+// north = degrees clockwise from the top of the map to true north, at = import time. Shown as an attribution on the map.
+function normGeo(g) {
+  if (!g || typeof g !== 'object' || g.src !== 'osm') return undefined;
+  var n = function (v) { v = Number(v); return isFinite(v) ? v : 0; };
+  return { src: 'osm', lat: n(g.lat), lon: n(g.lon), wM: n(g.wM), dM: n(g.dM), north: n(g.north), at: String(g.at || '') };
+}
 function unpack(p) {
   var a = null;
   p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
   if (!a) a = p.maps[0];
-  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic(), parking: a.parking || emptyParking() });
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic(), parking: a.parking || emptyParking(), geo: a.geo || null });
 }
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, objSets: d.objSets || [], activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking() } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking(), geo: d.geo || undefined } : m; })
   };
 }
 function safeUrl(u) {
@@ -3015,8 +3076,9 @@ function normMapBase(d, legacy) {
   return {
     id: String(d.id),
     name: String(d.name || 'Untitled map'),
-    mapW: clamp(num(d.mapW, 1400), 400, 4000),
-    mapD: clamp(num(d.mapD, 900), 400, 4000),
+    mapW: clamp(num(d.mapW, 1400), 400, MAP_MAX),
+    mapD: clamp(num(d.mapD, 900), 400, MAP_MAX),
+    geo: normGeo(d.geo),
     buildings: (Array.isArray(d.buildings) ? d.buildings : []).filter(function (b) { return b && b.id; }).map(function (b) {
       var bSop = Array.isArray(b.steps) ? fixSop(normStages(b.stages), normSteps(b.steps)) : (legacy ? JSON.parse(JSON.stringify(legacy)) : { stages: [], steps: [] });
       return {
@@ -4579,7 +4641,7 @@ function fitCamera(o) {
   // Size and position depend on each other through the perspective, so settle them in a few rounds.
   for (var i = 0; i < 8; i++) {
     var b = box(zoom, panX, panY);
-    var next = clamp(zoom * 0.84 * Math.min(availW / Math.max(b.x1 - b.x0, 1), availH / Math.max(b.y1 - b.y0, 1)), 0.15, 3);
+    var next = clamp(zoom * 0.84 * Math.min(availW / Math.max(b.x1 - b.x0, 1), availH / Math.max(b.y1 - b.y0, 1)), 0.08, 3);
     var nb = box(next, panX, panY), pb = box(next, panX + 1, panY + 1);
     var kx = ((pb.x0 - nb.x0) + (pb.x1 - nb.x1)) / 2 || 1, ky = ((pb.y0 - nb.y0) + (pb.y1 - nb.y1)) / 2 || 1;
     zoom = next;
@@ -4587,6 +4649,338 @@ function fitCamera(o) {
     panY += (ty - (nb.y0 + nb.y1) / 2) / ky;
   }
   return { zoom: zoom, panX: panX, panY: panY };
+}
+
+// ---- OpenStreetMap import ----
+// Buildings, roads, walkways and parking lots from OpenStreetMap (© OpenStreetMap contributors, ODbL),
+// turned into map objects at true size (U_PER_M map units per metre).
+var OSM_OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+var OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+var OSM_M_PER_DEG = 111320;
+// Road widths in metres by OpenStreetMap highway type (used when the way has no width or lanes tag)
+var OSM_ROAD_W = { motorway: 14, trunk: 13, primary: 12, secondary: 10, tertiary: 9, unclassified: 7, residential: 7, living_street: 6, road: 7, busway: 7, motorway_link: 6, trunk_link: 6, primary_link: 6, secondary_link: 6, tertiary_link: 6, service: 5 };
+var OSM_WALK_W = { footway: 2.5, path: 2, pedestrian: 5, steps: 2, cycleway: 2.5, bridleway: 2.5, track: 3 };
+var OSM_SKIP_HW = { construction: 1, proposed: 1, abandoned: 1, platform: 1, bus_stop: 1, elevator: 1, corridor: 1, raceway: 1, escape: 1, rest_area: 1, services: 1 };
+
+// "33.42, -111.93", an openstreetmap.org link (#map=17/33.42/-111.93 or mlat/mlon) or a Google Maps link (@33.42,-111.93,17z)
+function osmParseLoc(text) {
+  var t = String(text || '').trim();
+  if (!t) return null;
+  var m, ok = function (a, o) { a = Number(a); o = Number(o); return isFinite(a) && isFinite(o) && Math.abs(a) <= 85 && Math.abs(o) <= 180 ? { lat: a, lon: o } : null; };
+  var dec = function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  t = dec(t);
+  if ((m = t.match(/mlat=(-?\d+(?:\.\d+)?).*?mlon=(-?\d+(?:\.\d+)?)/))) return ok(m[1], m[2]);
+  if ((m = t.match(/#map=\d+(?:\.\d+)?\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/))) return ok(m[1], m[2]);
+  if ((m = t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/))) return ok(m[1], m[2]);
+  if ((m = t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/))) return ok(m[1], m[2]);
+  if ((m = t.match(/[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/))) return ok(m[1], m[2]);
+  if ((m = t.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/))) return ok(m[1], m[2]);
+  // 33°25'12.3"N 111°56'01.2"W
+  if ((m = t.match(/(\d+)°\s*(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?\s*([NS])[,\s]+(\d+)°\s*(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?\s*([EW])/i))) {
+    var la = (+m[1] + m[2] / 60 + m[3] / 3600) * (/s/i.test(m[4]) ? -1 : 1), lo = (+m[5] + m[6] / 60 + m[7] / 3600) * (/w/i.test(m[8]) ? -1 : 1);
+    return ok(la, lo);
+  }
+  return null;
+}
+function osmBBox(lat, lon, wM, dM) {
+  var dLat = dM / 2 / OSM_M_PER_DEG, dLon = wM / 2 / (OSM_M_PER_DEG * Math.cos(lat * Math.PI / 180));
+  return { s: lat - dLat, w: lon - dLon, n: lat + dLat, e: lon + dLon };
+}
+function osmQuery(bb) {
+  var b = [bb.s, bb.w, bb.n, bb.e].map(function (v) { return v.toFixed(6); }).join(',');
+  return '[out:json][timeout:90];(' +
+    'way["building"](' + b + ');relation["building"]["type"="multipolygon"](' + b + ');' +
+    'way["highway"](' + b + ');' +
+    'way["amenity"="parking"](' + b + ');relation["amenity"="parking"]["type"="multipolygon"](' + b + ');' +
+    ');out body;>;out skel qt;';
+}
+// The main OpenStreetMap API serves at most about 0.25 square degrees and 50,000 points per call, so large areas
+// are fetched in tiles of about 500 m.
+function osmApiTiles(bb) {
+  var ny = Math.max(1, Math.ceil((bb.n - bb.s) / 0.0045)), nx = Math.max(1, Math.ceil((bb.e - bb.w) / 0.0055)), out = [];
+  for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+    out.push('https://api.openstreetmap.org/api/0.6/map?bbox=' + [bb.w + (bb.e - bb.w) * i / nx, bb.s + (bb.n - bb.s) * j / ny, bb.w + (bb.e - bb.w) * (i + 1) / nx, bb.s + (bb.n - bb.s) * (j + 1) / ny].map(function (v) { return v.toFixed(6); }).join(','));
+  }
+  return out;
+}
+function osmMerge(list) {
+  var out = { nodes: {}, ways: [], rels: [], bounds: null }, sw = {}, sr = {};
+  list.forEach(function (r) {
+    Object.keys(r.nodes).forEach(function (k) { out.nodes[k] = r.nodes[k]; });
+    r.ways.forEach(function (w) { if (!sw[w.id]) { sw[w.id] = 1; out.ways.push(w); } });
+    r.rels.forEach(function (x) { if (!sr[x.id]) { sr[x.id] = 1; out.rels.push(x); } });
+  });
+  return out;
+}
+// Reads Overpass JSON or an .osm XML file (openstreetmap.org Export) into { nodes, ways, rels, bounds }
+function osmParse(text) {
+  text = String(text || '').replace(/^\uFEFF/, '').trim();
+  var nodes = {}, ways = [], rels = [], bounds = null;
+  if (text.charAt(0) === '{') {
+    var j = JSON.parse(text);
+    if (!j || !Array.isArray(j.elements)) throw new Error('This JSON is not OpenStreetMap data (no "elements" list).');
+    j.elements.forEach(function (el) {
+      if (el.type === 'node') nodes[el.id] = [Number(el.lon), Number(el.lat)];
+      else if (el.type === 'way') ways.push({ id: el.id, nodes: el.nodes || [], tags: el.tags || {} });
+      else if (el.type === 'relation') rels.push({ id: el.id, members: el.members || [], tags: el.tags || {} });
+    });
+    if (j.bounds) bounds = { s: +j.bounds.minlat, w: +j.bounds.minlon, n: +j.bounds.maxlat, e: +j.bounds.maxlon };
+  } else if (text.charAt(0) === '<') {
+    if (typeof DOMParser === 'undefined') throw new Error('XML files can only be read in a browser.');
+    var doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length || !doc.getElementsByTagName('osm').length) throw new Error('This file is not OpenStreetMap XML.');
+    var tagsOf = function (el) { var t = {}; Array.prototype.forEach.call(el.getElementsByTagName('tag'), function (g) { t[g.getAttribute('k')] = g.getAttribute('v'); }); return t; };
+    Array.prototype.forEach.call(doc.getElementsByTagName('node'), function (el) { nodes[el.getAttribute('id')] = [Number(el.getAttribute('lon')), Number(el.getAttribute('lat'))]; });
+    Array.prototype.forEach.call(doc.getElementsByTagName('way'), function (el) {
+      ways.push({ id: el.getAttribute('id'), nodes: Array.prototype.map.call(el.getElementsByTagName('nd'), function (n) { return n.getAttribute('ref'); }), tags: tagsOf(el) });
+    });
+    Array.prototype.forEach.call(doc.getElementsByTagName('relation'), function (el) {
+      rels.push({ id: el.getAttribute('id'), tags: tagsOf(el), members: Array.prototype.map.call(el.getElementsByTagName('member'), function (m) { return { type: m.getAttribute('type'), ref: m.getAttribute('ref'), role: m.getAttribute('role') }; }) });
+    });
+    var bd = doc.getElementsByTagName('bounds')[0];
+    if (bd) bounds = { s: +bd.getAttribute('minlat'), w: +bd.getAttribute('minlon'), n: +bd.getAttribute('maxlat'), e: +bd.getAttribute('maxlon') };
+  } else throw new Error('Use an .osm file from openstreetmap.org (Export) or Overpass JSON.');
+  return { nodes: nodes, ways: ways, rels: rels, bounds: bounds && isFinite(bounds.s + bounds.w + bounds.n + bounds.e) ? bounds : null };
+}
+// The middle and size of the data when no place was given (file import)
+function osmExtent(raw) {
+  if (raw.bounds) {
+    var b = raw.bounds, lat = (b.s + b.n) / 2;
+    return { lat: lat, lon: (b.w + b.e) / 2, wM: (b.e - b.w) * OSM_M_PER_DEG * Math.cos(lat * Math.PI / 180), dM: (b.n - b.s) * OSM_M_PER_DEG };
+  }
+  var s = 90, n = -90, w = 180, e = -180, any = false;
+  raw.ways.forEach(function (wy) { wy.nodes.forEach(function (id) { var p = raw.nodes[id]; if (!p) return; any = true; if (p[1] < s) s = p[1]; if (p[1] > n) n = p[1]; if (p[0] < w) w = p[0]; if (p[0] > e) e = p[0]; }); });
+  if (!any) return null;
+  return osmExtent({ bounds: { s: s, w: w, n: n, e: e } });
+}
+function osmPolyArea(p) { var a = 0; for (var i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]); return Math.abs(a / 2); }
+function osmInPoly(x, y, p) {
+  var c = false;
+  for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
+    if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+  }
+  return c;
+}
+function osmRot(p, a) { var c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; }
+// Main direction of a shape's edges, folded into (-45°, 45°] (radians), weighted by edge length
+function osmGridAngle(polys) {
+  var sx = 0, sy = 0;
+  polys.forEach(function (p) {
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy);
+      if (L < 1e-9) continue;
+      var t = Math.atan2(dy, dx) * 4;
+      sx += L * Math.cos(t); sy += L * Math.sin(t);
+    }
+  });
+  return sx === 0 && sy === 0 ? 0 : Math.atan2(sy, sx) / 4;
+}
+// Rectangles that cover a shape: one box when it is nearly a box, else up to `max` blocks (L-, T- and U-shapes).
+// p is in metres; the shape is first turned by -ang so its edges run along the axes. Returns [{ cx, cy, w, d, ang }].
+function osmRects(p, ang, max) {
+  var q = p.map(function (pt) { return osmRot(pt, -ang); });
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  q.forEach(function (pt) { x0 = Math.min(x0, pt[0]); y0 = Math.min(y0, pt[1]); x1 = Math.max(x1, pt[0]); y1 = Math.max(y1, pt[1]); });
+  var W = x1 - x0, D = y1 - y0, area = osmPolyArea(q);
+  var whole = function () { var c = osmRot([(x0 + x1) / 2, (y0 + y1) / 2], ang); return [{ cx: c[0], cy: c[1], w: W, d: D, ang: ang }]; };
+  if (max <= 1 || W * D <= 0 || area / (W * D) >= 0.88 || area < 120) return whole();
+  var cs = Math.max(0.5, Math.max(W, D) / 160), nx = Math.max(1, Math.round(W / cs)), ny = Math.max(1, Math.round(D / cs));
+  var cw = W / nx, ch = D / ny, g = [], filled = 0, i, j;
+  for (j = 0; j < ny; j++) { g.push([]); for (i = 0; i < nx; i++) { var on = osmInPoly(x0 + (i + 0.5) * cw, y0 + (j + 0.5) * ch, q) ? 1 : 0; g[j].push(on); filled += on; } }
+  if (!filled) return whole();
+  var out = [], left = filled;
+  while (out.length < max && left > filled * 0.07) {
+    // largest all-filled rectangle (histogram method)
+    var hgt = new Array(nx).fill(0), best = null;
+    for (j = 0; j < ny; j++) {
+      for (i = 0; i < nx; i++) hgt[i] = g[j][i] ? hgt[i] + 1 : 0;
+      var st = [];
+      for (i = 0; i <= nx; i++) {
+        var hh = i < nx ? hgt[i] : 0, s0 = i;
+        while (st.length && st[st.length - 1][1] >= hh) {
+          var top = st.pop(), ar = top[1] * (i - top[0]);
+          if (!best || ar > best.a) best = { a: ar, i0: top[0], i1: i, j0: j - top[1] + 1, j1: j + 1 };
+          s0 = top[0];
+        }
+        st.push([s0, hh]);
+      }
+    }
+    if (!best || best.a <= 0) break;
+    if (out.length && best.a < filled * 0.12) break;
+    for (j = best.j0; j < best.j1; j++) for (i = best.i0; i < best.i1; i++) g[j][i] = 0;
+    left -= best.a;
+    var c = osmRot([x0 + (best.i0 + best.i1) / 2 * cw, y0 + (best.j0 + best.j1) / 2 * ch], ang);
+    out.push({ cx: c[0], cy: c[1], w: (best.i1 - best.i0) * cw, d: (best.j1 - best.j0) * ch, ang: ang });
+  }
+  return out.length ? out : whole();
+}
+function osmNum(v) { var m = String(v == null ? '' : v).replace(',', '.').match(/-?\d+(?:\.\d+)?/); return m ? Number(m[0]) : NaN; }
+function osmType(t) {
+  var b = t.building || '';
+  if (t.telecom === 'data_center' || b === 'data_center') return 'Data center';
+  if (/^(warehouse|industrial|storage_tank|hangar|storage)$/.test(b)) return 'Warehouse';
+  if (/^(factory|manufacture)$/.test(b) || t.industrial === 'semiconductor') return 'Fab';
+  if (/^(laboratory|research)$/.test(b) || /^(research_institute|laboratory)$/.test(t.amenity || '')) return 'Lab / test';
+  if (/^(transformer_tower|service|power|utility|pumping_station|water_tower)$/.test(b) || t.power) return 'Utility';
+  if (/^(garage|garages|carport|shed|kiosk|hut|parking|guardhouse|gatehouse|security_booth|cabin|toilets|container|tent)$/.test(b) || t.amenity === 'security_booth') return 'Support';
+  return 'Office';
+}
+// Builds map objects from parsed OSM data.
+// o: { lat, lon, wM, dM (area in metres), want: { b, r, w, p }, align (turn so buildings are square to the map),
+//      mapW, mapD (map size in units), cx, cy (map point for the area's middle) }
+function osmBuild(raw, o) {
+  var U = U_PER_M, lat0 = o.lat, lon0 = o.lon, kx = OSM_M_PER_DEG * Math.cos(lat0 * Math.PI / 180), ky = OSM_M_PER_DEG;
+  var proj = function (id) { var p = raw.nodes[id]; return p ? [(p[0] - lon0) * kx, -(p[1] - lat0) * ky] : null; };
+  var want = o.want || { b: true, r: true, w: true, p: true };
+  var hw = o.wM / 2, hd = o.dM / 2;
+  var inArea = function (pt) { return pt[0] >= -hw && pt[0] <= hw && pt[1] >= -hd && pt[1] <= hd; };
+  var wayById = {};
+  raw.ways.forEach(function (w) { wayById[w.id] = w; });
+  var ring = function (w) {
+    if (!w || w.nodes.length < 4 || String(w.nodes[0]) !== String(w.nodes[w.nodes.length - 1])) return null;
+    var pts = w.nodes.slice(0, -1).map(proj);
+    return pts.some(function (p) { return !p; }) ? null : pts;
+  };
+  // closed shapes: ways and the outer rings of multipolygon relations
+  var shapes = [], usedAsMember = {};
+  raw.rels.forEach(function (r) {
+    if (r.tags.type !== 'multipolygon') return;
+    r.members.forEach(function (m) {
+      if (m.type !== 'way' || (m.role && m.role !== 'outer')) return;
+      var w = wayById[m.ref], pts = ring(w);
+      if (pts) { shapes.push({ tags: Object.assign({}, w.tags, r.tags), pts: pts, id: 'r' + r.id }); usedAsMember[m.ref] = true; }
+    });
+  });
+  raw.ways.forEach(function (w) { if (!usedAsMember[w.id]) { var pts = ring(w); if (pts) shapes.push({ tags: w.tags, pts: pts, id: 'w' + w.id }); } });
+  var bShapes = shapes.filter(function (s) { var b = s.tags.building; return b && ['no', 'bridge', 'roof', 'ruins', 'collapsed', 'demolished'].indexOf(b) < 0 && !s.tags['building:part'] && s.tags.location !== 'underground'; });
+  var pShapes = shapes.filter(function (s) { return s.tags.amenity === 'parking' && !s.tags.building && ['underground', 'multi-storey', 'rooftop'].indexOf(s.tags.parking) < 0; });
+  var cen = function (p) { var x = 0, y = 0; p.forEach(function (q) { x += q[0]; y += q[1]; }); return [x / p.length, y / p.length]; };
+  bShapes = bShapes.filter(function (s) { return inArea(cen(s.pts)); });
+  pShapes = pShapes.filter(function (s) { return inArea(cen(s.pts)); });
+  // turn everything so most buildings are square to the map
+  var grid = o.grid != null ? o.grid : o.align && bShapes.length ? osmGridAngle(bShapes.map(function (s) { return s.pts; })) : 0;
+  if (Math.abs(grid) < 0.2 * Math.PI / 180) grid = 0;
+  var turn = function (pt) { return osmRot(pt, -grid); };
+  var toMap = function (pt) { return [r1(o.cx + pt[0] * U), r1(o.cy + pt[1] * U)]; };
+  var mW = o.mapW, mD = o.mapD, inMap = function (x, y) { return x >= 0 && x <= mW && y >= 0 && y <= mD; };
+  var now = new Date().toISOString(), stamp = Date.now().toString(36), seq = 0;
+  var nid = function (p) { seq++; return p + 'osm' + stamp + '-' + seq; };
+  var out = { buildings: [], roads: [], grid: grid, north: r1(-grid * 180 / Math.PI), counts: { b: 0, wings: 0, tilted: 0, r: 0, w: 0, p: 0 } };
+
+  if (want.b) {
+    var n = 0;
+    bShapes.forEach(function (s) {
+      var pts = s.pts.map(turn), t = s.tags, own = osmGridAngle([pts]);
+      var tilted = Math.abs(own) > 8 * Math.PI / 180;
+      var rects = tilted ? osmRects(pts, own, 1) : osmRects(pts, 0, 4);
+      if (tilted) {
+        // the map draws buildings square to it: keep the real size, along the nearer axis
+        var rr = rects[0], sw = Math.abs(own) > Math.PI / 4;
+        rects = [{ cx: rr.cx, cy: rr.cy, w: sw ? rr.d : rr.w, d: sw ? rr.w : rr.d }];
+        out.counts.tilted++;
+      }
+      var type = osmType(t), building = t.building === 'construction' || t.construction ? 'construction' : 'built';
+      var lv = osmNum(t['building:levels']), ht = osmNum(t.height);
+      var floors = isFinite(lv) && lv > 0 ? Math.round(lv) : isFinite(ht) && ht > 0 ? Math.max(1, Math.round(ht / 4)) : (type === 'Support' ? 1 : 2);
+      floors = clamp(floors, 1, 40);
+      var addr = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
+      rects = rects.filter(function (rc) { var c = toMap([rc.cx, rc.cy]); return inMap(c[0], c[1]); });
+      if (!rects.length) return;
+      n++;
+      var name = String(t.name || t['name:en'] || t.official_name || addr || ('Building ' + n)).slice(0, 80);
+      var code = String(t.ref || t['building:ref'] || ('OSM-' + n)).slice(0, 20);
+      rects.forEach(function (rc, k) {
+        var c = toMap([rc.cx, rc.cy]);
+        if (k) out.counts.wings++;
+        out.buildings.push({ id: nid('b'), code: k ? code + '-' + (k + 1) : code, name: k ? name + ' (wing ' + (k + 1) + ')' : name, type: type,
+          x: c[0], y: c[1], w: r1(Math.max(2, rc.w) * U), d: r1(Math.max(2, rc.d) * U), floors: floors, bstate: building, budget: defaultBudget(), phaseId: '', templateId: '',
+          stages: [], steps: [], parts: [{ id: 'p1', name: 'Whole building', done: [] }], milestones: [], target: '', owner: '', blocked: false, blockNote: '', updatedAt: now });
+      });
+    });
+    out.counts.b = n;
+  }
+
+  if (want.p) {
+    pShapes.forEach(function (s) {
+      var pts = s.pts.map(turn), own = osmGridAngle([pts]);
+      osmRects(pts, own, 3).forEach(function (rc) {
+        var c = toMap([rc.cx, rc.cy]);
+        if (!inMap(c[0], c[1]) || rc.w < 3 || rc.d < 3) return;
+        out.roads.push({ id: nid('r'), x: c[0], y: c[1], w: r1(rc.w * U), d: r1(rc.d * U), ang: r1(rc.ang * 180 / Math.PI), shape: 'lot' });
+        out.counts.p++;
+      });
+    });
+  }
+
+  if (want.r || want.w) {
+    var deg = {};
+    var lines = raw.ways.filter(function (w) {
+      var t = w.tags, h = t.highway;
+      if (!h || OSM_SKIP_HW[h] || t.area === 'yes' || t.tunnel === 'yes' || t.tunnel === 'building_passage' || t.indoor === 'yes' || (t.level && osmNum(t.level) < 0)) return false;
+      var isWalk = !!OSM_WALK_W[h] || h === 'footway' || t.footway === 'sidewalk';
+      // parking aisles sit inside the parking lots, which are drawn as paved lots
+      if (!isWalk && t.service === 'parking_aisle' && want.p) return false;
+      return isWalk ? want.w : (!!OSM_ROAD_W[h] && want.r);
+    });
+    lines.forEach(function (w) { w.nodes.forEach(function (id, i) { deg[id] = (deg[id] || 0) + (i === 0 || i === w.nodes.length - 1 ? 1 : 2); }); });
+    // Liang–Barsky clip of a segment to the map area (metres, after the turn)
+    var ax0 = -o.cx / U, ay0 = -o.cy / U, ax1 = (mW - o.cx) / U, ay1 = (mD - o.cy) / U;
+    var clip = function (a, b) {
+      var t0 = 0, t1 = 1, dx = b[0] - a[0], dy = b[1] - a[1];
+      var P = [-dx, dx, -dy, dy], Q = [a[0] - ax0, ax1 - a[0], a[1] - ay0, ay1 - a[1]];
+      for (var i = 0; i < 4; i++) {
+        if (P[i] === 0) { if (Q[i] < 0) return null; continue; }
+        var r = Q[i] / P[i];
+        if (P[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+      }
+      return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy], t0 > 0, t1 < 1];
+    };
+    // Douglas–Peucker, keeping junction nodes
+    var simplify = function (pts, keep, tol) {
+      if (pts.length < 3) return pts;
+      var mark = pts.map(function (_, i) { return i === 0 || i === pts.length - 1 || keep[i]; });
+      var rec = function (i0, i1) {
+        var a = pts[i0], b = pts[i1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1e-9, mx = -1, mi = -1;
+        for (var i = i0 + 1; i < i1; i++) {
+          var dd = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L;
+          if (dd > mx) { mx = dd; mi = i; }
+        }
+        if (mx > tol) { mark[mi] = true; rec(i0, mi); rec(mi, i1); }
+      };
+      var idx = []; mark.forEach(function (m, i) { if (m) idx.push(i); });
+      for (var k = 0; k + 1 < idx.length; k++) rec(idx[k], idx[k + 1]);
+      return pts.filter(function (_, i) { return mark[i]; });
+    };
+    lines.forEach(function (w) {
+      var t = w.tags, h = t.highway, isWalk = !!OSM_WALK_W[h] || t.footway === 'sidewalk';
+      var width = osmNum(t.width), lanes = osmNum(t.lanes);
+      if (!(isFinite(width) && width >= 1 && width <= 60)) width = isWalk ? (OSM_WALK_W[h] || 2.5) : isFinite(lanes) && lanes >= 1 && lanes <= 10 ? Math.max(lanes * 3.4, 5) : OSM_ROAD_W[h];
+      if (!isWalk && t.service === 'driveway') width = Math.min(width, 4);
+      if (!isWalk && t.service === 'parking_aisle') width = Math.min(width, 6);
+      var raw2 = w.nodes.map(function (id) { var p = proj(id); return p ? turn(p) : null; });
+      if (raw2.some(function (p) { return !p; })) return;
+      var keep = w.nodes.map(function (id) { return deg[id] > 2; });
+      var pts = simplify(raw2, keep, isWalk ? 1 : Math.max(1, width / 6));
+      var joinStart = deg[w.nodes[0]] > 1, joinEnd = deg[w.nodes[w.nodes.length - 1]] > 1;
+      for (var i = 0; i + 1 < pts.length; i++) {
+        var c = clip(pts[i], pts[i + 1]);
+        if (!c) continue;
+        var a = c[0], b = c[1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy);
+        if (L < 0.5) continue;
+        // overlap the pieces at bends and junctions so they join without gaps
+        var ext0 = !c[2] && (i > 0 || joinStart) ? width / 2 : 0, ext1 = !c[3] && (i + 2 < pts.length || joinEnd) ? width / 2 : 0;
+        var ux = dx / L, uy = dy / L;
+        var mx = (a[0] - ux * ext0 + b[0] + ux * ext1) / 2, my = (a[1] - uy * ext0 + b[1] + uy * ext1) / 2;
+        var cm = toMap([mx, my]);
+        out.roads.push({ id: nid('r'), x: cm[0], y: cm[1], w: r1((L + ext0 + ext1) * U), d: r1(width * U), ang: r1(Math.atan2(dy, dx) * 180 / Math.PI), shape: isWalk ? 'walk' : 'road' });
+        if (isWalk) out.counts.w++; else out.counts.r++;
+      }
+    });
+    // paved areas first, then roads, then walkways on top
+    var ord = { lot: 0, road: 1, walk: 2 };
+    out.roads.sort(function (p, q) { return ord[p.shape] - ord[q.shape]; });
+  }
+  return out;
 }
 
 class Component extends DCLogic {
@@ -4969,7 +5363,7 @@ class Component extends DCLogic {
     var rot = v.rot, tilt = 50;
     var zoom = clamp(Math.min(vw, vh) * 0.42 / Math.max(w, dd, 120), 0.7, 2.6);
     var r = rot * Math.PI / 180, t = tilt * Math.PI / 180;
-    var gx = b.x - clamp(d.mapW, 400, 4000) / 2, gy = b.y - clamp(d.mapD, 400, 4000) / 2;
+    var gx = b.x - clamp(d.mapW, 400, MAP_MAX) / 2, gy = b.y - clamp(d.mapD, 400, MAP_MAX) / 2;
     var px = gx * Math.cos(r) - gy * Math.sin(r);
     var py = gx * Math.sin(r) + gy * Math.cos(r);
     var sy = py * Math.cos(t) - (h * 0.5) * Math.sin(t);
@@ -5679,7 +6073,7 @@ class Component extends DCLogic {
     this.setData(function (d) {
       var o = Object.assign({}, d);
       o[field] = n;
-      var W = field === 'mapW' ? clamp(n, 400, 4000) : d.mapW, D = field === 'mapD' ? clamp(n, 400, 4000) : d.mapD;
+      var W = field === 'mapW' ? clamp(n, 400, MAP_MAX) : d.mapW, D = field === 'mapD' ? clamp(n, 400, MAP_MAX) : d.mapD;
       var fit = function (it) { return Object.assign({}, it, { x: clamp(it.x, 0, W), y: clamp(it.y, 0, D) }); };
       o.buildings = d.buildings.map(fit); o.roads = d.roads.map(fit); o.greens = d.greens.map(fit);
       return o;
@@ -5779,6 +6173,147 @@ class Component extends DCLogic {
     this.setState({ data: unpack(p) });
     this.queueSave();
     this.resetMapUi();
+  }
+  // ---- OpenStreetMap import ----
+  openOsm() {
+    var d = this.state.data, g = d.geo;
+    this._osmRaw = null;
+    this.setState({ modal: 'osm', osm: { loc: g ? g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) : '', wM: g && g.wM ? Math.round(g.wM) : 600, dM: g && g.dM ? Math.round(g.dM) : 400,
+      name: '', b: true, r: true, w: true, p: true, align: true, where: 'new', busy: '', err: '', counts: null, src: '' } });
+  }
+  osmSet(patch, replan) {
+    var self = this;
+    this.setState(function (s) { return { osm: Object.assign({}, s.osm, patch) }; }, function () { if (replan) self.osmReplan(); });
+  }
+  osmOpts() {
+    var o = this.state.osm, d = this.state.data, U = U_PER_M, here = o.where === 'here';
+    var wM = clamp(Number(o.wM) || 600, 100, MAP_MAX / U), dM = clamp(Number(o.dM) || 400, 100, MAP_MAX / U);
+    var src = this._osmSrc || {};
+    // adding to a map that was imported before: keep that map's turn, so both imports line up
+    var fixed = here && d.geo && o.align ? -(Number(d.geo.north) || 0) * Math.PI / 180 : null;
+    return { lat: src.lat, lon: src.lon, wM: here ? d.mapW / U : wM, dM: here ? d.mapD / U : dM, want: { b: o.b, r: o.r, w: o.w, p: o.p }, align: o.align, grid: fixed,
+      mapW: here ? d.mapW : r1(wM * U), mapD: here ? d.mapD : r1(dM * U), cx: (here ? d.mapW : wM * U) / 2, cy: (here ? d.mapD : dM * U) / 2 };
+  }
+  osmReplan() {
+    if (!this._osmRaw || !this._osmSrc) { this._osmPlan = null; return; }
+    var plan = null, err = '';
+    try { plan = osmBuild(this._osmRaw, this.osmOpts()); } catch (e) { err = 'The data could not be turned into a map: ' + (e && e.message || e); }
+    this._osmPlan = plan;
+    this.osmSet({ counts: plan ? plan.counts : null, north: plan ? plan.north : 0, err: err });
+  }
+  osmFetch() {
+    var self = this, o = this.state.osm, at = osmParseLoc(o.loc);
+    if (!at) { this.osmSet({ err: 'Paste a link from openstreetmap.org or Google Maps, or type the latitude and longitude, such as 33.4242, -111.9281.' }); return; }
+    var wM = clamp(Number(o.wM) || 600, 100, MAP_MAX / U_PER_M), dM = clamp(Number(o.dM) || 400, 100, MAP_MAX / U_PER_M);
+    var bb = osmBBox(at.lat, at.lon, wM + 100, dM + 100), q = osmQuery(bb);
+    this.osmSet({ busy: 'Getting OpenStreetMap data…', err: '', counts: null, wM: wM, dM: dM });
+    var get = function (url, opt, ms) {
+      var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+      return fetch(url, Object.assign({}, opt, ctl ? { signal: ctl.signal } : {})).then(function (r) {
+        if (tm) clearTimeout(tm);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }, function (e) { if (tm) clearTimeout(tm); throw e; });
+    };
+    var overpass = function (i) {
+      if (i >= OSM_OVERPASS.length) return Promise.reject(new Error('overpass'));
+      return get(OSM_OVERPASS[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 60000)
+        .then(osmParse).catch(function () { return overpass(i + 1); });
+    };
+    // if the Overpass servers are busy or blocked, read the area from the main OpenStreetMap API in tiles
+    var api = function () {
+      var urls = osmApiTiles(bb), got = [], k = 0;
+      var next = function () {
+        if (k >= urls.length) return osmMerge(got);
+        self.osmSet({ busy: 'Getting OpenStreetMap data… (part ' + (k + 1) + ' of ' + urls.length + ')' });
+        return get(urls[k++], {}, 60000).then(function (t) { got.push(osmParse(t)); return next(); });
+      };
+      return next();
+    };
+    overpass(0).catch(api).then(function (raw) {
+      if (self.state.modal !== 'osm') return;
+      self._osmRaw = raw; self._osmSrc = { lat: at.lat, lon: at.lon };
+      self.osmSet({ busy: '', src: 'OpenStreetMap, ' + wM + ' × ' + dM + ' m around ' + at.lat.toFixed(5) + ', ' + at.lon.toFixed(5) }, true);
+    }, function (e) {
+      self.osmSet({ busy: '', err: 'OpenStreetMap could not be reached (' + (e && e.message || e) + '). Check the internet connection, or download the area as an .osm file from openstreetmap.org (Export) and use “Use a file”.' });
+    });
+  }
+  osmReadFile(file) {
+    var self = this;
+    if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var raw;
+      try { raw = osmParse(String(rd.result || '')); } catch (e) { self.osmSet({ err: String(e && e.message || e) }); return; }
+      var o = self.state.osm, at = osmParseLoc(o.loc), ext = osmExtent(raw), patch = { err: '', src: file.name };
+      if (!ext && !at) { self.osmSet({ err: 'This file has no map data in it.' }); return; }
+      // a place typed earlier that is nowhere near this file's data: use the file's own area instead
+      if (at && ext && (Math.abs(at.lat - ext.lat) * OSM_M_PER_DEG > ext.dM + 500 || Math.abs(at.lon - ext.lon) * OSM_M_PER_DEG * Math.cos(ext.lat * Math.PI / 180) > ext.wM + 500)) at = null;
+      if (!at) {
+        at = { lat: ext.lat, lon: ext.lon };
+        patch.loc = ext.lat.toFixed(5) + ', ' + ext.lon.toFixed(5);
+        patch.wM = Math.round(clamp(ext.wM, 100, MAP_MAX / U_PER_M)); patch.dM = Math.round(clamp(ext.dM, 100, MAP_MAX / U_PER_M));
+      }
+      self._osmRaw = raw; self._osmSrc = at;
+      self.osmSet(patch, true);
+    };
+    rd.onerror = function () { self.osmSet({ err: 'This file could not be read.' }); };
+    rd.readAsText(file);
+  }
+  osmApply() {
+    var plan = this._osmPlan, o = this.state.osm;
+    if (!plan || !this._osmSrc) return;
+    var opt = this.osmOpts();
+    var geo = { src: 'osm', lat: this._osmSrc.lat, lon: this._osmSrc.lon, wM: r1(opt.wM), dM: r1(opt.dM), north: plan.north, at: new Date().toISOString() };
+    if (o.where === 'here') {
+      this.setData(function (d) {
+        var lots = plan.roads.filter(function (r) { return r.shape === 'lot'; }), rest = plan.roads.filter(function (r) { return r.shape !== 'lot'; });
+        return Object.assign({}, d, { buildings: d.buildings.concat(plan.buildings), roads: lots.concat(d.roads, rest), geo: geo });
+      });
+    } else {
+      var p = pack(this.state.data);
+      var nm = { id: uid('m'), name: String(o.name || '').trim() || 'Campus from OpenStreetMap', mapW: opt.mapW, mapD: opt.mapD, buildings: plan.buildings, roads: plan.roads, greens: [], skybridges: [], movers: [], phases: [], geo: geo };
+      p.maps = p.maps.concat([nm]); p.activeMapId = nm.id; p.updatedAt = new Date().toISOString();
+      this.histPush();
+      this.setState({ data: unpack(p) });
+      this.queueSave();
+      this.resetMapUi();
+    }
+    this._osmRaw = null; this._osmPlan = null;
+    this.setState({ modal: null, osm: null, sel: null, extra: [] });
+    var self = this;
+    requestAnimationFrame(function () { self.fitView(null, true); });
+  }
+  osmVals() {
+    var self = this, o = this.state.osm || {}, c = o.counts, sw = function (on) { return 'pillsw' + (on ? ' on' : ''); };
+    var tg = function (k) { return function () { var p = {}; p[k] = !self.state.osm[k]; self.osmSet(p, true); }; };
+    var num = function (k) { return function (e) { var p = {}; p[k] = e.target.value; self.osmSet(p, self.state.osm.where === 'new' && !!self._osmRaw); }; };
+    var parts = [];
+    if (c) {
+      if (o.b) parts.push(c.b + ' building' + (c.b === 1 ? '' : 's') + (c.wings ? ' (' + c.wings + ' extra wing' + (c.wings === 1 ? '' : 's') + ' for L- and U-shapes)' : ''));
+      if (o.r) parts.push(c.r + ' road piece' + (c.r === 1 ? '' : 's'));
+      if (o.w) parts.push(c.w + ' walkway piece' + (c.w === 1 ? '' : 's'));
+      if (o.p) parts.push(c.p + ' parking lot' + (c.p === 1 ? '' : 's'));
+    }
+    var n = Math.abs(Number(o.north) || 0);
+    return {
+      loc: o.loc || '', setLoc: function (e) { self.osmSet({ loc: e.target.value, err: '' }); },
+      wM: o.wM, dM: o.dM, setW: num('wM'), setD: num('dM'), name: o.name || '', setName: function (e) { self.osmSet({ name: e.target.value }); },
+      b: !!o.b, r: !!o.r, w: !!o.w, p: !!o.p, align: !!o.align,
+      bCls: sw(o.b), rCls: sw(o.r), wCls: sw(o.w), pCls: sw(o.p), alignCls: sw(o.align),
+      toggleB: tg('b'), toggleR: tg('r'), toggleW: tg('w'), togglePk: tg('p'), toggleAlign: tg('align'),
+      isNew: o.where !== 'here', isHere: o.where === 'here',
+      newCls: 'tab' + (o.where !== 'here' ? ' on' : ''), hereCls: 'tab' + (o.where === 'here' ? ' on' : ''),
+      setNew: function () { self.osmSet({ where: 'new' }, true); }, setHere: function () { self.osmSet({ where: 'here' }, true); },
+      fetch: function () { self.osmFetch(); }, notBusy: !o.busy, isBusy: !!o.busy, busy: o.busy || '',
+      onFile: function (e) { var f = e.target.files && e.target.files[0]; self.osmReadFile(f); try { e.target.value = ''; } catch (er) {} },
+      hasErr: !!o.err, err: o.err || '', hasPlan: !!c && !o.busy, src: o.src || '',
+      summary: parts.length ? 'Ready to add ' + parts.join(', ') + '.' : 'Nothing to add: turn on at least one kind of object.',
+      hasTilted: !!(c && c.tilted && o.b), tilted: c && c.tilted ? c.tilted + ' building' + (c.tilted === 1 ? ' is' : 's are') + ' turned against the map. The map draws buildings square to it, so ' + (c.tilted === 1 ? 'it keeps' : 'they keep') + ' their real size but not their angle.' : '',
+      hasTurn: !!(c && o.align && n >= 0.5), turn: 'To keep buildings square, the map is turned ' + r1(n) + '°. The compass shows true north.',
+      canApply: !!c && parts.length > 0 && !o.busy, cantApply: !(c && parts.length > 0 && !o.busy),
+      apply: function () { self.osmApply(); }
+    };
   }
   addMap(dup) {
     var p = pack(this.state.data), cur = null;
@@ -6584,11 +7119,11 @@ class Component extends DCLogic {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
     var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.15, 6) }) });
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.08, 6) }) });
   }
   zoomBy(f) {
     var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.15, 6) }) });
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.08, 6) }) });
   }
 
   info(b, today) {
@@ -6894,7 +7429,7 @@ class Component extends DCLogic {
     if (pW) pW = Math.round(clamp(pW, PANEL_MIN, panelMax()));
     var templates = d.templates || [];
     var tplById = {}; templates.forEach(function (t) { tplById[t.id] = t; });
-    var mapW = clamp(Number(d.mapW) || 1400, 400, 4000), mapD = clamp(Number(d.mapD) || 900, 400, 4000);
+    var mapW = clamp(Number(d.mapW) || 1400, 400, MAP_MAX), mapD = clamp(Number(d.mapD) || 900, 400, MAP_MAX);
     var lsProp = Number(this.props.labelScale ?? 1);
     var showNames = this.props.showNames ?? true;
     var animOn = (this.props.animation ?? true) !== false;
@@ -7727,14 +8262,14 @@ class Component extends DCLogic {
       camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ') rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
       roads: roads, blds: blds, greens: greens, labels: labels,
-      compassTf: 'rotate(' + r1(v.rot) + 'deg)',
+      compassTf: 'rotate(' + r1(v.rot + ((d.geo && d.geo.north) || 0)) + 'deg)',
       hint: hint,
       zoomIn: function () { self.zoomBy(1.2); },
       backToCampus: function () { self.backToCampus(); },
       zoomOut: function () { self.zoomBy(1 / 1.2); },
       topView: function () { if (focusId) self.setState({ sel: null }); self.fitView({ rot: 0, tilt: 0 }); },
       resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
-      faceNorth: function () { var cv = self.state.view; self.animateTo(Object.assign({}, cv, { rot: 0 }), 500); },
+      faceNorth: function () { var cv = self.state.view, nn = (self.state.data.geo && self.state.data.geo.north) || 0; self.animateTo(Object.assign({}, cv, { rot: -nn }), 500); },
 
       showKpi: leftOn && (isPresent || (isTrack && !focusId)), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
       filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
@@ -7955,6 +8490,8 @@ class Component extends DCLogic {
       doReset: function () { self.histPush(); self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
       openExport: function () { self.setState({ modal: 'export', copied: false }); },
       openImport: function () { self.setState({ modal: 'import', importText: '', importErr: '' }); },
+      openOsm: function () { self.openOsm(); }, modalOsm: s.modal === 'osm' && !!s.osm, osm: s.modal === 'osm' && s.osm ? self.osmVals() : {},
+      osmAttr: !!(d.geo && d.geo.src === 'osm'),
       closeModal: function () { self.setState({ modal: null }); },
       hasModal: !!s.modal, modalExport: s.modal === 'export', modalImport: s.modal === 'import',
       exportText: s.modal === 'export' ? JSON.stringify(Object.assign(pack(d), { sample: false }), null, 2) : '',
