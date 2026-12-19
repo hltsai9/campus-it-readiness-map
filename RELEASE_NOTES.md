@@ -5,6 +5,9 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 18, 2026
 
+**Large maps are centered when they open**
+- Bigger maps (like Satellite campus) used to open low and to the left, with the near corner cut off at the bottom of the screen. The map now opens fitted and centered in the space beside the cards, for any map size, window size, and both looks (Current and Realistic 3D). Switching looks re-centers the map if you haven't moved it.
+
 **Deploying with Azure Pipelines to Kubernetes**
 - New `deploy/` folder: an Azure Pipelines file that tests the app, builds the container and deploys it to Kubernetes after your approval, the Kubernetes files (one copy of the app, a volume for the map data, HTTPS entry), and a step-by-step deployment SOP.
 - Deploying never touches your maps, templates or logos: they live on the volume, not in the container.

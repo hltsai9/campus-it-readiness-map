@@ -3,7 +3,7 @@
 // Typing this file is follow-up work; new code around it is strictly typed.
 import { FLOOR_H } from '../../domain/constants';
 import { clamp } from '../../domain/format';
-import { projBox } from '../../domain/geometry';
+import { fitCamera } from '../../domain/fitCamera';
 
 export class CameraActions {
   animateTo(target, dur) {
@@ -92,19 +92,15 @@ export class CameraActions {
     var vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800;
     var d = this.state.data;
     var a = angles || { rot: -28, tilt: 56 };
-    var r = a.rot * Math.PI / 180, t = a.tilt * Math.PI / 180;
-    var ex = Math.abs(d.mapW * Math.cos(r)) + Math.abs(d.mapD * Math.sin(r));
-    var ey = (Math.abs(d.mapW * Math.sin(r)) + Math.abs(d.mapD * Math.cos(r))) * Math.cos(t) + 140 * Math.sin(t);
     var m = modeHint || this.state.mode;
     var leftOn = (this.props.leftCards ?? true) !== false;
     var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : 0;
-    var zoom = clamp(0.84 * Math.min((vw - side - 40) / ex, (vh - 80) / ey), 0.15, 3);
-    var target = { rot: a.rot, tilt: a.tilt, zoom: zoom, panX: side / 2, panY: a.tilt > 0 ? 30 : 0 };
-    if (!leftOn) {
-      // Cards hidden: put what you see (the map plate, with room for its buildings) in the middle of the map area.
-      var bb = projBox(d.mapW, d.mapD, a.rot, a.tilt, zoom);
-      target.panX = -bb.cx; target.panY = -bb.cy;
-    }
+    // Center what you see (the plate, with room for its buildings) in the free map area, perspective included,
+    // so large maps are centered as well as small ones.
+    // In a narrow map area the cards sit above the map instead of beside it: push the map down a little.
+    var dy = (leftOn && m !== 'edit' && !side) ? 40 : 0;
+    var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.state.look === 'real' });
+    var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
     this._fitView = target; this._fitAngles = angles || null;
     if (instant) this.setState({ view: target });
     else this.animateTo(target, 650);

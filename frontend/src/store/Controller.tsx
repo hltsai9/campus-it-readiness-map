@@ -113,7 +113,10 @@ export class Controller extends React.Component<ControllerProps, any> {
   }
   setLook(patch) {
     var self = this;
+    // The two looks draw perspective differently, so refit when switching if the camera is still at the fit.
+    var refit = patch.look && patch.look !== this.state.look && this.atFit();
     this.setState(patch, function () {
+      if (refit) self.fitView(self._fitAngles, false);
       try { window.localStorage.setItem(LOOK_KEY, JSON.stringify({ look: self.state.look, light: self.state.light })); } catch (e) {}
     });
   }
