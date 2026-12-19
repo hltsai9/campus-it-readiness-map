@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 19, 2026
 
+**Design opens again on iPhone and iPad**
+- On a phone or tablet, maps over 1 km a side (like Fab 21) now open in Realistic 3D. The Current look draws every road and parking lot as its own layer, and on a 4.7 km map that is more than an iPhone can hold, so the page crashed and kept reopening on that map. Tapping Current there shows a short note instead.
+- If a map ever fails to open, the next start opens another map and says which one didn't open.
+- In Edit mode on big maps, the Realistic 3D grid is left off (it made one huge layer).
+
 **Fab 21 map redone, curved roads, big maps**
 - The Fab 21 demo map now covers the whole area in your screenshot, about 4.7 × 2.6 km: from the gas plants west of 51st Avenue to I-17, and from Dove Valley Road to the 303 Loop. It has 60 buildings, including AP1 and both gown buildings, the Avery substation, the freeways and their ramps. Its tab is **Fab 21 (OpenStreetMap)**; the earlier, smaller **Fab 21 area** tab can be deleted.
 - Imports now draw bends in roads as smooth curves instead of short straight pieces. Very wide bends, such as the freeway, stay as long straight pieces.

@@ -131,7 +131,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .viewport.look-real{background:linear-gradient(180deg,#DCE5EE 0%,#EEF1F4 100%) !important}
 .viewport.look-real.light-dusk{background:linear-gradient(180deg,#1E2740 0%,#463F55 60%,#6F5A60 100%) !important}
 .look-real .ground{background-color:transparent !important;background-image:none !important;box-shadow:none !important}
-.mode-edit .look-real .ground{background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) !important}
+.mode-edit .look-real:not(.bigmap) .ground{background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) !important}
 .look-real .slab,.look-real .foot,.look-real .face,.look-real .roof,.look-real .cr3,.look-real .wk,.look-real .wkpath,.look-real .gshadow,.look-real .gwrap svg,.look-real .gwrap .gimg,.look-real .kf,.look-real .mv{opacity:0 !important}
 .look-real .blogo{display:none}
 .look-real .road{background:none !important;box-shadow:none !important}
@@ -983,6 +983,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <span>Parking</span>
         <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
       </div>
+      <sc-if value="{{ lookNote }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">On a phone or tablet, maps over 1 km a side open in Realistic 3D. The current look is too heavy for them there.</div>
+      </sc-if>
+      <sc-if value="{{ openNote }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">{{ openNote }} <button type="button" onClick="{{ closeOpenNote }}" style="border: 0; background: none; padding: 0; color: #1D4ED8; font: inherit; cursor: pointer; text-decoration: underline">OK</button></div>
+      </sc-if>
       <sc-if value="{{ realErr }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">Realistic 3D can't start in this browser, so the map stays in the current look.</div>
       </sc-if>
@@ -4620,6 +4626,19 @@ function projBox(mapW, mapD, rot, tilt, zoom) {
 // perspective too. Large maps get strong perspective, so their middle is not the middle of what you see.
 // Depth factor of the CSS camera (Current look): 1 for maps up to 3600 units; bigger maps get less depth, or their near edge
 // would come past the camera (perspective 2200px) and the view breaks.
+// Phones and tablets: a map over ~1.1 km a side is too heavy for the Current look (each road and lot becomes its own
+// graphics layer, and the ground layer gets huge), which can make the page crash on iPhone and iPad. Those maps use Realistic 3D there.
+var BIG_MAP = 4000;
+function isBigMap(mapW, mapD) { return Math.max(Number(mapW) || 0, Number(mapD) || 0) > BIG_MAP; }
+function isTouchDev() {
+  try {
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')) return true;
+    if (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '')) return true;
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches);
+  } catch (e) { return false; }
+}
+// Opening a map: a mark is kept while it opens. If the page dies before the mark is cleared, the next start opens another map.
+var OPENING_KEY = 'campus-it-readiness:opening';
 function cssDepth(mapW, mapD) { return Math.min(1, 3600 / Math.max(Number(mapW) || 1400, Number(mapD) || 900, 1)); }
 function fitBox(mapW, mapD, rot, tilt, zoom, panX, panY, depthScale) {
   var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;
@@ -5141,6 +5160,16 @@ class Component extends DCLogic {
     } catch (e) { saved = null; }
     if (saved) saved = addBuiltinMaps(saved);
     else try { window.localStorage.setItem(BUILTIN_SEEN_KEY, JSON.stringify(BUILTIN_MAPS.map(function (m) { return m.id; }))); } catch (e) {}
+    // If the last attempt to open a map never finished (the page crashed), open another map this time.
+    try {
+      var op = JSON.parse(window.localStorage.getItem(OPENING_KEY) || 'null');
+      if (op && saved && op.map === saved.activeMapId && saved.maps.length > 1) {
+        var alt = saved.maps.filter(function (m) { return m.id !== op.map; })[0], bad = saved.maps.filter(function (m) { return m.id === op.map; })[0];
+        var pk0 = pack(saved); pk0.activeMapId = alt.id; saved = unpack(pk0);
+        this.setState({ openNote: '"' + (bad ? bad.name : 'The last map') + '" did not finish opening last time, so ' + alt.name + ' opened instead.' });
+      }
+    } catch (e) {}
+    this.markOpening(saved ? saved.activeMapId : null);
     if (saved) {
       // Add the demo cones and barricades to a saved Main campus once, so they show without a Reset.
       try {
@@ -5198,16 +5227,30 @@ class Component extends DCLogic {
   setLook(patch) {
     var self = this;
     // The two looks draw perspective differently, so refit when switching if the camera is still at the fit.
-    var refit = patch.look && patch.look !== this.state.look && this.atFit();
+    var refit = patch.look && patch.look !== this.lookNow() && this.atFit();
     this.setState(patch, function () {
       if (refit) self.fitView(self._fitAngles, false);
       try { window.localStorage.setItem(LOOK_KEY, JSON.stringify({ look: self.state.look, light: self.state.light })); } catch (e) {}
     });
   }
+  // The look in use: Realistic 3D is forced for big maps on phones and tablets (see isBigMap).
+  lookNow() {
+    var s = this.state, d = s.data || {};
+    if (s.look === 'real') return 'real';
+    if (!s.realErr && isTouchDev() && isBigMap(d.mapW, d.mapD)) return 'real';
+    return 'current';
+  }
+  heavyCur() { var d = this.state.data || {}; return isTouchDev() && isBigMap(d.mapW, d.mapD); }
+  markOpening(id) {
+    var self = this;
+    try { window.localStorage.setItem(OPENING_KEY, JSON.stringify({ map: id, t: Date.now() })); } catch (e) {}
+    clearTimeout(this._openTm);
+    this._openTm = setTimeout(function () { try { window.localStorage.removeItem(OPENING_KEY); } catch (e) {} }, 6000);
+  }
   // Realistic 3D: keep the three.js scene and camera matched to the CSS map after every update
   syncReal() {
     var self = this, s = this.state, inp = this._realIn;
-    if (s.look !== 'real') {
+    if (this.lookNow() !== 'real') {
       if (this._real) { this._real.dispose(); this._real = null; }
       return;
     }
@@ -5297,7 +5340,7 @@ class Component extends DCLogic {
   }
   netDraw(moving) {
     var cars = this._cars || {}, ids = Object.keys(cars);
-    if (this.state.look === 'real') {
+    if (this.lookNow() === 'real') {
       if (!this._real || !this._real.setCars) return;
       var now = Date.now();
       if (moving && this._carDrawn && now - this._carDrawn < 40) return; // about 25 frames a second in the 3D look
@@ -5503,7 +5546,7 @@ class Component extends DCLogic {
     // Center what you see in the free map area, perspective included, so large maps are centered like small ones.
     // In a narrow map area the cards sit above the map instead of beside it: push the map down a little.
     var dy = (leftOn && m !== 'edit' && !side) ? 40 : 0;
-    var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.state.look === 'real' ? true : cssDepth(d.mapW, d.mapD) });
+    var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.lookNow() === 'real' ? true : cssDepth(d.mapW, d.mapD) });
     var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
     this._fitView = target; this._fitAngles = angles || null;
     if (instant) this.setState({ view: target });
@@ -6006,7 +6049,7 @@ class Component extends DCLogic {
       var den = v.zoom * Math.cos(t);
       if (Math.abs(den) > 1e-6) {
         var yr = (0 - v.panY) / den;
-        var k = P / Math.max(P - yr * Math.sin(t) * (this.state.look === 'real' ? 1 : cssDepth(mapW, mapD)), 200);
+        var k = P / Math.max(P - yr * Math.sin(t) * (this.lookNow() === 'real' ? 1 : cssDepth(mapW, mapD)), 200);
         var xr = (0 / k - v.panX) / v.zoom;
         x = xr * Math.cos(r) + yr * Math.sin(r);
         y = -xr * Math.sin(r) + yr * Math.cos(r);
@@ -6257,7 +6300,8 @@ class Component extends DCLogic {
     var d = this.state.data;
     if (id === d.activeMapId) return;
     var p = pack(d); p.activeMapId = id;
-    this.setState({ data: unpack(p) });
+    this.markOpening(id);
+    this.setState({ data: unpack(p), lookNote: false, openNote: '' });
     this.queueSave();
     this.resetMapUi();
   }
@@ -8256,7 +8300,7 @@ class Component extends DCLogic {
     hint += toolHint;
     var addG = {}; Object.keys(GREEN_SVG).forEach(function (k) { addG[k] = function () { self.addObj(k); }; });
     var ag = {}; ADD_GROUPS.forEach(function (k) { var open = !(s.addShut || {})[k]; ag[k] = { open: open, chev: open ? 'none' : 'rotate(-90deg)', toggle: function () { self.setState(function (st) { var o = Object.assign({}, st.addShut); o[k] = !o[k]; return { addShut: o }; }); } }; });
-    var isReal = s.look === 'real';
+    var isReal = this.lookNow() === 'real';
     if (isReal) {
       this._realIn = {
         cam: { panX: r1(v.panX), panY: r1(v.panY), zoom: Number(v.zoom.toFixed(4)), tilt: r1(v.tilt), rot: r1(v.rot), gLeft: -mapW / 2, gTop: -mapD / 2 },
@@ -8290,11 +8334,12 @@ class Component extends DCLogic {
       isReal: isReal, isCurLook: !isReal, isDay: s.light !== 'dusk', isDusk: s.light === 'dusk',
       lookCurCls: isReal ? '' : 'on', lookRealCls: isReal ? 'on' : '',
       lightDayCls: s.light !== 'dusk' ? 'on' : '', lightDuskCls: s.light === 'dusk' ? 'on' : '',
-      setLookCur: function () { self.setLook({ look: 'current' }); },
+      setLookCur: function () { if (self.heavyCur() && !s.realErr) { self.setState({ lookNote: !s.lookNote }); return; } self.setLook({ look: 'current' }); },
       setLookReal: function () { self._realTries = 0; self.setLook({ look: 'real', realErr: false }); },
       setLightDay: function () { self.setLook({ light: 'day' }); },
       setLightDusk: function () { self.setLook({ light: 'dusk' }); },
       realErr: !!s.realErr,
+      lookNote: !!s.lookNote && this.heavyCur() && !s.realErr, openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
       logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
       demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,
       toggleLgPick: function () { self.setState({ lgPickOpen: !s.lgPickOpen }); },
@@ -8352,7 +8397,7 @@ class Component extends DCLogic {
       noMenu: function (e) { e.preventDefault(); },
       stop: function (e) { e.stopPropagation(); },
       noop: function () {},
-      camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) ' + (s.look === 'real' || cssDepth(mapW, mapD) >= 1 ? 'scale(' + v.zoom.toFixed(4) + ')' : 'scale3d(' + v.zoom.toFixed(4) + ', ' + v.zoom.toFixed(4) + ', ' + cssDepth(mapW, mapD).toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
+      camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) ' + (isReal || cssDepth(mapW, mapD) >= 1 ? 'scale(' + v.zoom.toFixed(4) + ')' : 'scale3d(' + v.zoom.toFixed(4) + ', ' + v.zoom.toFixed(4) + ', ' + cssDepth(mapW, mapD).toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
       roads: roads, blds: blds, greens: greens, labels: labels,
       compassTf: 'rotate(' + r1(v.rot + ((d.geo && d.geo.north) || 0)) + 'deg)',
@@ -8515,7 +8560,7 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
+      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
       trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
       trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
