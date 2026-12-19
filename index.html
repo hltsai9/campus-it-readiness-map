@@ -4279,7 +4279,53 @@ class Component extends DCLogic {
     var g = e.target && e.target.closest ? e.target.closest('.ground') : null;
     if (!g || e.target !== g) return null;
     var d = this.state.data;
+    var at = this.groundAt(e.clientX, e.clientY);
+    if (at) return at;
     return [clamp(r1(e.offsetX), 0, d.mapW), clamp(r1(e.offsetY), 0, d.mapD)];
+  }
+  // The map point under a screen point. Safari (iPhone, iPad, Mac) reports wrong offsetX/offsetY on 3D-turned
+  // elements, so this measures where the ground's four corners are on screen and maps the point back
+  // through that perspective (a plane seen in perspective is a homography). Null if it can't be measured.
+  groundAt(cx, cy) {
+    var g = null;
+    try { g = document.querySelector('.viewport .ground'); } catch (err) { g = null; }
+    if (!g || !isFinite(cx) || !isFinite(cy)) return null;
+    var d = this.state.data, W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900;
+    var corners = [[0, 0], [W, 0], [W, D], [0, D]], scr = [];
+    try {
+      corners.forEach(function (c) {
+        var el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:' + c[0] + 'px;top:' + c[1] + 'px;width:0;height:0;pointer-events:none';
+        g.appendChild(el);
+        var r = el.getBoundingClientRect();
+        scr.push([r.left, r.top]);
+        g.removeChild(el);
+      });
+    } catch (err) { return null; }
+    // Solve for H (8 unknowns) with u = (h0 x + h1 y + h2) / (h6 x + h7 y + 1), v = (h3 x + h4 y + h5) / (h6 x + h7 y + 1).
+    var A = [];
+    for (var i = 0; i < 4; i++) {
+      var x = scr[i][0], y = scr[i][1], u = corners[i][0], v = corners[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    }
+    for (var c = 0; c < 8; c++) {
+      var piv = c;
+      for (var rr = c + 1; rr < 8; rr++) if (Math.abs(A[rr][c]) > Math.abs(A[piv][c])) piv = rr;
+      if (Math.abs(A[piv][c]) < 1e-9) return null;
+      var tmp = A[c]; A[c] = A[piv]; A[piv] = tmp;
+      for (var r2 = 0; r2 < 8; r2++) {
+        if (r2 === c) continue;
+        var f = A[r2][c] / A[c][c];
+        if (f) for (var k = c; k < 9; k++) A[r2][k] -= f * A[c][k];
+      }
+    }
+    var h = A.map(function (row, idx) { return row[8] / row[idx]; });
+    var den = h[6] * cx + h[7] * cy + 1;
+    if (Math.abs(den) < 1e-9) return null;
+    var mx = (h[0] * cx + h[1] * cy + h[2]) / den, my = (h[3] * cx + h[4] * cy + h[5]) / den;
+    if (!isFinite(mx) || !isFinite(my)) return null;
+    return [clamp(r1(mx), 0, W), clamp(r1(my), 0, D)];
   }
   screenToMap(dx, dy) {
     var cur = this.state.view, t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
@@ -4748,7 +4794,8 @@ class Component extends DCLogic {
       return;
     }
     if (isEdit && this.state.pastePick && e.button === 0) {
-      var pp = this.groundPt(e);
+      var pp = this.groundAt(e.clientX, e.clientY);
+      if (!pp) pp = this.groundPt(e);
       if (!pp && obj && this.findObj(obj)) { var po = this.findObj(obj); pp = [Number(po.x), Number(po.y)]; }
       if (pp) {
         this.setState({ pastePick: false, pasteAt: pp });

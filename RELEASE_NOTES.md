@@ -3,6 +3,12 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 19, 2026
+
+**Paste lands where you tap on iPhone and iPad**
+- Copies picked with Paste went to the top-left corner on iPhone and iPad (Safari gives a wrong tap position on the turned map). The map now works out the spot itself, so copies land where you tap or click in every browser and both looks. Drawing traffic routes uses the same fix.
+- On a phone or tablet, use the Copy and Paste buttons under Selected in Edit.
+
 ## December 18, 2026 (evening)
 
 **Lanes and medians on roads**
