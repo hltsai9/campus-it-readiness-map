@@ -9,7 +9,7 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 - Turn on **Traffic** and open its Edit panel to find two new tools. **Cone line** lets you tap points to draw a row of cones; set the spacing in metres. **Close a lane** lets you tap a lane on a straight road; it adds a cone taper (up to 30 m long), a line of cones along the closed lane and a barricade facing traffic, with a shaded area marking the closed part. Set how long the closure is in metres.
 - Each closure can be tied to times of day (the same chips as routes), so it only shows when that time is picked. No time picked means all day.
 - Cones (0.45 m wide, 0.75 m tall) and barricades (2.4 m wide) are drawn at real size, so zoom in to see them. From far away the orange area and line show where they are. You can now zoom in twice as far as before.
-- Main campus has two demo closures: the outer eastbound lane on the south road closed during the day for trenching, and a cone line splitting the east road for evening departure. If you have saved edits, they are added once to your Main campus map.
+- Main campus has two demo closures: the outer eastbound lane on the main east–west road closed during the day for trenching, and a cone line splitting the east road for evening departure. If you have saved edits, they are added once to your Main campus map.
 - Closures are listed under **Cones and barricades** in the Traffic panel, where you can rename, change or delete them. Undo and redo work for them. They aren't saved in traffic versions yet.
 
 **iPad: controls no longer overlap**
