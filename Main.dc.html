@@ -179,6 +179,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tr-edit .ground [data-obj]{pointer-events:none !important}
 .tr-tool .ground *{pointer-events:none !important}
 .paste-pick .ground *{pointer-events:none !important}
+.scalebar{position:absolute;left:16px;bottom:16px;z-index:4;pointer-events:none;padding:6px 8px 4px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(14,23,38,.12);font-size:11.5px;color:#344054;font-variant-numeric:tabular-nums}
+.sbbar{height:6px;display:flex;border:1px solid #344054;border-top:0}
+.sbbar span{flex:1}
+.sbbar span:first-child{background:#344054}
+.sblbl{display:flex;justify-content:space-between;margin-top:2px;gap:12px}
 .viewport.paste-pick{cursor:crosshair}
 .pastecard{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;padding:12px 14px;max-width:min(440px,calc(100% - 32px));font-size:13.5px}
 .pastecard .inp{width:90px}
@@ -398,13 +403,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mrun.walk.rev{animation-direction:alternate-reverse}
 @keyframes drive{0%{left:0;opacity:0}4%{opacity:1}96%{opacity:1}100%{left:100%;opacity:0}}
 @keyframes walkx{from{left:0}to{left:100%}}
-.carbody{position:absolute;left:-9px;top:-4.5px;width:18px;height:9px;border-radius:2.5px;box-shadow:0 1.5px 2px rgba(14,23,38,.35),inset 0 0 0 1px rgba(14,23,38,.25);transform:translateZ(1px)}
+.carbody{position:absolute;left:-8.3px;top:-3.4px;width:16.6px;height:6.8px;border-radius:2.5px;box-shadow:0 1.5px 2px rgba(14,23,38,.35),inset 0 0 0 1px rgba(14,23,38,.25);transform:translateZ(1px)}
 .carbody.rev{transform:translateZ(1px) rotate(180deg)}
 .mrun.net{display:none}
 .ncar{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;pointer-events:none;will-change:transform}
 .look-real .ncar{opacity:0 !important}
-.carbody::before{content:'';position:absolute;left:10px;top:1.5px;width:4px;height:6px;border-radius:1px;background:rgba(20,32,52,.75)}
-.carbody::after{content:'';position:absolute;left:3px;top:1.5px;width:3px;height:6px;border-radius:1px;background:rgba(20,32,52,.55)}
+.carbody::before{content:'';position:absolute;left:9.2px;top:1px;width:3.6px;height:4.8px;border-radius:1px;background:rgba(20,32,52,.75)}
+.carbody::after{content:'';position:absolute;left:2.8px;top:1px;width:2.8px;height:4.8px;border-radius:1px;background:rgba(20,32,52,.55)}
 .pbill{position:absolute;width:0;height:0}
 .pbill .bill-in svg{display:block}
 .leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .6s ease-in-out infinite alternate}
@@ -908,6 +913,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     <sc-if value="{{ hasMarquee }}" hint-placeholder-val="{{ false }}">
       <div class="{{ mq.cls }}" style="left: {{ mq.x }}px; top: {{ mq.y }}px; width: {{ mq.w }}px; height: {{ mq.h }}px"></div>
     </sc-if>
+    <div class="scalebar" aria-label="Map scale" title="Scale at the middle of the view. Things farther away look smaller.">
+      <div class="sbbar" style="width: {{ sbPx }}px"><span></span><span></span></div>
+      <div class="sblbl"><span>0</span><span>{{ sbLabel }}</span></div>
+    </div>
     <sc-if value="{{ pastePickOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>Paste:</b> click the spot on the map where the last copy should go.</span>
@@ -2104,8 +2113,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
               </sc-if>
               <sc-if value="{{ selSingle }}" hint-placeholder-val="{{ false }}">
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px">
-                  <label class="fld"><span>Centre X (E–W)</span><input class="inp" type="number" step="5" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
-                  <label class="fld"><span>Centre Y (N–S)</span><input class="inp" type="number" step="5" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
+                  <label class="fld"><span>Centre X, E–W (m)</span><input class="inp" type="number" step="1" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
+                  <label class="fld"><span>Centre Y, N–S (m)</span><input class="inp" type="number" step="1" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
                 </div>
                 <sc-if value="{{ canMirror1 }}" hint-placeholder-val="{{ false }}"><div style="margin: -4px 0 14px">
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0">
@@ -2147,8 +2156,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     </div>
                     <span style="font-weight: 400">{{ bstateHint }}</span>
                   </div>
-                  <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.w }}" onChange="{{ ed.w }}"></label>
-                  <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="20" max="1200" step="5" value="{{ edB.d }}" onChange="{{ ed.d }}"></label>
+                  <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="5" max="330" step="1" value="{{ edB.w }}" onChange="{{ ed.w }}"></label>
+                  <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="5" max="330" step="1" value="{{ edB.d }}" onChange="{{ ed.d }}"></label>
                   <label class="fld" style="grid-column: span 2"><span>Owner</span><input class="inp" type="text" value="{{ edB.owner }}" onChange="{{ ed.owner }}"></label>
                   <label class="fld" style="grid-column: span 2"><span>Target date</span><input class="inp" type="date" value="{{ edB.target }}" onChange="{{ ed.target }}"></label>
                 </div>
@@ -2249,15 +2258,15 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">{{ edR.kindLabel }}</p>
                 <sc-if value="{{ edR.isRound }}" hint-placeholder-val="{{ false }}">
                   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                    <label class="fld"><span>Diameter</span><input class="inp" type="number" min="40" max="600" step="5" value="{{ edR.w }}" onChange="{{ edRoad.diam }}"></label>
-                    <label class="fld"><span>Inner circle</span><input class="inp" type="number" min="10" max="{{ edR.innerMax }}" step="5" value="{{ edR.inner }}" onChange="{{ edRoad.inner }}"></label>
+                    <label class="fld"><span>Diameter (m)</span><input class="inp" type="number" min="11" max="167" step="1" value="{{ edR.w }}" onChange="{{ edRoad.diam }}"></label>
+                    <label class="fld"><span>Inner circle (m)</span><input class="inp" type="number" min="3" max="{{ edR.innerMax }}" step="1" value="{{ edR.inner }}" onChange="{{ edRoad.inner }}"></label>
                   </div>
                   <p class="muted" style="font-size: 12px; margin-top: 6px">The ring between the inner circle and the outer edge is the road.</p>
                 </sc-if>
                 <sc-if value="{{ edR.notRound }}" hint-placeholder-val="{{ true }}">
                   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                    <sc-if value="{{ edR.notCurve }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Length</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label></sc-if>
-                    <sc-if value="{{ edR.isCurve }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Radius</span><input class="inp" type="number" min="20" max="1500" step="5" value="{{ edR.rad }}" onChange="{{ edRoad.rad }}" aria-label="Curve radius"></label><label class="fld"><span>Width</span><input class="inp" type="number" min="6" max="120" step="1" value="{{ edR.cw }}" onChange="{{ edRoad.cwid }}" aria-label="Curved road width"></label>
+                    <sc-if value="{{ edR.notCurve }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Length (m)</span><input class="inp" type="number" min="3" max="1111" step="1" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label></sc-if>
+                    <sc-if value="{{ edR.isCurve }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Radius (m)</span><input class="inp" type="number" min="6" max="417" step="1" value="{{ edR.rad }}" onChange="{{ edRoad.rad }}" aria-label="Curve radius"></label><label class="fld"><span>Width (m)</span><input class="inp" type="number" min="2" max="33" step="0.5" value="{{ edR.cw }}" onChange="{{ edRoad.cwid }}" aria-label="Curved road width"></label>
                       <label class="fld" style="grid-column: span 2"><span>Bend (degrees, 90 = a quarter turn)</span>
                         <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
                           <input class="inp" type="number" min="15" max="270" step="5" value="{{ edR.sweep }}" onChange="{{ edRoad.sweep }}" aria-label="Bend in degrees">
@@ -2265,7 +2274,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         </div>
                       </label>
                     </sc-if>
-                    <sc-if value="{{ edR.hasWidth }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Width</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label></sc-if>
+                    <sc-if value="{{ edR.hasWidth }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Width (m)</span><input class="inp" type="number" min="0.5" max="1111" step="0.5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label></sc-if>
                     <sc-if value="{{ edR.isRoad }}" hint-placeholder-val="{{ false }}">
                       <div class="lnbox">
                         <p class="lnh">Lanes</p>
@@ -2279,10 +2288,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         <button type="button" class="{{ edR.medCls }}" role="switch" aria-checked="{{ edR.med }}" onClick="{{ edRoad.toggleMed }}"><span class="trk"><span class="knb"></span></span>Median in the middle</button>
                         <sc-if value="{{ edR.med }}" hint-placeholder-val="{{ false }}">
                           <button type="button" class="{{ edR.walkCls }}" role="switch" aria-checked="{{ edR.walk }}" onClick="{{ edRoad.toggleWalk }}"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
-                          <label class="fld"><span>Median width</span>
+                          <label class="fld"><span>Median width (m)</span>
                             <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
-                              <input class="inp" type="number" min="4" max="80" step="1" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width">
-                              <input class="rng" type="range" min="4" max="80" step="1" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width slider" style="height: 28px">
+                              <input class="inp" type="number" min="1" max="22" step="0.5" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width">
+                              <input class="rng" type="range" min="1" max="22" step="0.5" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width slider" style="height: 28px">
                             </div>
                           </label>
                         </sc-if>
@@ -2318,7 +2327,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <div class="fld"><span>Speed</span><div class="tabs" role="group" aria-label="Speed" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.speeds }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
                   <div class="fld"><span>Direction</span><div class="tabs" role="group" aria-label="Direction" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.dirs }}" as="o" hint-placeholder-count="2"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
                   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                    <label class="fld"><span>Path length</span><input class="inp" type="number" min="20" max="4000" step="10" value="{{ edMv.len }}" onChange="{{ edMv.setLen }}"></label>
+                    <label class="fld"><span>Path length (m)</span><input class="inp" type="number" min="5" max="1111" step="1" value="{{ edMv.len }}" onChange="{{ edMv.setLen }}"></label>
                     <label class="fld"><span>Angle</span>
                       <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px">
                         <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edMv.ccw }}">−15</button>
@@ -2341,18 +2350,18 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 <p style="margin: 0 0 12px; font-size: 13.5px">Sky bridge between <span style="font-weight: 600">{{ edK.aName }}</span> and <span style="font-weight: 600">{{ edK.bName }}</span></p>
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
                   <label class="fld"><span>Floor level (1–{{ edK.maxLevel }})</span><input class="inp" type="number" min="1" max="{{ edK.maxLevel }}" value="{{ edK.level }}" onChange="{{ edBridge.level }}"></label>
-                  <label class="fld"><span>Width</span><input class="inp" type="number" min="6" max="60" step="2" value="{{ edK.w }}" onChange="{{ edBridge.w }}"></label>
+                  <label class="fld"><span>Width (m)</span><input class="inp" type="number" min="2" max="17" step="0.5" value="{{ edK.w }}" onChange="{{ edBridge.w }}"></label>
                 </div>
-                <div class="fld" style="margin-top: 12px"><span>Position along the walls</span>
+                <div class="fld" style="margin-top: 12px"><span>Position along the walls (m)</span>
                   <sc-if value="{{ edK.canShift }}" hint-placeholder-val="{{ true }}">
                     <div style="display: grid; grid-template-columns: 40px 36px minmax(0, 1fr) 36px 40px; gap: 6px">
                       <button type="button" class="btn ibtn" aria-label="Move 10 back" onClick="{{ edBridge.nudgeM10 }}">−10</button>
                       <button type="button" class="btn ibtn" style="width: 36px" aria-label="Move 1 back" onClick="{{ edBridge.nudgeM1 }}">−1</button>
-                      <input class="inp" type="number" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="1" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Position along the walls">
+                      <input class="inp" type="number" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="0.5" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Position along the walls">
                       <button type="button" class="btn ibtn" style="width: 36px" aria-label="Move 1 forward" onClick="{{ edBridge.nudgeP1 }}">+1</button>
                       <button type="button" class="btn ibtn" aria-label="Move 10 forward" onClick="{{ edBridge.nudgeP10 }}">+10</button>
                     </div>
-                    <input class="rng" type="range" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="1" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Bridge position slider" style="height: 28px">
+                    <input class="rng" type="range" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="0.5" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Bridge position slider" style="height: 28px">
                   </sc-if>
                   <p class="muted" style="font-size: 12px; font-weight: 400">{{ edK.offHint }}</p>
                 </div>
@@ -2366,8 +2375,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <section>
               <h3 class="sh">Map size</h3>
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-                <label class="fld"><span>Width (E–W)</span><input class="inp" type="number" min="400" max="4000" step="50" value="{{ mapW }}" onChange="{{ setMapW }}"></label>
-                <label class="fld"><span>Depth (N–S)</span><input class="inp" type="number" min="400" max="4000" step="50" value="{{ mapD }}" onChange="{{ setMapD }}"></label>
+                <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="111" max="1111" step="10" value="{{ mapWm }}" onChange="{{ setMapWm }}"></label>
+                <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="111" max="1111" step="10" value="{{ mapDm }}" onChange="{{ setMapDm }}"></label>
               </div>
               <div style="margin-top: 10px"><button type="button" class="link-btn" onClick="{{ resetView }}">Fit map to view</button></div>
             </section>
@@ -2662,7 +2671,14 @@ function orderSteps(stages, steps) {
   });
   return out;
 }
-var SNAP_LIST = [[0, 'Off'], [5, 'Every 5 m'], [10, 'Every 10 m'], [25, 'Every 25 m'], [50, 'Every 50 m']];
+// Map scale: 3.6 map units = 1 metre (the same scale the Realistic 3D look builds with). Sizes shown in the panel are metres.
+var U_PER_M = 3.6;
+function toM(u) { var n = Number(u); return isFinite(n) ? Math.round(n / U_PER_M * 10) / 10 : 0; }
+function fromM(m) { return Number(m) * U_PER_M; }
+// A number box that shows metres but feeds map units to the handler behind it.
+function mIn(fn) { return typeof fn !== 'function' ? fn : function (e) { var t = e && e.target, n = t ? parseFloat(t.value) : NaN; if (!isFinite(n)) return; fn({ target: { value: String(fromM(n)), checked: t.checked } }); }; }
+function mLen(m) { return m >= 1000 ? (m / 1000).toFixed(m % 1000 ? 1 : 0) + ' km' : Math.round(m) + ' m'; }
+var SNAP_LIST = [[0, 'Off'], [3.6, 'Every 1 m'], [9, 'Every 2.5 m'], [18, 'Every 5 m'], [36, 'Every 10 m'], [90, 'Every 25 m']];
 var SORT_RANK = { blocked: 0, progress: 1, none: 2, ready: 3 };
 var DEFAULT_STEPS = [
   'IT room design and layout approved',
@@ -3668,7 +3684,7 @@ function makeRealMap(THREE, canvas) {
     }
   };
   function makeGreen(gr) {
-    var g = new THREE.Group(), s = Number(gr.s) || 1, seed = hs(gr.id);
+    var g = new THREE.Group(), s = (Number(gr.s) || 1) * greenK(gr.kind), seed = hs(gr.id);
     if (gr.kind === 'plant') {
       var b1 = new THREE.Mesh(sphG, M.bush); b1.scale.set(11 * s, 6 * s, 8 * s); b1.castShadow = true; put(g, b1, 0, 4 * s, 0);
       var b2 = new THREE.Mesh(sphG, M.leaf); b2.scale.set(6 * s, 5 * s, 5 * s); b2.castShadow = true; put(g, b2, -4 * s, 6 * s, -1 * s);
@@ -3877,6 +3893,10 @@ Object.keys(GREEN_SVG).forEach(function (k) {
   GREEN_DEF[k].w = v[0]; GREEN_DEF[k].h = v[1];
   GREEN_DEF[k].src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + v[0] + "' height='" + v[1] + "' viewBox='0 0 " + v[0] + ' ' + v[1] + "'>" + v[2] + '</svg>');
 });
+// True size: each plant is drawn at about its real height (metres below × U_PER_M), times the object's own Size.
+var GREEN_REAL = { tree: 0.7, paloverde: 0.54, mesquite: 0.64, ironwood: 0.57, dwillow: 0.51, palm: 0.72, saguaro: 0.53, pear: 0.21, cholla: 0.24,
+  ocotillo: 0.31, spoon: 0.21, ryucca: 0.14, creosote: 0.3, brittle: 0.16, barrel: 0.21, agave: 0.31, plant: 0.36, tank: 1 };
+function greenK(kind) { return GREEN_REAL[kind] || 1; }
 var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1, palm: 1 };
 var ADD_GROUPS = ['sets', 'site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
@@ -4342,7 +4362,7 @@ function footHit(A, B) {
 // Half the ground width a plant or tree takes up.
 function greenHalf(kind, s) {
   var def = GREEN_DEF[kind], w = def && def.w ? def.w : kind === 'tree' ? 30 : 22;
-  return Math.max(6, w * clamp(Number(s) || 1, 0.5, 2) * 0.4);
+  return Math.max(2, w * clamp(Number(s) || 1, 0.5, 2) * greenK(kind) * 0.4);
 }
 // Where a sky bridge runs between buildings A and B. Buildings side by side get a straight bridge across their shared span;
 // off shifts it along that span (map px from the middle), kept inside the walls. Returns null when they touch or overlap.
@@ -4432,7 +4452,7 @@ class Component extends DCLogic {
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
       extra: [],
-      snap: 10,
+      snap: 18,
       smart: true,
       guides: null,
       filter: null,
@@ -6598,7 +6618,24 @@ class Component extends DCLogic {
     };
   }
 
+  // The panel shows lengths in metres; the map data stays in map units (U_PER_M per metre).
   renderVals() {
+    var v = this.renderValsU();
+    var cv = function (o, keys) { if (!o) return o; var n = Object.assign({}, o); keys.forEach(function (k) { if (k in n) n[k] = toM(n[k]); }); return n; };
+    var wr = function (o, keys) { if (!o) return o; var n = Object.assign({}, o); keys.forEach(function (k) { if (k in n) n[k] = mIn(n[k]); }); return n; };
+    v.edB = cv(v.edB, ['w', 'd']); v.ed = wr(v.ed, ['w', 'd']);
+    v.edR = cv(v.edR, ['w', 'd', 'inner', 'innerMax', 'rad', 'cw', 'medW']); v.edRoad = wr(v.edRoad, ['diam', 'inner', 'w', 'rad', 'cwid', 'd', 'medW']);
+    v.edMv = wr(cv(v.edMv, ['len']), ['setLen']);
+    v.edK = cv(v.edK, ['w', 'off', 'minOff', 'maxOff']); v.edBridge = wr(v.edBridge, ['w', 'off']);
+    v.selPos = cv(v.selPos, ['x', 'y']); v.setPosX = mIn(v.setPosX); v.setPosY = mIn(v.setPosY);
+    // Scale bar: on-screen pixels per metre at the middle of the view is about zoom × U_PER_M.
+    var ppm = (Number(this.state.view && this.state.view.zoom) || 0.6) * U_PER_M, nice = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000], L = nice[0];
+    for (var i = 0; i < nice.length; i++) if (nice[i] * ppm <= 140) L = nice[i];
+    v.sbPx = Math.max(10, Math.round(L * ppm)); v.sbLabel = mLen(L);
+    v.mapWm = toM(v.mapW); v.mapDm = toM(v.mapD); v.setMapWm = mIn(v.setMapW); v.setMapDm = mIn(v.setMapD);
+    return v;
+  }
+  renderValsU() {
     var self = this, s = this.state, d = s.data, v = s.view;
     var mode = s.mode, isPresent = mode === 'present', isTrack = mode === 'track', isEdit = mode === 'edit';
     var PANEL_MIN = 320;
@@ -6828,7 +6865,7 @@ class Component extends DCLogic {
     });
     this._netIn = { net: rNet, cars: netSpec };
     var greens = d.greens.map(function (g) {
-      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + clamp(Number(g.s) || 1, 0.5, 2) + ')' + (g.fx ? ' scaleX(-1)' : '') };
+      return { id: g.id, x: g.x, y: g.y, isTree: g.kind === 'tree' || !GREEN_DEF[g.kind], shadow: !!GREEN_TREES[g.kind] || !GREEN_DEF[g.kind], isImg: !!(GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src), src: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].src || '', iw: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].w || 0, ih: GREEN_DEF[g.kind] && GREEN_DEF[g.kind].h || 0, isPlant: g.kind === 'plant', isBarrel: g.kind === 'barrel', isAgave: g.kind === 'agave', sel: isEdit && inSel('g', g.id), tf: billTf + ' scale(' + r1(clamp(Number(g.s) || 1, 0.5, 2) * greenK(g.kind) * 100) / 100 + ')' + (g.fx ? ' scaleX(-1)' : '') };
     });
 
     // KPIs
@@ -7156,7 +7193,7 @@ class Component extends DCLogic {
     if (isEdit && gd && gd.x !== null && gd.x !== undefined) guidesX.push({ x: gd.x - 1, h: mapD });
     if (isEdit && gd && gd.y !== null && gd.y !== undefined) guidesY.push({ y: gd.y - 1, w: mapW });
     var snapN = Number(s.snap) || 0;
-    var gridBg = isEdit ? (snapN >= 10 ? snapN : 25) : 50;
+    var gridBg = isEdit ? (snapN >= 9 ? snapN : 18) : 36;
     var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k', selIsM = !!selObj && sel.t === 'm';
     var edM = selIsM ? selObj : { kind: 'car', len: 0, ang: 0, speed: 'normal', rev: false, color: '#2F5D9C' };
     var mvPatch = function (p) { if (selIsM) self.patchObj('m', sel.id, p); };
@@ -7169,7 +7206,7 @@ class Component extends DCLogic {
         level: selObj.level, w: selObj.w,
         off: kInfo[selObj.id] ? kInfo[selObj.id].off : 0, maxOff: kInfo[selObj.id] ? kInfo[selObj.id].maxOff : 0,
         minOff: kInfo[selObj.id] ? -kInfo[selObj.id].maxOff : 0, canShift: !!kInfo[selObj.id] && kInfo[selObj.id].maxOff > 0,
-        offHint: kInfo[selObj.id] && kInfo[selObj.id].maxOff > 0 ? 'Moves the bridge along the walls it joins, up to ' + kInfo[selObj.id].maxOff + ' either way. 0 is the middle.' : 'These walls leave no room to move this bridge. Make it narrower, or move the buildings so more of their walls face each other.',
+        offHint: kInfo[selObj.id] && kInfo[selObj.id].maxOff > 0 ? 'Moves the bridge along the walls it joins, up to ' + toM(kInfo[selObj.id].maxOff) + ' m either way. 0 is the middle.' : 'These walls leave no room to move this bridge. Make it narrower, or move the buildings so more of their walls face each other.',
         maxLevel: Math.max(1, Math.min(KA ? Math.round(Number(KA.floors) || 1) : 1, KB ? Math.round(Number(KB.floors) || 1) : 1))
       };
     }
@@ -7197,7 +7234,7 @@ class Component extends DCLogic {
       isRoad: !!rLn, lnA: rLn ? rLn.nA : 1, lnB: rLn ? rLn.nB : 1, sideA: rSd ? rSd.a : '', sideB: rSd ? rSd.b : '',
       dirA: rSd ? (rLn.nA ? rSd.dirA + 'bound' : 'No lanes') : '', dirB: rSd ? (rLn.nB ? rSd.dirB + 'bound' : 'No lanes') : '',
       noDecA: !rLn || rLn.nA === 0 || rLn.nA + rLn.nB <= 1, noDecB: !rLn || rLn.nB === 0 || rLn.nA + rLn.nB <= 1, noIncA: !rLn || rLn.nA >= 6, noIncB: !rLn || rLn.nB >= 6,
-      laneHint: rLn ? 'Each lane is ' + Math.round(rLn.lw) + ' wide' + (rLn.nA && rLn.nB ? '' : ', and the road is one-way') + '. Adding a lane makes the road wider. Set a side to 0 for a one-way road.' : '',
+      laneHint: rLn ? 'Each lane is ' + toM(rLn.lw) + ' m wide' + (rLn.nA && rLn.nB ? '' : ', and the road is one-way') + '. Adding a lane makes the road wider. Set a side to 0 for a one-way road.' : '',
       med: !!(rLn && selObj.median), medCls: 'pillsw' + (rLn && selObj.median ? ' on' : ''), medW: rLn ? Math.round(rLn.med || Number(selObj.medianW) || 12) : 12,
       walk: !!(rLn && selObj.median && selObj.medianWalk), walkCls: 'pillsw' + (rLn && selObj.median && selObj.medianWalk ? ' on' : '')
     } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road', isYard: false, gravel: false, gravelCls: 'pillsw', toggleGravel: function () {} };

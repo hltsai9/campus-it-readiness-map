@@ -5,6 +5,14 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 19, 2026
 
+**True scale: sizes in metres and a scale bar**
+- The map was already drawn to scale: 3.6 map units are 1 metre (a 2-lane road is about 8 m wide, a floor about 4 m tall, a parked car 4.4 m long). Nothing on your maps had to be resized.
+- The Edit panel now shows every length in metres: position, building width and depth, road length and width, lane width, median width, roundabout and curve sizes, car and walker paths, sky bridges and the map size. Type metres; they are saved in map units, so exported files stay as before.
+- Snap to grid now offers 1, 2.5, 5, 10 and 25 m (5 m by default). The ground grid shows 10 m squares outside Edit.
+- A scale bar at the bottom left shows how long 1, 2, 5, 10, 20, 50, 100 m… looks at the middle of the view. Things farther back look smaller.
+- Plants are now drawn at their real height (a palo verde about 6 m, a saguaro about 8 m, a creosote bush about 2 m, brittlebush about 1 m), so shrubs and small cacti are much smaller than before. Each plant's own Size setting still applies on top.
+- Moving cars in the Current look are now 4.6 × 1.9 m, the same as in Realistic 3D.
+
 **Paste lands where you tap on iPhone and iPad**
 - Copies picked with Paste went to the top-left corner on iPhone and iPad (Safari gives a wrong tap position on the turned map). The map now works out the spot itself, so copies land where you tap or click in every browser and both looks. Drawing traffic routes uses the same fix.
 - On a phone or tablet, use the Copy and Paste buttons under Selected in Edit.
