@@ -5,6 +5,12 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 19, 2026
 
+**Fab 21 map redone, curved roads, big maps**
+- The Fab 21 demo map now covers the whole area in your screenshot, about 4.7 × 2.6 km: from the gas plants west of 51st Avenue to I-17, and from Dove Valley Road to the 303 Loop. It has 60 buildings, including AP1 and both gown buildings, the Avery substation, the freeways and their ramps. Its tab is **Fab 21 (OpenStreetMap)**; the earlier, smaller **Fab 21 area** tab can be deleted.
+- Imports now draw bends in roads as smooth curves instead of short straight pieces. Very wide bends, such as the freeway, stay as long straight pieces.
+- Maps can now be up to 5,000 m on a side.
+- The Current look no longer breaks on large maps. Their starting view showed only a sliver of the map, because the far side came past the camera; the whole map now fits.
+
 **Import a campus from OpenStreetMap**
 - In **Edit**, under **This map**, the new **Import from OpenStreetMap** button builds buildings, roads, walkways and parking lots at their real size from OpenStreetMap, the free world map made by volunteers.
 - Paste a link from openstreetmap.org or Google Maps (or type latitude, longitude), set the width and depth in metres, pick what to bring in, and press **Get OpenStreetMap data**. It shows how many objects it found before you press **Import**. If OpenStreetMap can't be reached, download the area from openstreetmap.org (Export) and use **Use a file** instead.
@@ -12,7 +18,7 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 - Buildings get their OpenStreetMap name, number of floors when it is known, and a type (office, warehouse, utility and so on). Buildings under construction are marked under construction. L- and U-shaped buildings become a main block plus wings. Buildings at an angle to the rest keep their real size but are drawn square to the map. Roads get their real width, walkways include sidewalks and crossings, and parking lots are drawn as paved lots.
 - **Keep buildings square to the map** turns the map so most buildings line up with it, when the campus is built at an angle to north. The compass then still points to true north, and pressing it turns the view to face north.
 - A map with imported data shows "Map data © OpenStreetMap contributors" at the bottom left, as OpenStreetMap's license asks.
-- Maps can now be up to 2,000 m on a side (was 1,111 m), and you can zoom out further to see a whole large campus.
+- Maps could be up to 2,000 m on a side (was 1,111 m), and you can zoom out further to see a whole large campus.
 - New demo map **Fab 21 area (OpenStreetMap)**: 1,300 × 1,700 m around the location you sent, imported with this tool (45 buildings, 65 parking lots, roads and walkways). It is also built into the design, so its tab appears there too, once, even with saved edits. The four big fab buildings were set to the Fab type by hand, since OpenStreetMap only tags them as industrial.
 
 **Cones and barricades for route changes**

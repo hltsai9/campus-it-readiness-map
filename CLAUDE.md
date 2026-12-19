@@ -71,8 +71,12 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, design code under `// ---- OpenStreetMap import ----`): Overpass
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
-  required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 7200 units (2000 m).
-  `demomap/fab21-area.json` was made with the same code from data downloaded through the OSM API.
+  required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 18000 units (5000 m).
+  Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
+  Power substations become gravel yards. `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21b`) was made with
+  the same code from data downloaded through the OSM API (Overpass fails through the sandbox proxy).
+- **Current look on big maps:** the CSS camera scales depth by `cssDepth(mapW, mapD)` (1 up to 3600 units, less above), or the near
+  edge of a large tilted map passes the camera (perspective 2200px). `fitBox`, `viewCenterOnMap` and `camTf` all use it.
 - **Units:** positions and sizes in map files are map units, **3.6 units = 1 metre** (`U_PER_M`). The Edit panel shows
   metres and converts; the data stays in units. Plants are drawn at real height through `GREEN_REAL`.
 - **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.
