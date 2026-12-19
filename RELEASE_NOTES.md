@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 18, 2026
 
+**Default settings file (standalone page)**
+- New `config.json` next to `index.html` sets how the page opens: look, light, labels, the Presentation view, the left cards, and the Display settings. See the README for the values.
+- Defaults are now: Realistic 3D, building names as labels, and the left cards hidden.
+- What someone picks on the page still wins in their browser; anything they never changed follows the file.
+
 **Large maps are centered when they open (standalone page)**
 - Bigger maps (like Satellite campus) used to open low and to the left, with the near corner cut off. `index.html` and `Main.dc.html` now fit and center any map size beside the cards, in both looks; switching looks re-centers the map if you haven't moved it.
 

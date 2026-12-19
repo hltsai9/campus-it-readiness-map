@@ -55,6 +55,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
     labelScale, showNames…), built generically from `data-props`. Choices are saved in localStorage
     (`campus-it-readiness:tweaks`).
   - **Download this map (.json)** and **Download this template (.json)** buttons in the Display panel.
+  - **config.json** (owner's default settings: look, light, labels, presentation view, and the Display tweaks),
+    read by `dcLoadConfig` before mounting. Browser choices win; untouched settings follow the file
+    (`campus-it-readiness:config-seeded` records what was applied). Only changed tweaks are saved.
 
 ## Data format the owner wants
 

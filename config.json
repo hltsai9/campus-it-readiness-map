@@ -1,0 +1,11 @@
+{
+  "look": "realistic",
+  "light": "day",
+  "labels": "names",
+  "presentationView": "overview",
+  "leftCards": false,
+  "showNames": true,
+  "labelScale": 0.65,
+  "typeface": "Claude-like",
+  "animation": true
+}

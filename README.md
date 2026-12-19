@@ -8,7 +8,42 @@ Changes you make (ticked steps, edits, new maps) are saved in your browser's loc
 
 ## Display settings
 
-The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from the design.
+The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from `config.json` (below), then the design.
+
+## Default settings (`config.json`)
+
+`config.json`, next to `index.html`, sets how the page looks when someone opens it:
+
+```json
+{
+  "look": "realistic",
+  "light": "day",
+  "labels": "names",
+  "presentationView": "overview",
+  "leftCards": false,
+  "showNames": true,
+  "labelScale": 0.65,
+  "typeface": "Claude-like",
+  "animation": true
+}
+```
+
+| Key | Values | What it sets |
+| --- | --- | --- |
+| `look` | `"realistic"` or `"current"` | Look: Realistic 3D or Current |
+| `light` | `"day"` or `"dusk"` | Light, for Realistic 3D |
+| `labels` | `"names"` or `"cards"` | Labels on the map: names only, or status cards |
+| `presentationView` | `"overview"`, `"construction"` or `"budget"` | View in Presentation mode |
+| `leftCards` | `true` or `false` | Show the cards on the left |
+| `showNames` | `true` or `false` | Show building names on the cards |
+| `labelScale` | `0.6` to `1.6` | Label size |
+| `typeface` | `"Claude-like"`, `"Source Sans + Serif"`, `"IBM Plex Sans"`, `"Inter"`, `"System UI"` | Typeface |
+| `animation` | `true` or `false` | Cars, people, cranes and camera moves |
+
+Leave a key out to use the design's default. Notes:
+- What someone picks on the page is remembered in their browser and wins over the file. Anything they never changed follows the file, also after you edit it. **Reset** in the Display panel puts the Display settings back to the file's values.
+- A misspelled value is ignored (the browser console says which one).
+- Like the demo folders, `config.json` is only read when the page is served from a web server, not opened as a file.
 
 ## Demo map data (`demomap/`)
 
@@ -74,6 +109,7 @@ Notes:
 ## Files
 
 - `index.html`: the standalone map page
+- `config.json`: default look, labels and Display settings
 - `Main.dc.html`: the original design source from the Claude design canvas
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs

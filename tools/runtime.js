@@ -56,9 +56,65 @@ function dcMount(Comp) {
     var out = dcChildren(DC_TEMPLATE, vals, []);
     return preact.h(preact.Fragment, null, out);
   };
-  dcLoadDemo(function () {
-    preact.render(preact.h(DcShell, { comp: Comp }), document.getElementById('app'));
+  dcLoadConfig(function () {
+    dcLoadDemo(function () {
+      preact.render(preact.h(DcShell, { comp: Comp }), document.getElementById('app'));
+    });
   });
+}
+
+// Standalone-only: default view settings from config.json, next to index.html.
+// Settings someone changes in their browser win over the file; a setting they never
+// touched follows the file, also after the file changes. See README.md for the keys.
+var DC_CONFIG_SEEDED = 'campus-it-readiness:config-seeded';
+function dcLoadConfig(done) {
+  var finished = false;
+  var finish = function () { if (!finished) { finished = true; done(); } };
+  if (typeof fetch !== 'function' || location.protocol === 'file:') { finish(); return; }
+  setTimeout(finish, 3000);
+  fetch('config.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (cfg) { try { if (cfg && typeof cfg === 'object' && !Array.isArray(cfg)) dcApplyConfig(cfg); } catch (e) { console.warn('config.json:', e); } })
+    .catch(function () { console.warn('config.json could not be read; using built-in defaults.'); })
+    .then(finish);
+}
+function dcApplyConfig(cfg) {
+  // 1. Display panel settings (typeface, label size, building names, animation, left cards).
+  var spec = (typeof DC_PROP_SPEC === 'object' && DC_PROP_SPEC) || {};
+  Object.keys(spec).forEach(function (k) {
+    var sp = spec[k];
+    if (k[0] === '$' || !sp || !sp.editor || !(k in cfg)) return;
+    var v = cfg[k];
+    if (sp.editor === 'enum') { if ((sp.options || []).indexOf(v) < 0) { console.warn('config.json: ' + k + ' must be one of ' + sp.options.join(', ')); return; } }
+    else if (sp.editor === 'range') { v = Number(v); if (!isFinite(v)) return; v = Math.min(sp.max, Math.max(sp.min, v)); }
+    else if (sp.editor === 'boolean') { if (typeof v !== 'boolean') { console.warn('config.json: ' + k + ' must be true or false'); return; } }
+    DC_PROPS[k] = v;
+  });
+  // 2. Map buttons the page remembers in this browser: labels, look, light, presentation view.
+  var want = {};
+  var pick = function (v, map, name) {
+    if (v == null) return null;
+    var key = String(v).toLowerCase();
+    if (!(key in map)) { console.warn('config.json: ' + name + ' must be one of ' + Object.keys(map).join(', ')); return null; }
+    return map[key];
+  };
+  var labels = pick(cfg.labels, { cards: 'cards', names: 'names' }, 'labels');
+  if (labels) want['campus-it-readiness:labels'] = labels;
+  var look = pick(cfg.look, { current: 'current', realistic: 'real', 'realistic 3d': 'real', real: 'real' }, 'look');
+  var light = pick(cfg.light, { day: 'day', daylight: 'day', dusk: 'dusk' }, 'light');
+  if (look || light) want[LOOK_KEY] = JSON.stringify({ look: look || 'current', light: light || 'day' });
+  var pv = pick(cfg.presentationView, { overview: 'overview', construction: 'sop', 'construction progress': 'sop', budget: 'budget' }, 'presentationView');
+  if (pv) want['campus-it-readiness:viewP'] = pv;
+  var ls = window.localStorage, seeded = {};
+  try { seeded = JSON.parse(ls.getItem(DC_CONFIG_SEEDED)) || {}; } catch (e) { seeded = {}; }
+  Object.keys(want).forEach(function (k) {
+    var cur = null;
+    try { cur = ls.getItem(k); } catch (e) { return; }
+    if (cur == null || cur === seeded[k]) {
+      try { ls.setItem(k, want[k]); seeded[k] = want[k]; } catch (e) {}
+    }
+  });
+  try { ls.setItem(DC_CONFIG_SEEDED, JSON.stringify(seeded)); } catch (e) {}
 }
 
 // A demomap file may hold a single map (what "Download this map" saves): an object
@@ -266,7 +322,10 @@ class DcShell extends preact.Component {
   setTw(k, v) {
     var tw = Object.assign({}, this.state.tw); tw[k] = v;
     this.setState({ tw: tw });
-    try { window.localStorage.setItem(DC_TWEAK_KEY, JSON.stringify(tw)); } catch (e) {}
+    // Save only what differs from the defaults, so the rest keeps following config.json.
+    var changed = {};
+    Object.keys(tw).forEach(function (x) { if (tw[x] !== DC_PROPS[x]) changed[x] = tw[x]; });
+    try { window.localStorage.setItem(DC_TWEAK_KEY, JSON.stringify(changed)); } catch (e) {}
   }
   templateList() {
     var inst = this._inst;
