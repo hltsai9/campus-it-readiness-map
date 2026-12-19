@@ -13,7 +13,7 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 - **Keep buildings square to the map** turns the map so most buildings line up with it, when the campus is built at an angle to north. The compass then still points to true north, and pressing it turns the view to face north.
 - A map with imported data shows "Map data © OpenStreetMap contributors" at the bottom left, as OpenStreetMap's license asks.
 - Maps can now be up to 2,000 m on a side (was 1,111 m), and you can zoom out further to see a whole large campus.
-- New demo map **Fab 21 area (OpenStreetMap)**: 1,300 × 1,700 m around the location you sent, imported with this tool (45 buildings, 65 parking lots, roads and walkways). The four big fab buildings were set to the Fab type by hand, since OpenStreetMap only tags them as industrial.
+- New demo map **Fab 21 area (OpenStreetMap)**: 1,300 × 1,700 m around the location you sent, imported with this tool (45 buildings, 65 parking lots, roads and walkways). It is also built into the design, so its tab appears there too, once, even with saved edits. The four big fab buildings were set to the Fab type by hand, since OpenStreetMap only tags them as industrial.
 
 **Cones and barricades for route changes**
 - Turn on **Traffic** and open its Edit panel to find two new tools. **Cone line** lets you tap points to draw a row of cones; set the spacing in metres. **Close a lane** lets you tap a lane on a straight road; it adds a cone taper (up to 30 m long), a line of cones along the closed lane and a barricade facing traffic, with a shaded area marking the closed part. Set how long the closure is in metres.
