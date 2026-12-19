@@ -63,7 +63,10 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 
 - **Maps: one file per map** in `demomap/`, listed in `demomap/index.json` (e.g. `["main-campus.json"]`).
   A map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`,
-  `skybridges`, `movers`, and whatever new fields the design adds. **Never** use one big multi-map export
+  `skybridges`, `movers`, `traffic` (routes, signs, versions and `periods` = times of day; a route's `periods`
+  lists the times it is used, none = all day), `parking` (`groups`, `zones` with `kind` park/none, `routes`),
+  and whatever new fields the design adds. Straight roads may carry `lanesA` / `lanesB` (lanes on the left / right
+  of the road's long axis, 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`. **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
 - **SOP templates: one file per template** in `demosop/`, listed in `demosop/index.json`.
   A template file is `{ id, name, stages, steps }`. File name = slugified template name.

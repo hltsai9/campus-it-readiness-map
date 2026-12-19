@@ -110,6 +110,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .road{position:absolute;background:#5B6370;box-shadow:inset 0 0 0 2px #6C7480}
 .dash-h{position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
 .dash-v{position:absolute;top:8px;bottom:8px;left:50%;width:2px;margin-left:-1px;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 14px,transparent 14px 28px)}
+.ln{position:absolute;pointer-events:none}
+.ln.dh{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.78) 0 10px,transparent 10px 20px)}
+.ln.dv{background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.78) 0 10px,transparent 10px 20px)}
+.ln.ch{border-top:1.3px solid #E9B949;border-bottom:1.3px solid #E9B949}
+.ln.cv{border-left:1.3px solid #E9B949;border-right:1.3px solid #E9B949}
+.ln.mh,.ln.mv{background:#7FA65A;box-shadow:inset 0 0 0 1.5px #D8D4CA}
+.lnwk{position:absolute;background-color:#D9D3C5;box-shadow:inset 0 0 0 .8px #B8AE98}
+.lnwk.h{left:0;right:0;top:24%;bottom:24%;background-image:repeating-linear-gradient(90deg,rgba(110,98,78,.3) 0 1px,transparent 1px 7px)}
+.lnwk.v{top:0;bottom:0;left:24%;right:24%;background-image:repeating-linear-gradient(180deg,rgba(110,98,78,.3) 0 1px,transparent 1px 7px)}
+.lnbox{grid-column:span 2;border:1px solid #E4E7EC;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:10px;background:#FAFBFC}
+.lnh{margin:0;font-size:12.5px;font-weight:600;color:#101828}
+.lnrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lnrow > span{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;color:#101828}
+.lnrow small{font-weight:400;color:#667085;font-size:11.5px}
+.lnstep{display:grid;grid-template-columns:36px 52px 36px;gap:4px}
+.lnstep .inp{text-align:center;padding:0 4px}
 .selbox{position:absolute;inset:-6px;border:2px dashed #1B2E4B}
 .realcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 .viewport.look-real{background:linear-gradient(180deg,#DCE5EE 0%,#EEF1F4 100%) !important}
@@ -194,6 +210,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tritem.on{border-color:#1B2E4B;box-shadow:0 0 0 1px #1B2E4B}
 .trcsw{width:22px;height:22px;border-radius:50%;border:2px solid #FFFFFF;box-shadow:0 0 0 1px #D0D5DD;cursor:pointer;padding:0}
 .trcsw.on{box-shadow:0 0 0 2px #1B2E4B}
+.trchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border:1px solid #D0D5DD;border-radius:6px;background:#FFFFFF;font:inherit;font-size:12px;font-weight:600;color:#344054;cursor:pointer;text-align:left}
+.trchip small{font-weight:400;font-size:11px;color:#667085}
+.trchip.on{border-color:#1B2E4B;background:#1B2E4B;color:#FFFFFF}
+.trchip.on small{color:#C9D2DE}
+.trwhen{font-size:11.5px;color:#667085}
+.trsvg .pkhit{stroke:transparent;pointer-events:none}
+.pk-edit:not(.tr-tool) .pksvg .pkfill{pointer-events:visiblePainted;cursor:pointer}
+.pk-edit:not(.tr-tool) .pksvg .pkhit{pointer-events:stroke;cursor:pointer}
+.pk-edit .trsvg .trhit{pointer-events:none !important}
+.pktag{position:absolute;left:0;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;padding:3px 9px 3px 4px;border-radius:6px;border:1.5px solid #FFFFFF;font-size:12px;font-weight:600;line-height:1.3;color:#FFFFFF;box-shadow:0 1px 3px rgba(14,23,38,.35)}
+.pktag .pki{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;background:#FFFFFF;font-size:11.5px;font-weight:800}
+.pktag small{display:block;font-size:10.5px;font-weight:500;opacity:.92}
+.pktag.rt{border-radius:999px;padding:2px 9px 2px 4px;font-size:11.5px}
+.pktag.rt .pki{border-radius:50%;width:15px;height:15px;font-size:10px}
+.pkswn{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #D92D20;background:repeating-linear-gradient(135deg,#D92D20 0 2.5px,#FDE3E1 2.5px 5px)}
+.pkwhere{margin:4px 0 6px;padding:8px 10px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
+.pkwhere b{display:block;font-weight:600;color:#101828;margin-bottom:2px}
 .trtip{padding:10px 12px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
 .trwarn{padding:10px 12px;border-radius:6px;background:#FEF6EE;border:1px solid #F9DBAF;font-size:12.5px;line-height:1.5;color:#7A2E0E}
 .road.curve{background:none;box-shadow:none;pointer-events:none}
@@ -601,6 +634,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
             <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
             <sc-if value="{{ r.vert }}" hint-placeholder-val="{{ false }}"><div class="dash-v"></div></sc-if>
+            <sc-for list="{{ r.lnEls }}" as="le" hint-placeholder-count="0"><div class="{{ le.cls }}" style="{{ le.st }}"><sc-if value="{{ le.walk }}" hint-placeholder-val="{{ false }}"><div class="{{ le.wcls }}"></div></sc-if></div></sc-for>
             <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-ring" style="{{ r.ringSt }}"></div><div class="rb-island" style="{{ r.islSt }}"></div></sc-if>
             <sc-if value="{{ r.isLot }}" hint-placeholder-val="{{ false }}"><div class="lot-row a"></div><div class="lot-row b"></div></sc-if>
             <sc-if value="{{ r.isPond }}" hint-placeholder-val="{{ false }}"><div class="pond-w"><div class="pond-r"></div></div></sc-if>
@@ -718,6 +752,21 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <sc-for list="{{ guidesY }}" as="gh" hint-placeholder-count="0">
           <div class="guide-h" style="top: {{ gh.y }}px; width: {{ gh.w }}px"></div>
         </sc-for>
+
+        <sc-if value="{{ pk.show }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ pk.zones }}" as="pz" hint-placeholder-count="2">
+            <svg class="trsvg pksvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true" opacity="{{ pz.op }}"><sc-if value="{{ pz.none }}" hint-placeholder-val="{{ false }}"><defs><pattern id="{{ pz.pid }}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(253,227,225,.55)"></rect><rect width="3.5" height="9" fill="rgba(217,45,32,.6)"></rect></pattern></defs></sc-if><path class="pkfill" d="{{ pz.d }}" style="{{ pz.fillSt }}" stroke="{{ pz.col }}" stroke-width="{{ pz.sw }}" stroke-dasharray="{{ pz.dash }}" data-pk="{{ pz.key }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ pk.lines }}" as="pl" hint-placeholder-count="1">
+            <svg class="trsvg pksvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path class="trcase" d="{{ pl.d }}" stroke-width="{{ pl.caseW }}"></path><path d="{{ pl.d }}" stroke="{{ pl.color }}" stroke-width="{{ pl.w }}" stroke-dasharray="{{ pl.dash }}"></path><path class="trarr" d="{{ pl.arr }}" fill="{{ pl.color }}"></path><path class="pkhit" d="{{ pl.d }}" stroke-width="{{ pl.hitW }}" data-pk="{{ pl.key }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ pk.hnd }}" as="ph" hint-placeholder-count="0">
+            <div class="{{ ph.cls }}" data-trh="{{ ph.key }}" style="left: {{ ph.x }}px; top: {{ ph.y }}px; width: {{ ph.s }}px; height: {{ ph.s }}px"></div>
+          </sc-for>
+          <sc-for list="{{ pk.tags }}" as="pt" hint-placeholder-count="2">
+            <div class="trpos" style="left: {{ pt.x }}px; top: {{ pt.y }}px; transform: {{ pt.tf }}; opacity: {{ pt.op }}"><div class="{{ pt.cls }}" style="background: {{ pt.bg }}"><span class="pki" style="color: {{ pt.bg }}">{{ pt.icon }}</span><span>{{ pt.text }}<sc-if value="{{ pt.hasSub }}" hint-placeholder-val="{{ false }}"><small>{{ pt.sub }}</small></sc-if></span></div></div>
+          </sc-for>
+        </sc-if>
 
         <sc-if value="{{ trShow }}" hint-placeholder-val="{{ false }}">
           <sc-for list="{{ trLines }}" as="tl" hint-placeholder-count="2">
@@ -904,6 +953,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <span>Traffic</span>
         <button type="button" class="{{ trSwCls }}" role="switch" aria-checked="{{ trOn }}" aria-label="Show the traffic layer" onClick="{{ toggleTr }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
       </div>
+      <div class="card lblseg" style="padding: 3px 10px 3px 3px">
+        <span>Parking</span>
+        <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
+      </div>
       <sc-if value="{{ realErr }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">Realistic 3D can't start in this browser, so the map stays in the current look.</div>
       </sc-if>
@@ -915,10 +968,40 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       </sc-if>
     </div>
 
+    <sc-if value="{{ ovCardsOn }}" hint-placeholder-val="{{ false }}">
+    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 76px; bottom: 16px; max-height: max(200px, calc(100% - 330px)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px">
+    <sc-if value="{{ pk.cardOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card trcard" style="flex: 0 1 auto; min-height: 0">
+        <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #101828">Parking</p>
+        <sc-if value="{{ pk.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No parking yet. Draw it in Edit, under Parking.</p></sc-if>
+        <sc-if value="{{ pk.hasRows }}" hint-placeholder-val="{{ true }}">
+          <label class="fld" style="margin-bottom: 8px"><span>Show parking for</span>
+            <select class="inp sm" aria-label="Who to show parking for" value="{{ pk.forId }}" onChange="{{ pk.setFor }}"><sc-for list="{{ pk.forOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+          </label>
+        </sc-if>
+        <sc-if value="{{ pk.focusOn }}" hint-placeholder-val="{{ false }}">
+          <div class="pkwhere"><b>{{ pk.focusName }} park at</b>
+            <sc-for list="{{ pk.where }}" as="w" hint-placeholder-count="1"><div>{{ w.text }}<sc-if value="{{ w.hasNote }}" hint-placeholder-val="{{ false }}"><span class="muted"> · {{ w.note }}</span></sc-if></div></sc-for>
+            <sc-if value="{{ pk.noWhere }}" hint-placeholder-val="{{ false }}"><div class="muted">No parking zone set for this group yet.</div></sc-if>
+            <sc-if value="{{ pk.hasRouteNote }}" hint-placeholder-val="{{ false }}"><div class="muted" style="margin-top: 4px">{{ pk.routeNote }}</div></sc-if>
+          </div>
+        </sc-if>
+        <sc-for list="{{ pk.rows }}" as="pr" hint-placeholder-count="2">
+          <div class="trrow"><span class="{{ pr.swCls }}" style="background: {{ pr.sw }}"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ pr.name }}</span><span class="trwhen">{{ pr.count }}</span></span><button type="button" class="{{ pr.cls }}" role="switch" aria-checked="{{ pr.on }}" aria-label="Show this group" onClick="{{ pr.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+        </sc-for>
+        <div class="trrow"><span class="pkswn"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span>{{ pk.noneRow.name }}</span><span class="trwhen">{{ pk.noneRow.count }}</span></span><button type="button" class="{{ pk.noneRow.cls }}" role="switch" aria-checked="{{ pk.noneRow.on }}" aria-label="Show no-parking zones" onClick="{{ pk.noneRow.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+      </div>
+    </sc-if>
     <sc-if value="{{ trCardOn }}" hint-placeholder-val="{{ false }}">
-      <div class="card trcard" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 76px; bottom: 16px; max-height: max(170px, calc(100% - 400px))">
+      <div class="card trcard" style="flex: 0 1 auto; min-height: 0">
         <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #101828">Traffic routes</p>
-        <label class="fld"><span>Show</span>
+        <sc-if value="{{ trHasPeriods }}" hint-placeholder-val="{{ false }}">
+          <label class="fld" style="margin-bottom: 8px"><span>Time of day</span>
+            <select class="inp sm" aria-label="Time of day to show routes for" value="{{ trTimeId }}" onChange="{{ setTrTime }}"><sc-for list="{{ trTimeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+          </label>
+          <p class="muted" style="margin: 0 0 8px; font-size: 12px">{{ trTimeNote }}</p>
+        </sc-if>
+        <label class="fld"><span>Version</span>
           <select class="inp sm" aria-label="Traffic version to show" value="{{ trViewId }}" onChange="{{ setTrView }}"><sc-for list="{{ trVerOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
         </label>
         <sc-if value="{{ trHasVers }}" hint-placeholder-val="{{ false }}">
@@ -935,12 +1018,16 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           <div style="margin-top: 10px">
             <sc-if value="{{ trNoRoutes }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No routes yet. Draw them in Edit, under Traffic.</p></sc-if>
             <sc-for list="{{ trRouteRows }}" as="rr" hint-placeholder-count="2">
-              <div class="trrow"><span class="trsw" style="background: {{ rr.sw }}"></span><span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ rr.name }}</span><button type="button" class="{{ rr.cls }}" role="switch" aria-checked="{{ rr.on }}" aria-label="Show this route" onClick="{{ rr.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+              <div class="trrow"><span class="trsw" style="background: {{ rr.sw }}"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ rr.name }}</span><sc-if value="{{ rr.hasWhen }}" hint-placeholder-val="{{ false }}"><span class="trwhen">{{ rr.when }}</span></sc-if></span><button type="button" class="{{ rr.cls }}" role="switch" aria-checked="{{ rr.on }}" aria-label="Show this route" onClick="{{ rr.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
             </sc-for>
+            <sc-if value="{{ trNoRoutesNow }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No routes at this time of day.</p></sc-if>
+            <sc-if value="{{ trOtherTimes }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 6px 0 0; font-size: 12px">{{ trOtherTimes }}</p></sc-if>
             <p class="muted" style="margin: 6px 0 0; font-size: 12px">{{ trSignText }}</p>
           </div>
         </sc-if>
       </div>
+    </sc-if>
+    </div>
     </sc-if>
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
       <sc-if value="{{ histOn }}" hint-placeholder-val="{{ true }}">
@@ -1591,6 +1678,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           <div class="tabs" role="tablist" aria-label="Edit sections">
             <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map layout</button>
             <button type="button" role="tab" class="{{ tabTrCls }}" aria-selected="{{ tabIsTraffic }}" onClick="{{ tabTraffic }}">Traffic</button>
+            <button type="button" role="tab" class="{{ pk.tabCls }}" aria-selected="{{ pk.tab }}" onClick="{{ pk.tabPick }}">Parking</button>
             <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Construction templates</button>
           </div>
         </div>
@@ -1626,7 +1714,32 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </sc-if>
               </section>
               <section>
+                <h3 class="sh">Times of day</h3>
+                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Give routes a time of day, for example a morning arrival route and an evening departure route. People looking at the map see the routes for their time, and can switch to other times.</p>
+                <div class="trlist">
+                  <sc-for list="{{ trPeriodsEd }}" as="pe" hint-placeholder-count="2">
+                    <div class="tritem">
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <input class="inp sm" type="text" aria-label="Time of day name" value="{{ pe.name }}" onChange="{{ pe.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <button type="button" class="btn danger" onClick="{{ pe.del }}" aria-label="Delete this time of day">Delete</button>
+                      </div>
+                      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                        <label class="fld"><span>From</span><input class="inp sm" type="time" value="{{ pe.from }}" onChange="{{ pe.setFrom }}"></label>
+                        <label class="fld"><span>To</span><input class="inp sm" type="time" value="{{ pe.to }}" onChange="{{ pe.setTo }}"></label>
+                      </div>
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ pe.span }} · used by {{ pe.used }}</p>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ trAddPeriod }}">Add time of day</button></div>
+              </section>
+              <section>
                 <h3 class="sh">Routes</h3>
+                <sc-if value="{{ trHasPeriods }}" hint-placeholder-val="{{ false }}">
+                  <label class="fld" style="margin-bottom: 10px"><span>Show on the map</span>
+                    <select class="inp sm" aria-label="Time of day to show routes for" value="{{ trTimeId }}" onChange="{{ setTrTime }}"><sc-for list="{{ trTimeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                  </label>
+                </sc-if>
                 <sc-if value="{{ trNoRoutesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No routes yet.</p></sc-if>
                 <div class="trlist">
                   <sc-for list="{{ trRoutesEd }}" as="re" hint-placeholder-count="2">
@@ -1636,7 +1749,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         <input class="inp sm" type="text" aria-label="Route name" value="{{ re.name }}" onChange="{{ re.rename }}" style="flex: 1 1 auto; min-width: 0">
                         <button type="button" class="btn" onClick="{{ re.pick }}">{{ re.pickLabel }}</button>
                       </div>
+                      <sc-if value="{{ re.hasPers }}" hint-placeholder-val="{{ false }}"><span class="trwhen">Used: {{ re.when }}</span></sc-if>
                       <sc-if value="{{ re.on }}" hint-placeholder-val="{{ false }}">
+                        <sc-if value="{{ re.hasPers }}" hint-placeholder-val="{{ false }}">
+                          <div style="display: flex; gap: 6px; flex-wrap: wrap" role="group" aria-label="Times of day this route is used"><sc-for list="{{ re.pers }}" as="rp" hint-placeholder-count="2"><button type="button" class="{{ rp.cls }}" aria-pressed="{{ rp.on }}" onClick="{{ rp.toggle }}">{{ rp.name }}<small>{{ rp.span }}</small></button></sc-for></div>
+                          <p class="muted" style="font-size: 12px; margin: 0">Pick when this route is used. With none picked, it is used all day.</p>
+                        </sc-if>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ re.swatches }}" as="sw" hint-placeholder-count="7"><button type="button" class="{{ sw.cls }}" aria-label="{{ sw.label }}" aria-pressed="{{ sw.on }}" onClick="{{ sw.pick }}" style="background: {{ sw.c }}"></button></sc-for></div>
                         <p class="muted" style="font-size: 12px; margin: 0">{{ re.nPts }}. Drag the round handles on the map to move points.</p>
                         <div><button type="button" class="btn danger" onClick="{{ re.del }}">Delete route</button></div>
@@ -1679,6 +1797,100 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                       <button type="button" class="btn" onClick="{{ ve.cmp }}">Compare with current</button>
                       <button type="button" class="btn" onClick="{{ ve.restore }}">Restore</button>
                     </div>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ pk.tab }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">Who parks here</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Groups of people who park in different places, for example Staff, Visitors and Contractors. Each group has its own colour on the map.</p>
+              <sc-if value="{{ pk.noGroups }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0 0 8px">No groups yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.groupsEd }}" as="pg" hint-placeholder-count="2">
+                  <div class="tritem">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ pg.sw }}"></span>
+                      <input class="inp sm" type="text" aria-label="Group name" value="{{ pg.name }}" onChange="{{ pg.rename }}" style="flex: 1 1 auto; min-width: 0">
+                      <button type="button" class="btn danger" onClick="{{ pg.del }}" aria-label="Delete this group">Delete</button>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ pg.swatches }}" as="sw" hint-placeholder-count="7"><button type="button" class="{{ sw.cls }}" aria-label="{{ sw.label }}" aria-pressed="{{ sw.on }}" onClick="{{ sw.pick }}" style="background: {{ sw.c }}"></button></sc-for></div>
+                    <p class="muted" style="font-size: 12px; margin: 0">{{ pg.used }}</p>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ pk.addGroup }}">Add group</button></div>
+            </section>
+            <section>
+              <h3 class="sh">Draw on the parking layer</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The parking layer sits on top of the map. Drawing here never moves buildings, roads or plants.</p>
+              <sc-if value="{{ pk.toolNone }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" class="btn" onClick="{{ pk.newPark }}">Parking zone</button>
+                  <button type="button" class="btn" onClick="{{ pk.newNone }}">No-parking zone</button>
+                  <button type="button" class="btn" onClick="{{ pk.newRoute }}">Parking route</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ pk.toolOn }}" hint-placeholder-val="{{ false }}">
+                <div class="trtip">{{ pk.toolTip }} {{ pk.draftText }}.</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                  <sc-if value="{{ pk.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ pk.finish }}">Finish</button></sc-if>
+                  <sc-if value="{{ pk.cantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish</button></sc-if>
+                  <button type="button" class="btn" onClick="{{ pk.undo }}">Undo point</button>
+                  <button type="button" class="btn" onClick="{{ pk.cancel }}">Cancel</button>
+                </div>
+              </sc-if>
+            </section>
+            <section>
+              <h3 class="sh">Zones</h3>
+              <sc-if value="{{ pk.noZonesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No parking or no-parking zones yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.zonesEd }}" as="ze" hint-placeholder-count="2">
+                  <div class="{{ ze.cls }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <sc-if value="{{ ze.park }}" hint-placeholder-val="{{ true }}"><span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ ze.sw }}"></span></sc-if>
+                      <sc-if value="{{ ze.none }}" hint-placeholder-val="{{ false }}"><span class="pkswn"></span></sc-if>
+                      <span style="font-weight: 600; font-size: 12.5px; flex: 1 1 auto">{{ ze.title }}</span>
+                      <button type="button" class="btn" onClick="{{ ze.pick }}">{{ ze.pickLabel }}</button>
+                    </div>
+                    <label class="fld"><span>Name</span><input class="inp sm" type="text" placeholder="{{ ze.placeholder }}" aria-label="Zone name" value="{{ ze.name }}" onChange="{{ ze.rename }}"></label>
+                    <sc-if value="{{ ze.park }}" hint-placeholder-val="{{ true }}">
+                      <label class="fld"><span>Who parks here</span>
+                        <select class="inp sm" aria-label="Who parks in this zone" value="{{ ze.group }}" onChange="{{ ze.setGroup }}"><sc-for list="{{ ze.gOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                      </label>
+                    </sc-if>
+                    <label class="fld"><span>Note</span><input class="inp sm" type="text" placeholder="e.g. Permit needed, or Fire lane" aria-label="Zone note" value="{{ ze.note }}" onChange="{{ ze.setNote }}"></label>
+                    <sc-if value="{{ ze.on }}" hint-placeholder-val="{{ false }}">
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ ze.nPts }}. Drag the round handles on the map to move the corners.</p>
+                      <div><button type="button" class="btn danger" onClick="{{ ze.del }}">Delete zone</button></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+            <section>
+              <h3 class="sh">Parking routes</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The way each group drives to its parking. People who pick their group on the map see only their own route.</p>
+              <sc-if value="{{ pk.noRoutesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No parking routes yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.routesEd }}" as="qe" hint-placeholder-count="1">
+                  <div class="{{ qe.cls }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ qe.sw }}"></span>
+                      <input class="inp sm" type="text" placeholder="{{ qe.placeholder }}" aria-label="Route name" value="{{ qe.name }}" onChange="{{ qe.rename }}" style="flex: 1 1 auto; min-width: 0">
+                      <button type="button" class="btn" onClick="{{ qe.pick }}">{{ qe.pickLabel }}</button>
+                    </div>
+                    <label class="fld"><span>For</span>
+                      <select class="inp sm" aria-label="Who this route is for" value="{{ qe.group }}" onChange="{{ qe.setGroup }}"><sc-for list="{{ qe.gOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                    </label>
+                    <sc-if value="{{ qe.on }}" hint-placeholder-val="{{ false }}">
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ qe.nPts }}. Drag the round handles on the map to move points.</p>
+                      <div><button type="button" class="btn danger" onClick="{{ qe.del }}">Delete route</button></div>
+                    </sc-if>
                   </div>
                 </sc-for>
               </div>
@@ -2054,6 +2266,28 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                       </label>
                     </sc-if>
                     <sc-if value="{{ edR.hasWidth }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Width</span><input class="inp" type="number" min="10" max="4000" step="5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label></sc-if>
+                    <sc-if value="{{ edR.isRoad }}" hint-placeholder-val="{{ false }}">
+                      <div class="lnbox">
+                        <p class="lnh">Lanes</p>
+                        <div class="lnrow"><span>{{ edR.sideA }} side<small>{{ edR.dirA }}</small></span>
+                          <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideA }} side" disabled="{{ edR.noDecA }}" onClick="{{ edRoad.decA }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnA }}" onChange="{{ edRoad.lnA }}" aria-label="Lanes on the {{ edR.sideA }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideA }} side" disabled="{{ edR.noIncA }}" onClick="{{ edRoad.incA }}">+</button></div>
+                        </div>
+                        <div class="lnrow"><span>{{ edR.sideB }} side<small>{{ edR.dirB }}</small></span>
+                          <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideB }} side" disabled="{{ edR.noDecB }}" onClick="{{ edRoad.decB }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnB }}" onChange="{{ edRoad.lnB }}" aria-label="Lanes on the {{ edR.sideB }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideB }} side" disabled="{{ edR.noIncB }}" onClick="{{ edRoad.incB }}">+</button></div>
+                        </div>
+                        <p class="muted" style="font-size: 12px; margin: 0">{{ edR.laneHint }}</p>
+                        <button type="button" class="{{ edR.medCls }}" role="switch" aria-checked="{{ edR.med }}" onClick="{{ edRoad.toggleMed }}"><span class="trk"><span class="knb"></span></span>Median in the middle</button>
+                        <sc-if value="{{ edR.med }}" hint-placeholder-val="{{ false }}">
+                          <button type="button" class="{{ edR.walkCls }}" role="switch" aria-checked="{{ edR.walk }}" onClick="{{ edRoad.toggleWalk }}"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
+                          <label class="fld"><span>Median width</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="4" max="80" step="1" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width">
+                              <input class="rng" type="range" min="4" max="80" step="1" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width slider" style="height: 28px">
+                            </div>
+                          </label>
+                        </sc-if>
+                      </div>
+                    </sc-if>
                     <label class="fld" style="grid-column: span 2"><span>Angle (degrees, 0 = east–west)</span>
                       <div style="display: grid; grid-template-columns: 40px 36px minmax(0, 1fr) 36px 40px; gap: 6px">
                         <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edRoad.ccw }}">−15</button>
@@ -2299,6 +2533,7 @@ function addBuiltinMaps(d) {
   } catch (e) { return d; }
 }
 var TR_KEY = 'campus-it-readiness:traffic';
+var PK_KEY = 'campus-it-readiness:parking';
 var STAT = {
   ready:    { label: 'IT ready',    text: '#1E6B4E', soft: '#E6F0EB', roof: '#4E9A7C', edge: '#3A7F64' },
   progress: { label: 'In progress', text: '#285A99', soft: '#E6EDF6', roof: '#6F95C6', edge: '#5379AD' },
@@ -2570,15 +2805,11 @@ function sampleData() {
     { id: 'k2', a: 'b1', b: 'b2', level: 3, w: 16 },
     { id: 'k3', a: 'b5', b: 'b6', level: 3, w: 12 }
   ];
-  var roads = [
-    { id: 'r1', x: 700, y: 470, w: 1400, d: 36 },
-    { id: 'r2', x: 700, y: 450, w: 36, d: 900 },
-    { id: 'r3', x: 1150, y: 685, w: 28, d: 430 },
-    { id: 'r4', x: 1050, y: 140, w: 700, d: 24 },
-    { id: 'r5', x: 792, y: 540, w: 175, d: 22, ang: 36 },
-    { id: 'r6', x: 700, y: 470, w: 120, d: 120, shape: 'round' },
-    { id: 'r7', x: 1050, y: 388, w: 220, d: 56, shape: 'lot' }
-  ];
+  // main road: 2 + 2 lanes with a median and walkway west of the roundabout, 1 + 2 lanes with a narrow median east of it; the north road is one-way
+  var roads = [{"id": "r1", "x": 320, "y": 470, "w": 640, "d": 62, "lanesA": 2, "lanesB": 2, "median": true, "medianW": 14, "medianWalk": true}, {"id": "r1b", "x": 1080, "y": 470, "w": 640, "d": 44, "lanesA": 1, "lanesB": 2, "median": true, "medianW": 8}, {"id": "r2", "x": 700, "y": 450, "w": 36, "d": 900}, {"id": "r3", "x": 1150, "y": 685, "w": 28, "d": 430}, {"id": "r4", "x": 1050, "y": 140, "w": 700, "d": 24, "lanesA": 0, "lanesB": 2}, {"id": "r5", "x": 792, "y": 540, "w": 175, "d": 22, "ang": 36}, {"id": "r6", "x": 700, "y": 470, "w": 120, "d": 120, "shape": "round"}, {"id": "r7", "x": 1050, "y": 388, "w": 220, "d": 56, "shape": "lot"}, {"id": "r8", "x": 1000, "y": 60, "w": 260, "d": 52, "shape": "lot"}, {"id": "r9", "x": 1290, "y": 850, "w": 180, "d": 56, "shape": "lot"}];
+  // traffic routes for different times of day, and the parking layer (who parks where, how to get there, no-parking zones)
+  var traffic = {"periods": [{"id": "tp1", "name": "Morning arrival", "from": "06:00", "to": "09:00"}, {"id": "tp2", "name": "Daytime", "from": "09:00", "to": "15:00"}, {"id": "tp3", "name": "Evening departure", "from": "15:00", "to": "19:00"}, {"id": "tp4", "name": "Night", "from": "19:00", "to": "06:00"}], "routes": [{"id": "tr1", "name": "Shift arrival to staff lot", "color": "#2563EB", "periods": ["tp1"], "pts": [[10, 490], [632, 490], [709, 404], [709, 152], [1000, 152], [1000, 90]]}, {"id": "tr2", "name": "Shift departure by east exit", "color": "#E4572E", "periods": ["tp3"], "pts": [[960, 90], [960, 146], [1392, 146]]}, {"id": "tr3", "name": "Deliveries to Warehouse", "color": "#15803D", "periods": ["tp2"], "pts": [[10, 494], [632, 494], [766, 486], [1143, 486], [1143, 690], [1196, 690]]}, {"id": "tr4", "name": "Security patrol", "color": "#7C3AED", "periods": ["tp4"], "pts": [[90, 452], [632, 452], [691, 402], [691, 20]]}, {"id": "tr5", "name": "Visitors to Admin", "color": "#0E7490", "periods": [], "pts": [[10, 486], [632, 486], [766, 480], [1000, 480], [1020, 418]]}], "marks": [], "versions": []};
+  var parking = {"groups": [{"id": "pg1", "name": "Staff", "color": "#2563EB"}, {"id": "pg2", "name": "Visitors", "color": "#15803D"}, {"id": "pg3", "name": "Contractors", "color": "#C2410C"}, {"id": "pg4", "name": "Accessible", "color": "#7C3AED"}], "zones": [{"id": "pz1", "kind": "park", "group": "pg1", "name": "North staff lot", "note": "Badge permit needed", "pts": [[870, 34], [1130, 34], [1130, 86], [870, 86]]}, {"id": "pz2", "kind": "park", "group": "pg2", "name": "Visitor lot", "note": "Sign in at Admin", "pts": [[940, 360], [1100, 360], [1100, 416], [940, 416]]}, {"id": "pz3", "kind": "park", "group": "pg4", "name": "Accessible spaces", "note": "Next to the Admin entrance", "pts": [[1100, 360], [1160, 360], [1160, 416], [1100, 416]]}, {"id": "pz4", "kind": "park", "group": "pg3", "name": "Contractor lot", "note": "Check in at the Security Gate first", "pts": [[1200, 822], [1380, 822], [1380, 878], [1200, 878]]}, {"id": "pz5", "kind": "none", "group": "", "name": "Fire lane", "note": "Keep clear at all times", "pts": [[150, 374], [510, 374], [510, 402], [150, 402]]}, {"id": "pz6", "kind": "none", "group": "", "name": "Loading dock", "note": "Trucks only", "pts": [[1168, 610], [1198, 610], [1198, 770], [1168, 770]]}, {"id": "pz7", "kind": "none", "group": "", "name": "Gate queue", "note": "No stopping", "pts": [[0, 502], [220, 502], [220, 516], [0, 516]]}], "routes": [{"id": "pr1", "group": "pg1", "name": "Staff: gate to North lot", "pts": [[20, 488], [632, 488], [711, 402], [711, 150], [1000, 146], [1000, 88]]}, {"id": "pr2", "group": "pg2", "name": "Visitors: gate to Visitor lot", "pts": [[20, 492], [632, 492], [766, 482], [1010, 482], [1020, 418]]}, {"id": "pr3", "group": "pg3", "name": "Contractors: gate to Contractor lot", "pts": [[20, 496], [632, 496], [766, 488], [1141, 488], [1141, 850], [1200, 850]]}, {"id": "pr4", "group": "pg4", "name": "Accessible: gate to Admin", "pts": [[20, 484], [632, 484], [766, 478], [1130, 478], [1130, 418]]}]};
   var bstate = { b1: 'operation', b2: 'built', b3: 'operation', b4: 'operation', b5: 'operation', b6: 'construction', b7: 'built', b8: 'built', b9: 'construction', b10: 'construction', b11: 'operation' };
   buildings.forEach(function (b) { b.bstate = bstate[b.id] || 'built'; });
   var movers = [
@@ -2591,8 +2822,8 @@ function sampleData() {
     { id: 'p1', kind: 'person', x: 1050, y: 345, ang: 0, len: 120, speed: 'normal', rev: false, color: '#285A99' },
     { id: 'p2', kind: 'person', x: 990, y: 349, ang: 0, len: 70, speed: 'slow', rev: true, color: '#A4461C' },
     { id: 'p3', kind: 'person', x: 1150, y: 430, ang: 90, len: 60, speed: 'normal', rev: false, color: '#1E6B4E' },
-    { id: 'p4', kind: 'person', x: 520, y: 445, ang: 0, len: 150, speed: 'normal', rev: false, color: '#5B4A8B' },
-    { id: 'p5', kind: 'person', x: 880, y: 445, ang: 0, len: 110, speed: 'slow', rev: true, color: '#C99A2E' },
+    { id: 'p4', kind: 'person', x: 420, y: 470, ang: 0, len: 160, speed: 'normal', rev: false, color: '#5B4A8B' },
+    { id: 'p5', kind: 'person', x: 880, y: 438, ang: 0, len: 110, speed: 'slow', rev: true, color: '#C99A2E' },
     { id: 'p6', kind: 'person', x: 120, y: 520, ang: 0, len: 50, speed: 'slow', rev: false, color: '#344054' }
   ];
   var greens = [];
@@ -2605,7 +2836,7 @@ function sampleData() {
   for (y = 610; y <= 860; y += 70) add('tree', 40, y, 1.05);
   for (x = 170; x <= 520; x += 85) add('tree', x, 70, 0.95);
   [[560, 395, 'barrel'], [585, 402, 'agave'], [612, 394, 'barrel'], [150, 590, 'agave'], [128, 610, 'barrel'], [780, 395, 'agave'], [1236, 395, 'barrel'], [1262, 400, 'agave'], [1290, 392, 'barrel'], [1180, 880, 'agave'], [960, 880, 'barrel']].forEach(function (c) { add(c[2], c[0], c[1], 1); });
-  for (x = 770; x <= 1360; x += 90) add('tree', x, 60, 1);
+  for (x = 770; x <= 1360; x += 90) add('tree', x, x >= 850 && x <= 1140 ? 14 : 60, 1);
   [960, 990, 1020, 1080, 1110, 1140].forEach(function (px) { add('plant', px, 340, 1); });
   [[790, 342], [890, 342], [1230, 338], [1350, 338], [128, 528], [128, 562], [560, 388], [655, 388]].forEach(function (p) { add('plant', p[0], p[1], 1); });
   greens = greens.filter(function (g) {
@@ -2615,19 +2846,19 @@ function sampleData() {
       return Math.abs(lx) < r.w / 2 + 12 && Math.abs(ly) < r.d / 2 + 12;
     });
   });
-  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases }].concat(builtinMaps()) });
+  return unpack({ sample: true, updatedAt: now, templates: templates, activeMapId: 'm1', maps: [{ id: 'm1', name: 'Main campus', mapW: 1400, mapD: 900, buildings: buildings, roads: roads, greens: greens, skybridges: skybridges, movers: movers, phases: phases, traffic: traffic, parking: parking }].concat(builtinMaps()) });
 }
 
 function unpack(p) {
   var a = null;
   p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
   if (!a) a = p.maps[0];
-  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic() });
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic(), parking: a.parking || emptyParking() });
 }
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, objSets: d.objSets || [], activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic() } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking() } : m; })
   };
 }
 function safeUrl(u) {
@@ -2735,14 +2966,17 @@ function normMapBase(d, legacy) {
         logos: normLogos(b.logos, num)
       };
     }),
-    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median' || r.shape === 'solar' || r.shape === 'yard') ? r.shape : 'road', d: num(r.d, 30), gravel: r.shape === 'yard' && r.gravel ? true : undefined, sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined }; }),
+    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { var isRd = ['round', 'lot', 'pond', 'walk', 'fence', 'curve', 'median', 'solar', 'yard'].indexOf(r.shape) < 0; return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median' || r.shape === 'solar' || r.shape === 'yard') ? r.shape : 'road', d: num(r.d, 30), gravel: r.shape === 'yard' && r.gravel ? true : undefined, sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined,
+      lanesA: isRd && r.lanesA != null ? clamp(Math.round(num(r.lanesA, 1)), 0, 6) : undefined, lanesB: isRd && r.lanesB != null ? clamp(Math.round(num(r.lanesB, 1)), 0, 6) : undefined,
+      median: isRd && r.median ? true : undefined, medianW: isRd && r.medianW != null ? clamp(num(r.medianW, 12), 2, 200) : undefined, medianWalk: isRd && r.median && r.medianWalk ? true : undefined }; }),
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14), off: num(k.off, 0) }; }),
     movers: (Array.isArray(d.movers) ? d.movers : []).filter(function (m) { return m && m.id; }).map(function (m) {
       return { id: String(m.id), kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
         speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C' };
     }),
     greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }),
-    traffic: normTraffic(d.traffic, num)
+    traffic: normTraffic(d.traffic, num),
+    parking: normParking(d.parking, num)
   };
 }
 
@@ -3261,6 +3495,24 @@ function makeRealMap(THREE, canvas) {
         ib.castShadow = it.castShadow = true;
         g.add(ib); g.add(it);
       }
+    } else if (r.ln && !r.ln.plain) {
+      // a road with its own lane count: lane lines, a double yellow centre line or a raised median (with or without a walkway)
+      var rd2 = plane(w, d, M.asphalt); put(g, rd2, 0, 0.6, 0);
+      var lh = w >= d, ll = lh ? w : d, ln = r.ln, LW = ln.W, lg = new THREE.Group();
+      if (!M.yline) M.yline = new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false });
+      var strip = function (c, t, m, y, inset) { var sp = plane(Math.max(1, ll - inset * 2), t, m); sp.renderOrder = 1; put(lg, sp, 0, y, c - LW / 2); };
+      for (var la = 1; la < ln.nA; la++) strip(la * ln.lw, 1.2, M.dash, 0.9, 8);
+      for (var lb = 1; lb < ln.nB; lb++) strip(ln.nA * ln.lw + ln.med + lb * ln.lw, 1.2, M.dash, 0.9, 8);
+      if (ln.med > 0) {
+        var mz = ln.nA * ln.lw + ln.med / 2 - LW / 2;
+        var mcb = new THREE.Mesh(new THREE.BoxGeometry(ll, 1.6, ln.med), M.concrete); mcb.castShadow = true; mcb.receiveShadow = true; put(lg, mcb, 0, 0.8, mz);
+        if (ln.med > 3) { var mgr = plane(ll - 1, ln.med - 1.6, M.grass); put(lg, mgr, 0, 1.62, mz); }
+        if (ln.walk) { var mwk = plane(ll - 1, clamp(ln.med * 0.52, 1.5, ln.med - 1.2), M.pave); mwk.renderOrder = 1; put(lg, mwk, 0, 1.68, mz); }
+      } else if (ln.nA > 0 && ln.nB > 0) {
+        strip(ln.nA * ln.lw - 1.1, 0.8, M.yline, 0.92, 4); strip(ln.nA * ln.lw + 1.1, 0.8, M.yline, 0.92, 4);
+      }
+      if (!lh) lg.rotation.y = -Math.PI / 2; // side A sits on the right of a north–south road
+      g.add(lg);
     } else {
       var rd = plane(w, d, M.asphalt); put(g, rd, 0, 0.6, 0);
       var horiz = w >= d, len = horiz ? w : d;
@@ -3273,7 +3525,7 @@ function makeRealMap(THREE, canvas) {
     g.rotation.y = -(Number(r.ang) || 0) * Math.PI / 180;
     return g;
   }
-  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? 1 : 0, r.isSolar ? 1 : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.id].join('|'); }
+  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? 1 : 0, r.isSolar ? 1 : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.lnSig || '', r.id].join('|'); }
 
   // ---- greens ----
   var crownG = new THREE.IcosahedronGeometry(1, 1), sphG = new THREE.SphereGeometry(1, 16, 12), coneG = new THREE.ConeGeometry(1, 1, 6);
@@ -3633,10 +3885,24 @@ var ADD_GROUPS = ['sets', 'site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 // A footprint on the ground for finding free spots: center, half sizes, angle (degrees), and its bounding half sizes.
 // ---- traffic layer: routes, road closed / detour signs, and saved versions ----
 var TR_COLORS = ['#2563EB', '#E4572E', '#15803D', '#7C3AED', '#C2410C', '#0E7490', '#BE185D'];
-function emptyTraffic() { return { routes: [], marks: [], versions: [] }; }
+function emptyTraffic() { return { routes: [], marks: [], versions: [], periods: [] }; }
+// Times of day: a route can be used only at some times (e.g. Morning arrival 6:00–9:00 AM). A route with none is used all day.
+function normTrPeriods(a) {
+  var hm = function (t, def) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? (m[1].length < 2 ? '0' : '') + m[1] + ':' + m[2] : def; };
+  return (Array.isArray(a) ? a : []).filter(function (p) { return p && p.id; }).slice(0, 12).map(function (p) {
+    return { id: String(p.id), name: String(p.name || 'Time of day').slice(0, 60), from: hm(p.from, '07:00'), to: hm(p.to, '09:00') };
+  });
+}
+function trMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? (Number(m[1]) % 24) * 60 + Number(m[2]) % 60 : 0; }
+// is the minute of the day inside the period? A period can run past midnight (e.g. 7:00 PM–6:00 AM).
+function trPerAt(p, mins) { var a = trMin(p.from), b = trMin(p.to); if (a === b) return true; return a < b ? mins >= a && mins < b : mins >= a || mins < b; }
+function trClock(t) { var m = trMin(t), h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function trSpan(p) { return trClock(p.from) + '–' + trClock(p.to); }
+function trNowMin() { var t = new Date(); return t.getHours() * 60 + t.getMinutes(); }
 function normTrRoutes(a, num) {
   return (Array.isArray(a) ? a : []).filter(function (r) { return r && r.id && Array.isArray(r.pts); }).map(function (r) {
     return { id: String(r.id), name: String(r.name || 'Route'), color: /^#[0-9a-f]{6}$/i.test(String(r.color || '')) ? r.color : TR_COLORS[0],
+      periods: Array.isArray(r.periods) ? r.periods.map(String).filter(Boolean) : [],
       pts: r.pts.filter(function (q) { return Array.isArray(q) && q.length >= 2; }).map(function (q) { return [num(q[0], 0), num(q[1], 0)]; }) };
   }).filter(function (r) { return r.pts.length >= 2; });
 }
@@ -3648,11 +3914,36 @@ function normTrMarks(a, num) {
 function normTraffic(t, num) {
   if (!t || typeof t !== 'object') return emptyTraffic();
   return {
-    routes: normTrRoutes(t.routes, num), marks: normTrMarks(t.marks, num),
+    routes: normTrRoutes(t.routes, num), marks: normTrMarks(t.marks, num), periods: normTrPeriods(t.periods),
     versions: (Array.isArray(t.versions) ? t.versions : []).filter(function (v) { return v && v.id; }).slice(-80).map(function (v) {
       return { id: String(v.id), at: String(v.at || ''), note: String(v.note || ''), routes: normTrRoutes(v.routes, num), marks: normTrMarks(v.marks, num) };
     })
   };
+}
+// ---- parking layer: who parks where, the way there, and no-parking zones ----
+var PK_COLORS = ['#2563EB', '#15803D', '#C2410C', '#7C3AED', '#0E7490', '#BE185D', '#A16207'];
+var PK_TOOLS = { pzone: 1, nzone: 1, proute: 1 };
+function emptyParking() { return { groups: [], zones: [], routes: [] }; }
+function normPkPts(a, num) { return (Array.isArray(a) ? a : []).filter(function (q) { return Array.isArray(q) && q.length >= 2; }).map(function (q) { return [num(q[0], 0), num(q[1], 0)]; }); }
+function normParking(p, num) {
+  if (!p || typeof p !== 'object') return emptyParking();
+  var hex = function (c, i) { return /^#[0-9a-f]{6}$/i.test(String(c || '')) ? c : PK_COLORS[i % PK_COLORS.length]; };
+  return {
+    groups: (Array.isArray(p.groups) ? p.groups : []).filter(function (g) { return g && g.id; }).map(function (g, i) { return { id: String(g.id), name: String(g.name || 'Group').slice(0, 60), color: hex(g.color, i) }; }),
+    zones: (Array.isArray(p.zones) ? p.zones : []).filter(function (z) { return z && z.id; }).map(function (z) {
+      return { id: String(z.id), kind: z.kind === 'none' ? 'none' : 'park', group: z.kind === 'none' ? '' : String(z.group || ''), name: String(z.name || '').slice(0, 80), note: String(z.note || '').slice(0, 120), pts: normPkPts(z.pts, num) };
+    }).filter(function (z) { return z.pts.length >= 3; }),
+    routes: (Array.isArray(p.routes) ? p.routes : []).filter(function (r) { return r && r.id; }).map(function (r) {
+      return { id: String(r.id), group: String(r.group || ''), name: String(r.name || '').slice(0, 80), pts: normPkPts(r.pts, num) };
+    }).filter(function (r) { return r.pts.length >= 2; })
+  };
+}
+// the middle of a zone, for its label
+function pkCentroid(pts) {
+  var a = 0, cx = 0, cy = 0, n = pts.length;
+  for (var i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n], c = p[0] * q[1] - q[0] * p[1]; a += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; }
+  if (Math.abs(a) < 1e-6) { cx = 0; cy = 0; pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); return [cx / n, cy / n]; }
+  return [cx / (3 * a), cy / (3 * a)];
 }
 function trClone(x) { return JSON.parse(JSON.stringify(x)); }
 function trPathD(pts) { return pts.map(function (q, i) { return (i ? 'L ' : 'M ') + r1(q[0]) + ' ' + r1(q[1]); }).join(' '); }
@@ -3692,6 +3983,7 @@ function trDiff(A, B) {
     if (JSON.stringify(o.pts) !== JSON.stringify(r.pts)) what.push('path changed');
     if (o.name !== r.name) what.push('renamed from ' + o.name);
     if (o.color !== r.color) what.push('new colour');
+    if (JSON.stringify(o.periods || []) !== JSON.stringify(r.periods || [])) what.push('times changed');
     if (what.length) { routes.push({ st: 'chg', a: o, b: r }); lines.push({ st: 'chg', text: 'Changed route: ' + r.name + ' (' + what.join(', ') + ')' }); }
     else routes.push({ st: 'same', b: r });
   });
@@ -3735,6 +4027,46 @@ function curveGeo(r) {
   var path = 'M ' + (50 + R).toFixed(2) + ' 50 A ' + R.toFixed(2) + ' ' + R.toFixed(2) + ' 0 ' + (sweep > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
   return { box: box, cw: cw, rad: rad, sweep: sweep, path: path, sw: +(cw * k).toFixed(2) };
 }
+// ---- Road lanes: each side of a straight road can have its own number of lanes, and a median can run between them ----
+// Side A is left of the road's long axis (north on an east–west road), side B is right of it (south).
+// Cars keep right, so side B lanes run along the axis (eastbound) and side A lanes run the other way.
+// Lanes share the width left over after the median. lanesA / lanesB missing = 1 each (the old two-lane road).
+function roadLanes(r) {
+  var w = Math.max(1, Number(r.w) || 100), d = Math.max(1, Number(r.d) || 30), W = Math.min(w, d);
+  var nA = r.lanesA == null ? 1 : clamp(Math.round(Number(r.lanesA)) || 0, 0, 6), nB = r.lanesB == null ? 1 : clamp(Math.round(Number(r.lanesB)) || 0, 0, 6);
+  if (nA + nB === 0) nB = 1;
+  var med = r.median ? clamp(Number(r.medianW) || 12, 2, Math.max(2, W - 4 * (nA + nB))) : 0;
+  return { W: W, nA: nA, nB: nB, med: med, walk: med > 0 && !!r.medianWalk, lw: (W - med) / (nA + nB), plain: nA === 1 && nB === 1 && !med };
+}
+// Compass names for the two sides of a straight road and the way each side's traffic goes
+function roadSides(r) {
+  var w = Number(r.w) || 100, d = Number(r.d) || 30, a = ((Number(r.ang) || 0) + (w >= d ? 0 : 90)) * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+  var cp = function (x, y) { return Math.abs(y) >= Math.abs(x) - 1e-9 ? (y < 0 ? 'North' : 'South') : (x > 0 ? 'East' : 'West'); };
+  return { a: cp(uy, -ux), b: cp(-uy, ux), dirA: cp(-ux, -uy), dirB: cp(ux, uy) };
+}
+// How far each lane's centre sits right of the road's centre line, for cars going along the axis (f) and back (b)
+function laneOffs(ln) {
+  if (!ln) return null;
+  var f = [], b = [], k;
+  for (k = 0; k < ln.nB; k++) f.push(ln.nA * ln.lw + ln.med + (k + 0.5) * ln.lw - ln.W / 2);
+  for (k = 0; k < ln.nA; k++) b.push(ln.W / 2 - ln.nA * ln.lw + (k + 0.5) * ln.lw);
+  return { f: f, b: b };
+}
+// Lane lines, centre line and median drawn inside a straight road's box (current look)
+function laneEls(ln, horiz) {
+  var out = [], W = ln.W, k;
+  var at = function (c, t, kind, inset, walk) {
+    var p = r1(horiz ? c - t / 2 : W - c - t / 2), tt = r1(t);
+    out.push({ cls: 'ln ' + kind + (horiz ? 'h' : 'v'), walk: !!walk, wcls: 'lnwk ' + (horiz ? 'h' : 'v'),
+      st: horiz ? 'left:' + inset + 'px;right:' + inset + 'px;top:' + p + 'px;height:' + tt + 'px' : 'top:' + inset + 'px;bottom:' + inset + 'px;left:' + p + 'px;width:' + tt + 'px' });
+  };
+  for (k = 1; k < ln.nA; k++) at(k * ln.lw, 1.4, 'd', 6);
+  for (k = 1; k < ln.nB; k++) at(ln.nA * ln.lw + ln.med + k * ln.lw, 1.4, 'd', 6);
+  if (ln.med > 0) at(ln.nA * ln.lw + ln.med / 2, ln.med, 'm', 0, ln.walk);
+  else if (ln.nA > 0 && ln.nB > 0) at(ln.nA * ln.lw, 4.2, 'c', 4);
+  return out;
+}
+function netOk(e, dir) { return dir > 0 ? !e.noF : !(e.one || e.noR); }
 function rbInner(r) { var w = clamp(Number(r.w) || 30, 10, 4000), n = Number(r.inner); return n > 0 ? clamp(n, Math.min(10, w - 20), Math.max(10, w - 20)) : Math.round(w * 0.36); }
 // ---- Road network: cars drive from road to road ----
 // Straight roads, curved roads and roundabouts whose ends touch, cross or meet are joined into one
@@ -3747,7 +4079,7 @@ function roadNet(roads, mapW, mapD) {
       var w = Math.max(1, Number(r.w) || 100), d = Math.max(1, Number(r.d) || 30);
       var a = (Number(r.ang) || 0) * Math.PI / 180, along = w >= d ? a : a + Math.PI / 2, L = Math.max(w, d), W = Math.min(w, d);
       var ux = Math.cos(along), uy = Math.sin(along);
-      pieces.push({ t: 'line', x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W });
+      pieces.push({ t: 'line', x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W, ln: roadLanes(r) });
     } else if (sh === 'curve') {
       var cv = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
       pieces.push({ t: 'arc', cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw });
@@ -3773,7 +4105,7 @@ function roadNet(roads, mapW, mapD) {
       });
       segs = out;
     });
-    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, j0: s.j0, j1: s.j1 }); });
+    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, ln: p.ln, j0: s.j0, j1: s.j1 }); });
   });
   var arcs = pieces.filter(function (p) { return p.t === 'arc'; });
   var all = lines.concat(arcs);
@@ -3883,7 +4215,8 @@ function roadNet(roads, mapW, mapD) {
       if (p.t === 'line') {
         var A0 = nodes[na], B0 = nodes[nb], L0 = Math.hypot(B0.x - A0.x, B0.y - A0.y);
         if (L0 < 0.5) continue;
-        addE({ t: 'line', a: na, b: nb, L: L0, w: p.w, lane: p.w / 4 });
+        var lo = laneOffs(p.ln);
+        addE({ t: 'line', a: na, b: nb, L: L0, w: p.w, lane: p.w / 4, offF: lo ? lo.f : null, offR: lo ? lo.b : null, noF: !!lo && !lo.f.length, noR: !!lo && !lo.b.length });
       } else {
         addE({ t: 'arc', a: na, b: nb, cx: p.cx, cy: p.cy, R: p.R, t0: p.a0 + st[m].s / p.R, t1: p.a0 + st[m + 1].s / p.R, L: st[m + 1].s - st[m].s, w: p.w, lane: p.w / 4 });
       }
@@ -3907,7 +4240,7 @@ function roadNet(roads, mapW, mapD) {
   return { nodes: nodes, edges: edges };
 }
 // Where a car is: u = distance from the edge's start node, dir 1 = from a to b, -1 = from b to a
-function netAt(net, e, u, dir) {
+function netAt(net, e, u, dir, ln) {
   var x, y, hx, hy;
   if (e.t === 'line') {
     var A = net.nodes[e.a], B = net.nodes[e.b], k = u / e.L;
@@ -3917,32 +4250,35 @@ function netAt(net, e, u, dir) {
     x = e.cx + e.R * Math.cos(t); y = e.cy + e.R * Math.sin(t); hx = -Math.sin(t) * sg; hy = Math.cos(t) * sg;
   }
   if (dir < 0) { hx = -hx; hy = -hy; }
-  // keep right: the right-hand side on a north-up map (y down) is (-hy, hx)
-  return { x: x - hy * e.lane, y: y + hx * e.lane, hx: hx, hy: hy };
+  // keep right: the right-hand side on a north-up map (y down) is (-hy, hx). On a road with lanes, use the car's own lane.
+  var off = e.lane, la = e.offF ? (dir > 0 ? e.offF : e.offR) : null;
+  if (la && la.length) off = la[(ln || 0) % la.length];
+  return { x: x - hy * off, y: y + hx * off, hx: hx, hy: hy };
 }
 // Pick the road a car takes at a node: no U-turns unless it is a dead end, straight on is likelier
 function netNext(net, car, rnd) {
   var e = net.edges[car.e], n = car.dir > 0 ? e.b : e.a, N = net.nodes[n];
   var here = netAt(net, e, car.dir > 0 ? e.L : 0, car.dir);
   if (N.gate) {
-    var gates = net.nodes.map(function (g, i) { return i; }).filter(function (i) { return i !== n && net.nodes[i].gate; });
+    // come back in at another edge gate whose road lets cars drive in from there
+    var gates = net.nodes.map(function (g, i) { return i; }).filter(function (i) { if (i === n || !net.nodes[i].gate) return false; var ge0 = net.edges[net.nodes[i].edges[0]]; return netOk(ge0, ge0.a === i ? 1 : -1); });
     if (gates.length) {
       var gn = gates[Math.floor(rnd() * gates.length)], ge = net.edges[net.nodes[gn].edges[0]];
-      if (!(ge.one && ge.b === gn)) return { e: ge.i, dir: ge.a === gn ? 1 : -1, u: 0, jump: true };
+      return { e: ge.i, dir: ge.a === gn ? 1 : -1, u: 0, jump: true };
     }
   }
   var opts = [];
   N.edges.forEach(function (ei) {
     var x = net.edges[ei];
     [[x.a === n, 1], [x.b === n, -1]].forEach(function (o) {
-      if (!o[0] || (x.one && o[1] < 0)) return;
+      if (!o[0] || !netOk(x, o[1])) return;
       if (ei === car.e && o[1] === -car.dir) return;
       var h = netAt(net, x, o[1] > 0 ? 0 : x.L, o[1]), dot = h.hx * here.hx + h.hy * here.hy;
       if (dot < -0.85) return; // too sharp: a U-turn by another road
       opts.push({ e: ei, dir: o[1], wt: dot > 0.7 ? 3 : 1 });
     });
   });
-  if (!opts.length) return e.one ? null : { e: e.i, dir: -car.dir, u: 0 };
+  if (!opts.length) return netOk(e, -car.dir) ? { e: e.i, dir: -car.dir, u: 0 } : null;
   var sum = 0; opts.forEach(function (o) { sum += o.wt; });
   var r = rnd() * sum;
   for (var i = 0; i < opts.length; i++) { r -= opts[i].wt; if (r <= 0) return { e: opts[i].e, dir: opts[i].dir, u: 0 }; }
@@ -3967,7 +4303,10 @@ function netPlace(net, x, y, ang, rev) {
       dist = Math.hypot(px - x, py - y); var sg = e.t1 > e.t0 ? 1 : -1; hx = -Math.sin(th) * sg; hy = Math.cos(th) * sg;
     }
     if (dist > e.w / 2 + 40 || dist >= bd) return;
-    bd = dist; best = { e: e.i, u: u, dir: e.one || hx * tx + hy * ty >= 0 ? 1 : -1 };
+    var want = e.one || hx * tx + hy * ty >= 0 ? 1 : -1;
+    if (!netOk(e, want)) want = -want; // a one-way road: the car goes the way the road allows
+    if (!netOk(e, want)) return;
+    bd = dist; best = { e: e.i, u: u, dir: want };
   });
   return best;
 }
@@ -4129,6 +4468,7 @@ class Component extends DCLogic {
       histU: 0, histR: 0, setNaming: false, setName: '', setInfo: '', setDelAsk: '',
       sizePct: 100, sizeNote: '',
       trOn: (function () { try { return window.localStorage.getItem(TR_KEY) === '1'; } catch (e) { return false; } })(),
+      pkOn: (function () { try { return window.localStorage.getItem(PK_KEY) === '1'; } catch (e) { return false; } })(),
       trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, trNote: '',
       spaceHand: false,
       showTplPick: false,
@@ -4170,6 +4510,13 @@ class Component extends DCLogic {
     this.fitView(null, true);
     requestAnimationFrame(function () { self.fitView(null, true); });
     this.netSync();
+    // "Now" routes follow the clock: redraw when the time of day changes
+    this._perKey = '';
+    this._clock = setInterval(function () {
+      var t = self.state.data && self.state.data.traffic, m = trNowMin();
+      var k = ((t && t.periods) || []).filter(function (p) { return trPerAt(p, m); }).map(function (p) { return p.id; }).join(',');
+      if (k !== self._perKey) { self._perKey = k; self.setState({ clockKey: k }); }
+    }, 20000);
   }
   componentDidUpdate() {
     this.attachWheel(); this.syncReal(); this.netSync();
@@ -4226,7 +4573,7 @@ class Component extends DCLogic {
   // Road network for moving cars, rebuilt only when the roads change
   roadNetFor(d) {
     var sig = [d.mapW, d.mapD].concat((d.roads || []).filter(function (r) { var sh = r.shape || 'road'; return sh === 'road' || sh === 'curve' || sh === 'round'; })
-      .map(function (r) { return [r.shape || 'road', r.x, r.y, r.w, r.d, r.ang || 0, r.sweep || 0, r.inner || 0].join(','); })).join('|');
+      .map(function (r) { return [r.shape || 'road', r.x, r.y, r.w, r.d, r.ang || 0, r.sweep || 0, r.inner || 0, r.lanesA == null ? 1 : r.lanesA, r.lanesB == null ? 1 : r.lanesB, r.median ? 1 : 0, r.medianW || 0].join(','); })).join('|');
     if (!this._netC || this._netC.sig !== sig) {
       var net;
       try { net = roadNet(d.roads, d.mapW, d.mapD); } catch (e) { net = { nodes: [], edges: [] }; }
@@ -4244,9 +4591,9 @@ class Component extends DCLogic {
     inp.cars.forEach(function (c) {
       var o = old[c.id];
       if (o && o.sig === c.sig) { o.color = c.color; o.px = c.px; cars[c.id] = o; return; }
-      var car = { id: c.id, sig: c.sig, color: c.color, px: c.px, e: c.start.e, u: c.start.u, dir: c.start.dir };
+      var car = { id: c.id, sig: c.sig, color: c.color, px: c.px, e: c.start.e, u: c.start.u, dir: c.start.dir, ln: hashN(c.id) % 3 };
       netStep(inp.net, car, c.pre, Math.random);
-      var p = netAt(inp.net, inp.net.edges[car.e], car.u, car.dir);
+      var p = netAt(inp.net, inp.net.edges[car.e], car.u, car.dir, car.ln);
       car.x = p.x; car.y = p.y; car.hx = p.hx; car.hy = p.hy; car.jump = false;
       cars[c.id] = car;
     });
@@ -4271,7 +4618,7 @@ class Component extends DCLogic {
         var c = cars[id];
         if (!net.edges[c.e]) return;
         netStep(net, c, c.px * dt, Math.random);
-        var p = netAt(net, net.edges[c.e], c.u, c.dir);
+        var p = netAt(net, net.edges[c.e], c.u, c.dir, c.ln);
         if (c.jump) { c.x = p.x; c.y = p.y; c.hx = p.hx; c.hy = p.hy; c.jump = false; return; }
         var nx = c.x + (p.x - c.x) * k, ny = c.y + (p.y - c.y) * k, mx = nx - c.x, my = ny - c.y, ml = Math.hypot(mx, my);
         if (ml > 0.02) { c.hx = mx / ml; c.hy = my / ml; }
@@ -4386,6 +4733,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._onUndoKey) window.removeEventListener('keydown', this._onUndoKey);
+    clearInterval(this._clock);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
@@ -4835,7 +5183,7 @@ class Component extends DCLogic {
       if (k === 'h' || k === 'H') { this.setState({ tool: 'hand' }); return; }
     }
     if (this.state.mode !== 'edit') return;
-    if (this.state.editTab === 'traffic') { this.trOnKey(e); return; }
+    if (this.state.editTab === 'traffic' || this.state.editTab === 'parking') { this.trOnKey(e); return; }
     if ((this.state.pastePick || this.state.pasteAt) && k === 'Escape') { this.cancelPaste(); return; }
     var list = this.selList();
     var mod = e.metaKey || e.ctrlKey, lk = String(k).toLowerCase();
@@ -5234,7 +5582,7 @@ class Component extends DCLogic {
 
   resetMapUi() {
     var self = this;
-    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {} });
+    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {} });
     requestAnimationFrame(function () { self.fitView(); });
   }
   switchMap(id) {
@@ -5256,6 +5604,21 @@ class Component extends DCLogic {
     this.setState({ data: unpack(p) });
     this.queueSave();
     this.resetMapUi();
+  }
+  // Change a road's lanes or median. Lanes keep their width, so the road gets wider or narrower.
+  setRoadLanes(id, ch) {
+    var r = this.findObj({ t: 'r', id: id });
+    if (!r) return;
+    var ln = roadLanes(r);
+    var nA = ch.nA != null ? clamp(Math.round(ch.nA), 0, 6) : ln.nA, nB = ch.nB != null ? clamp(Math.round(ch.nB), 0, 6) : ln.nB;
+    if (nA + nB === 0) return;
+    var medOn = ch.median != null ? !!ch.median : !!r.median;
+    var medW = clamp(Math.round(ch.medW != null ? ch.medW : (Number(r.medianW) || 12)), 4, 80);
+    var W = r1(Math.max(6, ln.lw) * (nA + nB) + (medOn ? medW : 0));
+    var p = { lanesA: nA, lanesB: nB, median: medOn, medianW: medW };
+    if ((Number(r.w) || 100) >= (Number(r.d) || 30)) { p.d = W; if (W > (Number(r.w) || 100)) p.w = W + 10; }
+    else { p.w = W; if (W > (Number(r.d) || 30)) p.d = W + 10; }
+    this.patchObj('r', id, p);
   }
   renameMap(name) {
     this.setData(function (d) { return Object.assign({}, d, { maps: d.maps.map(function (m) { return m.id === d.activeMapId ? Object.assign({}, m, { name: name }) : m; }) }); });
@@ -5284,8 +5647,9 @@ class Component extends DCLogic {
   }
 
   // ---- traffic layer ----
-  trTab() { return this.state.mode === 'edit' && this.state.editTab === 'traffic'; }
-  trEditable() { var s = this.state; return this.trTab() && (s.trView || 'cur') === 'cur' && !s.trCmp; }
+  // the Traffic and Parking edit tabs share map drawing: clicks add points, round handles move them
+  trTab() { return this.state.mode === 'edit' && (this.state.editTab === 'traffic' || this.state.editTab === 'parking'); }
+  trEditable() { var s = this.state; if (this.pkTab()) return true; return s.mode === 'edit' && s.editTab === 'traffic' && (s.trView || 'cur') === 'cur' && !s.trCmp; }
   trData() { return this.state.data.traffic || emptyTraffic(); }
   trSet(fn) {
     this.setData(function (d) {
@@ -5314,6 +5678,7 @@ class Component extends DCLogic {
   trCancel() { this.setState({ trTool: null, trDraft: null }); }
   trUndoPt() { this.setState({ trDraft: (this.state.trDraft || []).slice(0, -1) }); }
   trFinishRoute() {
+    if (this.pkTab()) { this.pkFinish(); return; }
     var pts = this.state.trDraft || [];
     if (pts.length < 2) { this.setState({ trTool: null, trDraft: null }); return; }
     var id = uid('tr'), n = this.trData().routes.length;
@@ -5322,6 +5687,7 @@ class Component extends DCLogic {
   }
   trClickAt(c) {
     var s = this.state;
+    if (this.pkTab()) { this.pkClickAt(c); return; }
     if (!this.trEditable()) return;
     var gp = c.gp;
     if (s.trTool === 'route') { if (gp) this.setState({ trDraft: (s.trDraft || []).concat([gp]) }); return; }
@@ -5339,6 +5705,7 @@ class Component extends DCLogic {
     if (a[0] === 'd') { var dp = (this.state.trDraft || [])[Number(a[1])]; return dp ? dp.slice() : null; }
     if (a[0] === 'm') { var mk = t.marks.filter(function (m) { return m.id === a[1]; })[0]; return mk ? [mk.x, mk.y] : null; }
     if (a[0] === 'p') { var rt = t.routes.filter(function (r) { return r.id === a[1]; })[0]; var q = rt && rt.pts[Number(a[2])]; return q ? q.slice() : null; }
+    if (a[0] === 'z' || a[0] === 'q') { var pk = this.pkData(), it = (a[0] === 'z' ? pk.zones : pk.routes).filter(function (x) { return x.id === a[1]; })[0], pq = it && it.pts[Number(a[2])]; return pq ? pq.slice() : null; }
     return null;
   }
   trMoveHandle(key, x, y) {
@@ -5346,6 +5713,11 @@ class Component extends DCLogic {
     x = clamp(r1(x), 0, d.mapW); y = clamp(r1(y), 0, d.mapD);
     if (a[0] === 'd') { var dr = (this.state.trDraft || []).slice(); dr[Number(a[1])] = [x, y]; this.setState({ trDraft: dr }); return; }
     if (a[0] === 'm') { this.trPatchMark(a[1], { x: x, y: y }); return; }
+    if (a[0] === 'z' || a[0] === 'q') {
+      var kk = Number(a[2]), lk = a[0] === 'z' ? 'zones' : 'routes';
+      this.pkSet(function (p) { var o = {}; o[lk] = p[lk].map(function (it) { if (it.id !== a[1]) return it; var pts = it.pts.slice(); pts[kk] = [x, y]; return Object.assign({}, it, { pts: pts }); }); return Object.assign({}, p, o); });
+      return;
+    }
     if (a[0] === 'p') {
       var k = Number(a[2]);
       this.trSet(function (t) { return Object.assign({}, t, { routes: t.routes.map(function (r) { if (r.id !== a[1]) return r; var pts = r.pts.slice(); pts[k] = [x, y]; return Object.assign({}, r, { pts: pts }); }) }); });
@@ -5359,6 +5731,31 @@ class Component extends DCLogic {
     var k = this.state.trSel || '';
     if (k.indexOf('r:') === 0) this.trDelRoute(k.slice(2));
     else if (k.indexOf('m:') === 0) this.trDelMark(k.slice(2));
+    else if (k.indexOf('z:') === 0) this.pkDelZone(k.slice(2));
+    else if (k.indexOf('q:') === 0) this.pkDelRoute(k.slice(2));
+  }
+  trAddPeriod() {
+    var id = uid('tp'), pers = this.trData().periods || [];
+    var next = [['Morning arrival', '06:00', '09:00'], ['Daytime', '09:00', '15:00'], ['Evening departure', '15:00', '19:00'], ['Night', '19:00', '06:00']][pers.length] || ['Time ' + (pers.length + 1), '12:00', '13:00'];
+    this.trSet(function (t) { return Object.assign({}, t, { periods: (t.periods || []).concat([{ id: id, name: next[0], from: next[1], to: next[2] }]) }); });
+  }
+  trPatchPeriod(id, patch) { this.trSet(function (t) { return Object.assign({}, t, { periods: (t.periods || []).map(function (p) { return p.id === id ? Object.assign({}, p, patch) : p; }) }); }); }
+  trDelPeriod(id) {
+    this.trSet(function (t) {
+      return Object.assign({}, t, { periods: (t.periods || []).filter(function (p) { return p.id !== id; }),
+        routes: t.routes.map(function (r) { return (r.periods || []).indexOf(id) < 0 ? r : Object.assign({}, r, { periods: r.periods.filter(function (x) { return x !== id; }) }); }) });
+    });
+    if (this.state.trTime === id) this.setState({ trTime: 'now' });
+  }
+  trToggleRoutePeriod(rid, pid) {
+    this.trSet(function (t) {
+      return Object.assign({}, t, { routes: t.routes.map(function (r) {
+        if (r.id !== rid) return r;
+        var ps = (r.periods || []).slice(), k = ps.indexOf(pid);
+        if (k >= 0) ps.splice(k, 1); else ps.push(pid);
+        return Object.assign({}, r, { periods: ps });
+      }) });
+    });
   }
   trSaveVersion() {
     var note = String(this.state.trNote || '').trim(), id = uid('tv'), at = new Date().toISOString();
@@ -5373,7 +5770,7 @@ class Component extends DCLogic {
   }
   trOnKey(e) {
     var s = this.state, k = e.key;
-    if (s.trTool === 'route') {
+    if (s.trTool === 'route' || PK_TOOLS[s.trTool]) {
       if (k === 'Enter') { e.preventDefault(); this.trFinishRoute(); return true; }
       if (k === 'Escape') { this.trCancel(); return true; }
       if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); this.trUndoPt(); return true; }
@@ -5384,6 +5781,161 @@ class Component extends DCLogic {
     if ((k === 'Delete' || k === 'Backspace') && s.trSel && this.trEditable()) { e.preventDefault(); this.trDelSel(); return true; }
     return true;
   }
+  // ---- parking layer ----
+  pkTab() { return this.state.mode === 'edit' && this.state.editTab === 'parking'; }
+  pkData() { return this.state.data.parking || emptyParking(); }
+  pkSet(fn) {
+    this.setData(function (d) {
+      var p = d.parking || emptyParking(), np = fn(p);
+      if (!np || np === p) return null;
+      return Object.assign({}, d, { parking: np });
+    });
+  }
+  setPkOn(on) {
+    this.setState({ pkOn: !!on });
+    try { window.localStorage.setItem(PK_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  pkStart(tool) { this.setState({ trTool: tool, trDraft: [], trSel: null }); }
+  pkFinish() {
+    var s = this.state, pts = s.trDraft || [], tool = s.trTool, isRoute = tool === 'proute';
+    if (!PK_TOOLS[tool] || pts.length < (isRoute ? 2 : 3)) { this.setState({ trTool: null, trDraft: null }); return; }
+    var pk = this.pkData(), g0 = pk.groups[0] ? pk.groups[0].id : '', id;
+    if (isRoute) {
+      id = uid('pr');
+      this.pkSet(function (p) { return Object.assign({}, p, { routes: p.routes.concat([{ id: id, group: g0, name: '', pts: pts }]) }); });
+      this.setState({ trTool: null, trDraft: null, trSel: 'q:' + id });
+    } else {
+      id = uid('pz');
+      var kind = tool === 'nzone' ? 'none' : 'park';
+      this.pkSet(function (p) { return Object.assign({}, p, { zones: p.zones.concat([{ id: id, kind: kind, group: kind === 'park' ? g0 : '', name: '', note: '', pts: pts }]) }); });
+      this.setState({ trTool: null, trDraft: null, trSel: 'z:' + id });
+    }
+  }
+  pkClickAt(c) {
+    var s = this.state;
+    if (PK_TOOLS[s.trTool]) { if (c.gp) this.setState({ trDraft: (s.trDraft || []).concat([c.gp]) }); return; }
+    this.setState({ trSel: c.pk || null });
+  }
+  pkAddGroup() {
+    var pk = this.pkData(), n = pk.groups.length, id = uid('pg');
+    var used = {}; pk.groups.forEach(function (g) { used[g.color] = true; });
+    var col = PK_COLORS.filter(function (c) { return !used[c]; })[0] || PK_COLORS[n % PK_COLORS.length];
+    this.pkSet(function (p) { return Object.assign({}, p, { groups: p.groups.concat([{ id: id, name: ['Staff', 'Visitors', 'Contractors', 'Accessible'][n] || 'Group ' + (n + 1), color: col }]) }); });
+  }
+  pkPatchGroup(id, patch) { this.pkSet(function (p) { return Object.assign({}, p, { groups: p.groups.map(function (g) { return g.id === id ? Object.assign({}, g, patch) : g; }) }); }); }
+  pkDelGroup(id) {
+    this.pkSet(function (p) {
+      var un = function (x) { return x.group === id ? Object.assign({}, x, { group: '' }) : x; };
+      return Object.assign({}, p, { groups: p.groups.filter(function (g) { return g.id !== id; }), zones: p.zones.map(un), routes: p.routes.map(un) });
+    });
+    if (this.state.pkFor === id) this.setState({ pkFor: '' });
+  }
+  pkPatchZone(id, patch) { this.pkSet(function (p) { return Object.assign({}, p, { zones: p.zones.map(function (z) { return z.id === id ? Object.assign({}, z, patch) : z; }) }); }); }
+  pkDelZone(id) { this.pkSet(function (p) { return Object.assign({}, p, { zones: p.zones.filter(function (z) { return z.id !== id; }) }); }); if (this.state.trSel === 'z:' + id) this.setState({ trSel: null }); }
+  pkPatchRoute(id, patch) { this.pkSet(function (p) { return Object.assign({}, p, { routes: p.routes.map(function (r) { return r.id === id ? Object.assign({}, r, patch) : r; }) }); }); }
+  pkDelRoute(id) { this.pkSet(function (p) { return Object.assign({}, p, { routes: p.routes.filter(function (r) { return r.id !== id; }) }); }); if (this.state.trSel === 'q:' + id) this.setState({ trSel: null }); }
+  // everything the template needs to draw the parking layer, its card and its edit tab
+  pkRender(d, s, v, billTf, lblScale, isEdit) {
+    var self = this, pk = d.parking || emptyParking(), tab = isEdit && s.editTab === 'parking';
+    var show = !!s.pkOn || tab, hide = s.pkHide || {}, gById = {};
+    pk.groups.forEach(function (g) { gById[g.id] = g; });
+    var focus = s.pkFor && gById[s.pkFor] ? s.pkFor : '';
+    var z = Math.max(v.zoom, 0.15), lw = clamp(4.5 / z, 3.5, 16), lab = 'translateZ(4px) ' + billTf + ' scale(' + (lblScale * clamp(0.8 / z, 0.9, 2.2)).toFixed(3) + ')'; // zone names stay readable when zoomed out
+    var hs = r1(clamp(15 / z, 9, 44)), selKey = tab ? (s.trSel || '') : '';
+    var zones = [], lines = [], tags = [], hnd = [];
+    var gName = function (id) { return gById[id] ? gById[id].name : 'No group'; };
+    var zName = function (zn) { return zn.name || (zn.kind === 'none' ? 'No parking' : (gById[zn.group] ? gById[zn.group].name + ' parking' : 'Parking')); };
+    var rName = function (rt) { return rt.name || (gById[rt.group] ? gById[rt.group].name + ' route' : 'Parking route'); };
+    if (show) {
+      pk.zones.forEach(function (zn) {
+        var none = zn.kind === 'none', g = gById[zn.group], key = none ? 'none' : (g ? zn.group : '_'), on = selKey === 'z:' + zn.id;
+        if (!tab && hide[key]) return;
+        var col = none ? '#D92D20' : (g ? g.color : '#667085'), dim = !tab && !!focus && !none && zn.group !== focus;
+        zones.push({ id: zn.id, key: 'z:' + zn.id, d: trPathD(zn.pts) + ' Z', none: none, col: col, pid: 'pkh-' + zn.id,
+          fillSt: 'fill: ' + (none ? 'url(#pkh-' + zn.id + ')' : col) + '; fill-opacity: ' + (none ? 1 : 0.26), op: dim ? 0.25 : 1,
+          sw: r1(lw * (on ? 0.75 : 0.42)), dash: none ? r1(lw * 1.3) + ' ' + r1(lw * 0.8) : 'none' });
+        var c = pkCentroid(zn.pts);
+        tags.push({ x: r1(c[0]), y: r1(c[1]), tf: lab, cls: 'pktag' + (none ? ' none' : ''), bg: col, icon: none ? '✕' : 'P', text: zName(zn), sub: zn.note, hasSub: !!zn.note, op: dim ? 0.35 : 1 });
+        if (on) zn.pts.forEach(function (q, i) { hnd.push({ key: 'z:' + zn.id + ':' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh' }); });
+      });
+      pk.routes.forEach(function (rt) {
+        var g = gById[rt.group], key = g ? rt.group : '_', on = selKey === 'q:' + rt.id;
+        if (!tab && (hide[key] || (focus && rt.group !== focus))) return;
+        var col = g ? g.color : '#667085', w = lw * (on ? 1.3 : 1);
+        lines.push({ id: rt.id, key: 'q:' + rt.id, d: trPathD(rt.pts), color: col, w: r1(w), caseW: r1(w + lw * 0.7), dash: r1(lw * 1.7) + ' ' + r1(lw * 0.9), arr: trArrowD(rt.pts, lw * 15, lw * 1.2), hitW: r1(Math.max(w + 10, 18)) });
+        tags.push({ x: rt.pts[0][0], y: rt.pts[0][1], tf: lab, cls: 'pktag rt', bg: col, icon: '→', text: rName(rt), sub: '', hasSub: false, op: 1 });
+        if (on) rt.pts.forEach(function (q, i) { hnd.push({ key: 'q:' + rt.id + ':' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh' }); });
+      });
+      if (tab && PK_TOOLS[s.trTool] && s.trDraft) {
+        var dp = s.trDraft, closed = s.trTool !== 'proute' && dp.length >= 3 ? dp.concat([dp[0]]) : dp;
+        if (closed.length >= 2) lines.push({ id: 'draft', key: '', d: trPathD(closed), color: s.trTool === 'nzone' ? '#D92D20' : '#1B2E4B', w: r1(lw * 0.8), caseW: r1(lw * 1.4), dash: r1(lw * 1.6) + ' ' + r1(lw * 1.1), arr: '', hitW: 0 });
+        dp.forEach(function (q, i) { hnd.push({ key: 'd:' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh dr' }); });
+      }
+    }
+    var cnt = function (k) { return pk.zones.filter(function (zn) { return zn.kind === 'none' ? k === 'none' : (gById[zn.group] ? zn.group : '_') === k; }).length; };
+    var zTxt = function (n) { return n === 1 ? '1 zone' : n + ' zones'; };
+    var row = function (key, name, sw, swCls) {
+      var on = !hide[key];
+      return { name: name, sw: sw, swCls: swCls, count: zTxt(cnt(key)), on: on, cls: 'pillsw' + (on ? ' on' : ''),
+        toggle: function () { var h = Object.assign({}, self.state.pkHide || {}); if (h[key]) delete h[key]; else h[key] = true; self.setState({ pkHide: h }); } };
+    };
+    var rows = pk.groups.map(function (g) { return row(g.id, g.name, g.color, 'trsw'); });
+    if (cnt('_')) rows.push(row('_', 'No group', '#667085', 'trsw'));
+    var gOpts = [{ id: '', label: 'No group' }].concat(pk.groups.map(function (g) { return { id: g.id, label: g.name }; }));
+    var where = focus ? pk.zones.filter(function (zn) { return zn.kind === 'park' && zn.group === focus; }).map(function (zn) { return { text: zName(zn), note: zn.note, hasNote: !!zn.note }; }) : [];
+    var nRoutesF = focus ? pk.routes.filter(function (rt) { return rt.group === focus; }).length : 0;
+    var tool = PK_TOOLS[s.trTool] ? s.trTool : '', nd = (s.trDraft || []).length, need = tool === 'proute' ? 2 : 3;
+    return {
+      tab: tab, tabCls: 'tab' + (tab ? ' on' : ''),
+      tabPick: function () { self.setState({ editTab: 'parking', sel: null, extra: [], trTool: null, trDraft: null, trSel: null }); },
+      show: show, zones: zones, lines: lines, tags: tags, hnd: hnd,
+      on: !!s.pkOn, swCls: 'pillsw' + (s.pkOn ? ' on' : ''), toggle: function () { self.setPkOn(!self.state.pkOn); },
+      cardOn: !!s.pkOn && !tab, empty: pk.groups.length + pk.zones.length + pk.routes.length === 0,
+      forId: focus, forOpts: [{ id: '', label: 'Everyone' }].concat(pk.groups.map(function (g) { return { id: g.id, label: g.name }; })),
+      setFor: function (e) { self.setState({ pkFor: e.target.value }); },
+      focusOn: !!focus, focusName: focus ? gById[focus].name : '', where: where, noWhere: !!focus && where.length === 0,
+      routeNote: !focus ? '' : nRoutesF ? 'Follow the dashed ' + gById[focus].name + ' route on the map to get there.' : '',
+      hasRouteNote: !!focus && nRoutesF > 0,
+      rows: rows, hasRows: rows.length > 0, noneRow: row('none', 'No-parking zones', '', 'pkswn'),
+      // edit tab
+      toolNone: !tool, toolOn: !!tool,
+      toolTip: tool === 'proute' ? 'Click on the map to add points along the way people drive to their parking, in order. Press Enter or Finish when done, Backspace to undo a point, Esc to cancel.'
+        : 'Click on the map to add the corners of the ' + (tool === 'nzone' ? 'no-parking' : 'parking') + ' zone, going around it. Press Enter or Finish when done, Backspace to undo a point, Esc to cancel.',
+      draftText: nd === 1 ? '1 point so far' : nd + ' points so far', canFinish: nd >= need, cantFinish: nd < need,
+      newPark: function () { self.pkStart('pzone'); }, newNone: function () { self.pkStart('nzone'); }, newRoute: function () { self.pkStart('proute'); },
+      finish: function () { self.pkFinish(); }, undo: function () { self.trUndoPt(); }, cancel: function () { self.trCancel(); },
+      addGroup: function () { self.pkAddGroup(); }, noGroups: pk.groups.length === 0,
+      groupsEd: pk.groups.map(function (g) {
+        var nz = pk.zones.filter(function (zn) { return zn.group === g.id; }).length, nr = pk.routes.filter(function (rt) { return rt.group === g.id; }).length;
+        return { id: g.id, name: g.name, sw: g.color, used: zTxt(nz) + ' · ' + (nr === 1 ? '1 route' : nr + ' routes'),
+          rename: function (e) { self.pkPatchGroup(g.id, { name: String(e.target.value || '').slice(0, 60) || 'Group' }); },
+          del: function () { self.pkDelGroup(g.id); },
+          swatches: PK_COLORS.map(function (c) { return { c: c, cls: 'trcsw' + (c === g.color ? ' on' : ''), on: c === g.color, label: 'Group colour ' + c, pick: function () { self.pkPatchGroup(g.id, { color: c }); } }; }) };
+      }),
+      zonesEd: pk.zones.map(function (zn) {
+        var on = selKey === 'z:' + zn.id, park = zn.kind === 'park';
+        return { id: zn.id, title: park ? 'Parking zone' : 'No-parking zone', park: park, none: !park, name: zn.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit',
+          sw: park ? (gById[zn.group] ? gById[zn.group].color : '#667085') : '#D92D20', group: zn.group, gOpts: gOpts, note: zn.note, nPts: zn.pts.length + ' corners',
+          placeholder: park ? (gById[zn.group] ? gById[zn.group].name + ' parking' : 'e.g. North lot') : 'e.g. Fire lane',
+          pick: function () { self.setState({ trSel: on ? null : 'z:' + zn.id, trTool: null, trDraft: null }); },
+          rename: function (e) { self.pkPatchZone(zn.id, { name: String(e.target.value || '').slice(0, 80) }); },
+          setGroup: function (e) { self.pkPatchZone(zn.id, { group: e.target.value }); },
+          setNote: function (e) { self.pkPatchZone(zn.id, { note: String(e.target.value || '').slice(0, 120) }); },
+          del: function () { self.pkDelZone(zn.id); } };
+      }),
+      noZonesEd: pk.zones.length === 0,
+      routesEd: pk.routes.map(function (rt) {
+        var on = selKey === 'q:' + rt.id;
+        return { id: rt.id, name: rt.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit', sw: gById[rt.group] ? gById[rt.group].color : '#667085',
+          group: rt.group, gOpts: gOpts, nPts: rt.pts.length + ' points', placeholder: rName(rt),
+          pick: function () { self.setState({ trSel: on ? null : 'q:' + rt.id, trTool: null, trDraft: null }); },
+          rename: function (e) { self.pkPatchRoute(rt.id, { name: String(e.target.value || '').slice(0, 80) }); },
+          setGroup: function (e) { self.pkPatchRoute(rt.id, { group: e.target.value }); },
+          del: function () { self.pkDelRoute(rt.id); } };
+      }),
+      noRoutesEd: pk.routes.length === 0
+    };
+  }
   // everything the template needs to draw the traffic layer and its controls
   trRender(d, s, v, billTf, lblScale, isEdit) {
     var self = this, tr = d.traffic || emptyTraffic(), vers = tr.versions || [];
@@ -5392,6 +5944,22 @@ class Component extends DCLogic {
     var cmpId = s.trCmp && s.trCmp !== viewId && findV(s.trCmp) ? s.trCmp : '', cmpV = cmpId ? findV(cmpId) : null;
     var tab = isEdit && s.editTab === 'traffic', editable = tab && viewId === 'cur' && !cmpV;
     var show = !!s.trOn || tab, hide = s.trHide || {}, z = Math.max(v.zoom, 0.15);
+    // time of day: Now (the times the clock is in), All times, or one time of day
+    var pers = tr.periods || [], perById = {}, nowM = trNowMin();
+    pers.forEach(function (p) { perById[p.id] = p; });
+    var perNow = pers.filter(function (p) { return trPerAt(p, nowM); });
+    var tSel = s.trTime || 'now';
+    if (tSel !== 'now' && tSel !== 'all' && !perById[tSel]) tSel = 'now';
+    var tSet = !pers.length || tSel === 'all' ? null : tSel === 'now' ? perNow.map(function (p) { return p.id; }) : [tSel];
+    var rPers = function (r) { return (r.periods || []).filter(function (id) { return perById[id]; }); };
+    var atTime = function (r) { if (!tSet) return true; var ps = rPers(r); if (!ps.length) return true; for (var i = 0; i < ps.length; i++) if (tSet.indexOf(ps[i]) >= 0) return true; return false; };
+    var whenTxt = function (r) { var ps = rPers(r); return ps.length ? ps.map(function (id) { return perById[id].name; }).join(', ') : 'All day'; };
+    var perNames = perNow.map(function (p) { return p.name + ' (' + trSpan(p) + ')'; }).join(' and ');
+    var timeOpts = [{ id: 'now', label: 'Now' + (perNow.length ? ' · ' + perNow.map(function (p) { return p.name; }).join(', ') : '') }, { id: 'all', label: 'All times of day' }]
+      .concat(pers.map(function (p) { return { id: p.id, label: p.name + ' · ' + trSpan(p) }; }));
+    var timeNote = !pers.length ? '' : tSel === 'all' ? 'Showing the routes for every time of day.'
+      : tSel === 'now' ? (perNow.length ? 'Showing the routes for right now: ' + perNames + '.' : 'No time of day covers right now, so only all-day routes show.')
+      : 'Showing the ' + perById[tSel].name + ' routes (' + trSpan(perById[tSel]) + ') and all-day routes.';
     var lw = clamp(5 / z, 4, 18), lab = 'translateZ(4px) ' + billTf + ' scale(' + (lblScale * 0.9).toFixed(3) + ')';
     var hs = r1(clamp(15 / z, 9, 44)), ds = r1(clamp(12 / z, 7, 34));
     var lines = [], tags = [], signs = [], dots = [], hnd = [];
@@ -5432,6 +6000,7 @@ class Component extends DCLogic {
         shown.routes.forEach(function (r) {
           if (hide[r.id] && !tab) return;
           var on = editable && s.trSel === 'r:' + r.id;
+          if (!on && !atTime(r)) return;
           addLine(r, { color: r.color, tag: r.name, thick: on });
           if (on) r.pts.forEach(function (q, i) { hnd.push({ key: 'p:' + r.id + ':' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh' }); });
         });
@@ -5450,9 +6019,9 @@ class Component extends DCLogic {
     var newest = vers.slice().reverse();
     var verOpts = [{ id: 'cur', label: 'Current' }].concat(newest.map(function (x) { return { id: x.id, label: vName(x.id) }; }));
     var cmpOpts = [{ id: '', label: 'Nothing' }].concat(verOpts.filter(function (o) { return o.id !== viewId; }));
-    var routeRows = shown.routes.map(function (r) {
+    var routeRows = shown.routes.filter(function (r) { return diff || atTime(r); }).map(function (r) {
       var on = !hide[r.id];
-      return { name: r.name, sw: r.color, on: on, cls: 'pillsw' + (on ? ' on' : ''), toggle: function () { var h = Object.assign({}, self.state.trHide || {}); if (h[r.id]) delete h[r.id]; else h[r.id] = true; self.setState({ trHide: h }); } };
+      return { name: r.name, sw: r.color, on: on, when: whenTxt(r), hasWhen: pers.length > 0, cls: 'pillsw' + (on ? ' on' : ''), toggle: function () { var h = Object.assign({}, self.state.trHide || {}); if (h[r.id]) delete h[r.id]; else h[r.id] = true; self.setState({ trHide: h }); } };
     });
     var last = vers.length ? vers[vers.length - 1] : { routes: [], marks: [] };
     var pend = trDiff(last, tr).lines.length;
@@ -5468,10 +6037,24 @@ class Component extends DCLogic {
       trNoDiff: !!diff && diff.lines.length === 0,
       trCmpTitle: diff ? 'From ' + vName(fromId) + ' to ' + vName(toId) : '',
       trRouteRows: routeRows, trNoRoutes: shown.routes.length === 0, trSignCount: shown.marks.length,
+      trNoRoutesNow: shown.routes.length > 0 && routeRows.length === 0,
+      trHasPeriods: pers.length > 0, trTimeOpts: timeOpts, trTimeId: tSel, trTimeNote: timeNote,
+      trOtherTimes: (function () { var n = shown.routes.filter(function (r) { return !atTime(r); }).length; return n === 0 ? '' : n === 1 ? '1 more route runs at other times of day.' : n + ' more routes run at other times of day.'; })(),
+      setTrTime: function (e) { self.setState({ trTime: e.target.value }); },
+      trPeriodsEd: pers.map(function (p) {
+        var n = tr.routes.filter(function (r) { return (r.periods || []).indexOf(p.id) >= 0; }).length;
+        return { id: p.id, name: p.name, from: p.from, to: p.to, span: trSpan(p), used: n === 1 ? '1 route' : n + ' routes',
+          rename: function (e) { self.trPatchPeriod(p.id, { name: String(e.target.value || '').slice(0, 60) || 'Time of day' }); },
+          setFrom: function (e) { if (/^\d{2}:\d{2}$/.test(e.target.value)) self.trPatchPeriod(p.id, { from: e.target.value }); },
+          setTo: function (e) { if (/^\d{2}:\d{2}$/.test(e.target.value)) self.trPatchPeriod(p.id, { to: e.target.value }); },
+          del: function () { self.trDelPeriod(p.id); } };
+      }),
+      trNoPeriods: pers.length === 0,
+      trAddPeriod: function () { self.trAddPeriod(); },
       trSignText: shown.marks.length === 1 ? '1 sign on the map' : shown.marks.length + ' signs on the map',
       // edit tab
       tabIsTraffic: tab, tabTrCls: 'tab' + (tab ? ' on' : ''),
-      tabTraffic: function () { self.setState({ editTab: 'traffic', sel: null, extra: [] }); },
+      tabTraffic: function () { self.setState({ editTab: 'traffic', sel: null, extra: [], trTool: null, trDraft: null, trSel: null }); },
       trEditable: editable, trPaused: tab && !editable,
       trPausedText: cmpV ? 'You are comparing versions, so editing is paused.' : 'You are looking at a saved version (' + vName(viewId) + '), so editing is paused.',
       trBackCur: function () { self.setState({ trView: 'cur', trCmp: '' }); },
@@ -5484,6 +6067,8 @@ class Component extends DCLogic {
       trRoutesEd: tr.routes.map(function (r) {
         var on = selKey === 'r:' + r.id;
         return { id: r.id, name: r.name, sw: r.color, on: on, cls: 'tritem' + (on ? ' on' : ''), nPts: r.pts.length + ' points', pickLabel: on ? 'Done' : 'Edit',
+          when: whenTxt(r), hasPers: pers.length > 0,
+          pers: pers.map(function (p) { var has = (r.periods || []).indexOf(p.id) >= 0; return { name: p.name, span: trSpan(p), on: has, cls: 'trchip' + (has ? ' on' : ''), toggle: function () { self.trToggleRoutePeriod(r.id, p.id); } }; }),
           pick: function () { self.setState({ trSel: on ? null : 'r:' + r.id, trTool: null, trDraft: null }); },
           rename: function (e) { self.trPatchRoute(r.id, { name: String(e.target.value || '').slice(0, 80) || 'Route' }); },
           del: function () { self.trDelRoute(r.id); },
@@ -5542,7 +6127,8 @@ class Component extends DCLogic {
         if (hk.indexOf('m:') === 0) this.setState({ trSel: hk });
       } else {
         var rr = e.target && e.target.closest ? e.target.closest('[data-trr]') : null;
-        trd.trClick = { gp: this.groundPt(e), route: rr ? rr.getAttribute('data-trr') : null };
+        var pkh = e.target && e.target.closest ? e.target.closest('[data-pk]') : null;
+        trd.trClick = { gp: this.groundPt(e), route: rr ? rr.getAttribute('data-trr') : null, pk: pkh ? pkh.getAttribute('data-pk') : null };
       }
       this.drag = trd;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
@@ -6151,13 +6737,16 @@ class Component extends DCLogic {
     });
 
     var T = this.trRender(d, s, v, billTf, lblScale, isEdit);
+    var PK = this.pkRender(d, s, v, billTf, lblScale, isEdit);
     var roads = d.roads.map(function (r) {
       var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot', isPond = shape === 'pond', isWalk = shape === 'walk', isFence = shape === 'fence', isCurve = shape === 'curve', isMedian = shape === 'median', isSolar = shape === 'solar', isYard = shape === 'yard';
       var w = clamp(Number(r.w) || 30, isFence || isMedian ? 2 : 10, 4000), dd = clamp(Number(r.d) || 30, isFence || isMedian ? 2 : 10, 4000);
       var cv = isCurve ? curveGeo(r) : null;
       if (isRound) dd = w;
       if (isCurve) { w = cv.box; dd = cv.box; }
+      var ln = shape === 'road' ? roadLanes(r) : null, lnOn = !!ln && !ln.plain;
       return {
+        ln: ln, lnEls: lnOn ? laneEls(ln, w >= dd) : [], lnSig: ln ? [ln.nA, ln.nB, r1(ln.med), ln.walk ? 1 : 0].join(',') : '',
         id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
         z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : isSolar ? 0.52 : isYard ? 0.45 : 0.6,
         cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
@@ -6166,7 +6755,7 @@ class Component extends DCLogic {
         yItems: isYard ? yardItems({ id: r.id, w: w, d: dd }).map(function (it) { return { st: 'left:' + r1(w / 2 + it.x - it.w / 2) + 'px;top:' + r1(dd / 2 + it.y - it.d / 2) + 'px;width:' + it.w + 'px;height:' + it.d + 'px;background:' + it.c }; }) : [],
         isCurve: isCurve, isMedian: isMedian, rad: cv ? cv.rad : 0, cw: cv ? cv.cw : 0, sweep: cv ? cv.sweep : 0,
         arcD: cv ? cv.path : '', arcW: cv ? cv.sw : 0, arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0, arcDashW: cv ? 100 / cv.box * 1.6 : 0, arcDash: cv ? (100 / cv.box * 9).toFixed(2) + ' ' + (100 / cv.box * 9).toFixed(2) : '',
-        horiz: shape === 'road' && w >= dd, vert: shape === 'road' && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
+        horiz: shape === 'road' && !lnOn && w >= dd, vert: shape === 'road' && !lnOn && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
         sel: isEdit && inSel('r', r.id)
       };
     });
@@ -6550,13 +7139,20 @@ class Component extends DCLogic {
     });
     var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
     var rShape = selIsR ? (selObj.shape || 'road') : 'road';
+    var rLn = selIsR && rShape === 'road' ? roadLanes(selObj) : null, rSd = rLn ? roadSides(selObj) : null;
     var edR = selIsR ? {
       w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
       isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
       kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : rShape === 'solar' ? 'Solar parking' : rShape === 'yard' ? 'Laydown yard' : 'Road',
       kindLower: rShape === 'round' ? 'roundabout' : rShape === 'lot' ? 'parking lot' : rShape === 'pond' ? 'pond' : rShape === 'walk' ? 'walkway' : rShape === 'fence' ? 'metal fence' : rShape === 'curve' ? 'curved road' : rShape === 'median' ? 'road median' : rShape === 'solar' ? 'solar parking' : rShape === 'yard' ? 'laydown yard' : 'road',
       isYard: rShape === 'yard', gravel: rShape === 'yard' && !!selObj.gravel, gravelCls: 'pillsw' + (rShape === 'yard' && selObj.gravel ? ' on' : ''),
-      toggleGravel: function () { self.patchObj('r', sel.id, { gravel: !selObj.gravel }); }
+      toggleGravel: function () { self.patchObj('r', sel.id, { gravel: !selObj.gravel }); },
+      isRoad: !!rLn, lnA: rLn ? rLn.nA : 1, lnB: rLn ? rLn.nB : 1, sideA: rSd ? rSd.a : '', sideB: rSd ? rSd.b : '',
+      dirA: rSd ? (rLn.nA ? rSd.dirA + 'bound' : 'No lanes') : '', dirB: rSd ? (rLn.nB ? rSd.dirB + 'bound' : 'No lanes') : '',
+      noDecA: !rLn || rLn.nA === 0 || rLn.nA + rLn.nB <= 1, noDecB: !rLn || rLn.nB === 0 || rLn.nA + rLn.nB <= 1, noIncA: !rLn || rLn.nA >= 6, noIncB: !rLn || rLn.nB >= 6,
+      laneHint: rLn ? 'Each lane is ' + Math.round(rLn.lw) + ' wide' + (rLn.nA && rLn.nB ? '' : ', and the road is one-way') + '. Adding a lane makes the road wider. Set a side to 0 for a one-way road.' : '',
+      med: !!(rLn && selObj.median), medCls: 'pillsw' + (rLn && selObj.median ? ' on' : ''), medW: rLn ? Math.round(rLn.med || Number(selObj.medianW) || 12) : 12,
+      walk: !!(rLn && selObj.median && selObj.medianWalk), walkCls: 'pillsw' + (rLn && selObj.median && selObj.medianWalk ? ' on' : '')
     } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road', isYard: false, gravel: false, gravelCls: 'pillsw', toggleGravel: function () {} };
     var normAng = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var gS = selIsG ? clamp(Number(selObj.s) || 1, 0.5, 2) : 1;
@@ -6877,8 +7473,8 @@ class Component extends DCLogic {
       },
       clearSel: function () { self.backToCampus(); },
 
-      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic', tabIsSop: s.editTab === 'sop',
-      tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
+      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking', tabIsSop: s.editTab === 'sop',
+      tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
       tabLayout: function () { self.setState({ editTab: 'layout' }); },
       tabSop: function () { self.setState({ editTab: 'sop' }); },
       addG: addG, ag: ag,
@@ -6903,7 +7499,14 @@ class Component extends DCLogic {
         rad: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(Math.round(n), 20, 1500); self.patchObj('r', sel.id, { w: 2 * n + edR.cw }); },
         cwid: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; n = clamp(Math.round(n), 6, 120); self.patchObj('r', sel.id, { d: n, w: 2 * Math.max(edR.rad, n / 2 + 6) + n }); },
         sweep: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsR) return; self.patchObj('r', sel.id, { sweep: clamp(Math.round(n), 15, 270) }); },
-        ccw1: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang - 1) }); }
+        ccw1: function () { if (selIsR) self.patchObj('r', sel.id, { ang: normAng(edR.ang - 1) }); },
+        lnA: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadLanes(sel.id, { nA: n }); },
+        lnB: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadLanes(sel.id, { nB: n }); },
+        incA: function () { if (rLn) self.setRoadLanes(sel.id, { nA: rLn.nA + 1 }); }, decA: function () { if (rLn) self.setRoadLanes(sel.id, { nA: rLn.nA - 1 }); },
+        incB: function () { if (rLn) self.setRoadLanes(sel.id, { nB: rLn.nB + 1 }); }, decB: function () { if (rLn) self.setRoadLanes(sel.id, { nB: rLn.nB - 1 }); },
+        toggleMed: function () { if (rLn) self.setRoadLanes(sel.id, { median: !selObj.median }); },
+        toggleWalk: function () { if (rLn) self.patchObj('r', sel.id, { medianWalk: !selObj.medianWalk }); },
+        medW: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadLanes(sel.id, { medW: n }); }
       },
       addRoundabout: function () { self.addObj('roundabout'); },
       addLot: function () { self.addObj('lot'); },
@@ -6951,12 +7554,15 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic ? ' tr-edit' : '') + (T.trEditable && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
+      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd,
       trOn: T.trOn, trSwCls: T.trSwCls, toggleTr: T.toggleTr, trCardOn: T.trCardOn,
       trViewId: T.trViewId, trCmpId: T.trCmpId, trVerOpts: T.trVerOpts, trCmpOpts: T.trCmpOpts, trHasVers: T.trHasVers, setTrView: T.setTrView, setTrCmp: T.setTrCmp,
       trComparing: T.trComparing, trNotComparing: T.trNotComparing, trDiffLines: T.trDiffLines, trNoDiff: T.trNoDiff, trCmpTitle: T.trCmpTitle,
       trRouteRows: T.trRouteRows, trNoRoutes: T.trNoRoutes, trSignCount: T.trSignCount, trSignText: T.trSignText,
+      trNoRoutesNow: T.trNoRoutesNow, trHasPeriods: T.trHasPeriods, trTimeOpts: T.trTimeOpts, trTimeId: T.trTimeId, trTimeNote: T.trTimeNote, trOtherTimes: T.trOtherTimes, setTrTime: T.setTrTime,
+      trPeriodsEd: T.trPeriodsEd, trNoPeriods: T.trNoPeriods, trAddPeriod: T.trAddPeriod,
+      pk: PK, ovCardsOn: T.trCardOn || PK.cardOn,
       tabIsTraffic: T.tabIsTraffic, tabTrCls: T.tabTrCls, tabTraffic: T.tabTraffic, trEditable: T.trEditable, trPaused: T.trPaused, trPausedText: T.trPausedText, trBackCur: T.trBackCur,
       trToolNone: T.trToolNone, trToolRoute: T.trToolRoute, trToolSign: T.trToolSign, trSignToolName: T.trSignToolName, trDraftText: T.trDraftText, trCanFinish: T.trCanFinish, trCantFinish: T.trCantFinish,
       trNewRoute: T.trNewRoute, trFinish: T.trFinish, trUndo: T.trUndo, trCancelTool: T.trCancelTool, trAddClosed: T.trAddClosed, trAddDetour: T.trAddDetour,

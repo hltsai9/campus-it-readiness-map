@@ -2070,10 +2070,26 @@
   "roads": [
     {
       "id": "r1",
-      "x": 700,
+      "x": 320,
       "y": 470,
-      "w": 1400,
-      "d": 36
+      "w": 640,
+      "d": 62,
+      "lanesA": 2,
+      "lanesB": 2,
+      "median": true,
+      "medianW": 14,
+      "medianWalk": true
+    },
+    {
+      "id": "r1b",
+      "x": 1080,
+      "y": 470,
+      "w": 640,
+      "d": 44,
+      "lanesA": 1,
+      "lanesB": 2,
+      "median": true,
+      "medianW": 8
     },
     {
       "id": "r2",
@@ -2094,7 +2110,9 @@
       "x": 1050,
       "y": 140,
       "w": 700,
-      "d": 24
+      "d": 24,
+      "lanesA": 0,
+      "lanesB": 2
     },
     {
       "id": "r5",
@@ -2117,6 +2135,22 @@
       "x": 1050,
       "y": 388,
       "w": 220,
+      "d": 56,
+      "shape": "lot"
+    },
+    {
+      "id": "r8",
+      "x": 1000,
+      "y": 60,
+      "w": 260,
+      "d": 52,
+      "shape": "lot"
+    },
+    {
+      "id": "r9",
+      "x": 1290,
+      "y": 850,
+      "w": 180,
       "d": 56,
       "shape": "lot"
     }
@@ -2504,28 +2538,28 @@
       "id": "g56",
       "kind": "tree",
       "x": 860,
-      "y": 60,
+      "y": 14,
       "s": 1
     },
     {
       "id": "g57",
       "kind": "tree",
       "x": 950,
-      "y": 60,
+      "y": 14,
       "s": 1
     },
     {
       "id": "g58",
       "kind": "tree",
       "x": 1040,
-      "y": 60,
+      "y": 14,
       "s": 1
     },
     {
       "id": "g59",
       "kind": "tree",
       "x": 1130,
-      "y": 60,
+      "y": 14,
       "s": 1
     },
     {
@@ -2767,10 +2801,10 @@
     {
       "id": "p4",
       "kind": "person",
-      "x": 520,
-      "y": 445,
+      "x": 420,
+      "y": 470,
       "ang": 0,
-      "len": 150,
+      "len": 160,
       "speed": "normal",
       "rev": false,
       "color": "#5B4A8B"
@@ -2779,7 +2813,7 @@
       "id": "p5",
       "kind": "person",
       "x": 880,
-      "y": 445,
+      "y": 438,
       "ang": 0,
       "len": 110,
       "speed": "slow",
@@ -2883,5 +2917,500 @@
         }
       ]
     }
-  ]
+  ],
+  "traffic": {
+    "periods": [
+      {
+        "id": "tp1",
+        "name": "Morning arrival",
+        "from": "06:00",
+        "to": "09:00"
+      },
+      {
+        "id": "tp2",
+        "name": "Daytime",
+        "from": "09:00",
+        "to": "15:00"
+      },
+      {
+        "id": "tp3",
+        "name": "Evening departure",
+        "from": "15:00",
+        "to": "19:00"
+      },
+      {
+        "id": "tp4",
+        "name": "Night",
+        "from": "19:00",
+        "to": "06:00"
+      }
+    ],
+    "routes": [
+      {
+        "id": "tr1",
+        "name": "Shift arrival to staff lot",
+        "color": "#2563EB",
+        "periods": [
+          "tp1"
+        ],
+        "pts": [
+          [
+            10,
+            490
+          ],
+          [
+            632,
+            490
+          ],
+          [
+            709,
+            404
+          ],
+          [
+            709,
+            152
+          ],
+          [
+            1000,
+            152
+          ],
+          [
+            1000,
+            90
+          ]
+        ]
+      },
+      {
+        "id": "tr2",
+        "name": "Shift departure by east exit",
+        "color": "#E4572E",
+        "periods": [
+          "tp3"
+        ],
+        "pts": [
+          [
+            960,
+            90
+          ],
+          [
+            960,
+            146
+          ],
+          [
+            1392,
+            146
+          ]
+        ]
+      },
+      {
+        "id": "tr3",
+        "name": "Deliveries to Warehouse",
+        "color": "#15803D",
+        "periods": [
+          "tp2"
+        ],
+        "pts": [
+          [
+            10,
+            494
+          ],
+          [
+            632,
+            494
+          ],
+          [
+            766,
+            486
+          ],
+          [
+            1143,
+            486
+          ],
+          [
+            1143,
+            690
+          ],
+          [
+            1196,
+            690
+          ]
+        ]
+      },
+      {
+        "id": "tr4",
+        "name": "Security patrol",
+        "color": "#7C3AED",
+        "periods": [
+          "tp4"
+        ],
+        "pts": [
+          [
+            90,
+            452
+          ],
+          [
+            632,
+            452
+          ],
+          [
+            691,
+            402
+          ],
+          [
+            691,
+            20
+          ]
+        ]
+      },
+      {
+        "id": "tr5",
+        "name": "Visitors to Admin",
+        "color": "#0E7490",
+        "periods": [],
+        "pts": [
+          [
+            10,
+            486
+          ],
+          [
+            632,
+            486
+          ],
+          [
+            766,
+            480
+          ],
+          [
+            1000,
+            480
+          ],
+          [
+            1020,
+            418
+          ]
+        ]
+      }
+    ],
+    "marks": [],
+    "versions": []
+  },
+  "parking": {
+    "groups": [
+      {
+        "id": "pg1",
+        "name": "Staff",
+        "color": "#2563EB"
+      },
+      {
+        "id": "pg2",
+        "name": "Visitors",
+        "color": "#15803D"
+      },
+      {
+        "id": "pg3",
+        "name": "Contractors",
+        "color": "#C2410C"
+      },
+      {
+        "id": "pg4",
+        "name": "Accessible",
+        "color": "#7C3AED"
+      }
+    ],
+    "zones": [
+      {
+        "id": "pz1",
+        "kind": "park",
+        "group": "pg1",
+        "name": "North staff lot",
+        "note": "Badge permit needed",
+        "pts": [
+          [
+            870,
+            34
+          ],
+          [
+            1130,
+            34
+          ],
+          [
+            1130,
+            86
+          ],
+          [
+            870,
+            86
+          ]
+        ]
+      },
+      {
+        "id": "pz2",
+        "kind": "park",
+        "group": "pg2",
+        "name": "Visitor lot",
+        "note": "Sign in at Admin",
+        "pts": [
+          [
+            940,
+            360
+          ],
+          [
+            1100,
+            360
+          ],
+          [
+            1100,
+            416
+          ],
+          [
+            940,
+            416
+          ]
+        ]
+      },
+      {
+        "id": "pz3",
+        "kind": "park",
+        "group": "pg4",
+        "name": "Accessible spaces",
+        "note": "Next to the Admin entrance",
+        "pts": [
+          [
+            1100,
+            360
+          ],
+          [
+            1160,
+            360
+          ],
+          [
+            1160,
+            416
+          ],
+          [
+            1100,
+            416
+          ]
+        ]
+      },
+      {
+        "id": "pz4",
+        "kind": "park",
+        "group": "pg3",
+        "name": "Contractor lot",
+        "note": "Check in at the Security Gate first",
+        "pts": [
+          [
+            1200,
+            822
+          ],
+          [
+            1380,
+            822
+          ],
+          [
+            1380,
+            878
+          ],
+          [
+            1200,
+            878
+          ]
+        ]
+      },
+      {
+        "id": "pz5",
+        "kind": "none",
+        "group": "",
+        "name": "Fire lane",
+        "note": "Keep clear at all times",
+        "pts": [
+          [
+            150,
+            374
+          ],
+          [
+            510,
+            374
+          ],
+          [
+            510,
+            402
+          ],
+          [
+            150,
+            402
+          ]
+        ]
+      },
+      {
+        "id": "pz6",
+        "kind": "none",
+        "group": "",
+        "name": "Loading dock",
+        "note": "Trucks only",
+        "pts": [
+          [
+            1168,
+            610
+          ],
+          [
+            1198,
+            610
+          ],
+          [
+            1198,
+            770
+          ],
+          [
+            1168,
+            770
+          ]
+        ]
+      },
+      {
+        "id": "pz7",
+        "kind": "none",
+        "group": "",
+        "name": "Gate queue",
+        "note": "No stopping",
+        "pts": [
+          [
+            0,
+            502
+          ],
+          [
+            220,
+            502
+          ],
+          [
+            220,
+            516
+          ],
+          [
+            0,
+            516
+          ]
+        ]
+      }
+    ],
+    "routes": [
+      {
+        "id": "pr1",
+        "group": "pg1",
+        "name": "Staff: gate to North lot",
+        "pts": [
+          [
+            20,
+            488
+          ],
+          [
+            632,
+            488
+          ],
+          [
+            711,
+            402
+          ],
+          [
+            711,
+            150
+          ],
+          [
+            1000,
+            146
+          ],
+          [
+            1000,
+            88
+          ]
+        ]
+      },
+      {
+        "id": "pr2",
+        "group": "pg2",
+        "name": "Visitors: gate to Visitor lot",
+        "pts": [
+          [
+            20,
+            492
+          ],
+          [
+            632,
+            492
+          ],
+          [
+            766,
+            482
+          ],
+          [
+            1010,
+            482
+          ],
+          [
+            1020,
+            418
+          ]
+        ]
+      },
+      {
+        "id": "pr3",
+        "group": "pg3",
+        "name": "Contractors: gate to Contractor lot",
+        "pts": [
+          [
+            20,
+            496
+          ],
+          [
+            632,
+            496
+          ],
+          [
+            766,
+            488
+          ],
+          [
+            1141,
+            488
+          ],
+          [
+            1141,
+            850
+          ],
+          [
+            1200,
+            850
+          ]
+        ]
+      },
+      {
+        "id": "pr4",
+        "group": "pg4",
+        "name": "Accessible: gate to Admin",
+        "pts": [
+          [
+            20,
+            484
+          ],
+          [
+            632,
+            484
+          ],
+          [
+            766,
+            478
+          ],
+          [
+            1130,
+            478
+          ],
+          [
+            1130,
+            418
+          ]
+        ]
+      }
+    ]
+  }
 }

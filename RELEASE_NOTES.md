@@ -3,6 +3,30 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 18, 2026 (evening)
+
+**Lanes and medians on roads**
+- Select a straight road in Edit (Map layout) to see a new **Lanes** box. Each side of the road has its own lane count, from 0 to 6, so a road can have 2 lanes one way and 1 the other. The sides are named by compass (for example North side, Westbound).
+- Setting a side to 0 makes the road one-way. Moving cars follow that, and they now drive in their own lane on wider roads.
+- **Median in the middle** adds a raised grass median between the two sides. **Walkway on the median** puts a paved path on it. **Median width** has a box and a slider.
+- Lanes keep their width, so adding a lane or a median makes the road wider. Roads with one lane each way and no median look the same as before; a road with other lanes gets a double yellow centre line. Both looks (Current and Realistic 3D) show it.
+
+**Traffic routes by time of day**
+- In Edit > Traffic, a new **Times of day** list sets periods such as Morning arrival 6:00–9:00 AM or Night 7:00 PM–6:00 AM (a period can run past midnight).
+- Open a route (Edit) and pick the times it is used. A route with no time picked is used all day.
+- On the map's Traffic card, **Time of day** starts on **Now**, which shows the routes for the viewer's own clock. Viewers can switch to any other time or to All times of day. The card says how many routes run at other times.
+
+**Parking layer**
+- New **Parking** switch beside Traffic, and a new **Edit > Parking** tab.
+- **Who parks here**: groups such as Staff, Visitors, Contractors and Accessible, each with its own colour.
+- Draw **parking zones** (click the corners), **no-parking zones** (red stripes, for example a fire lane) and **parking routes** (the way a group drives to its parking). Each has a name and a note, and corners can be dragged.
+- On the map's Parking card, **Show parking for** picks one group: its zones are listed ("Visitors park at…"), its route stays, and other groups fade. Each group and the no-parking zones can be switched off.
+
+**Demo map**
+- Main campus now shows all of this: the main road has 2 + 2 lanes with a median and walkway west of the roundabout and 1 + 2 lanes east of it, the north road is one-way, there are 5 timed traffic routes and a parking layer with 4 groups, 4 parking zones, 3 no-parking zones and 4 parking routes. Two parking lots were added.
+- If your browser already has saved edits, choose **Reset** in Edit to see the new demo.
+- Every change in Edit, including lanes, times of day and parking, can be undone.
+
 ## December 18, 2026
 
 **Paste where you click, as many copies as you want**
