@@ -5,6 +5,17 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 19, 2026
 
+**Cones and barricades for route changes**
+- Turn on **Traffic** and open its Edit panel to find two new tools. **Cone line** lets you tap points to draw a row of cones; set the spacing in metres. **Close a lane** lets you tap a lane on a straight road; it adds a cone taper (up to 30 m long), a line of cones along the closed lane and a barricade facing traffic, with a shaded area marking the closed part. Set how long the closure is in metres.
+- Each closure can be tied to times of day (the same chips as routes), so it only shows when that time is picked. No time picked means all day.
+- Cones (0.45 m wide, 0.75 m tall) and barricades (2.4 m wide) are drawn at real size, so zoom in to see them. From far away the orange area and line show where they are. You can now zoom in twice as far as before.
+- Main campus has two demo closures: the outer eastbound lane on the south road closed during the day for trenching, and a cone line splitting the east road for evening departure. If you have saved edits, they are added once to your Main campus map.
+- Closures are listed under **Cones and barricades** in the Traffic panel, where you can rename, change or delete them. Undo and redo work for them. They aren't saved in traffic versions yet.
+
+**iPad: controls no longer overlap**
+- On iPad and other short screens, the zoom, undo/redo and pointer buttons at the bottom right are now laid out in compact rows, so they no longer cover the switches on the right.
+- Typing in a box and then clicking something else are now two separate undo steps.
+
 **True scale: sizes in metres and a scale bar**
 - The map was already drawn to scale: 3.6 map units are 1 metre (a 2-lane road is about 8 m wide, a floor about 4 m tall, a parked car 4.4 m long). Nothing on your maps had to be resized.
 - The Edit panel now shows every length in metres: position, building width and depth, road length and width, lane width, median width, roundabout and curve sizes, car and walker paths, sky bridges and the map size. Type metres; they are saved in map units, so exported files stay as before.

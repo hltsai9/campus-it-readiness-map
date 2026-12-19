@@ -189,6 +189,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pastecard .inp{width:90px}
 .tr-tool .viewport,.viewport.tr-tool{cursor:crosshair}
 .trpos{position:absolute;width:0;height:0;pointer-events:none}
+.trprop{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block;max-width:none}
+.clsvg{transform:translateZ(2.5px)}
+.clsvg .clarea{fill:rgba(242,107,29,.28);stroke:#F26B1D;stroke-linejoin:round}
+.clsvg .clline{fill:none;stroke:#F26B1D;stroke-linecap:round;opacity:.85}
+.clsvg .on{stroke:#1B2E4B}
+.clsw{width:14px;height:14px;flex:none;border-radius:3px;background:repeating-linear-gradient(45deg,#F26B1D 0 4px,#FFFFFF 4px 7px);box-shadow:inset 0 0 0 1px #B8541A}
+@media (max-height:1000px){.brctl{gap:8px !important}.brctl .vc{flex-direction:row}.brctl .vc button{border-top:0;border-left:1px solid #E4E7EC}.brctl .vc button:first-child{border-left:0}.bcards{right:200px !important}}
 .trtag{position:absolute;left:0;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;border:1.5px solid #FFFFFF;font-size:12px;font-weight:600;line-height:1.35;color:#FFFFFF;box-shadow:0 1px 3px rgba(14,23,38,.35)}
 .trtag.end{font-weight:500;padding:2px 8px;font-size:11px}
 .trsign{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
@@ -783,6 +790,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           <sc-for list="{{ trHnd }}" as="th" hint-placeholder-count="1">
             <div class="{{ th.cls }}" data-trh="{{ th.key }}" style="left: {{ th.x }}px; top: {{ th.y }}px; width: {{ th.s }}px; height: {{ th.s }}px"></div>
           </sc-for>
+          <sc-for list="{{ trClAreas }}" as="ca" hint-placeholder-count="1">
+            <svg class="trsvg clsvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path class="{{ ca.cls }}" d="{{ ca.d }}" stroke-width="{{ ca.w }}" stroke-dasharray="{{ ca.dash }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ trProps }}" as="tp" hint-placeholder-count="3">
+            <div class="trpos" style="left: {{ tp.x }}px; top: {{ tp.y }}px; transform: {{ tp.tf }}"><img class="trprop" src="{{ tp.src }}" width="{{ tp.w }}" height="{{ tp.h }}" alt=""></div>
+          </sc-for>
           <sc-for list="{{ trSigns }}" as="ts" hint-placeholder-count="1">
             <div class="trpos" style="left: {{ ts.x }}px; top: {{ ts.y }}px; transform: {{ ts.tf }}; opacity: {{ ts.op }}">
               <div class="{{ ts.cls }}">
@@ -978,7 +991,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </div>
 
     <sc-if value="{{ ovCardsOn }}" hint-placeholder-val="{{ false }}">
-    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 76px; bottom: 16px; max-height: max(200px, calc(100% - 330px)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px">
+    <div class="bcards" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 76px; bottom: 16px; max-height: max(200px, calc(100% - 330px)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px">
     <sc-if value="{{ pk.cardOn }}" hint-placeholder-val="{{ false }}">
       <div class="card trcard" style="flex: 0 1 auto; min-height: 0">
         <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #101828">Parking</p>
@@ -1038,7 +1051,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
     </sc-if>
     </div>
     </sc-if>
-    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <div class="brctl" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
       <sc-if value="{{ histOn }}" hint-placeholder-val="{{ true }}">
         <div class="card vc" role="group" aria-label="Undo and redo">
           <button type="button" aria-label="Undo" title="{{ undoTitle }}" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
@@ -1706,7 +1719,23 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     <button type="button" class="btn" onClick="{{ trNewRoute }}">New route</button>
                     <button type="button" class="btn" onClick="{{ trAddClosed }}">Road closed sign</button>
                     <button type="button" class="btn" onClick="{{ trAddDetour }}">Detour sign</button>
+                    <button type="button" class="btn" onClick="{{ trAddCline }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20l3-12h2l3 12zM13 20l3-12h2l3 12z"></path><path d="M3 20h20"></path></svg>Cone line</button>
+                    <button type="button" class="btn" onClick="{{ trAddClane }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16M21 4v16M12 4v3M12 10v3"></path><path d="M14 9h6v4h-6zM15 13v3M19 13v3"></path></svg>Close a lane</button>
                   </div>
+                </sc-if>
+                <sc-if value="{{ trToolCline }}" hint-placeholder-val="{{ false }}">
+                  <div class="trtip">Click on the map to add points along where the cones go. Press Enter or Finish when done, Backspace to undo a point, Esc to cancel. {{ trDraftText }}.</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                    <sc-if value="{{ trCanFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ trFinish }}">Finish</button></sc-if>
+                    <sc-if value="{{ trCantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish</button></sc-if>
+                    <button type="button" class="btn" onClick="{{ trUndo }}">Undo point</button>
+                    <button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ trToolClane }}" hint-placeholder-val="{{ false }}">
+                  <div class="trtip">Click on the lane to close, on a straight road. It closes 40 m of that lane with a cone taper and a barricade facing the traffic. You can change the length after.</div>
+                  <sc-if value="{{ trHasClMsg }}" hint-placeholder-val="{{ false }}"><p style="font-size: 12.5px; color: #B42318; margin: 8px 0 0">{{ trClMsg }}</p></sc-if>
+                  <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button></div>
                 </sc-if>
                 <sc-if value="{{ trToolRoute }}" hint-placeholder-val="{{ false }}">
                   <div class="trtip">Click on the map to add points in the order people drive. Press Enter or Finish route when done, Backspace to undo a point, Esc to cancel. {{ trDraftText }}.</div>
@@ -1767,6 +1796,35 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ re.swatches }}" as="sw" hint-placeholder-count="7"><button type="button" class="{{ sw.cls }}" aria-label="{{ sw.label }}" aria-pressed="{{ sw.on }}" onClick="{{ sw.pick }}" style="background: {{ sw.c }}"></button></sc-for></div>
                         <p class="muted" style="font-size: 12px; margin: 0">{{ re.nPts }}. Drag the round handles on the map to move points.</p>
                         <div><button type="button" class="btn danger" onClick="{{ re.del }}">Delete route</button></div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+              <section>
+                <h3 class="sh">Cones and barricades</h3>
+                <sc-if value="{{ trNoClosuresEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No closures yet. Use Cone line or Close a lane above. Cones and barricades are drawn at their real size, so zoom in to see them; the orange line or area shows where they are from far away.</p></sc-if>
+                <div class="trlist">
+                  <sc-for list="{{ trClosuresEd }}" as="ce" hint-placeholder-count="2">
+                    <div class="{{ ce.cls }}">
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <span class="clsw"></span>
+                        <input class="inp sm" type="text" aria-label="Closure name" value="{{ ce.name }}" onChange="{{ ce.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <button type="button" class="btn" onClick="{{ ce.pick }}">{{ ce.pickLabel }}</button>
+                      </div>
+                      <span class="trwhen">{{ ce.what }} · {{ ce.counts }}</span>
+                      <sc-if value="{{ ce.hasPers }}" hint-placeholder-val="{{ false }}"><span class="trwhen">Used: {{ ce.when }}</span></sc-if>
+                      <sc-if value="{{ ce.on }}" hint-placeholder-val="{{ false }}">
+                        <sc-if value="{{ ce.hasPers }}" hint-placeholder-val="{{ false }}">
+                          <div style="display: flex; gap: 6px; flex-wrap: wrap" role="group" aria-label="Times of day this closure is set up"><sc-for list="{{ ce.pers }}" as="cp" hint-placeholder-count="2"><button type="button" class="{{ cp.cls }}" aria-pressed="{{ cp.on }}" onClick="{{ cp.toggle }}" title="{{ cp.span }}">{{ cp.name }}</button></sc-for></div>
+                          <p class="muted" style="font-size: 12px; margin: 0">Pick when the cones are out. With none picked, they are out all day.</p>
+                        </sc-if>
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                          <label class="fld"><span>Cone spacing (m)</span><input class="inp sm" type="number" min="1" max="30" step="0.5" value="{{ ce.sp }}" onChange="{{ ce.setSp }}"></label>
+                          <sc-if value="{{ ce.isLane }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Closed length (m)</span><input class="inp sm" type="number" min="5" max="500" step="5" value="{{ ce.len }}" onChange="{{ ce.setLen }}"></label></sc-if>
+                        </div>
+                        <p class="muted" style="font-size: 12px; margin: 0"><sc-if value="{{ ce.isLane }}" hint-placeholder-val="{{ false }}">Drag the round handle along the road to move the closure.</sc-if><sc-if value="{{ ce.isLine }}" hint-placeholder-val="{{ true }}">Drag the round handles on the map to move the points.</sc-if></p>
+                        <div><button type="button" class="btn danger" onClick="{{ ce.del }}">Delete</button></div>
                       </sc-if>
                     </div>
                   </sc-for>
@@ -2825,6 +2883,7 @@ function sampleData() {
   var roads = [{"id": "r1", "x": 320, "y": 470, "w": 640, "d": 62, "lanesA": 2, "lanesB": 2, "median": true, "medianW": 14, "medianWalk": true}, {"id": "r1b", "x": 1080, "y": 470, "w": 640, "d": 44, "lanesA": 1, "lanesB": 2, "median": true, "medianW": 8}, {"id": "r2", "x": 700, "y": 450, "w": 36, "d": 900}, {"id": "r3", "x": 1150, "y": 685, "w": 28, "d": 430}, {"id": "r4", "x": 1050, "y": 140, "w": 700, "d": 24, "lanesA": 0, "lanesB": 2}, {"id": "r5", "x": 792, "y": 540, "w": 175, "d": 22, "ang": 36}, {"id": "r6", "x": 700, "y": 470, "w": 120, "d": 120, "shape": "round"}, {"id": "r7", "x": 1050, "y": 388, "w": 220, "d": 56, "shape": "lot"}, {"id": "r8", "x": 1000, "y": 60, "w": 260, "d": 52, "shape": "lot"}, {"id": "r9", "x": 1290, "y": 850, "w": 180, "d": 56, "shape": "lot"}];
   // traffic routes for different times of day, and the parking layer (who parks where, how to get there, no-parking zones)
   var traffic = {"periods": [{"id": "tp1", "name": "Morning arrival", "from": "06:00", "to": "09:00"}, {"id": "tp2", "name": "Daytime", "from": "09:00", "to": "15:00"}, {"id": "tp3", "name": "Evening departure", "from": "15:00", "to": "19:00"}, {"id": "tp4", "name": "Night", "from": "19:00", "to": "06:00"}], "routes": [{"id": "tr1", "name": "Shift arrival to staff lot", "color": "#2563EB", "periods": ["tp1"], "pts": [[10, 490], [632, 490], [709, 404], [709, 152], [1000, 152], [1000, 90]]}, {"id": "tr2", "name": "Shift departure by east exit", "color": "#E4572E", "periods": ["tp3"], "pts": [[960, 90], [960, 146], [1392, 146]]}, {"id": "tr3", "name": "Deliveries to Warehouse", "color": "#15803D", "periods": ["tp2"], "pts": [[10, 494], [632, 494], [766, 486], [1143, 486], [1143, 690], [1196, 690]]}, {"id": "tr4", "name": "Security patrol", "color": "#7C3AED", "periods": ["tp4"], "pts": [[90, 452], [632, 452], [691, 402], [691, 20]]}, {"id": "tr5", "name": "Visitors to Admin", "color": "#0E7490", "periods": [], "pts": [[10, 486], [632, 486], [766, 480], [1000, 480], [1020, 418]]}], "marks": [], "versions": []};
+  traffic.closures = DEMO_CLOSURES_M1;
   var parking = {"groups": [{"id": "pg1", "name": "Staff", "color": "#2563EB"}, {"id": "pg2", "name": "Visitors", "color": "#15803D"}, {"id": "pg3", "name": "Contractors", "color": "#C2410C"}, {"id": "pg4", "name": "Accessible", "color": "#7C3AED"}], "zones": [{"id": "pz1", "kind": "park", "group": "pg1", "name": "North staff lot", "note": "Badge permit needed", "pts": [[870, 34], [1130, 34], [1130, 86], [870, 86]]}, {"id": "pz2", "kind": "park", "group": "pg2", "name": "Visitor lot", "note": "Sign in at Admin", "pts": [[940, 360], [1100, 360], [1100, 416], [940, 416]]}, {"id": "pz3", "kind": "park", "group": "pg4", "name": "Accessible spaces", "note": "Next to the Admin entrance", "pts": [[1100, 360], [1160, 360], [1160, 416], [1100, 416]]}, {"id": "pz4", "kind": "park", "group": "pg3", "name": "Contractor lot", "note": "Check in at the Security Gate first", "pts": [[1200, 822], [1380, 822], [1380, 878], [1200, 878]]}, {"id": "pz5", "kind": "none", "group": "", "name": "Fire lane", "note": "Keep clear at all times", "pts": [[150, 374], [510, 374], [510, 402], [150, 402]]}, {"id": "pz6", "kind": "none", "group": "", "name": "Loading dock", "note": "Trucks only", "pts": [[1168, 610], [1198, 610], [1198, 770], [1168, 770]]}, {"id": "pz7", "kind": "none", "group": "", "name": "Gate queue", "note": "No stopping", "pts": [[0, 502], [220, 502], [220, 516], [0, 516]]}], "routes": [{"id": "pr1", "group": "pg1", "name": "Staff: gate to North lot", "pts": [[20, 488], [632, 488], [711, 402], [711, 150], [1000, 146], [1000, 88]]}, {"id": "pr2", "group": "pg2", "name": "Visitors: gate to Visitor lot", "pts": [[20, 492], [632, 492], [766, 482], [1010, 482], [1020, 418]]}, {"id": "pr3", "group": "pg3", "name": "Contractors: gate to Contractor lot", "pts": [[20, 496], [632, 496], [766, 488], [1141, 488], [1141, 850], [1200, 850]]}, {"id": "pr4", "group": "pg4", "name": "Accessible: gate to Admin", "pts": [[20, 484], [632, 484], [766, 478], [1130, 478], [1130, 418]]}]};
   var bstate = { b1: 'operation', b2: 'built', b3: 'operation', b4: 'operation', b5: 'operation', b6: 'construction', b7: 'built', b8: 'built', b9: 'construction', b10: 'construction', b11: 'operation' };
   buildings.forEach(function (b) { b.bstate = bstate[b.id] || 'built'; });
@@ -3905,7 +3964,7 @@ var ADD_GROUPS = ['sets', 'site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 // A footprint on the ground for finding free spots: center, half sizes, angle (degrees), and its bounding half sizes.
 // ---- traffic layer: routes, road closed / detour signs, and saved versions ----
 var TR_COLORS = ['#2563EB', '#E4572E', '#15803D', '#7C3AED', '#C2410C', '#0E7490', '#BE185D'];
-function emptyTraffic() { return { routes: [], marks: [], versions: [], periods: [] }; }
+function emptyTraffic() { return { routes: [], marks: [], versions: [], periods: [], closures: [] }; }
 // Times of day: a route can be used only at some times (e.g. Morning arrival 6:00–9:00 AM). A route with none is used all day.
 function normTrPeriods(a) {
   var hm = function (t, def) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? (m[1].length < 2 ? '0' : '') + m[1] + ':' + m[2] : def; };
@@ -3934,7 +3993,7 @@ function normTrMarks(a, num) {
 function normTraffic(t, num) {
   if (!t || typeof t !== 'object') return emptyTraffic();
   return {
-    routes: normTrRoutes(t.routes, num), marks: normTrMarks(t.marks, num), periods: normTrPeriods(t.periods),
+    routes: normTrRoutes(t.routes, num), marks: normTrMarks(t.marks, num), periods: normTrPeriods(t.periods), closures: normTrClosures(t.closures, num),
     versions: (Array.isArray(t.versions) ? t.versions : []).filter(function (v) { return v && v.id; }).slice(-80).map(function (v) {
       return { id: String(v.id), at: String(v.at || ''), note: String(v.note || ''), routes: normTrRoutes(v.routes, num), marks: normTrMarks(v.marks, num) };
     })
@@ -3985,7 +4044,95 @@ function trArrowD(pts, step, size) {
   tri(pts[n - 1][0], pts[n - 1][1], ex / el, ey / el, size * 1.5);
   return out.join(' ');
 }
+// Demo closures on Main campus: an outer eastbound lane of the main road closed in the daytime for trenching,
+// and a cone line down the middle of the east service road for the evening departure.
+var DEMO_CLOSURES_M1 = [
+  { id: 'cl-demo1', name: 'Trenching: outer eastbound lane closed', kind: 'lane', road: 'r1', side: 'B', lane: 1, cx: 420, cy: 490, len: 50, sp: 6, periods: ['tp2'] },
+  { id: 'cl-demo2', name: 'Evening departure: cones split the east road', kind: 'line', pts: [[1150, 560], [1150, 780]], sp: 4, periods: ['tp3'] }
+];
+var DEMO_CL_KEY = 'campus-it-readiness:demo-closures';
 function trSignName(k) { return k === 'detour' ? 'Detour' : 'Road closed'; }
+// ---- closures: traffic cones and barricades at true size ----
+// A closure is either a cone line (cones every `sp` metres along drawn points) or a lane closure
+// (one lane of a straight road closed for `len` metres: a cone taper, cones along the lane and a barricade facing the traffic).
+// Like routes, a closure can be used only at some times of day (periods; none = all day).
+function normTrClosures(a, num) {
+  return (Array.isArray(a) ? a : []).filter(function (c) { return c && c.id; }).map(function (c) {
+    var o = { id: String(c.id), name: String(c.name || 'Closure').slice(0, 80), kind: c.kind === 'lane' ? 'lane' : 'line',
+      periods: Array.isArray(c.periods) ? c.periods.map(String).filter(Boolean) : [], sp: clamp(num(c.sp, c.kind === 'lane' ? 6 : 3), 1, 30) };
+    if (o.kind === 'lane') { o.road = String(c.road || ''); o.side = c.side === 'A' ? 'A' : 'B'; o.lane = clamp(Math.round(num(c.lane, 0)), 0, 5); o.cx = num(c.cx, 0); o.cy = num(c.cy, 0); o.len = clamp(num(c.len, 40), 5, 500); }
+    else o.pts = (Array.isArray(c.pts) ? c.pts : []).filter(function (q) { return Array.isArray(q) && q.length >= 2; }).map(function (q) { return [num(q[0], 0), num(q[1], 0)]; });
+    return o;
+  }).filter(function (c) { return c.kind === 'lane' ? !!c.road : c.pts.length >= 2; });
+}
+var CONE_M = [0.45, 0.75], BARR_M = [2.4, 1.2];
+var CONE_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='45' height='75' viewBox='0 0 45 75'><rect x='1' y='67' width='43' height='8' rx='1.5' fill='#2B2F36'/><path d='M17 2h11l13 65H4z' fill='#F26B1D'/><path d='M13.6 22h17.8l2.6 13H11z' fill='#FFFFFF'/><path d='M9.4 43h26.2l2.2 11H7.2z' fill='#FFFFFF'/></svg>");
+var BARR_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'><defs><pattern id='s' width='28' height='28' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='14' height='28' fill='#F26B1D'/><rect x='14' width='14' height='28' fill='#FFFFFF'/></pattern></defs><rect x='22' y='20' width='8' height='100' fill='#9AA1AA'/><rect x='210' y='20' width='8' height='100' fill='#9AA1AA'/><rect x='2' y='8' width='236' height='26' fill='url(#s)' stroke='#7A3A10' stroke-width='2'/><rect x='2' y='48' width='236' height='26' fill='url(#s)' stroke='#7A3A10' stroke-width='2'/><rect x='14' y='112' width='24' height='8' fill='#2B2F36'/><rect x='202' y='112' width='24' height='8' fill='#2B2F36'/></svg>");
+// A straight road's frame: centre, long axis (ux, uy), length L and width W (map units)
+function roadFrame(r) {
+  var w = Number(r.w) || 100, dd = Number(r.d) || 30, a = ((Number(r.ang) || 0) + (w >= dd ? 0 : 90)) * Math.PI / 180;
+  return { cx: Number(r.x) || 0, cy: Number(r.y) || 0, ux: Math.cos(a), uy: Math.sin(a), L: Math.max(w, dd), W: Math.min(w, dd), deg: a * 180 / Math.PI };
+}
+function isStraightRoad(r) { return r && (!r.shape || r.shape === 'road'); }
+// The straight road under a map point and the lane that point is in, or null
+function laneAt(d, x, y) {
+  var best = null;
+  (d.roads || []).forEach(function (r) {
+    if (!isStraightRoad(r)) return;
+    var f = roadFrame(r), dx = x - f.cx, dy = y - f.cy, u = dx * f.ux + dy * f.uy, v = -dx * f.uy + dy * f.ux;
+    if (Math.abs(u) > f.L / 2 || Math.abs(v) > f.W / 2 + 2) return;
+    var sc = Math.abs(v) / f.W;
+    if (!best || sc < best.sc) best = { r: r, f: f, u: u, v: v, sc: sc };
+  });
+  if (!best) return null;
+  var ln = roadLanes(best.r), offs = laneOffs(ln), pick = null;
+  offs.f.forEach(function (vc, k) { var dv = Math.abs(best.v - vc); if (!pick || dv < pick.dv) pick = { side: 'B', lane: k, dv: dv }; });
+  offs.b.forEach(function (vc, k) { var dv = Math.abs(best.v + vc); if (!pick || dv < pick.dv) pick = { side: 'A', lane: k, dv: dv }; });
+  return pick ? { road: best.r.id, side: pick.side, lane: pick.lane, u: best.u } : null;
+}
+// Cones, barricades and the closed area for a closure. Items: { k: 'cone'|'barricade', x, y, a (degrees) }.
+function closureGeom(c, d) {
+  var U = U_PER_M, items = [], sp = clamp(Number(c.sp) || 3, 1, 30) * U;
+  if (c.kind !== 'lane') {
+    var pts = c.pts || [], carry = 0;
+    if (pts.length < 2) return null;
+    items.push({ k: 'cone', x: pts[0][0], y: pts[0][1], a: 0 });
+    for (var i = 1; i < pts.length; i++) {
+      var ax = pts[i - 1][0], ay = pts[i - 1][1], bx = pts[i][0], by = pts[i][1], L = Math.hypot(bx - ax, by - ay), t = sp - carry;
+      while (t <= L + 1e-6) { items.push({ k: 'cone', x: ax + (bx - ax) * t / L, y: ay + (by - ay) * t / L, a: 0 }); t += sp; }
+      carry = L - (t - sp);
+    }
+    var last = pts[pts.length - 1], pl = items[items.length - 1];
+    if (Math.hypot(pl.x - last[0], pl.y - last[1]) > sp * 0.4) items.push({ k: 'cone', x: last[0], y: last[1], a: 0 });
+    return { items: items, line: pts, area: null, mid: pts[0] };
+  }
+  var r = null;
+  (d.roads || []).forEach(function (x) { if (x.id === c.road && isStraightRoad(x)) r = x; });
+  if (!r) return null;
+  var f = roadFrame(r), ln = roadLanes(r), offs = laneOffs(ln);
+  var side = c.side, list = side === 'A' ? offs.b : offs.f;
+  if (!list.length) { side = side === 'A' ? 'B' : 'A'; list = side === 'A' ? offs.b : offs.f; }
+  if (!list.length) return null;
+  var k = clamp(c.lane || 0, 0, list.length - 1), vc = side === 'B' ? list[k] : -list[k], lw = ln.lw, dir = side === 'B' ? 1 : -1;
+  var P = function (u, v) { return [r1(f.cx + u * f.ux - v * f.uy), r1(f.cy + u * f.uy + v * f.ux)]; };
+  var uC = clamp((c.cx - f.cx) * f.ux + (c.cy - f.cy) * f.uy, -f.L / 2, f.L / 2), half = clamp(Number(c.len) || 40, 5, 500) * U / 2;
+  var lo = -f.L / 2 + 1, hi = f.L / 2 - 1, u0 = clamp(uC - half, lo, hi), u1 = clamp(uC + half, lo, hi);
+  var uUp = dir > 0 ? u0 : u1, uDn = dir > 0 ? u1 : u0;
+  var sg = vc >= 0 ? 1 : -1, vOut = vc + sg * lw / 2 * 0.8, vIn = vc - sg * lw / 2 * 0.9;
+  var room = dir > 0 ? uUp - lo : hi - uUp, T = Math.min(30 * U, Math.max(0, room));
+  var uT = uUp - dir * T;
+  // taper: from the lane's outer edge upstream to its inner edge where the closure starts
+  var nT = Math.max(1, Math.round(T / (3 * U)));
+  for (var j = 0; j < nT; j++) { var q = P(uT + (uUp - uT) * j / nT, vOut + (vIn - vOut) * j / nT); items.push({ k: 'cone', x: q[0], y: q[1], a: 0 }); }
+  // cones along the open side of the closed lane
+  var span = Math.abs(uDn - uUp), nS = Math.max(1, Math.round(span / sp));
+  for (var m = 0; m <= nS; m++) { var q2 = P(uUp + (uDn - uUp) * m / nS, vIn); items.push({ k: 'cone', x: q2[0], y: q2[1], a: 0 }); }
+  // barricade across the lane, facing the traffic, just inside the closure
+  var qb = P(uUp + dir * Math.min(3 * U, span / 2), vc);
+  items.push({ k: 'barricade', x: qb[0], y: qb[1], a: f.deg + 90 });
+  var area = [P(uT, vOut), P(uUp, vIn), P(uDn, vIn), P(uDn, vOut)];
+  return { items: items, line: null, area: area, mid: P(uC, vc), side: side, lane: k, nLanes: list.length, sides: roadSides(r) };
+}
 function trWhen(iso) {
   var t = new Date(iso);
   if (!isFinite(t.getTime())) return 'Unknown date';
@@ -4513,7 +4660,23 @@ class Component extends DCLogic {
     } catch (e) { saved = null; }
     if (saved) saved = addBuiltinMaps(saved);
     else try { window.localStorage.setItem(BUILTIN_SEEN_KEY, JSON.stringify(BUILTIN_MAPS.map(function (m) { return m.id; }))); } catch (e) {}
-    if (saved) this.setState({ data: saved });
+    if (saved) {
+      // Add the demo cones and barricades to a saved Main campus once, so they show without a Reset.
+      try {
+        if (!window.localStorage.getItem(DEMO_CL_KEY)) {
+          var p0 = pack(saved), hit = false;
+          p0.maps = p0.maps.map(function (m) {
+            if (m.id !== 'm1' || !m.traffic || (m.traffic.closures || []).length) return m;
+            var have = {}; (m.traffic.periods || []).forEach(function (pp) { have[pp.id] = true; });
+            hit = true;
+            return Object.assign({}, m, { traffic: Object.assign({}, m.traffic, { closures: DEMO_CLOSURES_M1.map(function (c) { return Object.assign({}, c, { periods: c.periods.filter(function (id) { return have[id]; }) }); }) }) });
+          });
+          if (hit) saved = unpack(p0);
+          window.localStorage.setItem(DEMO_CL_KEY, '1');
+        }
+      } catch (e) {}
+      this.setState({ data: saved });
+    } else { try { window.localStorage.setItem(DEMO_CL_KEY, '1'); } catch (e) {} }
     try {
       var lk = JSON.parse(window.localStorage.getItem(LOOK_KEY) || 'null');
       if (lk) this.setState({ look: lk.look === 'real' ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
@@ -4526,6 +4689,9 @@ class Component extends DCLogic {
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).
     this._onUndoKey = function (e) { self.undoKey(e); };
     window.addEventListener('keydown', this._onUndoKey);
+    // A new click starts a new undo step (so typing then clicking a chip are two steps).
+    this._onHistDown = function () { self._hTok = null; };
+    window.addEventListener('pointerdown', this._onHistDown, true);
     this._leftOn = (this.props.leftCards ?? true) !== false;
     this.fitView(null, true);
     requestAnimationFrame(function () { self.fitView(null, true); });
@@ -4753,6 +4919,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._onUndoKey) window.removeEventListener('keydown', this._onUndoKey);
+    if (this._onHistDown) window.removeEventListener('pointerdown', this._onHistDown, true);
     clearInterval(this._clock);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
@@ -5746,6 +5913,13 @@ class Component extends DCLogic {
   trFinishRoute() {
     if (this.pkTab()) { this.pkFinish(); return; }
     var pts = this.state.trDraft || [];
+    if (this.state.trTool === 'cline') {
+      if (pts.length < 2) { this.setState({ trTool: null, trDraft: null }); return; }
+      var cid = uid('cl'), cn = (this.trData().closures || []).length;
+      this.trSet(function (t) { return Object.assign({}, t, { closures: (t.closures || []).concat([{ id: cid, name: 'Cone line ' + (cn + 1), kind: 'line', pts: pts, sp: 3, periods: [] }]) }); });
+      this.setState({ trTool: null, trDraft: null, trSel: 'c:' + cid });
+      return;
+    }
     if (pts.length < 2) { this.setState({ trTool: null, trDraft: null }); return; }
     var id = uid('tr'), n = this.trData().routes.length;
     this.trSet(function (t) { return Object.assign({}, t, { routes: t.routes.concat([{ id: id, name: 'Route ' + (n + 1), color: TR_COLORS[n % TR_COLORS.length], pts: pts }]) }); });
@@ -5756,7 +5930,15 @@ class Component extends DCLogic {
     if (this.pkTab()) { this.pkClickAt(c); return; }
     if (!this.trEditable()) return;
     var gp = c.gp;
-    if (s.trTool === 'route') { if (gp) this.setState({ trDraft: (s.trDraft || []).concat([gp]) }); return; }
+    if (s.trTool === 'route' || s.trTool === 'cline') { if (gp) this.setState({ trDraft: (s.trDraft || []).concat([gp]) }); return; }
+    if (s.trTool === 'clane') {
+      var hit = gp ? laneAt(this.state.data, gp[0], gp[1]) : null;
+      if (!hit) { this.setState({ trClMsg: 'That is not on a straight road. Click on the lane to close.' }); return; }
+      var cid = uid('cl'), n = (this.trData().closures || []).length;
+      this.trSet(function (t) { return Object.assign({}, t, { closures: (t.closures || []).concat([{ id: cid, name: 'Lane closure ' + (n + 1), kind: 'lane', road: hit.road, side: hit.side, lane: hit.lane, cx: gp[0], cy: gp[1], len: 40, sp: 6, periods: [] }]) }); });
+      this.setState({ trTool: null, trSel: 'c:' + cid, trClMsg: '' });
+      return;
+    }
     if (s.trTool === 'closed' || s.trTool === 'detour') {
       if (!gp) return;
       var id = uid('tm'), kind = s.trTool;
@@ -5770,6 +5952,12 @@ class Component extends DCLogic {
     var a = String(key).split(':'), t = this.trData();
     if (a[0] === 'd') { var dp = (this.state.trDraft || [])[Number(a[1])]; return dp ? dp.slice() : null; }
     if (a[0] === 'm') { var mk = t.marks.filter(function (m) { return m.id === a[1]; })[0]; return mk ? [mk.x, mk.y] : null; }
+    if (a[0] === 'c') {
+      var cl = (t.closures || []).filter(function (c) { return c.id === a[1]; })[0];
+      if (!cl) return null;
+      if (cl.kind === 'lane') { var g = closureGeom(cl, this.state.data); return g ? g.mid.slice() : [cl.cx, cl.cy]; }
+      var cq = cl.pts[Number(a[2])]; return cq ? cq.slice() : null;
+    }
     if (a[0] === 'p') { var rt = t.routes.filter(function (r) { return r.id === a[1]; })[0]; var q = rt && rt.pts[Number(a[2])]; return q ? q.slice() : null; }
     if (a[0] === 'z' || a[0] === 'q') { var pk = this.pkData(), it = (a[0] === 'z' ? pk.zones : pk.routes).filter(function (x) { return x.id === a[1]; })[0], pq = it && it.pts[Number(a[2])]; return pq ? pq.slice() : null; }
     return null;
@@ -5779,6 +5967,15 @@ class Component extends DCLogic {
     x = clamp(r1(x), 0, d.mapW); y = clamp(r1(y), 0, d.mapD);
     if (a[0] === 'd') { var dr = (this.state.trDraft || []).slice(); dr[Number(a[1])] = [x, y]; this.setState({ trDraft: dr }); return; }
     if (a[0] === 'm') { this.trPatchMark(a[1], { x: x, y: y }); return; }
+    if (a[0] === 'c') {
+      var ck = Number(a[2]);
+      this.trSet(function (t) { return Object.assign({}, t, { closures: (t.closures || []).map(function (c) {
+        if (c.id !== a[1]) return c;
+        if (c.kind === 'lane') return Object.assign({}, c, { cx: x, cy: y });
+        var pts = c.pts.slice(); pts[ck] = [x, y]; return Object.assign({}, c, { pts: pts });
+      }) }); });
+      return;
+    }
     if (a[0] === 'z' || a[0] === 'q') {
       var kk = Number(a[2]), lk = a[0] === 'z' ? 'zones' : 'routes';
       this.pkSet(function (p) { var o = {}; o[lk] = p[lk].map(function (it) { if (it.id !== a[1]) return it; var pts = it.pts.slice(); pts[kk] = [x, y]; return Object.assign({}, it, { pts: pts }); }); return Object.assign({}, p, o); });
@@ -5793,10 +5990,23 @@ class Component extends DCLogic {
   trDelRoute(id) { this.trSet(function (t) { return Object.assign({}, t, { routes: t.routes.filter(function (r) { return r.id !== id; }) }); }); if (this.state.trSel === 'r:' + id) this.setState({ trSel: null }); }
   trPatchMark(id, patch) { this.trSet(function (t) { return Object.assign({}, t, { marks: t.marks.map(function (m) { return m.id === id ? Object.assign({}, m, patch) : m; }) }); }); }
   trDelMark(id) { this.trSet(function (t) { return Object.assign({}, t, { marks: t.marks.filter(function (m) { return m.id !== id; }) }); }); if (this.state.trSel === 'm:' + id) this.setState({ trSel: null }); }
+  trPatchClosure(id, patch) { this.trSet(function (t) { return Object.assign({}, t, { closures: (t.closures || []).map(function (c) { return c.id === id ? Object.assign({}, c, patch) : c; }) }); }); }
+  trDelClosure(id) { this.trSet(function (t) { return Object.assign({}, t, { closures: (t.closures || []).filter(function (c) { return c.id !== id; }) }); }); if (this.state.trSel === 'c:' + id) this.setState({ trSel: null }); }
+  trToggleClosurePeriod(cid, pid) {
+    this.trSet(function (t) {
+      return Object.assign({}, t, { closures: (t.closures || []).map(function (c) {
+        if (c.id !== cid) return c;
+        var ps = (c.periods || []).slice(), k = ps.indexOf(pid);
+        if (k >= 0) ps.splice(k, 1); else ps.push(pid);
+        return Object.assign({}, c, { periods: ps });
+      }) });
+    });
+  }
   trDelSel() {
     var k = this.state.trSel || '';
     if (k.indexOf('r:') === 0) this.trDelRoute(k.slice(2));
     else if (k.indexOf('m:') === 0) this.trDelMark(k.slice(2));
+    else if (k.indexOf('c:') === 0) this.trDelClosure(k.slice(2));
     else if (k.indexOf('z:') === 0) this.pkDelZone(k.slice(2));
     else if (k.indexOf('q:') === 0) this.pkDelRoute(k.slice(2));
   }
@@ -5809,7 +6019,8 @@ class Component extends DCLogic {
   trDelPeriod(id) {
     this.trSet(function (t) {
       return Object.assign({}, t, { periods: (t.periods || []).filter(function (p) { return p.id !== id; }),
-        routes: t.routes.map(function (r) { return (r.periods || []).indexOf(id) < 0 ? r : Object.assign({}, r, { periods: r.periods.filter(function (x) { return x !== id; }) }); }) });
+        routes: t.routes.map(function (r) { return (r.periods || []).indexOf(id) < 0 ? r : Object.assign({}, r, { periods: r.periods.filter(function (x) { return x !== id; }) }); }),
+        closures: (t.closures || []).map(function (c) { return (c.periods || []).indexOf(id) < 0 ? c : Object.assign({}, c, { periods: c.periods.filter(function (x) { return x !== id; }) }); }) });
     });
     if (this.state.trTime === id) this.setState({ trTime: 'now' });
   }
@@ -5836,7 +6047,7 @@ class Component extends DCLogic {
   }
   trOnKey(e) {
     var s = this.state, k = e.key;
-    if (s.trTool === 'route' || PK_TOOLS[s.trTool]) {
+    if (s.trTool === 'route' || s.trTool === 'cline' || PK_TOOLS[s.trTool]) {
       if (k === 'Enter') { e.preventDefault(); this.trFinishRoute(); return true; }
       if (k === 'Escape') { this.trCancel(); return true; }
       if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); this.trUndoPt(); return true; }
@@ -6028,7 +6239,7 @@ class Component extends DCLogic {
       : 'Showing the ' + perById[tSel].name + ' routes (' + trSpan(perById[tSel]) + ') and all-day routes.';
     var lw = clamp(5 / z, 4, 18), lab = 'translateZ(4px) ' + billTf + ' scale(' + (lblScale * 0.9).toFixed(3) + ')';
     var hs = r1(clamp(15 / z, 9, 44)), ds = r1(clamp(12 / z, 7, 34));
-    var lines = [], tags = [], signs = [], dots = [], hnd = [];
+    var lines = [], tags = [], signs = [], dots = [], hnd = [], clAreas = [], props = [];
     var vName = function (id) { if (id === 'cur') return 'Current'; var x = findV(id); return x ? trWhen(x.at) + (x.note ? ' · ' + x.note : '') : ''; };
     var addLine = function (r, o) {
       if (!r || r.pts.length < 2) return;
@@ -6075,9 +6286,26 @@ class Component extends DCLogic {
           if (editable) hnd.push({ key: 'm:' + m.id, x: r1(m.x - hs / 2), y: r1(m.y - hs / 2), s: hs, cls: 'trh' + (s.trSel === 'm:' + m.id ? ' dr' : '') });
         });
       }
-      if (editable && s.trTool === 'route' && s.trDraft) {
+      // closures: true-size cones and barricades, with the closed area or cone line drawn so it shows at any zoom
+      (tr.closures || []).forEach(function (c) {
+        var on = editable && s.trSel === 'c:' + c.id;
+        if (!on && !atTime(c)) return;
+        var g = closureGeom(c, d);
+        if (!g) return;
+        if (g.area) clAreas.push({ d: trPathD(g.area) + ' Z', cls: 'clarea' + (on ? ' on' : ''), w: r1(lw * 0.45), dash: 'none' });
+        if (g.line) clAreas.push({ d: trPathD(g.line), cls: 'clline' + (on ? ' on' : ''), w: r1(lw * 0.9), dash: r1(lw * 1.1) + ' ' + r1(lw * 0.9) });
+        g.items.forEach(function (it) {
+          var cone = it.k === 'cone', wm = cone ? CONE_M : BARR_M;
+          props.push({ x: r1(it.x), y: r1(it.y), src: cone ? CONE_SRC : BARR_SRC, w: Math.round(wm[0] * U_PER_M * 10), h: Math.round(wm[1] * U_PER_M * 10), tf: 'translateZ(2.7px) ' + billTf + ' scale(0.1)' });
+        });
+        if (on) {
+          if (g.line) g.line.forEach(function (q, i) { hnd.push({ key: 'c:' + c.id + ':' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh' }); });
+          else hnd.push({ key: 'c:' + c.id + ':0', x: r1(g.mid[0] - hs / 2), y: r1(g.mid[1] - hs / 2), s: hs, cls: 'trh dr' });
+        }
+      });
+      if (editable && (s.trTool === 'route' || s.trTool === 'cline') && s.trDraft) {
         var dp = s.trDraft;
-        if (dp.length >= 2) addLine({ id: 'draft', pts: dp }, { color: '#1B2E4B', dash: r1(lw * 1.6) + ' ' + r1(lw * 1.1), noFlow: true });
+        if (dp.length >= 2) addLine({ id: 'draft', pts: dp }, { color: s.trTool === 'cline' ? '#F26B1D' : '#1B2E4B', dash: r1(lw * 1.6) + ' ' + r1(lw * 1.1), noFlow: true, noArrows: s.trTool === 'cline' });
         dp.forEach(function (q, i) { hnd.push({ key: 'd:' + i, x: r1(q[0] - hs / 2), y: r1(q[1] - hs / 2), s: hs, cls: 'trh dr' }); });
       }
     }
@@ -6093,7 +6321,28 @@ class Component extends DCLogic {
     var pend = trDiff(last, tr).lines.length;
     var selKey = s.trSel || '';
     return {
-      trShow: show, trLines: lines, trTags: tags, trSigns: signs, trDots: dots, trHnd: hnd,
+      trShow: show, trLines: lines, trTags: tags, trSigns: signs, trDots: dots, trHnd: hnd, trClAreas: clAreas, trProps: props,
+      trAddCline: function () { self.setState({ trTool: 'cline', trDraft: [], trSel: null, trClMsg: '' }); },
+      trAddClane: function () { self.setState({ trTool: 'clane', trDraft: null, trSel: null, trClMsg: '' }); },
+      trToolCline: s.trTool === 'cline', trToolClane: s.trTool === 'clane', trClMsg: s.trClMsg || '', trHasClMsg: !!s.trClMsg && s.trTool === 'clane',
+      trNoClosuresEd: !(tr.closures || []).length,
+      trClosuresEd: (tr.closures || []).map(function (c) {
+        var on = selKey === 'c:' + c.id, g = closureGeom(c, d), nc = 0, nb = 0;
+        (g ? g.items : []).forEach(function (it) { if (it.k === 'cone') nc++; else nb++; });
+        var what = c.kind === 'lane'
+          ? (g ? 'Lane closure · ' + g.sides[g.side === 'A' ? 'dirA' : 'dirB'] + 'bound lane ' + (g.lane + 1) + ' of ' + g.nLanes : 'Lane closure · its road is gone')
+          : 'Cone line';
+        return { id: c.id, name: c.name, on: on, cls: 'tritem' + (on ? ' on' : ''), pickLabel: on ? 'Done' : 'Edit', isLane: c.kind === 'lane', isLine: c.kind !== 'lane',
+          what: what, counts: nc + (nc === 1 ? ' cone' : ' cones') + (nb ? ', ' + nb + (nb === 1 ? ' barricade' : ' barricades') : ''),
+          sp: c.sp, len: c.len || 0, when: whenTxt(c), hasPers: pers.length > 0,
+          pers: pers.map(function (p) { var has = (c.periods || []).indexOf(p.id) >= 0; return { name: p.name, span: trSpan(p), on: has, cls: 'trchip' + (has ? ' on' : ''), toggle: function () { self.trToggleClosurePeriod(c.id, p.id); } }; }),
+          pick: function () { self.setState({ trSel: on ? null : 'c:' + c.id, trTool: null, trDraft: null }); },
+          rename: function (e) { self.trPatchClosure(c.id, { name: String(e.target.value || '').slice(0, 80) || 'Closure' }); },
+          setSp: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.trPatchClosure(c.id, { sp: clamp(n, 1, 30) }); },
+          setLen: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.trPatchClosure(c.id, { len: clamp(n, 5, 500) }); },
+          del: function () { self.trDelClosure(c.id); } };
+      }),
+      trClosureText: (function () { var n = (tr.closures || []).filter(function (c) { return atTime(c); }).length; return n === 0 ? '' : n === 1 ? '1 closure with cones' : n + ' closures with cones'; })(),
       trOn: !!s.trOn, trSwCls: 'pillsw' + (s.trOn ? ' on' : ''), toggleTr: function () { self.setTrOn(!self.state.trOn); },
       trCardOn: !!s.trOn && !tab,
       trViewId: viewId, trCmpId: cmpId, trVerOpts: verOpts, trCmpOpts: cmpOpts, trHasVers: vers.length > 0,
@@ -6335,11 +6584,11 @@ class Component extends DCLogic {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
     var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.15, 3) }) });
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.15, 6) }) });
   }
   zoomBy(f) {
     var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.15, 3) }) });
+    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.15, 6) }) });
   }
 
   info(b, today) {
@@ -7639,7 +7888,9 @@ class Component extends DCLogic {
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
       vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
-      trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd,
+      trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
+      trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
+      trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
       trOn: T.trOn, trSwCls: T.trSwCls, toggleTr: T.toggleTr, trCardOn: T.trCardOn,
       trViewId: T.trViewId, trCmpId: T.trCmpId, trVerOpts: T.trVerOpts, trCmpOpts: T.trCmpOpts, trHasVers: T.trHasVers, setTrView: T.setTrView, setTrCmp: T.setTrCmp,
       trComparing: T.trComparing, trNotComparing: T.trNotComparing, trDiffLines: T.trDiffLines, trNoDiff: T.trNoDiff, trCmpTitle: T.trCmpTitle,

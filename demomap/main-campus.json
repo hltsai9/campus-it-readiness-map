@@ -3092,7 +3092,43 @@
       }
     ],
     "marks": [],
-    "versions": []
+    "versions": [],
+    "closures": [
+      {
+        "id": "cl-demo1",
+        "name": "Trenching: outer eastbound lane closed",
+        "kind": "lane",
+        "road": "r1",
+        "side": "B",
+        "lane": 1,
+        "cx": 420,
+        "cy": 490,
+        "len": 50,
+        "sp": 6,
+        "periods": [
+          "tp2"
+        ]
+      },
+      {
+        "id": "cl-demo2",
+        "name": "Evening departure: cones split the east road",
+        "kind": "line",
+        "pts": [
+          [
+            1150,
+            560
+          ],
+          [
+            1150,
+            780
+          ]
+        ],
+        "sp": 4,
+        "periods": [
+          "tp3"
+        ]
+      }
+    ]
   },
   "parking": {
     "groups": [
