@@ -162,6 +162,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 @keyframes trflow{to{stroke-dashoffset:-24}}
 .tr-edit .ground [data-obj]{pointer-events:none !important}
 .tr-tool .ground *{pointer-events:none !important}
+.paste-pick .ground *{pointer-events:none !important}
+.viewport.paste-pick{cursor:crosshair}
+.pastecard{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;padding:12px 14px;max-width:min(440px,calc(100% - 32px));font-size:13.5px}
+.pastecard .inp{width:90px}
 .tr-tool .viewport,.viewport.tr-tool{cursor:crosshair}
 .trpos{position:absolute;width:0;height:0;pointer-events:none}
 .trtag{position:absolute;left:0;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;border:1.5px solid #FFFFFF;font-size:12px;font-weight:600;line-height:1.35;color:#FFFFFF;box-shadow:0 1px 3px rgba(14,23,38,.35)}
@@ -854,6 +858,22 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 
     <sc-if value="{{ hasMarquee }}" hint-placeholder-val="{{ false }}">
       <div class="{{ mq.cls }}" style="left: {{ mq.x }}px; top: {{ mq.y }}px; width: {{ mq.w }}px; height: {{ mq.h }}px"></div>
+    </sc-if>
+    <sc-if value="{{ pastePickOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card pastecard" data-ov="1" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
+        <span><b>Paste:</b> click the spot on the map where the last copy should go.</span>
+        <button type="button" class="btn" onClick="{{ cancelPaste }}">Cancel</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ pasteAskOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card pastecard" data-ov="1" onPointerDown="{{ stop }}">
+        <label style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span>How many copies?</span>
+          <input class="inp pasten-inp" type="number" min="1" max="200" step="1" value="{{ pasteN }}" onChange="{{ typePasteN }}" onKeyDown="{{ pasteNKey }}">
+          <button type="button" class="btn primary" disabled="{{ pasteBadN }}" onClick="{{ doPasteMany }}">Paste</button>
+          <button type="button" class="btn" onClick="{{ cancelPaste }}">Cancel</button>
+        </label>
+        <p class="muted" style="font-size: 12.5px; margin: 8px 0 0">The copies are spaced evenly from the original to the spot you clicked. The last one lands on that spot.</p>
+      </div>
     </sc-if>
 
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
@@ -4105,6 +4125,7 @@ class Component extends DCLogic {
       labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
       marquee: null,
       clipInfo: '',
+      pastePick: false, pasteAt: null, pasteN: '1',
       histU: 0, histR: 0, setNaming: false, setName: '', setInfo: '', setDelAsk: '',
       sizePct: 100, sizeNote: '',
       trOn: (function () { try { return window.localStorage.getItem(TR_KEY) === '1'; } catch (e) { return false; } })(),
@@ -4815,10 +4836,11 @@ class Component extends DCLogic {
     }
     if (this.state.mode !== 'edit') return;
     if (this.state.editTab === 'traffic') { this.trOnKey(e); return; }
+    if ((this.state.pastePick || this.state.pasteAt) && k === 'Escape') { this.cancelPaste(); return; }
     var list = this.selList();
     var mod = e.metaKey || e.ctrlKey, lk = String(k).toLowerCase();
     if (mod && lk === 'c' && list.length) { e.preventDefault(); this.copySel(); return; }
-    if (mod && lk === 'v' && this.clip) { e.preventDefault(); this.pasteClip(); return; }
+    if (mod && lk === 'v' && this.clip) { e.preventDefault(); this.startPastePick(); return; }
     if (mod && lk === 'd' && list.length) { e.preventDefault(); this.copySel(); this.pasteClip(); return; }
     if (k === 'Escape') { this.setState({ sel: null, extra: [] }); return; }
     if (!list.length) return;
@@ -4840,27 +4862,69 @@ class Component extends DCLogic {
     var seen = {}; ks = ks.filter(function (k) { if (seen[k.id] || !ids[k.a] || !ids[k.b]) return false; seen[k.id] = true; return true; });
     this.clip = { b: bs, r: pick('r'), g: pick('g'), m: pick('m'), k: ks, n: 0 };
     var n = bs.length + this.clip.r.length + this.clip.g.length + this.clip.m.length;
-    this.setState({ clipInfo: n + (n === 1 ? ' object' : ' objects') + ' copied' + (ks.length ? ' with ' + ks.length + (ks.length === 1 ? ' sky bridge' : ' sky bridges') : '') + '. Paste puts the copies next to the originals.' });
+    this.setState({ clipInfo: n + (n === 1 ? ' object' : ' objects') + ' copied' + (ks.length ? ' with ' + ks.length + (ks.length === 1 ? ' sky bridge' : ' sky bridges') : '') + '. Paste (Ctrl/Cmd+V) lets you click where the copies go.' });
   }
+  // Duplicate (Ctrl/Cmd+D): one copy right next to the original.
   pasteClip() {
     var c = this.clip;
     if (!c) return;
     c.n += 1;
-    var off = 30 * c.n, d = this.state.data, map = {}, now = new Date().toISOString();
-    var place = function (it) { return { x: clamp(Number(it.x) + off, 0, d.mapW), y: clamp(Number(it.y) + off, 0, d.mapD) }; };
-    var nb = c.b.map(function (b) {
-      var id = uid('b'); map[b.id] = id;
-      return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
-        id: id, code: (b.code || 'BLD') + '-COPY', name: (b.name || 'Building') + ' (copy)',
-        parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
-        budget: { tranches: [], pos: [] },
-        milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
+    var off = 30 * c.n;
+    this.pasteCopies([[off, off]], true);
+  }
+  // Paste (Ctrl/Cmd+V): first pick where the last copy goes, then say how many copies.
+  startPastePick() {
+    if (!this.clip) return;
+    this.setState({ pastePick: true, pasteAt: null, clipInfo: '', setInfo: '' });
+  }
+  cancelPaste() { this.setState({ pastePick: false, pasteAt: null }); }
+  // Middle of the copied objects' outer bounds, on the map.
+  clipCenter() {
+    var self = this, c = this.clip, L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
+    [['b', c.b], ['r', c.r], ['g', c.g], ['m', c.m || []]].forEach(function (kv) {
+      kv[1].forEach(function (it) {
+        var e = self.ext(kv[0], it);
+        if (kv[0] === 'g') { var gh = greenHalf(it.kind, it.s); e = { hw: gh, hd: gh }; }
+        L = Math.min(L, Number(it.x) - e.hw); R = Math.max(R, Number(it.x) + e.hw);
+        T = Math.min(T, Number(it.y) - e.hd); B = Math.max(B, Number(it.y) + e.hd);
       });
     });
-    var nr = c.r.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r') }); });
-    var ng = c.g.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g') }); });
-    var nm = (c.m || []).map(function (m) { return Object.assign({}, m, place(m), { id: uid('m') }); });
-    var nk = c.k.map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
+    return isFinite(L) ? [(L + R) / 2, (T + B) / 2] : null;
+  }
+  // N copies spaced evenly from the original to the picked spot; the last copy is centred on the spot.
+  pasteMany(nRaw) {
+    var at = this.state.pasteAt, c0 = this.clipCenter();
+    var n = Math.round(Number(nRaw));
+    if (!at || !c0 || !isFinite(n) || n < 1) return;
+    n = Math.min(n, 200);
+    var offs = [];
+    for (var i = 1; i <= n; i++) offs.push([(at[0] - c0[0]) * i / n, (at[1] - c0[1]) * i / n]);
+    this.setState({ pastePick: false, pasteAt: null, pasteN: String(n) });
+    this.pasteCopies(offs, false);
+  }
+  pasteCopies(offs, dupNames) {
+    var c = this.clip;
+    if (!c || !offs.length) return;
+    var d = this.state.data, now = new Date().toISOString();
+    var nb = [], nr = [], ng = [], nm = [], nk = [];
+    offs.forEach(function (off, k) {
+      var map = {};
+      var place = function (it) { return { x: clamp(r1(Number(it.x) + off[0]), 0, d.mapW), y: clamp(r1(Number(it.y) + off[1]), 0, d.mapD) }; };
+      var tag = dupNames || offs.length === 1 ? ' (copy)' : ' (copy ' + (k + 1) + ')';
+      c.b.forEach(function (b) {
+        var id = uid('b'); map[b.id] = id;
+        nb.push(Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
+          id: id, code: (b.code || 'BLD') + '-COPY' + (tag === ' (copy)' ? '' : k + 1), name: (b.name || 'Building') + tag,
+          parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
+          budget: { tranches: [], pos: [] },
+          milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
+        }));
+      });
+      c.r.forEach(function (r) { nr.push(Object.assign({}, r, place(r), { id: uid('r') })); });
+      c.g.forEach(function (g) { ng.push(Object.assign({}, g, place(g), { id: uid('g') })); });
+      (c.m || []).forEach(function (m) { nm.push(Object.assign({}, m, place(m), { id: uid('m') })); });
+      c.k.forEach(function (kk) { nk.push(Object.assign({}, kk, { id: uid('k'), a: map[kk.a], b: map[kk.b] })); });
+    });
     this.setData(function (dd) {
       return Object.assign({}, dd, {
         buildings: dd.buildings.concat(nb), roads: dd.roads.concat(nr), greens: dd.greens.concat(ng), movers: (dd.movers || []).concat(nm),
@@ -5170,7 +5234,7 @@ class Component extends DCLogic {
 
   resetMapUi() {
     var self = this;
-    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {} });
+    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {} });
     requestAnimationFrame(function () { self.fitView(); });
   }
   switchMap(id) {
@@ -5212,7 +5276,7 @@ class Component extends DCLogic {
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track') sel = null;
-    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null });
+    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null });
     if (wasFocused && m !== 'track') {
       var self = this;
       requestAnimationFrame(function () { self.fitView(null, false, m); });
@@ -5482,6 +5546,15 @@ class Component extends DCLogic {
       }
       this.drag = trd;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    if (isEdit && this.state.pastePick && e.button === 0) {
+      var pp = this.groundPt(e);
+      if (!pp && obj && this.findObj(obj)) { var po = this.findObj(obj); pp = [Number(po.x), Number(po.y)]; }
+      if (pp) {
+        this.setState({ pastePick: false, pasteAt: pp });
+        requestAnimationFrame(function () { try { var el = document.querySelector('.pasten-inp'); if (el) { el.focus(); el.select(); } } catch (err) {} });
+      }
       return;
     }
     var multiKey = e.shiftKey || e.metaKey || e.ctrlKey;
@@ -6620,7 +6693,7 @@ class Component extends DCLogic {
     }
 
     var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste, duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
+    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
       : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
     hint += toolHint;
@@ -6878,7 +6951,7 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic ? ' tr-edit' : '') + (T.trEditable && s.trTool ? ' tr-tool' : ''),
+      vpCls: 'viewport' + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic ? ' tr-edit' : '') + (T.trEditable && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd,
       trOn: T.trOn, trSwCls: T.trSwCls, toggleTr: T.toggleTr, trCardOn: T.trCardOn,
       trViewId: T.trViewId, trCmpId: T.trCmpId, trVerOpts: T.trVerOpts, trCmpOpts: T.trCmpOpts, trHasVers: T.trHasVers, setTrView: T.setTrView, setTrCmp: T.setTrCmp,
@@ -6917,7 +6990,13 @@ class Component extends DCLogic {
       nObjSets: (d.objSets || []).length, noObjSets: !(d.objSets || []).length, hasObjSets: (d.objSets || []).length > 0,
       clipNote: isEdit && !!s.clipInfo, clipText: s.clipInfo,
       copySel: function () { self.copySel(); },
-      pasteClip: function () { self.pasteClip(); },
+      pasteClip: function () { self.startPastePick(); },
+      pastePickOn: isEdit && !!s.pastePick, pasteAskOn: isEdit && !!s.pasteAt, pasteN: s.pasteN,
+      cancelPaste: function () { self.cancelPaste(); },
+      typePasteN: function (e) { self.setState({ pasteN: e.target.value }); },
+      pasteNKey: function (e) { if (e.key === 'Enter') { e.preventDefault(); self.pasteMany(self.state.pasteN); } else if (e.key === 'Escape') self.cancelPaste(); },
+      doPasteMany: function () { self.pasteMany(self.state.pasteN); },
+      pasteBadN: !(Math.round(Number(s.pasteN)) >= 1),
       dupSel: function () { self.copySel(); self.pasteClip(); },
       hasMarquee: !!s.marquee && isEdit, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
       lblIsCards: s.labelMode !== 'names', lblIsNames: s.labelMode === 'names',

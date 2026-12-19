@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 18, 2026
 
+**Paste where you click, as many copies as you want**
+- Paste (Ctrl+V / Cmd+V, or the Paste button) now asks you to click the spot on the map where the copies should go, then asks how many copies.
+- The copies are spaced evenly in a line from the original to that spot, and the last one lands on the spot. They come in selected, so they are easy to find and move. Esc or Cancel stops it.
+- Duplicate (Ctrl+D / Cmd+D) still puts one copy right next to the original.
+
 **Undo and redo**
 - New Undo and Redo buttons above the Select and Hand tools, in Tracking and Edit. Ctrl+Z (Cmd+Z on a Mac) undoes; Ctrl+Y or Shift+Ctrl+Z (Shift+Cmd+Z) redoes.
 - One drag, one text box typed into, or one click counts as one step. Adding or deleting a map tab, Reset and Import can be undone too. Undo goes back up to 100 steps; the history starts fresh when the page is reloaded.
