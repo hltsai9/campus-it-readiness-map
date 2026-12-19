@@ -983,6 +983,9 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <span>Parking</span>
         <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
       </div>
+      <sc-if value="{{ bigAsk }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">{{ bigAsk.text }}<div style="display: flex; gap: 8px; margin-top: 8px"><button type="button" class="btn" onClick="{{ bigAsk.open }}">Open it</button><button type="button" class="btn" onClick="{{ bigAsk.cancel }}">Cancel</button></div></div>
+      </sc-if>
       <sc-if value="{{ lookNote }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">On a phone or tablet, maps over 1 km a side open in Realistic 3D. The current look is too heavy for them there.</div>
       </sc-if>
@@ -5160,13 +5163,22 @@ class Component extends DCLogic {
     } catch (e) { saved = null; }
     if (saved) saved = addBuiltinMaps(saved);
     else try { window.localStorage.setItem(BUILTIN_SEEN_KEY, JSON.stringify(BUILTIN_MAPS.map(function (m) { return m.id; }))); } catch (e) {}
-    // If the last attempt to open a map never finished (the page crashed), open another map this time.
+    // Safe start. On a phone or tablet, or when the last start never finished (the page crashed), open a small map
+    // in the Current look; big maps and Realistic 3D open only when tapped.
+    var op = null, touch = isTouchDev();
+    try { op = JSON.parse(window.localStorage.getItem(OPENING_KEY) || 'null'); } catch (e) { op = null; }
+    this._safeStart = !!op || touch;
     try {
-      var op = JSON.parse(window.localStorage.getItem(OPENING_KEY) || 'null');
-      if (op && saved && op.map === saved.activeMapId && saved.maps.length > 1) {
-        var alt = saved.maps.filter(function (m) { return m.id !== op.map; })[0], bad = saved.maps.filter(function (m) { return m.id === op.map; })[0];
-        var pk0 = pack(saved); pk0.activeMapId = alt.id; saved = unpack(pk0);
-        this.setState({ openNote: '"' + (bad ? bad.name : 'The last map') + '" did not finish opening last time, so ' + alt.name + ' opened instead.' });
+      if (saved && this._safeStart) {
+        var cur0 = saved.maps.filter(function (m) { return m.id === saved.activeMapId; })[0];
+        var curBig = cur0 && (cur0.id === saved.activeMapId ? isBigMap(saved.mapW, saved.mapD) : false);
+        if ((op && op.map === saved.activeMapId) || curBig) {
+          var alt = saved.maps.filter(function (m) { return m.id !== saved.activeMapId && !isBigMap(m.mapW, m.mapD); })[0];
+          if (alt) {
+            var pk0 = pack(saved); pk0.activeMapId = alt.id; saved = unpack(pk0);
+            if (op && cur0 && op.map === cur0.id) this.setState({ openNote: '"' + (cur0 ? cur0.name : 'The last map') + '" did not finish opening last time, so ' + alt.name + ' opened instead.' });
+          }
+        }
       }
     } catch (e) {}
     this.markOpening(saved ? saved.activeMapId : null);
@@ -5189,7 +5201,7 @@ class Component extends DCLogic {
     } else { try { window.localStorage.setItem(DEMO_CL_KEY, '1'); } catch (e) {} }
     try {
       var lk = JSON.parse(window.localStorage.getItem(LOOK_KEY) || 'null');
-      if (lk) this.setState({ look: lk.look === 'real' ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
+      if (lk) this.setState({ look: lk.look === 'real' && !this._safeStart ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
     } catch (e) {}
     try { if (window.localStorage.getItem(ADDVIEW_KEY) === 'names') this.setState({ addIco: false }); } catch (e) {}
     this.attachWheel();
@@ -5237,7 +5249,7 @@ class Component extends DCLogic {
   lookNow() {
     var s = this.state, d = s.data || {};
     if (s.look === 'real') return 'real';
-    if (!s.realErr && isTouchDev() && isBigMap(d.mapW, d.mapD)) return 'real';
+    if (!s.realErr && s.bigReal && isTouchDev() && isBigMap(d.mapW, d.mapD)) return 'real';
     return 'current';
   }
   heavyCur() { var d = this.state.data || {}; return isTouchDev() && isBigMap(d.mapW, d.mapD); }
@@ -6296,12 +6308,14 @@ class Component extends DCLogic {
     this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {} });
     requestAnimationFrame(function () { self.fitView(); });
   }
-  switchMap(id) {
+  switchMap(id, sure) {
     var d = this.state.data;
     if (id === d.activeMapId) return;
-    var p = pack(d); p.activeMapId = id;
+    var p = pack(d), tm = p.maps.filter(function (m) { return m.id === id; })[0];
+    if (!sure && tm && isTouchDev() && isBigMap(tm.mapW, tm.mapD)) { this.setState({ bigAsk: { id: id, name: tm.name, w: Math.round(tm.mapW / U_PER_M), d: Math.round(tm.mapD / U_PER_M), n: (tm.buildings || []).length + (tm.roads || []).length } }); return; }
+    p.activeMapId = id;
     this.markOpening(id);
-    this.setState({ data: unpack(p), lookNote: false, openNote: '' });
+    this.setState({ data: unpack(p), lookNote: false, openNote: '', bigAsk: null, bigReal: !!sure });
     this.queueSave();
     this.resetMapUi();
   }
@@ -8335,10 +8349,11 @@ class Component extends DCLogic {
       lookCurCls: isReal ? '' : 'on', lookRealCls: isReal ? 'on' : '',
       lightDayCls: s.light !== 'dusk' ? 'on' : '', lightDuskCls: s.light === 'dusk' ? 'on' : '',
       setLookCur: function () { if (self.heavyCur() && !s.realErr) { self.setState({ lookNote: !s.lookNote }); return; } self.setLook({ look: 'current' }); },
-      setLookReal: function () { self._realTries = 0; self.setLook({ look: 'real', realErr: false }); },
+      setLookReal: function () { self._realTries = 0; self.markOpening(d.activeMapId); self.setLook({ look: 'real', realErr: false }); },
       setLightDay: function () { self.setLook({ light: 'day' }); },
       setLightDusk: function () { self.setLook({ light: 'dusk' }); },
       realErr: !!s.realErr,
+      bigAsk: s.bigAsk ? { text: '"' + s.bigAsk.name + '" is a large map (' + s.bigAsk.w + ' × ' + s.bigAsk.d + ' m, about ' + s.bigAsk.n + ' objects). It may be too heavy for this device. It opens in Realistic 3D.', open: function () { self.switchMap(s.bigAsk.id, true); }, cancel: function () { self.setState({ bigAsk: null }); } } : null,
       lookNote: !!s.lookNote && this.heavyCur() && !s.realErr, openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
       logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
       demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,

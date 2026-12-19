@@ -6,8 +6,9 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 ## December 19, 2026
 
 **Design opens again on iPhone and iPad**
-- On a phone or tablet, maps over 1 km a side (like Fab 21) now open in Realistic 3D. The Current look draws every road and parking lot as its own layer, and on a 4.7 km map that is more than an iPhone can hold, so the page crashed and kept reopening on that map. Tapping Current there shows a short note instead.
-- If a map ever fails to open, the next start opens another map and says which one didn't open.
+- On a phone or tablet the app now always starts on a small map in the Current look. Realistic 3D starts only when you tap it.
+- Big maps (over 1 km a side, like Fab 21) ask first on a phone or tablet: they say how large they are and open in Realistic 3D only if you tap **Open it**. The Current look draws every road and lot as its own layer, which is too much for an iPhone on a 4.7 km map.
+- If a start ever doesn't finish (the page crashed), the next start opens a small map in the Current look and says which map didn't open.
 - In Edit mode on big maps, the Realistic 3D grid is left off (it made one huge layer).
 
 **Fab 21 map redone, curved roads, big maps**
