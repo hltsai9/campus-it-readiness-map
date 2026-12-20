@@ -3,6 +3,16 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 20, 2026
+
+**Fab 21 map cropped and lighter**
+- The Fab 21 map now covers only the area inside Dove Valley Road, 43rd Avenue, 51st Avenue and the 303 Loop (about 2.1 × 2.0 km), with those four roads at its edges. I-17 and the gas plants to the west are left out.
+- Its roads are simpler: a road that OpenStreetMap splits into many pieces becomes one long piece, curves use fewer pieces, and crosswalks are left out. The map went from about 1,900 pieces to about 580. Every parking lot is kept as it is.
+- The new map replaces the old Fab 21 tab by itself, even if you have saved edits.
+- The Current look shows big maps with natural depth now (like Realistic 3D), instead of squeezing the far side into a thin strip.
+- Imports from OpenStreetMap use the same simpler roads.
+- The design's own change (animation off by default) is kept.
+
 ## December 19, 2026
 
 **Design opens again on iPhone and iPad; Fab 21 in the Current look on phones**

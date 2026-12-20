@@ -73,13 +73,18 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
   required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 18000 units (5000 m).
   Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
-  Power substations become gravel yards. `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21b`) was made with
-  the same code from data downloaded through the OSM API (Overpass fails through the sandbox proxy).
-- **Current look on big maps:** the CSS camera scales depth by `cssDepth(mapW, mapD)` (1 up to 3600 units, less above), or the near
-  edge of a large tilted map passes the camera (perspective 2200px). `fitBox`, `viewCenterOnMap` and `camTf` all use it.
+  Power substations become gravel yards. Simple roads (`o.simple`, on by default): ways that continue each other are joined (also
+  through junctions when one way of the same road goes on), looser curve/straight tolerances, straights run through junctions,
+  crosswalks dropped. Parking lots are never merged (the owner will add parking detail).
+  `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21c`, which `replaces` the older `m-osm-fab21b`
+  in saved data through `addBuiltinMaps`) is cropped to Dove Valley Rd / 43rd Ave / 51st Ave / 303 Loop (center 33.7773,-112.16225,
+  2140 × 1980 m). It was made with the same code from data downloaded through the OSM API (Overpass fails through the sandbox proxy).
+- **Current look on big maps:** maps over 3600 units (`cssDepth < 1`) scale depth by zoom (`scale3d(zoom, zoom, zoom)`), like
+  Realistic 3D, or the near edge passes the camera (perspective 2200px) and the far side is squeezed. `fitView` passes
+  `depthScale: true` for them.
 - **Phones and big maps:** on touch devices (`isTouchDev()`) the app starts on a small map in the Current look (safe start).
   A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`, a centered modal). In the Current look such a map on a touch device
-  (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 4096 px) and leaves
+  (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 3072 px) and leaves
   the road elements out except in Edit mode, because one graphics layer per road crashed iOS on Fab 21. Keep `drawFlatRoads` in step
   with the road CSS when road looks change. `campus-it-readiness:opening` marks a map (or a switch to Realistic 3D) while it opens;
   if it is still set on the next start, the safe start is used on any device.
