@@ -5,6 +5,10 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 22, 2026
 
+**Plants and trees stay on top of roads**
+- Plants, cactus and trees now sit above roads, curves, roundabouts, medians, walkways, parking lots, yards and ponds, so they are no longer covered and you can click and drag them, also when looking straight down. Before, a click there picked the road.
+- In Realistic 3D, small plants on a roundabout island or a median stand on it instead of sinking into it.
+
 **Curved roads get lanes and medians**
 - A curved road now has the same Lanes box as a straight road: lanes on each side (Outer and Inner side of the bend), one-way (0 lanes on a side), a median with an adjustable width, and a walkway on the median.
 - Lane lines, the median and the walkway follow the bend in the Current look, in Realistic 3D and on phones. Cars keep to their lanes on the bend.

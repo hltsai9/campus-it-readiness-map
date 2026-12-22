@@ -282,6 +282,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:disabled{opacity:.4;cursor:default}
 .ckrow{display:flex;align-items:center;gap:10px;min-height:36px;font-size:13.5px;cursor:pointer}
 .ckrow input{width:17px;height:17px;margin:0;accent-color:#1B2E4B}
+/* plants sit above every road surface (roads, roundabouts and medians use 0.45 to 1.4px), so they are drawn and picked first */
 .gwrap{position:absolute;width:0;height:0;transform-style:preserve-3d}
 .gshadow{position:absolute;left:-12px;top:-5px;width:24px;height:10px;border-radius:50%;background:rgba(14,23,38,.15)}
 .bill{position:absolute;left:0;top:0;width:0;height:0}
@@ -726,8 +727,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         </sc-for>
 
         <sc-for list="{{ greens }}" as="g" hint-placeholder-count="12">
-          <div class="gwrap" data-obj="g:{{ g.id }}" style="left: {{ g.x }}px; top: {{ g.y }}px">
-            <sc-if value="{{ g.shadow }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(0.8px)"></div></sc-if>
+          <div class="gwrap" data-obj="g:{{ g.id }}" style="left: {{ g.x }}px; top: {{ g.y }}px; transform: translateZ(2.2px)">
+            <sc-if value="{{ g.shadow }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(-0.4px)"></div></sc-if>
             <div class="bill" style="transform: {{ g.tf }}">
               <div class="bill-in">
                 <sc-if value="{{ g.sel }}" hint-placeholder-val="{{ false }}"><div class="gsel"></div></sc-if>
@@ -3884,10 +3885,31 @@ function makeRealMap(THREE, canvas) {
       g.rotation.y = (seed % 360) * Math.PI / 180;
     } else tree(g, 0, 0, 0, s, seed);
     var gm = new THREE.Group(); gm.add(g); gm.scale.set(gr.fx ? -1 : 1, 1, gr.fz ? -1 : 1);
-    gm.position.set(gr.x, 0, gr.y);
+    gm.position.set(gr.x, gr.base || 0, gr.y);
     return gm;
   }
-  function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.id].join('|'); }
+  function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.base || 0, gr.id].join('|'); }
+  // height of the raised surface (roundabout island, median) under a plant, so a small plant isn't buried in it
+  function raisedAt(x, y, roads) {
+    var h = 0;
+    roads.forEach(function (r) {
+      var dx = x - (r.left + r.w / 2), dy = y - (r.top + r.d / 2), a = (Number(r.ang) || 0) * Math.PI / 180;
+      var lx = dx * Math.cos(a) + dy * Math.sin(a), ly = dy * Math.cos(a) - dx * Math.sin(a), ln = r.ln, c;
+      if (r.isRound) { if (Math.hypot(dx, dy) < (r.inner || r.w * 0.36) / 2) h = Math.max(h, 2.45); return; }
+      if (r.isMedian) { if (Math.abs(lx) < r.w / 2 && Math.abs(ly) < r.d / 2) h = Math.max(h, 1.65); return; }
+      if (!ln || !(ln.med > 0)) return;
+      if (r.isCurve) {
+        var t = Math.atan2(ly, lx); if (t < 0) t += Math.PI * 2;
+        if (t > r.sweep * Math.PI / 180) return;
+        c = r.rad + r.cw / 2 - Math.hypot(lx, ly);
+      } else {
+        if (Math.abs(lx) > r.w / 2 || Math.abs(ly) > r.d / 2) return;
+        c = ln.W / 2 + (r.w >= r.d ? ly : -lx);
+      }
+      if (c > ln.nA * ln.lw && c < ln.nA * ln.lw + ln.med) h = Math.max(h, 1.62);
+    });
+    return h;
+  }
 
   // ---- skybridges ----
   function makeBridge(k) {
@@ -3969,6 +3991,8 @@ function makeRealMap(THREE, canvas) {
     Object.keys(texCache).forEach(function (k) { texCache[k].used = false; });
     syncList('b', sd.blds, bSig, makeBuilding);
     syncList('r', sd.roads, rSig, makeRoad);
+    var raised = sd.roads.filter(function (r) { return r.isRound || r.isMedian || (r.ln && r.ln.med > 0); });
+    sd.greens.forEach(function (g) { g.base = raisedAt(g.x, g.y, raised); });
     syncList('g', sd.greens, gSig, makeGreen);
     syncList('k', sd.bridges, kSig, makeBridge);
     var top = 60; sd.blds.forEach(function (b) { top = Math.max(top, b.h + 60); }); mapBox.top = top;
