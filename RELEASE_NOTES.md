@@ -5,6 +5,16 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 22, 2026
 
+**Walkway width on medians**
+- When a median has a walkway, a new **Walkway width (m)** box sets how wide the path is. It works on straight roads, curved roads and the Road median object, in both looks and on phones. Undo covers it.
+- Demo: the wide road west of the roundabout on the Main campus has a wider walkway.
+
+**Parking lot lines**
+- Select a parking lot in Edit mode to see the new **Parking lines** box: stall width, stall length, line thickness, and line angle (90 = straight in, down to 30 for angled parking). **Default lines** puts them back.
+- Angled stalls slant in opposite directions on the two sides of the aisle, like a real one-way lot. In Realistic 3D the parked cars follow the stalls.
+- The Current look now draws parking stalls 2.6 m wide, the same as Realistic 3D (they were wider before).
+- Demo: the visitor lot just south of the Main Admin Building on the Main campus has angled stalls.
+
 **Plants and trees stay on top of roads**
 - Plants, cactus and trees now sit above roads, curves, roundabouts, medians, walkways, parking lots, yards and ponds, so they are no longer covered and you can click and drag them, also when looking straight down. Before, a click there picked the road.
 - In Realistic 3D, small plants on a roundabout island or a median stand on it instead of sinking into it.

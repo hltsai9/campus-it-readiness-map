@@ -2088,7 +2088,8 @@
       "lanesB": 2,
       "median": true,
       "medianW": 14,
-      "medianWalk": true
+      "medianWalk": true,
+      "walkW": 9
     },
     {
       "id": "r1b",
@@ -2146,7 +2147,11 @@
       "y": 388,
       "w": 220,
       "d": 56,
-      "shape": "lot"
+      "shape": "lot",
+      "stallW": 11,
+      "stallD": 22,
+      "lineW": 1,
+      "stallAng": 60
     },
     {
       "id": "r8",
