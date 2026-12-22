@@ -65,8 +65,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   A map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`,
   `skybridges`, `movers`, `traffic` (routes, signs, versions and `periods` = times of day; a route's `periods`
   lists the times it is used, none = all day), `parking` (`groups`, `zones` with `kind` park/none, `routes`),
-  and whatever new fields the design adds. Straight roads may carry `lanesA` / `lanesB` (lanes on the left / right
-  of the road's long axis, 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`. **Never** use one big multi-map export
+  and whatever new fields the design adds. Straight and curved roads may carry `lanesA` / `lanesB` (lanes on the left / right
+  of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`.
+  A standalone Road median (`shape: 'median'`) may carry `walk: true` (a paved path along its middle). **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
 - **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, design code under `// ---- OpenStreetMap import ----`): Overpass
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`

@@ -5,6 +5,16 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 22, 2026
 
+**Curved roads get lanes and medians**
+- A curved road now has the same Lanes box as a straight road: lanes on each side (Outer and Inner side of the bend), one-way (0 lanes on a side), a median with an adjustable width, and a walkway on the median.
+- Lane lines, the median and the walkway follow the bend in the Current look, in Realistic 3D and on phones. Cars keep to their lanes on the bend.
+- Demo: the half-circle road on the west edge of the Satellite campus has 1 lane outside, 2 inside, and a median with a walkway.
+
+**Walkway on a road median**
+- A Road median (Add to map) has a new switch, **Walkway on the median**, which puts a paved path along its middle. Undo covers it.
+- Demo: a median with a walkway on the south part of the north–south road on the Main campus.
+- To see the new demos on a map you already opened, use Reset to sample data in Edit mode.
+
 **Logo picker shows everywhere**
 - **From logo folder** (Edit, select a building, Logos) now also shows in the design and when `index.html` is opened straight from disk. Before, it was hidden unless the page was opened from a web server.
 - From a web server it still reads the `demologo` folder live. Opened from disk, it offers the folder's pictures as they were when the page was last built. The design offers the two sample logos.

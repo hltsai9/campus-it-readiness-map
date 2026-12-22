@@ -1054,11 +1054,16 @@
    "id": "r94",
    "x": 52.4,
    "y": 1458.0,
-   "w": 300,
-   "d": 22,
+   "w": 318,
+   "d": 40,
    "ang": -90,
    "shape": "curve",
-   "sweep": 180
+   "sweep": 180,
+   "lanesA": 1,
+   "lanesB": 2,
+   "median": true,
+   "medianW": 8,
+   "medianWalk": true
   }
  ],
  "greens": [

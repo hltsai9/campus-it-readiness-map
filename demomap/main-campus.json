@@ -2069,6 +2069,16 @@
   ],
   "roads": [
     {
+      "id": "r10",
+      "x": 700,
+      "y": 700,
+      "w": 10,
+      "d": 160,
+      "shape": "median",
+      "walk": true,
+      "name": "Median with walkway"
+    },
+    {
       "id": "r1",
       "x": 320,
       "y": 470,
