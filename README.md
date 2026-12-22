@@ -70,7 +70,7 @@ Notes:
 
 ## Logo folder (`demologo/`)
 
-When the page is served from a web server, the building settings in Edit mode show a **From logo folder** button next to **Upload a logo**. It lists the pictures in the `demologo/` folder, and clicking one puts it on the building, the same as uploading it.
+The building settings in Edit mode show a **From logo folder** button next to **Upload a logo**. It lists the pictures in the `demologo/` folder, and clicking one puts it on the building, the same as uploading it.
 
 **To add a logo:**
 1. Put the picture in `demologo/`, for example `demologo/north-campus.png`. PNG, JPG, WebP, GIF and SVG work. A square or wide picture with a transparent background looks best.
@@ -85,7 +85,7 @@ Notes:
 - A static site can't list a folder, so `index.json` is what tells the page which pictures exist. A file that isn't listed doesn't show in the picker.
 - A picked logo is copied into the map's saved data, so it stays on the building even if the file is later removed from the folder.
 - Entries that point outside the folder, or aren't picture files, are skipped. If a listed file is missing, the page says so when you pick it.
-- The folder isn't read when `index.html` is opened directly as a file (`file://`), or in the design canvas.
+- When `index.html` is opened directly as a file (`file://`), the picker shows the folder's pictures as they were at the last build (`cd tools && npm run build`). The design canvas shows only the two sample logos.
 
 ## SOP templates (`demosop/`)
 

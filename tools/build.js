@@ -93,6 +93,20 @@ for (const m of headHtml.matchAll(/<script src="([^"]+)"><\/script>/g)) {
   vendor.push('<script>\n' + fs.readFileSync(path.join(__dirname, 'vendor', file), 'utf8').replace(/<\/script/gi, '<\\/script') + '\n</script>');
 }
 
+// Copies of the pictures in demologo/, so the logo picker also works when index.html is opened from disk.
+// Served from a web server, the page reads the folder itself and these are replaced.
+const logoDir = path.join(__dirname, '../demologo');
+const LOGO_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml' };
+const logos = [];
+for (const it of JSON.parse(fs.readFileSync(path.join(logoDir, 'index.json'), 'utf8'))) {
+  const file = typeof it === 'string' ? it : it.file;
+  const type = LOGO_TYPES[path.extname(file).slice(1).toLowerCase()];
+  if (!type || !fs.existsSync(path.join(logoDir, file))) { console.warn('skipped logo', file); continue; }
+  const base = path.basename(file, path.extname(file)).replace(/[-_]+/g, ' ').trim();
+  logos.push({ file, name: it.name || base.charAt(0).toUpperCase() + base.slice(1),
+    url: 'data:' + type + ';base64,' + fs.readFileSync(path.join(logoDir, file)).toString('base64') });
+}
+
 const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -110,6 +124,7 @@ ${preact}</script>
 var DC_TEMPLATE = ${JSON.stringify(tree)};
 var DC_PROPS = ${JSON.stringify(defaults)};
 var DC_PROP_SPEC = ${JSON.stringify(propsSpec)};
+var DC_DEMO_LOGOS = ${JSON.stringify(logos)};
 ${runtime}
 ${logic.replace(/<\/script/gi, '<\\/script')}
 dcMount(Component);

@@ -3,6 +3,12 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 22, 2026
+
+**Logo picker shows everywhere**
+- **From logo folder** (Edit, select a building, Logos) now also shows in the design and when `index.html` is opened straight from disk. Before, it was hidden unless the page was opened from a web server.
+- From a web server it still reads the `demologo` folder live. Opened from disk, it offers the folder's pictures as they were when the page was last built. The design offers the two sample logos.
+
 ## December 20, 2026
 
 **Fab 21 map cropped and lighter**
