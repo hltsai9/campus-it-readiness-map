@@ -944,6 +944,12 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
       <div class="sbbar" style="width: {{ sbPx }}px"><span></span><span></span></div>
       <div class="sblbl"><span>0</span><span>{{ sbLabel }}</span></div>
     </div>
+    <sc-if value="{{ zcOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
+        <span><b>{{ zcHead }}</b> {{ zcText }}</span>
+        <button type="button" class="btn" onClick="{{ zcCancel }}">Cancel</button>
+      </div>
+    </sc-if>
     <sc-if value="{{ pastePickOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>Paste:</b> click the spot on the map where the last copy should go.</span>
@@ -4074,7 +4080,7 @@ function makeRealMap(THREE, canvas) {
   function setView(v) {
     var w = canvas.clientWidth || 800, h = canvas.clientHeight || 600;
     if (w !== vw || h !== vh) { vw = w; vh = h; renderer.setSize(w, h, false); }
-    mCss.makeTranslation(v.panX, v.panY, 0)
+    mCss.makeTranslation(v.panX, v.panY, v.panZ || 0)
       .multiply(mTmp.makeScale(v.zoom, v.zoom, v.zoom))
       .multiply(mTmp.makeRotationX(v.tilt * Math.PI / 180))
       .multiply(mTmp.makeRotationZ(v.rot * Math.PI / 180));
@@ -4960,6 +4966,43 @@ function fitCamera(o) {
   return { zoom: zoom, panX: panX, panY: panY };
 }
 
+// ---- camera: zoom, orbit and pan around a chosen point ----
+// Points are {x, y, h}: map units from the middle of the map, and height. Screen points are pixels from the middle of the map area.
+// deep = depth is scaled by zoom (Realistic 3D and maps over 3600 units); only then the view carries panZ, a push toward the viewer.
+function camSee(v, deep, p) {
+  var P = 2200, r = v.rot * Math.PI / 180, t = v.tilt * Math.PI / 180, h = p.h || 0;
+  var xr = p.x * Math.cos(r) - p.y * Math.sin(r), yr = p.x * Math.sin(r) + p.y * Math.cos(r);
+  var o = { xr: xr, yt: yr * Math.cos(t) - h * Math.sin(t), zt: yr * Math.sin(t) + h * Math.cos(t) };
+  o.k = P / Math.max(P - (deep ? (v.panZ || 0) + o.zt * v.zoom : o.zt), 50);
+  o.x = (v.panX + xr * v.zoom) * o.k; o.y = (v.panY + o.yt * v.zoom) * o.k;
+  return o;
+}
+// The point at height h under a screen point. Null at or above the horizon.
+function camAt(v, deep, sx, sy, h) {
+  var P = 2200, r = v.rot * Math.PI / 180, t = v.tilt * Math.PI / 180, z = v.zoom, ds = deep ? z : 1, Q = P - (deep ? v.panZ || 0 : 0);
+  h = h || 0;
+  var den = P * z * Math.cos(t) + sy * ds * Math.sin(t);
+  if (!(den > P * z * 0.02)) return null;
+  var yr = (sy * (Q - ds * h * Math.cos(t)) - P * v.panY + P * z * h * Math.sin(t)) / den;
+  var xr = (sx * (Q - ds * (yr * Math.sin(t) + h * Math.cos(t))) / P - v.panX) / z;
+  return { x: xr * Math.cos(r) + yr * Math.sin(r), y: -xr * Math.sin(r) + yr * Math.cos(r), h: h };
+}
+// The view with a new zoom / rot / tilt that shows point p at screen point (sx, sy), at the distance it has now.
+function camHold(v, deep, p, sx, sy, patch) {
+  var P = 2200, k = camSee(v, deep, p).k, n = Object.assign({}, v, patch), c;
+  n.panX = n.panY = n.panZ = 0;
+  c = camSee(n, deep, p);
+  if (deep) n.panZ = P - P / k - c.zt * n.zoom; else k = c.k;
+  n.panX = sx / k - c.xr * n.zoom; n.panY = sy / k - c.yt * n.zoom;
+  return n;
+}
+// Same picture, with zoom restated as the real scale at point p (moving closer and scaling up look the same).
+function camNorm(v, deep, p) {
+  if (!deep) return v;
+  var k = camSee(v, deep, p).k;
+  return Object.assign({}, v, { zoom: v.zoom * k, panX: v.panX * k, panY: v.panY * k, panZ: 2200 - (2200 - (v.panZ || 0)) * k });
+}
+
 // ---- OpenStreetMap import ----
 // Buildings, roads, walkways and parking lots from OpenStreetMap (© OpenStreetMap contributors, ODbL),
 // turned into map objects at true size (U_PER_M map units per metre).
@@ -5458,7 +5501,7 @@ class Component extends DCLogic {
       tool: 'select',
       mapView: (function () { try { return window.localStorage.getItem('campus-it-readiness:view') === 'budget' ? 'budget' : 'sop'; } catch (e) { return 'sop'; } })(),
       labelMode: (function () { try { return window.localStorage.getItem('campus-it-readiness:labels') === 'names' ? 'names' : 'cards'; } catch (e) { return 'cards'; } })(),
-      marquee: null,
+      marquee: null, zc: null,
       clipInfo: '',
       pastePick: false, pasteAt: null, pasteN: '1',
       histU: 0, histR: 0, setNaming: false, setName: '', setInfo: '', setDelAsk: '',
@@ -5535,7 +5578,7 @@ class Component extends DCLogic {
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).
-    this._onUndoKey = function (e) { self.undoKey(e); };
+    this._onUndoKey = function (e) { self.undoKey(e); self.zcKey(e); };
     window.addEventListener('keydown', this._onUndoKey);
     // A new click starts a new undo step (so typing then clicking a chip are two steps).
     this._onHistDown = function () { self._hTok = null; };
@@ -5566,8 +5609,15 @@ class Component extends DCLogic {
     var self = this;
     // The two looks draw perspective differently, so refit when switching if the camera is still at the fit.
     var refit = patch.look && patch.look !== this.lookNow() && this.atFit();
+    var v = this.state.view, was = this.camDeep(), mid = this.camMid(v), at = camSee(v, was, mid);
     this.setState(patch, function () {
       if (refit) self.fitView(self._fitAngles, false);
+      else if (self.camDeep() !== was) {
+        // Keep the middle of the screen in place at the same scale.
+        var deep = self.camDeep(), n = Object.assign({}, v, { zoom: v.zoom * at.k, panX: 0, panY: 0, panZ: 0 }), c = camSee(n, deep, mid);
+        if (deep) n.panZ = -c.zt * n.zoom; else n.zoom = clamp(n.zoom / c.k, 0.03, 6);
+        self.setState({ view: camHold(n, deep, mid, at.x, at.y, {}) });
+      }
       try { window.localStorage.setItem(LOOK_KEY, JSON.stringify({ look: self.state.look, light: self.state.light })); } catch (e) {}
     });
   }
@@ -5804,7 +5854,8 @@ class Component extends DCLogic {
     cancelAnimationFrame(this._netRaf); this._netRaf = 0; this._cars = null;
   }
 
-  animateTo(target, dur) {
+  // piv: turn around this point all the way (see camPivot).
+  animateTo(target, dur, piv) {
     var self = this;
     cancelAnimationFrame(this._anim);
     if (this.props.animation === false) { this.setState({ view: Object.assign({}, target) }); return; }
@@ -5815,12 +5866,14 @@ class Component extends DCLogic {
     var step = function (now) {
       var k = clamp((now - t0) / D, 0, 1);
       var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      self.setState({ view: {
+      if (piv) self.setState({ view: self.camTurn(from, piv, from.rot + dRot * e, from.tilt + (target.tilt - from.tilt) * e) });
+      else self.setState({ view: {
         rot: from.rot + dRot * e,
         tilt: from.tilt + (target.tilt - from.tilt) * e,
         zoom: from.zoom * Math.pow(target.zoom / from.zoom, e),
         panX: from.panX + (target.panX - from.panX) * e,
-        panY: from.panY + (target.panY - from.panY) * e
+        panY: from.panY + (target.panY - from.panY) * e,
+        panZ: (from.panZ || 0) + ((target.panZ || 0) - (from.panZ || 0)) * e
       } });
       if (k < 1) self._anim = requestAnimationFrame(step);
     };
@@ -5847,7 +5900,7 @@ class Component extends DCLogic {
     var px = gx * Math.cos(r) - gy * Math.sin(r);
     var py = gx * Math.sin(r) + gy * Math.cos(r);
     var sy = py * Math.cos(t) - (h * 0.5) * Math.sin(t);
-    this.animateTo({ rot: rot, tilt: tilt, zoom: zoom, panX: -px * zoom, panY: -sy * zoom + 70 }, 800);
+    this.animateTo({ rot: rot, tilt: tilt, zoom: zoom, panX: -px * zoom, panY: -sy * zoom + 70, panZ: this.camDeep() ? -(py * Math.sin(t) + h * 0.5 * Math.cos(t)) * zoom : 0 }, 800);
   }
 
   backToCampus() {
@@ -5883,7 +5936,7 @@ class Component extends DCLogic {
     var f = this._fitView, v = this.state.view;
     if (!f || !v || this.state.mode === 'edit') return false;
     if (this.state.sel && this.state.sel.t === 'b') return false;
-    return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
+    return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs((f.panZ || 0) - (v.panZ || 0)) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
   }
   fitView(angles, instant, modeHint) {
     var el = this._wheelEl;
@@ -6237,6 +6290,7 @@ class Component extends DCLogic {
   onKey(e) {
     var tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+    if (this.state.zc) return; // a typed zoom command is running (zcKey)
     var k = e.key;
     if (k === ' ') { e.preventDefault(); if (!this.state.spaceHand) this.setState({ spaceHand: true }); return; }
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -6388,23 +6442,10 @@ class Component extends DCLogic {
     return { x: r1(best.r.x - Math.sin(best.along) * off), y: r1(best.r.y + Math.cos(best.along) * off), ang: Math.round(best.along * 180 / Math.PI), len: Math.round(best.L * 0.94) };
   }
   // The map point under the middle of the map area (the map area already leaves out the right panel),
-  // inverting the CSS camera: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
   // Kept inside the map, snapped to 5, and nudged so repeated adds don't land on top of each other.
   viewCenterOnMap() {
-    var d = this.state.data, v = this.state.view, P = 2200;
-    var mapW = Number(d.mapW) || 1400, mapD = Number(d.mapD) || 900;
-    var x = 0, y = 0;
-    if (v && v.zoom > 0) {
-      var r = v.rot * Math.PI / 180, t = v.tilt * Math.PI / 180;
-      var den = v.zoom * Math.cos(t);
-      if (Math.abs(den) > 1e-6) {
-        var yr = (0 - v.panY) / den;
-        var k = P / Math.max(P - yr * Math.sin(t) * 1, 200);
-        var xr = (0 / k - v.panX) / v.zoom;
-        x = xr * Math.cos(r) + yr * Math.sin(r);
-        y = -xr * Math.sin(r) + yr * Math.cos(r);
-      }
-    }
+    var d = this.state.data, mapW = Number(d.mapW) || 1400, mapD = Number(d.mapD) || 900;
+    var c = this.camMid(this.state.view), x = c.x, y = c.y;
     var m = 40;
     var snap = function (n, lo, hi) { return Math.round(clamp(n, lo, hi) / 5) * 5; };
     var cx = snap(x + mapW / 2, m, mapW - m), cy = snap(y + mapD / 2, m, mapD - m);
@@ -6643,6 +6684,7 @@ class Component extends DCLogic {
 
   resetMapUi() {
     var self = this;
+    this.zcEnd();
     this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {} });
     requestAnimationFrame(function () { self.fitView(); });
   }
@@ -6849,6 +6891,7 @@ class Component extends DCLogic {
   }
 
   setMode(m) {
+    this.zcEnd();
     var prev = this.state.mode, sel = this.state.sel;
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
@@ -6884,49 +6927,80 @@ class Component extends DCLogic {
     if (at) return at;
     return [clamp(r1(e.offsetX), 0, d.mapW), clamp(r1(e.offsetY), 0, d.mapD)];
   }
-  // The map point under a screen point. Safari (iPhone, iPad, Mac) reports wrong offsetX/offsetY on 3D-turned
-  // elements, so this measures where the ground's four corners are on screen and maps the point back
-  // through that perspective (a plane seen in perspective is a homography). Null if it can't be measured.
+  // The map point under a screen point, from the camera itself: Safari reports wrong offsetX/offsetY on 3D-turned elements,
+  // and measuring the ground's corners fails once a corner is behind the viewer. Null at the horizon.
   groundAt(cx, cy) {
-    var g = null;
-    try { g = document.querySelector('.viewport .ground'); } catch (err) { g = null; }
-    if (!g || !isFinite(cx) || !isFinite(cy)) return null;
+    var s = this.screenPt(cx, cy), g = s && camAt(this.state.view, this.camDeep(), s[0], s[1], 0);
+    if (!g) return null;
     var d = this.state.data, W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900;
-    var corners = [[0, 0], [W, 0], [W, D], [0, D]], scr = [];
-    try {
-      corners.forEach(function (c) {
-        var el = document.createElement('div');
-        el.style.cssText = 'position:absolute;left:' + c[0] + 'px;top:' + c[1] + 'px;width:0;height:0;pointer-events:none';
-        g.appendChild(el);
-        var r = el.getBoundingClientRect();
-        scr.push([r.left, r.top]);
-        g.removeChild(el);
+    return [clamp(r1(g.x + W / 2), 0, W), clamp(r1(g.y + D / 2), 0, D)];
+  }
+  camDeep() { var d = this.state.data; return this.lookNow() === 'real' || cssDepth(d.mapW, d.mapD) < 1; }
+  // A mouse position as pixels from the middle of the map area (also when the page itself is shown scaled).
+  screenPt(cx, cy) {
+    var el = this._wheelEl;
+    if (!el || !isFinite(cx) || !isFinite(cy)) return null;
+    var r = el.getBoundingClientRect(), f = r.width > 0 ? el.offsetWidth / r.width : 1;
+    return [(cx - r.left - r.width / 2) * f, (cy - r.top - r.height / 2) * f];
+  }
+  // The ground point under a screen point, kept on the map (over the sky: the map's far edge).
+  camGround(v, sx, sy) {
+    var d = this.state.data, hw = (Number(d.mapW) || 1400) / 2, hd = (Number(d.mapD) || 900) / 2, deep = this.camDeep();
+    var g = camAt(v, deep, sx, sy, 0);
+    if (!g) { var r = v.rot * Math.PI / 180, far = Math.hypot(hw, hd); g = { x: -far * Math.sin(r), y: -far * Math.cos(r) }; }
+    return { x: clamp(g.x, -hw, hw), y: clamp(g.y, -hd, hd), h: 0 };
+  }
+  camMid(v) { return this.camGround(v, 0, 0); }
+  // What the cursor is on: the nearest building the line of sight meets, else the ground.
+  camPick(v, sx, sy) {
+    var d = this.state.data, deep = this.camDeep(), W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900;
+    var a = camAt(v, deep, sx, sy, 0), b = camAt(v, deep, sx, sy, 100), best = 0;
+    if (!a || !b) return this.camGround(v, sx, sy);
+    // Along the line of sight x and y change evenly with height, and higher is closer to the viewer.
+    var dx = (b.x - a.x) / 100, dy = (b.y - a.y) / 100;
+    (d.buildings || []).forEach(function (o) {
+      var lo = 0, hi = clamp(Math.round(Number(o.floors) || 1), 1, 40) * FLOOR_H;
+      var hw = clamp(Number(o.w) || 100, 20, 1200) / 2, hd = clamp(Number(o.d) || 80, 20, 1200) / 2;
+      [[a.x, dx, o.x - W / 2, hw], [a.y, dy, o.y - D / 2, hd]].forEach(function (s) {
+        if (Math.abs(s[1]) < 1e-9) { if (Math.abs(s[0] - s[2]) > s[3]) hi = -1; return; }
+        var p = (s[2] - s[3] - s[0]) / s[1], q = (s[2] + s[3] - s[0]) / s[1];
+        lo = Math.max(lo, Math.min(p, q)); hi = Math.min(hi, Math.max(p, q));
       });
-    } catch (err) { return null; }
-    // Solve for H (8 unknowns) with u = (h0 x + h1 y + h2) / (h6 x + h7 y + 1), v = (h3 x + h4 y + h5) / (h6 x + h7 y + 1).
-    var A = [];
-    for (var i = 0; i < 4; i++) {
-      var x = scr[i][0], y = scr[i][1], u = corners[i][0], v = corners[i][1];
-      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
-      A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
-    }
-    for (var c = 0; c < 8; c++) {
-      var piv = c;
-      for (var rr = c + 1; rr < 8; rr++) if (Math.abs(A[rr][c]) > Math.abs(A[piv][c])) piv = rr;
-      if (Math.abs(A[piv][c]) < 1e-9) return null;
-      var tmp = A[c]; A[c] = A[piv]; A[piv] = tmp;
-      for (var r2 = 0; r2 < 8; r2++) {
-        if (r2 === c) continue;
-        var f = A[r2][c] / A[c][c];
-        if (f) for (var k = c; k < 9; k++) A[r2][k] -= f * A[c][k];
-      }
-    }
-    var h = A.map(function (row, idx) { return row[8] / row[idx]; });
-    var den = h[6] * cx + h[7] * cy + 1;
-    if (Math.abs(den) < 1e-9) return null;
-    var mx = (h[0] * cx + h[1] * cy + h[2]) / den, my = (h[3] * cx + h[4] * cy + h[5]) / den;
-    if (!isFinite(mx) || !isFinite(my)) return null;
-    return [clamp(r1(mx), 0, W), clamp(r1(my), 0, D)];
+      if (hi >= lo && hi > best) best = hi;
+    });
+    return best > 0 ? { x: a.x + dx * best, y: a.y + dy * best, h: best } : this.camGround(v, sx, sy);
+  }
+  // Zoom by f with point p staying where it is on screen, or moving to screen point "to".
+  camZoom(v, p, f, to) {
+    var deep = this.camDeep(), s = camSee(v, deep, p), mid = this.camMid(v);
+    var z = deep ? v.zoom * camSee(v, deep, mid).k : v.zoom;
+    var n = camHold(v, deep, p, to ? to[0] : s.x, to ? to[1] : s.y, { zoom: v.zoom * clamp(z * f, 0.03, 6) / z });
+    return camNorm(n, deep, this.camMid(n));
+  }
+  // The point to turn around: the middle of the map while it is in view, else what is in the middle of the screen.
+  camPivot(v) {
+    var el = this._wheelEl, c = camSee(v, this.camDeep(), { x: 0, y: 0, h: 0 });
+    var on = !el || (Math.abs(c.x) < el.clientWidth / 2 && Math.abs(c.y) < el.clientHeight / 2 && c.k < 40);
+    return on ? { x: 0, y: 0, h: 0 } : this.camMid(v);
+  }
+  camTurn(v, p, rot, tilt) {
+    var deep = this.camDeep(), s = camSee(v, deep, p);
+    return camHold(v, deep, p, s.x, s.y, { rot: rot, tilt: tilt });
+  }
+  // The middle of everything selected (half way up when it is all buildings), or null.
+  selCenter() {
+    var self = this, d = this.state.data, l = Infinity, r = -Infinity, t = Infinity, b = -Infinity, h = Infinity;
+    var add = function (tp, it) {
+      if (!it) return;
+      var e = self.ext(tp, it), x = Number(it.x), y = Number(it.y);
+      l = Math.min(l, x - e.hw); r = Math.max(r, x + e.hw); t = Math.min(t, y - e.hd); b = Math.max(b, y + e.hd);
+      h = Math.min(h, tp === 'b' ? clamp(Math.round(Number(it.floors) || 1), 1, 40) * FLOOR_H / 2 : 0);
+    };
+    this.selList().forEach(function (o) {
+      var it = self.findObj(o);
+      if (o.t === 'k') { add('b', self.findObj({ t: 'b', id: it.a })); add('b', self.findObj({ t: 'b', id: it.b })); } else add(o.t, it);
+    });
+    return l > r ? null : { x: (l + r) / 2 - (Number(d.mapW) || 1400) / 2, y: (t + b) / 2 - (Number(d.mapD) || 900) / 2, h: h };
   }
   screenToMap(dx, dy) {
     var cur = this.state.view, t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
@@ -7451,6 +7525,7 @@ class Component extends DCLogic {
     }
     var isEdit = this.state.mode === 'edit';
     try { e.currentTarget.focus({ preventScroll: true }); } catch (err) {}
+    if (this.state.zc && this.zcDown(e, obj)) return;
     var handTool = this.state.tool === 'hand' || this.state.spaceHand;
     if (handTool && e.button === 0) {
       cancelAnimationFrame(this._anim);
@@ -7486,7 +7561,7 @@ class Component extends DCLogic {
       }
       return;
     }
-    var multiKey = e.shiftKey || e.metaKey || e.ctrlKey;
+    var multiKey = e.shiftKey || e.metaKey || e.ctrlKey || !!this.state.zc;
     if (isEdit && obj && obj.t !== 'k' && multiKey && e.button === 0 && this.findObj(obj)) {
       this.toggleSel(obj);
       return;
@@ -7543,6 +7618,7 @@ class Component extends DCLogic {
     if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
     dr.moved = true;
     var v = dr.view;
+    if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
     if (dr.kind === 'box') {
       var bx = Math.min(e.clientX, dr.x0), by = Math.min(e.clientY, dr.y0);
       dr.rect = { l: bx, t: by, r: Math.max(e.clientX, dr.x0), b: Math.max(e.clientY, dr.y0) };
@@ -7558,9 +7634,15 @@ class Component extends DCLogic {
       return;
     }
     if (dr.kind === 'orbit') {
-      this.setState({ view: Object.assign({}, this.state.view, { rot: v.rot - dx * 0.35, tilt: clamp(v.tilt - dy * 0.3, 0, 78) }) });
+      if (!dr.piv) dr.piv = this.camPivot(v);
+      this.setState({ view: this.camTurn(v, dr.piv, v.rot - dx * 0.35, clamp(v.tilt - dy * 0.3, 0, 78)) });
     } else if (dr.kind === 'pan') {
-      this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx, panY: v.panY + dy }) });
+      if (!this.camDeep()) this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx, panY: v.panY + dy }) });
+      else {
+        // Slide along the ground, not the screen, so the map stays at the same distance however far you pan.
+        var pk = camSee(v, true, this.camMid(v)).k;
+        this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx / pk, panY: v.panY + dy / pk, panZ: (v.panZ || 0) + dy / pk * Math.tan(v.tilt * Math.PI / 180) }) });
+      }
     } else if (dr.kind === 'move') {
       var cur = this.state.view, d = this.state.data;
       var t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
@@ -7594,6 +7676,12 @@ class Component extends DCLogic {
     if (!dr) return;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
     if (this.state.guides) this.setState({ guides: null });
+    if (dr.kind === 'zwin') {
+      if (e.type === 'pointercancel') { this.zcEnd(); return; }
+      if (!dr.moved) { dr.wait = true; this.drag = dr; return; } // clicked, not dragged: the next click is the other corner
+      this.zcWindow(dr, e);
+      return;
+    }
     if (dr.kind === 'box') {
       this.setState({ marquee: null });
       if (!dr.moved) { if (!dr.add) this.setState({ sel: null, extra: [] }); return; }
@@ -7610,12 +7698,127 @@ class Component extends DCLogic {
   onWheel(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
-    var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * Math.exp(-e.deltaY * 0.0015), 0.03, 6) }) });
+    cancelAnimationFrame(this._anim); this._zGoal = null;
+    var self = this, s = this.screenPt(e.clientX, e.clientY) || [0, 0], f = Math.exp(-e.deltaY * 0.0015);
+    this.setState(function (st) { return { view: self.camZoom(st.view, self.camPick(st.view, s[0], s[1]), f) }; });
   }
+  // The + and - buttons: around the middle of the selection, which glides to the middle of the map area; else around the middle of the view.
   zoomBy(f) {
-    var v = this.state.view;
-    this.setState({ view: Object.assign({}, v, { zoom: clamp(v.zoom * f, 0.03, 6) }) });
+    var p = this.selCenter(), going = this._zGoal, v = going && going.anim === this._anim ? going.to : this.state.view;
+    if (p) { this.camGlide(this.camZoom(v, p, f, [0, 0]), p, 260); return; }
+    cancelAnimationFrame(this._anim); this._zGoal = null;
+    this.setState({ view: this.camZoom(v, this.camMid(v), f) });
+  }
+  // Move to a view with the same rot and tilt. Point p goes straight to its new place while the scale changes evenly.
+  camGlide(to, p, dur) {
+    var self = this, v = this.state.view, deep = this.camDeep();
+    cancelAnimationFrame(this._anim); this._zGoal = null;
+    if (this.props.animation === false) { this.setState({ view: to }); return; }
+    var a = camSee(v, deep, p), b = camSee(to, deep, p), m = to.zoom * b.k / (v.zoom * a.k), t0 = performance.now(), goal = this._zGoal = { to: to };
+    var step = function (now) {
+      var k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      self.setState({ view: k < 1 ? camHold(v, deep, p, a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, { zoom: v.zoom * Math.pow(m, e) }) : to });
+      if (k < 1) goal.anim = self._anim = requestAnimationFrame(step); else self._zGoal = null;
+    };
+    goal.anim = this._anim = requestAnimationFrame(step);
+  }
+  // Glide to where these points just fill the free map area (fill = 1: edge to edge).
+  zoomToPts(pts, fill) {
+    var el = this._wheelEl, vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800, deep = this.camDeep(), v = this.state.view;
+    var side = (this.props.leftCards ?? true) !== false && this.state.mode !== 'edit' && vw > 900 ? 330 : 0;
+    var c = { x: 0, y: 0, h: 0 }, rad = 1;
+    ['x', 'y', 'h'].forEach(function (a) { var q = pts.map(function (p) { return p[a] || 0; }); c[a] = (Math.min.apply(null, q) + Math.max.apply(null, q)) / 2; });
+    pts.forEach(function (p) { rad = Math.max(rad, Math.hypot(p.x - c.x, p.y - c.y)); });
+    // Start well back from the points, then settle size and place in a few rounds, because perspective ties them together.
+    var n = Object.assign({}, v, { zoom: clamp(Math.min(vw, vh) * 0.3 / rad, 0.03, 6), panX: 0, panY: 0, panZ: 0 });
+    if (deep) n.panZ = -camSee(n, deep, c).zt * n.zoom;
+    n = camHold(n, deep, c, side / 2, 0, {});
+    for (var i = 0; i < 12; i++) {
+      var b = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+      pts.forEach(function (p) { var q = camSee(n, deep, p); b.l = Math.min(b.l, q.x); b.r = Math.max(b.r, q.x); b.t = Math.min(b.t, q.y); b.b = Math.max(b.b, q.y); });
+      var f = fill * Math.min((vw - side) / Math.max(b.r - b.l, 1), vh / Math.max(b.b - b.t, 1)), z = clamp(n.zoom * f, 0.03, 6), at = camSee(n, deep, c);
+      f = z / n.zoom;
+      n = camHold(n, deep, c, side / 2 + (at.x - (b.l + b.r) / 2) * f, (at.y - (b.t + b.b) / 2) * f, { zoom: z });
+    }
+    this.camGlide(n, c, 450);
+  }
+  zoomToObjs(list) {
+    var self = this, d = this.state.data, W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, pts = [];
+    var add = function (t, it) {
+      if (!it) return;
+      var e = self.ext(t, it), g = t === 'g' ? greenHalf(it.kind, it.s) : 0, hw = e.hw + g, hd = e.hd + g;
+      [0, t === 'b' ? clamp(Math.round(Number(it.floors) || 1), 1, 40) * FLOOR_H : g * 2].forEach(function (h) {
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { pts.push({ x: Number(it.x) + q[0] * hw - W / 2, y: Number(it.y) + q[1] * hd - D / 2, h: h }); });
+      });
+    };
+    list.forEach(function (o) {
+      var it = self.findObj(o);
+      if (o.t === 'k' && it) { add('b', self.findObj({ t: 'b', id: it.a })); add('b', self.findObj({ t: 'b', id: it.b })); } else add(o.t, it);
+    });
+    if (pts.length) this.zoomToPts(pts, 0.85);
+  }
+
+  // ---- typed zoom commands, like AutoCAD: Z Enter, then W / O / E Enter (Space works as Enter, Esc cancels) ----
+  // state.zc: st = 'z' (Z typed), 'opt' (choosing), 'win' (drawing the window), 'obj' (picking objects); ch = letter typed.
+  zcEnd() {
+    if (this.drag && this.drag.kind === 'zwin') this.drag = null;
+    if (this.state.zc) this.setState({ zc: null, marquee: null });
+  }
+  zcKey(e) {
+    var tag = e.target && e.target.tagName, zc = this.state.zc, k = String(e.key || '').toLowerCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || this.state.modal) return;
+    if (!zc) {
+      if (k !== 'z' || this.drag || this.state.pastePick || this.state.pasteAt) return;
+      try { this._wheelEl.focus({ preventScroll: true }); } catch (err) {} // so Enter doesn't press the last clicked button
+      this.setState({ zc: { st: 'z' } });
+      return;
+    }
+    if (k === 'escape') { this.zcEnd(); return; }
+    var go = k === 'enter' || k === ' ';
+    if (go) e.preventDefault();
+    if (zc.st === 'z') { if (go) this.setState({ zc: { st: 'opt' } }); else if (k.length === 1 && k !== 'z') this.zcEnd(); return; }
+    if (zc.st === 'opt') {
+      if (k === 'a') k = 'e';
+      if (k === 'w' || k === 'o' || k === 'e') this.setState({ zc: { st: 'opt', ch: k } });
+      else if (k === 'backspace') this.setState({ zc: { st: 'opt' } });
+      else if (go && zc.ch === 'w') this.setState({ zc: { st: 'win' } });
+      else if (go && zc.ch === 'e') { this.zcEnd(); this.fitView(this._fitAngles); }
+      else if (go && zc.ch === 'o') { if (this.selList().length) this.zcObjects(this.selList()); else this.setState({ zc: { st: 'obj' } }); }
+      return;
+    }
+    if (zc.st === 'obj' && go && this.selList().length) this.zcObjects(this.selList());
+  }
+  zcObjects(list) { this.zcEnd(); this.zoomToObjs(list); }
+  // True when the press belongs to the running command.
+  zcDown(e, obj) {
+    var st = this.state.zc.st, dr = this.drag;
+    if (dr && dr.kind === 'zwin') { if (e.button === 0) { this.drag = null; this.zcWindow(dr, e); } return true; }
+    if (e.button !== 0 || st === 'z') { if (st === 'z') this.zcEnd(); return false; }
+    if (st !== 'obj') {
+      var r = e.currentTarget.getBoundingClientRect();
+      cancelAnimationFrame(this._anim);
+      this.drag = { kind: 'zwin', x0: e.clientX, y0: e.clientY, moved: false, vr: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } };
+      this.setState({ zc: { st: 'win' } });
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      return true;
+    }
+    var pick = this.state.mode === 'edit' && !this.trTab();
+    if (obj && this.findObj(obj)) { if (pick) this.toggleSel(obj); else this.zcObjects([obj]); return true; }
+    return !pick && this.trTab();
+  }
+  zcDraw(dr, e) {
+    var x = clamp(e.clientX, dr.vr.left, dr.vr.right), y = clamp(e.clientY, dr.vr.top, dr.vr.bottom);
+    dr.rect = { l: Math.min(x, dr.x0), t: Math.min(y, dr.y0), r: Math.max(x, dr.x0), b: Math.max(y, dr.y0) };
+    this.setState({ marquee: { cls: 'marquee', x: Math.round(dr.rect.l - dr.vr.left), y: Math.round(dr.rect.t - dr.vr.top), w: Math.round(dr.rect.r - dr.rect.l), h: Math.round(dr.rect.b - dr.rect.t) } });
+  }
+  zcWindow(dr, e) {
+    this.zcDraw(dr, e);
+    var self = this, c = dr.rect;
+    if (c.r - c.l < 8 || c.b - c.t < 8) { this.setState({ marquee: null }); return; } // too small: draw it again
+    var pts = [[c.l, c.t], [c.r, c.t], [c.r, c.b], [c.l, c.b]].map(function (q) { var s = self.screenPt(q[0], q[1]); return self.camGround(self.state.view, s[0], s[1]); });
+    this.zcEnd();
+    this.zoomToPts(pts, 1);
   }
 
   info(b, today) {
@@ -8660,17 +8863,22 @@ class Component extends DCLogic {
       }
     }
 
-    var toolHint = '\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom'
-      : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom')
-      : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom';
+    var zcN = this.selList().length, zcPick = isEdit && !this.trTab();
+    var zcMsg = !s.zc ? ['', ''] : s.zc.st === 'z' ? ['Z', 'Press Enter to start Zoom.']
+      : s.zc.st === 'opt' ? (s.zc.ch ? ['Zoom ' + { w: 'window (W).', o: 'object (O).', e: 'to the whole map (E).' }[s.zc.ch], 'Press Enter.'] : ['Zoom:', 'type W (window), O (object) or E (whole map), then Enter. Or just draw a window.'])
+      : s.zc.st === 'win' ? ['Zoom window:', 'drag a box around the area, or click two opposite corners.']
+      : ['Zoom object:', !zcPick ? 'click an object on the map.' : zcN ? zcN + (zcN === 1 ? ' object' : ' objects') + ' picked. Press Enter to zoom, or pick more.' : 'click objects or draw a box around them, then press Enter.'];
+    var toolHint = '\nZ, Enter, W, Enter: zoom to a window you draw\nZ, Enter, O, Enter: zoom to the selected objects\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
+    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection'
+      : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom to the cursor · + and − zoom to the selection' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection')
+      : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection';
     hint += toolHint;
     var addG = {}; Object.keys(GREEN_SVG).forEach(function (k) { addG[k] = function () { self.addObj(k); }; });
     var ag = {}; ADD_GROUPS.forEach(function (k) { var open = !(s.addShut || {})[k]; ag[k] = { open: open, chev: open ? 'none' : 'rotate(-90deg)', toggle: function () { self.setState(function (st) { var o = Object.assign({}, st.addShut); o[k] = !o[k]; return { addShut: o }; }); } }; });
     var isReal = this.lookNow() === 'real';
     if (isReal) {
       this._realIn = {
-        cam: { panX: r1(v.panX), panY: r1(v.panY), zoom: Number(v.zoom.toFixed(4)), tilt: r1(v.tilt), rot: r1(v.rot), gLeft: -mapW / 2, gTop: -mapD / 2 },
+        cam: { panX: r1(v.panX), panY: r1(v.panY), panZ: r1(v.panZ || 0), zoom: Number(v.zoom.toFixed(4)), tilt: r1(v.tilt), rot: r1(v.rot), gLeft: -mapW / 2, gTop: -mapD / 2 },
         scene: {
           mapW: mapW, mapD: mapD,
           blds: blds.map(function (b) { return { id: b.id, left: b.left, top: b.top, w: b.w, d: b.d, h: b.h, tk: b.tk, fl: b.fl, bst: b.bst, ring: b.roof, dim: b.op < 1, logos: b.rawLogos }; }),
@@ -8765,7 +8973,8 @@ class Component extends DCLogic {
       noMenu: function (e) { e.preventDefault(); },
       stop: function (e) { e.stopPropagation(); },
       noop: function () {},
-      camTf: 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) ' + (isReal || cssDepth(mapW, mapD) >= 1 ? 'scale(' + v.zoom.toFixed(4) + ')' : 'scale3d(' + v.zoom.toFixed(4) + ', ' + v.zoom.toFixed(4) + ', ' + v.zoom.toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
+      camTf: (this.camDeep() ? 'translate3d(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px, ' + r1(v.panZ || 0) + 'px) scale3d(' + [v.zoom, v.zoom, v.zoom].map(function (z) { return z.toFixed(4); }).join(', ') + ')'
+        : 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
       roads: this.flatOn() && !isEdit ? [] : roads, blds: blds, greens: greens, labels: labels,
       compassTf: 'rotate(' + r1(v.rot + ((d.geo && d.geo.north) || 0)) + 'deg)',
@@ -8775,7 +8984,7 @@ class Component extends DCLogic {
       zoomOut: function () { self.zoomBy(1 / 1.2); },
       topView: function () { if (focusId) self.setState({ sel: null }); self.fitView({ rot: 0, tilt: 0 }); },
       resetView: function () { if (focusId) self.setState({ sel: null }); self.fitView(); },
-      faceNorth: function () { var cv = self.state.view, nn = (self.state.data.geo && self.state.data.geo.north) || 0; self.animateTo(Object.assign({}, cv, { rot: -nn }), 500); },
+      faceNorth: function () { var cv = self.state.view, nn = (self.state.data.geo && self.state.data.geo.north) || 0; var pv = self.camPivot(cv); self.animateTo(self.camTurn(cv, pv, -nn, cv.tilt), 500, pv); },
 
       showKpi: leftOn && (isPresent || (isTrack && !focusId)), showBack: !!focusId || comparing, focusCode: selB.code, readiness: readiness, segs: segs, tiles: tiles,
       filterHint: s.filter && KS[s.filter] ? 'Showing ' + KS[s.filter].label.toLowerCase() + ' only. Click again to show all.' : 'Click a status to highlight it on the map.',
@@ -8936,7 +9145,7 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + (isEdit && s.pastePick ? ' paste-pick' : ''),
+      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + ((isEdit && s.pastePick) || (s.zc && s.zc.st !== 'z' && s.zc.st !== 'obj') ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
       trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
       trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
@@ -8988,7 +9197,8 @@ class Component extends DCLogic {
       doPasteMany: function () { self.pasteMany(self.state.pasteN); },
       pasteBadN: !(Math.round(Number(s.pasteN)) >= 1),
       dupSel: function () { self.copySel(); self.pasteClip(); },
-      hasMarquee: !!s.marquee && isEdit, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
+      hasMarquee: !!s.marquee && (isEdit || !!s.zc),
+      zcOn: !!s.zc, zcHead: zcMsg[0], zcText: zcMsg[1], zcCancel: function () { self.zcEnd(); }, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
       lblIsCards: s.labelMode !== 'names', lblIsNames: s.labelMode === 'names',
       lblCardsCls: s.labelMode !== 'names' ? 'on' : '', lblNamesCls: s.labelMode === 'names' ? 'on' : '',
       setLblCards: function () { self.setState({ labelMode: 'cards' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'cards'); } catch (e) {} },

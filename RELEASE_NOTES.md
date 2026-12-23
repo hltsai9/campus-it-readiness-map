@@ -3,6 +3,18 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 23, 2026
+
+**Zoom to the cursor, a window, or objects, like AutoCAD**
+- The scroll wheel (or a trackpad pinch) now zooms toward whatever is under the cursor, buildings included. That spot stays under the cursor.
+- The **+** and **−** buttons zoom on the middle of the selected objects and bring it to the middle of the map. With nothing selected they zoom on the middle of the view.
+- **Z, Enter, W, Enter**, then draw a box: zooms to that window. Drag it, or click two opposite corners, starting from any corner.
+- **Z, Enter, O, Enter**: zooms to the selected objects. With nothing selected, pick objects in Edit mode and press Enter; in the other modes, click one object.
+- **Z, Enter, E, Enter** shows the whole map again. Space works as Enter, and Esc cancels. A small card on the map shows the next step.
+- You can now zoom in close anywhere on large maps such as Fab 21.
+- When you are zoomed in, rotating turns around what you are looking at instead of the middle of the map.
+- In Realistic 3D, clicks and labels now line up with the picture at every zoom level.
+
 ## December 22, 2026
 
 **Single-row parking lots**

@@ -85,6 +85,10 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Current look on big maps:** maps over 3600 units (`cssDepth < 1`) scale depth by zoom (`scale3d(zoom, zoom, zoom)`), like
   Realistic 3D, or the near edge passes the camera (perspective 2200px) and the far side is squeezed. `fitView` passes
   `depthScale: true` for them.
+- **Camera:** zoom, orbit and pan go through `camSee` / `camAt` / `camHold` / `camNorm` (pure) and `camZoom` / `camTurn` / `camGlide` / `zoomToPts`.
+  When depth scales by zoom (`camDeep()`: Realistic 3D, or a map over 3600 units) the view also carries `panZ`, which keeps the spot you zoom to at
+  the same distance; without it, near parts of a big map end up behind the camera. The CSS (`camTf`) and the three.js camera must use the same
+  formula, or clicks miss what is drawn. Typed zoom commands (Z, then W / O / E) are `state.zc` + `zcKey` / `zcDown`.
 - **Phones and big maps:** on touch devices (`isTouchDev()`) the app starts on a small map in the Current look (safe start).
   A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`, a centered modal). In the Current look such a map on a touch device
   (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 3072 px) and leaves
