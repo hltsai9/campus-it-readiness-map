@@ -128,6 +128,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lnstep .inp{text-align:center;padding:0 4px}
 .selbox{position:absolute;inset:-6px;border:2px dashed #1B2E4B}
 .lnarr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.wpos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wpos .btn{justify-content:center;padding:0 6px}.wpos .btn[aria-pressed="true"]{background:#1B2E4B;color:#fff;border-color:#1B2E4B}
 .lnkey{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(16,24,40,.25)}
 .lnkey.a{background:#2563EB}.lnkey.b{background:#EA7A1E}
 .realcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -2373,7 +2374,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                         <button type="button" class="{{ edR.medCls }}" role="switch" aria-checked="{{ edR.med }}" onClick="{{ edRoad.toggleMed }}"><span class="trk"><span class="knb"></span></span>Median in the middle</button>
                         <sc-if value="{{ edR.med }}" hint-placeholder-val="{{ false }}">
                           <button type="button" class="{{ edR.walkCls }}" role="switch" aria-checked="{{ edR.walk }}" onClick="{{ edRoad.toggleWalk }}"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
-                          <sc-if value="{{ edR.walk }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Walkway width (m)</span>
+                          <sc-if value="{{ edR.walk }}" hint-placeholder-val="{{ false }}"><div class="fld"><span>Walkway position</span><div class="wpos"><button type="button" class="btn" aria-pressed="{{ edR.wpL }}" onClick="{{ edRoad.wpL }}">{{ edR.wpLabelL }}</button><button type="button" class="btn" aria-pressed="{{ edR.wpMid }}" onClick="{{ edRoad.wpMid }}">Middle</button><button type="button" class="btn" aria-pressed="{{ edR.wpR }}" onClick="{{ edRoad.wpR }}">{{ edR.wpLabelR }}</button></div></div><label class="fld"><span>Walkway width (m)</span>
                             <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
                               <input class="inp" type="number" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width">
                               <input class="rng" type="range" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width slider" style="height: 28px">
@@ -2400,7 +2401,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     </label>
                     <sc-if value="{{ edR.isYard }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.gravelCls }}" role="switch" aria-checked="{{ edR.gravel }}" onClick="{{ edR.toggleGravel }}" style="grid-column: span 2"><span class="trk"><span class="knb"></span></span>Gravel ground</button></sc-if>
                     <sc-if value="{{ edR.isMedianObj }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.mWalkCls }}" role="switch" aria-checked="{{ edR.mWalk }}" onClick="{{ edR.toggleMWalk }}" style="grid-column: span 2"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
-                      <sc-if value="{{ edR.mWalk }}" hint-placeholder-val="{{ false }}"><div style="grid-column: span 2"><label class="fld"><span>Walkway width (m)</span>
+                      <sc-if value="{{ edR.mWalk }}" hint-placeholder-val="{{ false }}"><div style="grid-column: span 2"><div class="fld"><span>Walkway position</span><div class="wpos"><button type="button" class="btn" aria-pressed="{{ edR.wpL }}" onClick="{{ edRoad.wpL }}">{{ edR.wpLabelL }}</button><button type="button" class="btn" aria-pressed="{{ edR.wpMid }}" onClick="{{ edRoad.wpMid }}">Middle</button><button type="button" class="btn" aria-pressed="{{ edR.wpR }}" onClick="{{ edRoad.wpR }}">{{ edR.wpLabelR }}</button></div></div><label class="fld"><span>Walkway width (m)</span>
                             <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
                               <input class="inp" type="number" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width">
                               <input class="rng" type="range" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width slider" style="height: 28px">
@@ -3188,7 +3189,7 @@ function normMapBase(d, legacy) {
         logos: normLogos(b.logos, num)
       };
     }),
-    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { var isRd = ['round', 'lot', 'pond', 'walk', 'fence', 'median', 'solar', 'yard'].indexOf(r.shape) < 0; /* straight and curved roads */ return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median' || r.shape === 'solar' || r.shape === 'yard') ? r.shape : 'road', d: num(r.d, 30), gravel: r.shape === 'yard' && r.gravel ? true : undefined, walk: r.shape === 'median' && r.walk ? true : undefined, walkW: (isRd || r.shape === 'median') && r.walkW != null ? clamp(num(r.walkW, 4), 1, 200) : undefined, stallW: r.shape === 'lot' && r.stallW != null ? clamp(num(r.stallW, 9.4), 3, 80) : undefined, stallD: r.shape === 'lot' && r.stallD != null ? clamp(num(r.stallD, 18), 2, 400) : undefined, lineW: r.shape === 'lot' && r.lineW != null ? clamp(num(r.lineW, 1.5), 0.3, 6) : undefined, stallAng: r.shape === 'lot' && r.stallAng != null ? clamp(Math.round(num(r.stallAng, 90)), 30, 90) : undefined, rows: r.shape === 'lot' && Number(r.rows) === 1 ? 1 : undefined, rowSide: r.shape === 'lot' && Number(r.rows) === 1 && r.rowSide === 'b' ? 'b' : undefined, sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined,
+    roads: (Array.isArray(d.roads) ? d.roads : []).filter(function (r) { return r && r.id; }).map(function (r) { var isRd = ['round', 'lot', 'pond', 'walk', 'fence', 'median', 'solar', 'yard'].indexOf(r.shape) < 0; /* straight and curved roads */ return { id: String(r.id), x: num(r.x, 200), y: num(r.y, 200), w: num(r.w, 200), ang: num(r.ang, 0), inner: num(r.inner, 0), shape: (r.shape === 'round' || r.shape === 'lot' || r.shape === 'pond' || r.shape === 'walk' || r.shape === 'fence' || r.shape === 'curve' || r.shape === 'median' || r.shape === 'solar' || r.shape === 'yard') ? r.shape : 'road', d: num(r.d, 30), gravel: r.shape === 'yard' && r.gravel ? true : undefined, walk: r.shape === 'median' && r.walk ? true : undefined, walkW: (isRd || r.shape === 'median') && r.walkW != null ? clamp(num(r.walkW, 4), 1, 200) : undefined, walkPos: (isRd || r.shape === 'median') && (r.walkPos === 'a' || r.walkPos === 'b') ? r.walkPos : undefined, stallW: r.shape === 'lot' && r.stallW != null ? clamp(num(r.stallW, 9.4), 3, 80) : undefined, stallD: r.shape === 'lot' && r.stallD != null ? clamp(num(r.stallD, 18), 2, 400) : undefined, lineW: r.shape === 'lot' && r.lineW != null ? clamp(num(r.lineW, 1.5), 0.3, 6) : undefined, stallAng: r.shape === 'lot' && r.stallAng != null ? clamp(Math.round(num(r.stallAng, 90)), 30, 90) : undefined, rows: r.shape === 'lot' && Number(r.rows) === 1 ? 1 : undefined, rowSide: r.shape === 'lot' && Number(r.rows) === 1 && r.rowSide === 'b' ? 'b' : undefined, sweep: r.shape === 'curve' ? clamp(num(r.sweep, 90), 15, 270) : undefined,
       lanesA: isRd && r.lanesA != null ? clamp(Math.round(num(r.lanesA, 1)), 0, 6) : undefined, lanesB: isRd && r.lanesB != null ? clamp(Math.round(num(r.lanesB, 1)), 0, 6) : undefined,
       median: isRd && r.median ? true : undefined, medianW: isRd && r.medianW != null ? clamp(num(r.medianW, 12), 2, 200) : undefined, medianWalk: isRd && r.median && r.medianWalk ? true : undefined }; }),
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14), off: num(k.off, 0) }; }),
@@ -3690,8 +3691,8 @@ function makeRealMap(THREE, canvas) {
             wall.castShadow = true; wall.receiveShadow = true; put(g, wall, 0, 0.8, 0);
           });
           if (cln.med > 3) ring(mi + 0.8, mo - 0.8, M.rock, 1.62);
-          medianPlants(g, r.id, mm * sw - 2, cln.med - 1.6, cln.walk ? cln.ww : 0, 1.62, function (u, v) { var t = (u / (mm * sw) + 0.5) * sw, R2 = mm + v; return [R2 * Math.cos(t), R2 * Math.sin(t)]; });
-          if (cln.walk) { var hw2 = clamp(cln.ww / 2, 0.5, Math.max(0.5, cln.med / 2 - 0.4)); ring(mm - hw2, mm + hw2, M.pave, 1.68, true); }
+          medianPlants(g, r.id, mm * sw - 2, cln.med - 1.6, cln.walk ? cln.ww : 0, 1.62, function (u, v) { var t = (u / (mm * sw) + 0.5) * sw, R2 = mm + v; return [R2 * Math.cos(t), R2 * Math.sin(t)]; }, -cln.wo);
+          if (cln.walk) { var hw2 = clamp(cln.ww / 2, 0.5, Math.max(0.5, cln.med / 2 - 0.4)); ring(mm - cln.wo - hw2, mm - cln.wo + hw2, M.pave, 1.68, true); }
         } else if (cln.nA > 0 && cln.nB > 0) {
           if (!M.yline) M.yline = new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false });
           var cc = cRad(cln.nA * cln.lw);
@@ -3724,8 +3725,8 @@ function makeRealMap(THREE, canvas) {
       // a raised road median: concrete curb with grass on top
       var mc = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), M.concrete); mc.castShadow = true; mc.receiveShadow = true; put(g, mc, 0, 0.8, 0);
       if (w > 4 && d > 4) { var mg = plane(w - 2, d - 2, M.rock); put(g, mg, 0, 1.65, 0); }
-      var mdH = w >= d; medianPlants(g, r.id, (mdH ? w : d) - 3, Math.min(w, d) - 2, r.mWalk ? (r.mWalkW || Math.min(w, d) * 0.52) : 0, 1.65, function (u, v) { return mdH ? [u, v] : [v, u]; });
-      if (r.mWalk) { var mwH = w >= d, mwS = r.mWalkW || Math.min(w, d) * 0.52; var mwk = plane(mwH ? w - 1 : mwS, mwH ? mwS : d - 1, M.pave); put(g, mwk, 0, 1.7, 0); }
+      var mdH = w >= d, mdO = r.mWalkO || 0; medianPlants(g, r.id, (mdH ? w : d) - 3, Math.min(w, d) - 2, r.mWalk ? (r.mWalkW || Math.min(w, d) * 0.52) : 0, 1.65, function (u, v) { return mdH ? [u, v] : [-v, u]; }, mdO);
+      if (r.mWalk) { var mwH = w >= d, mwS = r.mWalkW || Math.min(w, d) * 0.52; var mwk = plane(mwH ? w - 1 : mwS, mwH ? mwS : d - 1, M.pave); put(g, mwk, mwH ? 0 : -mdO, 1.7, mwH ? mdO : 0); }
     } else if (r.isFence) {
       // a metal fence: posts, top and bottom rails, and thin pickets
       var fl = w >= d, FL = fl ? w : d, FH = 9, fg = new THREE.Group();
@@ -3793,8 +3794,8 @@ function makeRealMap(THREE, canvas) {
         var mz = ln.nA * ln.lw + ln.med / 2 - LW / 2;
         var mcb = new THREE.Mesh(new THREE.BoxGeometry(ll, 1.6, ln.med), M.concrete); mcb.castShadow = true; mcb.receiveShadow = true; put(lg, mcb, 0, 0.8, mz);
         if (ln.med > 3) { var mgr = plane(ll - 1, ln.med - 1.6, M.rock); put(lg, mgr, 0, 1.62, mz); }
-        medianPlants(lg, r.id, ll - 2, ln.med - 1.6, ln.walk ? ln.ww : 0, 1.62, function (u, v) { return [u, mz + v]; });
-        if (ln.walk) { var mwk = plane(ll - 1, clamp(ln.ww, 1, Math.max(1, ln.med - 0.8)), M.pave); mwk.renderOrder = 1; put(lg, mwk, 0, 1.68, mz); }
+        medianPlants(lg, r.id, ll - 2, ln.med - 1.6, ln.walk ? ln.ww : 0, 1.62, function (u, v) { return [u, mz + v]; }, ln.wo);
+        if (ln.walk) { var mwk = plane(ll - 1, clamp(ln.ww, 1, Math.max(1, ln.med - 0.8)), M.pave); mwk.renderOrder = 1; put(lg, mwk, 0, 1.68, mz + ln.wo); }
       } else if (ln.nA > 0 && ln.nB > 0) {
         strip(ln.nA * ln.lw - 1.1, 0.8, M.yline, 0.92, 4); strip(ln.nA * ln.lw + 1.1, 0.8, M.yline, 0.92, 4);
       }
@@ -3812,7 +3813,7 @@ function makeRealMap(THREE, canvas) {
     g.rotation.y = -(Number(r.ang) || 0) * Math.PI / 180;
     return g;
   }
-  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? (r.mWalk ? 'w' + r.mWalkW : 1) : 0, r.stSig || '', r.isSolar ? 1 : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.lnSig || '', r.id].join('|'); }
+  function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? (r.mWalk ? 'w' + r.mWalkW + '/' + r.mWalkO : 1) : 0, r.stSig || '', r.isSolar ? 1 : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.lnSig || '', r.id].join('|'); }
 
   // ---- greens ----
   var crownG = new THREE.IcosahedronGeometry(1, 1), sphG = new THREE.SphereGeometry(1, 16, 12), coneG = new THREE.ConeGeometry(1, 1, 6);
@@ -3982,10 +3983,10 @@ function makeRealMap(THREE, canvas) {
   // Small desert plants scattered on a median, the same every time for a given road id. L = length, Wm = planted width,
   // walk = width of a walkway down the middle to keep clear, at(u, v) = local x/z for along u (centred) and across v.
   var MED_KINDS = ['creosote', 'brittle', 'agave', 'barrel', 'spoon', 'ryucca', 'brittle', 'creosote', 'pear'];
-  function medianPlants(parent, id, L, Wm, walk, y, at) {
+  function medianPlants(parent, id, L, Wm, walk, y, at, wv) {
     if (!(L > 6) || !(Wm > 2.4)) return;
     var rr = rnd(hs('medp|' + id)), half = Wm / 2 - 0.3, clear = walk > 0 ? walk / 2 + 0.3 : -1, u = -L / 2 + 2 + rr() * 8, n = 0;
-    var bands = clear > 0 ? (half - clear > 0.45 ? [[clear, half], [-half, -clear]] : []) : [[-half, half]];
+    wv = wv || 0; var bands = clear > 0 ? [[wv + clear, half], [-half, wv - clear]].filter(function (b) { return b[1] - b[0] > 0.45; }) : [[-half, half]];
     if (!bands.length) return;
     while (u < L / 2 - 2 && n < 90) {
       if (rr() > 0.25) {
@@ -4438,6 +4439,11 @@ function yardItems(r) {
   return out;
 }
 // Walkway on a median: walkW (map units) if set, else about half the median. Leaves at least a little kerb/grass each side.
+// Inline style for the walkway on a Road median object (current look). Side A is the top of a long east–west median, the right of a north–south one.
+function medWalkSt(w, d, r) {
+  var S = Math.min(w, d), ww = walkWidth(S, r.walkW), o = walkOff(S, ww, r.walkPos), hw = ww / 2;
+  return w >= d ? 'top:calc(50% - ' + r1(hw - o) + 'px);bottom:auto;height:' + ww + 'px' : 'left:calc(50% - ' + r1(hw + o) + 'px);right:auto;width:' + ww + 'px';
+}
 // Inline style for a parking lot's two stall rows (current look): row depth and stall line spacing.
 function lotRowSt(r, w, d, b) {
   var ls = lotStalls({ w: w, d: d, stallW: r.stallW, stallD: r.stallD, lineW: r.lineW, stallAng: r.stallAng, rows: r.rows, rowSide: r.rowSide });
@@ -4446,6 +4452,9 @@ function lotRowSt(r, w, d, b) {
   if (b) dir = (ls.tall ? 270 - ls.ang : 180 - ls.ang) + 'deg';
   return (ls.tall ? 'width:' : 'height:') + r1(ls.sd - 4) + 'px;border-width:' + ls.lw + 'px;background-image:repeating-linear-gradient(' + dir + ',' + ln + ' 0 ' + ls.lw + 'px,transparent ' + ls.lw + 'px ' + gp + 'px)';
 }
+// Where a median's walkway sits: walkPos 'a' / 'b' = along that side's edge, else the middle. Returns the offset of the
+// walkway's centre from the median's centre, measured from side A towards side B (map units).
+function walkOff(med, ww, pos) { var m = Math.max(0, (Number(med) - Number(ww)) / 2 - 0.4); return pos === 'a' ? -m : pos === 'b' ? m : 0; }
 function walkWidth(med, walkW) { var m = Number(med) || 0, w = Number(walkW); return r1(clamp(isFinite(w) && w > 0 ? w : m * 0.52, Math.min(1, m), Math.max(Math.min(1, m), m - 1))); }
 // Parking lot stall lines (map units): stallW = stall width along the rows (default 2.6 m), stallD = stall length into the lot
 // (default 40% of the short side), lineW = line thickness (default 0.4 m), stallAng = angle of the stall lines to the row (90 = square, down to 30).
@@ -4474,7 +4483,7 @@ function roadLanes(r) {
   var nA = r.lanesA == null ? 1 : clamp(Math.round(Number(r.lanesA)) || 0, 0, 6), nB = r.lanesB == null ? 1 : clamp(Math.round(Number(r.lanesB)) || 0, 0, 6);
   if (nA + nB === 0) nB = 1;
   var med = r.median ? clamp(Number(r.medianW) || 12, 2, Math.max(2, W - 4 * (nA + nB))) : 0;
-  return { W: W, nA: nA, nB: nB, med: med, walk: med > 0 && !!r.medianWalk, ww: walkWidth(med, r.walkW), lw: (W - med) / (nA + nB), plain: nA === 1 && nB === 1 && !med };
+  return { W: W, nA: nA, nB: nB, med: med, walk: med > 0 && !!r.medianWalk, ww: walkWidth(med, r.walkW), wo: walkOff(med, walkWidth(med, r.walkW), r.walkPos), lw: (W - med) / (nA + nB), plain: nA === 1 && nB === 1 && !med };
 }
 // Compass names for the two sides of a straight road and the way each side's traffic goes
 // Direction arrows on each lane of the selected road (Edit mode), blue for side A and orange for side B, as in the Lanes box.
@@ -4524,7 +4533,7 @@ function laneEls(ln, horiz) {
   var at = function (c, t, kind, inset, walk) {
     var p = r1(horiz ? c - t / 2 : W - c - t / 2), tt = r1(t);
     var hw = r1(ln.ww / 2);
-    out.push({ cls: 'ln ' + kind + (horiz ? 'h' : 'v'), walk: !!walk, wcls: 'lnwk ' + (horiz ? 'h' : 'v'), wst: horiz ? 'top:calc(50% - ' + hw + 'px);bottom:auto;height:' + (2 * hw) + 'px' : 'left:calc(50% - ' + hw + 'px);right:auto;width:' + (2 * hw) + 'px',
+    out.push({ cls: 'ln ' + kind + (horiz ? 'h' : 'v'), walk: !!walk, wcls: 'lnwk ' + (horiz ? 'h' : 'v'), wst: horiz ? 'top:calc(50% - ' + r1(hw - ln.wo) + 'px);bottom:auto;height:' + (2 * hw) + 'px' : 'left:calc(50% - ' + r1(hw + ln.wo) + 'px);right:auto;width:' + (2 * hw) + 'px',
       st: horiz ? 'left:' + inset + 'px;right:' + inset + 'px;top:' + p + 'px;height:' + tt + 'px' : 'top:' + inset + 'px;bottom:' + inset + 'px;left:' + p + 'px;width:' + tt + 'px' });
   };
   for (k = 1; k < ln.nA; k++) at(k * ln.lw, 1.4, 'd', 6);
@@ -4544,7 +4553,7 @@ function curveLaneEls(cv, ln) {
   if (ln.med > 0) {
     var mc = ln.nA * ln.lw + ln.med / 2;
     add(mc, ln.med, '#D8D4CA'); add(mc, Math.max(0.5, ln.med - 2), '#7FA65A');
-    if (ln.walk) add(mc, ln.ww, '#D9D3C5');
+    if (ln.walk) add(mc + ln.wo, ln.ww, '#D9D3C5');
   } else if (ln.nA > 0 && ln.nB > 0) { add(ln.nA * ln.lw - 1.1, 1.1, '#E9B949'); add(ln.nA * ln.lw + 1.1, 1.1, '#E9B949'); }
   return out;
 }
@@ -4936,7 +4945,7 @@ function drawFlatRoads(cv, mapW, mapD, roads) {
     c.fillStyle = fill; c.fillRect(-w / 2, -d / 2, w, d);
     if (edge && Math.min(w, d) * k > 3) { c.strokeStyle = edge; c.lineWidth = Math.max(ew, px * 0.6); c.strokeRect(-w / 2 + ew / 2, -d / 2 + ew / 2, w - ew, d - ew); }
     if (sh === 'yard') yardItems({ id: r.id, w: w, d: d }).forEach(function (it) { c.fillStyle = it.c; c.fillRect(it.x - it.w / 2, it.y - it.d / 2, it.w, it.d); });
-    if (sh === 'median' && r.walk && Math.min(w, d) >= 4) { var mws = walkWidth(Math.min(w, d), r.walkW); c.fillStyle = '#D9D3C5'; if (w >= d) c.fillRect(-w / 2, -mws / 2, w, mws); else c.fillRect(-mws / 2, -d / 2, mws, d); }
+    if (sh === 'median' && r.walk && Math.min(w, d) >= 4) { var mws = walkWidth(Math.min(w, d), r.walkW), mwo = walkOff(Math.min(w, d), mws, r.walkPos); c.fillStyle = '#D9D3C5'; if (w >= d) c.fillRect(-w / 2, mwo - mws / 2, w, mws); else c.fillRect(-mwo - mws / 2, -d / 2, mws, d); }
     var sl = sh === 'road' ? roadLanes(r) : null;
     if (sl && !sl.plain) {
       var hz2 = w >= d, L2 = Math.max(w, d);
@@ -4960,7 +4969,7 @@ function flatLanes(ln, line) {
   var j;
   for (j = 1; j < ln.nA; j++) line(j * ln.lw, 1.4, 'rgba(255,255,255,.8)', true);
   for (j = 1; j < ln.nB; j++) line(ln.nA * ln.lw + ln.med + j * ln.lw, 1.4, 'rgba(255,255,255,.8)', true);
-  if (ln.med > 0) { var mc = ln.nA * ln.lw + ln.med / 2; line(mc, ln.med, '#D8D4CA'); line(mc, Math.max(0.5, ln.med - 2), '#7FA65A'); if (ln.walk) line(mc, ln.ww, '#D9D3C5'); }
+  if (ln.med > 0) { var mc = ln.nA * ln.lw + ln.med / 2; line(mc, ln.med, '#D8D4CA'); line(mc, Math.max(0.5, ln.med - 2), '#7FA65A'); if (ln.walk) line(mc + ln.wo, ln.ww, '#D9D3C5'); }
   else if (ln.nA > 0 && ln.nB > 0) { line(ln.nA * ln.lw - 1.1, 1.1, '#E9B949'); line(ln.nA * ln.lw + 1.1, 1.1, '#E9B949'); }
 }
 function cssDepth(mapW, mapD) { return Math.min(1, 3600 / Math.max(Number(mapW) || 1400, Number(mapD) || 900, 1)); }
@@ -8340,12 +8349,12 @@ class Component extends DCLogic {
       if (isCurve) { w = cv.box; dd = cv.box; }
       var ln = shape === 'road' || isCurve ? roadLanes(r) : null, lnOn = !!ln && !ln.plain;
       return {
-        ln: ln, lnEls: lnOn && !isCurve ? laneEls(ln, w >= dd) : [], arcLn: lnOn && isCurve ? curveLaneEls(cv, ln) : [], lnSig: ln ? [ln.nA, ln.nB, r1(ln.med), ln.walk ? ln.ww : 0].join(',') : '',
+        ln: ln, lnEls: lnOn && !isCurve ? laneEls(ln, w >= dd) : [], arcLn: lnOn && isCurve ? curveLaneEls(cv, ln) : [], lnSig: ln ? [ln.nA, ln.nB, r1(ln.med), ln.walk ? ln.ww + '/' + ln.wo : 0].join(',') : '',
         id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
         z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : isSolar ? 0.52 : isYard ? 0.45 : 0.6,
         cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
-        isSolar: isSolar, isYard: isYard, gravel: !!r.gravel, mWalk: isMedian && !!r.walk && Math.min(w, dd) >= 4, mWalkCls: 'lnwk ' + (w >= dd ? 'h' : 'v'), mWalkW: isMedian ? walkWidth(Math.min(w, dd), r.walkW) : 0,
-        mWalkSt: isMedian ? (w >= dd ? 'top:calc(50% - ' + r1(walkWidth(Math.min(w, dd), r.walkW) / 2) + 'px);bottom:auto;height:' + walkWidth(Math.min(w, dd), r.walkW) + 'px' : 'left:calc(50% - ' + r1(walkWidth(Math.min(w, dd), r.walkW) / 2) + 'px);right:auto;width:' + walkWidth(Math.min(w, dd), r.walkW) + 'px') : '',
+        isSolar: isSolar, isYard: isYard, gravel: !!r.gravel, mWalk: isMedian && !!r.walk && Math.min(w, dd) >= 4, mWalkCls: 'lnwk ' + (w >= dd ? 'h' : 'v'), mWalkW: isMedian ? walkWidth(Math.min(w, dd), r.walkW) : 0, mWalkO: isMedian ? walkOff(Math.min(w, dd), walkWidth(Math.min(w, dd), r.walkW), r.walkPos) : 0,
+        mWalkSt: isMedian ? medWalkSt(w, dd, r) : '',
         lotSt: isLot ? lotRowSt(r, w, dd) : '', lotStB: isLot ? lotRowSt(r, w, dd, true) : '', stSig: isLot ? [r.stallW || 0, r.stallD || 0, r.lineW || 0, r.stallAng || 0, r.rows || 2, r.rowSide || ''].join(',') : '', stall: isLot ? lotStalls(r) : null,
         items: isYard ? yardItems({ id: r.id, w: w, d: dd }) : null,
         yItems: isYard ? yardItems({ id: r.id, w: w, d: dd }).map(function (it) { return { st: 'left:' + r1(w / 2 + it.x - it.w / 2) + 'px;top:' + r1(dd / 2 + it.y - it.d / 2) + 'px;width:' + it.w + 'px;height:' + it.d + 'px;background:' + it.c }; }) : [],
@@ -8737,6 +8746,7 @@ class Component extends DCLogic {
     var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
     var rShape = selIsR ? (selObj.shape || 'road') : 'road';
     var rLn = selIsR && (rShape === 'road' || rShape === 'curve') ? roadLanes(selObj) : null, rSd = rLn ? roadSides(selObj) : null;
+    var wpSd = selIsR && (rShape === 'median' || rLn) ? (rSd || roadSides(selObj)) : null, wpSw = !!wpSd && /^(East|South)$/.test(wpSd.a), wpPos = selIsR ? selObj.walkPos : null;
     var edR = selIsR ? {
       w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
       isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
@@ -8746,6 +8756,9 @@ class Component extends DCLogic {
       toggleGravel: function () { self.patchObj('r', sel.id, { gravel: !selObj.gravel }); },
       isMedianObj: rShape === 'median', mWalk: rShape === 'median' && !!selObj.walk, mWalkCls: 'pillsw' + (rShape === 'median' && selObj.walk ? ' on' : ''),
       toggleMWalk: function () { self.patchObj('r', sel.id, { walk: selObj.walk ? undefined : true }); },
+      wpA: (rShape === 'median' || !!rLn) && selObj.walkPos === 'a', wpB: (rShape === 'median' || !!rLn) && selObj.walkPos === 'b', wpMid: selObj.walkPos !== 'a' && selObj.walkPos !== 'b',
+      wpLabelA: (rShape === 'median' || rLn) ? (rLn ? rSd.a : roadSides(selObj).a) + ' side' : '', wpLabelB: (rShape === 'median' || rLn) ? (rLn ? rSd.b : roadSides(selObj).b) + ' side' : '',
+      wpL: wpPos === (wpSw ? 'b' : 'a'), wpR: wpPos === (wpSw ? 'a' : 'b'), wpLabelL: wpSd ? (wpSw ? wpSd.b : wpSd.a) + ' side' : '', wpLabelR: wpSd ? (wpSw ? wpSd.a : wpSd.b) + ' side' : '',
       walkW: rShape === 'median' ? walkWidth(Math.min(Number(selObj.w) || 8, Number(selObj.d) || 8), selObj.walkW) : rLn ? rLn.ww : 2,
       walkMax: rShape === 'median' ? Math.max(1, Math.min(Number(selObj.w) || 8, Number(selObj.d) || 8) - 1) : rLn ? Math.max(1, rLn.med - 1) : 4,
       isLotObj: rShape === 'lot', stallW: rShape === 'lot' ? lotStalls(selObj).sw : 9.4, stallD: rShape === 'lot' ? lotStalls(selObj).sd : 18,
@@ -9120,6 +9133,11 @@ class Component extends DCLogic {
         incB: function () { if (rLn) self.setRoadLanes(sel.id, { nB: rLn.nB + 1 }); }, decB: function () { if (rLn) self.setRoadLanes(sel.id, { nB: rLn.nB - 1 }); },
         toggleMed: function () { if (rLn) self.setRoadLanes(sel.id, { median: !selObj.median }); },
         toggleWalk: function () { if (rLn) self.patchObj('r', sel.id, { medianWalk: !selObj.medianWalk }); },
+        wpA: function () { self.patchObj('r', sel.id, { walkPos: 'a' }); },
+        wpB: function () { self.patchObj('r', sel.id, { walkPos: 'b' }); },
+        wpL: function () { self.patchObj('r', sel.id, { walkPos: /^(East|South)$/.test(rLn ? rSd.a : roadSides(selObj).a) ? 'b' : 'a' }); },
+        wpR: function () { self.patchObj('r', sel.id, { walkPos: /^(East|South)$/.test(rLn ? rSd.a : roadSides(selObj).a) ? 'a' : 'b' }); },
+        wpMid: function () { self.patchObj('r', sel.id, { walkPos: undefined }); },
         walkW: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && n > 0) self.patchObj('r', sel.id, { walkW: r1(n) }); },
         stallW: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && n > 0) self.patchObj('r', sel.id, { stallW: r1(n) }); },
         stallD: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && n > 0) self.patchObj('r', sel.id, { stallD: r1(n) }); },
