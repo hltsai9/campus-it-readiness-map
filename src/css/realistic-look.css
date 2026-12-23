@@ -1,0 +1,16 @@
+.realcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.viewport.look-real{background:linear-gradient(180deg,#DCE5EE 0%,#EEF1F4 100%) !important}
+.viewport.look-real.light-dusk{background:linear-gradient(180deg,#1E2740 0%,#463F55 60%,#6F5A60 100%) !important}
+.look-real .ground{background-color:transparent !important;background-image:none !important;box-shadow:none !important}
+.mode-edit .look-real:not(.bigmap) .ground{background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) !important}
+.look-real .slab,.look-real .foot,.look-real .face,.look-real .roof,.look-real .cr3,.look-real .wk,.look-real .wkpath,.look-real .gshadow,.look-real .gwrap svg,.look-real .gwrap .gimg,.look-real .kf,.look-real .mv{opacity:0 !important}
+.look-real .blogo{display:none}
+.look-real .road{background:none !important;box-shadow:none !important}
+.flatroads .ground{background:none !important;box-shadow:none !important}
+.flatroads .road{background:none !important;box-shadow:none !important}
+.flatroads .road > :not(.selbox):not(.lnarr){display:none !important}
+.look-real .road > :not(.selbox):not(.lnarr){opacity:0 !important}
+.look-real .roof.sel{opacity:1 !important;background:transparent !important;border-color:transparent !important}
+.look-real .roof.sel > *{opacity:0 !important}
+.look-real .kf.top.sel{opacity:1 !important;background:transparent !important}
+.mode-edit .look-real .mv{opacity:1 !important}

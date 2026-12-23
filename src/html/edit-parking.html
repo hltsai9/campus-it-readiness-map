@@ -1,0 +1,94 @@
+        <sc-if value="{{ pk.tab }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">Who parks here</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Groups of people who park in different places, for example Staff, Visitors and Contractors. Each group has its own colour on the map.</p>
+              <sc-if value="{{ pk.noGroups }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0 0 8px">No groups yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.groupsEd }}" as="pg" hint-placeholder-count="2">
+                  <div class="tritem">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ pg.sw }}"></span>
+                      <input class="inp sm" type="text" aria-label="Group name" value="{{ pg.name }}" onChange="{{ pg.rename }}" style="flex: 1 1 auto; min-width: 0">
+                      <button type="button" class="btn danger" onClick="{{ pg.del }}" aria-label="Delete this group">Delete</button>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ pg.swatches }}" as="sw" hint-placeholder-count="7"><button type="button" class="{{ sw.cls }}" aria-label="{{ sw.label }}" aria-pressed="{{ sw.on }}" onClick="{{ sw.pick }}" style="background: {{ sw.c }}"></button></sc-for></div>
+                    <p class="muted" style="font-size: 12px; margin: 0">{{ pg.used }}</p>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ pk.addGroup }}">Add group</button></div>
+            </section>
+            <section>
+              <h3 class="sh">Draw on the parking layer</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The parking layer sits on top of the map. Drawing here never moves buildings, roads or plants.</p>
+              <sc-if value="{{ pk.toolNone }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button type="button" class="btn" onClick="{{ pk.newPark }}">Parking zone</button>
+                  <button type="button" class="btn" onClick="{{ pk.newNone }}">No-parking zone</button>
+                  <button type="button" class="btn" onClick="{{ pk.newRoute }}">Parking route</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ pk.toolOn }}" hint-placeholder-val="{{ false }}">
+                <div class="trtip">{{ pk.toolTip }} {{ pk.draftText }}.</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                  <sc-if value="{{ pk.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ pk.finish }}">Finish</button></sc-if>
+                  <sc-if value="{{ pk.cantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish</button></sc-if>
+                  <button type="button" class="btn" onClick="{{ pk.undo }}">Undo point</button>
+                  <button type="button" class="btn" onClick="{{ pk.cancel }}">Cancel</button>
+                </div>
+              </sc-if>
+            </section>
+            <section>
+              <h3 class="sh">Zones</h3>
+              <sc-if value="{{ pk.noZonesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No parking or no-parking zones yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.zonesEd }}" as="ze" hint-placeholder-count="2">
+                  <div class="{{ ze.cls }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <sc-if value="{{ ze.park }}" hint-placeholder-val="{{ true }}"><span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ ze.sw }}"></span></sc-if>
+                      <sc-if value="{{ ze.none }}" hint-placeholder-val="{{ false }}"><span class="pkswn"></span></sc-if>
+                      <span style="font-weight: 600; font-size: 12.5px; flex: 1 1 auto">{{ ze.title }}</span>
+                      <button type="button" class="btn" onClick="{{ ze.pick }}">{{ ze.pickLabel }}</button>
+                    </div>
+                    <label class="fld"><span>Name</span><input class="inp sm" type="text" placeholder="{{ ze.placeholder }}" aria-label="Zone name" value="{{ ze.name }}" onChange="{{ ze.rename }}"></label>
+                    <sc-if value="{{ ze.park }}" hint-placeholder-val="{{ true }}">
+                      <label class="fld"><span>Who parks here</span>
+                        <select class="inp sm" aria-label="Who parks in this zone" value="{{ ze.group }}" onChange="{{ ze.setGroup }}"><sc-for list="{{ ze.gOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                      </label>
+                    </sc-if>
+                    <label class="fld"><span>Note</span><input class="inp sm" type="text" placeholder="e.g. Permit needed, or Fire lane" aria-label="Zone note" value="{{ ze.note }}" onChange="{{ ze.setNote }}"></label>
+                    <sc-if value="{{ ze.on }}" hint-placeholder-val="{{ false }}">
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ ze.nPts }}. Drag the round handles on the map to move the corners.</p>
+                      <div><button type="button" class="btn danger" onClick="{{ ze.del }}">Delete zone</button></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+            <section>
+              <h3 class="sh">Parking routes</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The way each group drives to its parking. People who pick their group on the map see only their own route.</p>
+              <sc-if value="{{ pk.noRoutesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No parking routes yet.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ pk.routesEd }}" as="qe" hint-placeholder-count="1">
+                  <div class="{{ qe.cls }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ qe.sw }}"></span>
+                      <input class="inp sm" type="text" placeholder="{{ qe.placeholder }}" aria-label="Route name" value="{{ qe.name }}" onChange="{{ qe.rename }}" style="flex: 1 1 auto; min-width: 0">
+                      <button type="button" class="btn" onClick="{{ qe.pick }}">{{ qe.pickLabel }}</button>
+                    </div>
+                    <label class="fld"><span>For</span>
+                      <select class="inp sm" aria-label="Who this route is for" value="{{ qe.group }}" onChange="{{ qe.setGroup }}"><sc-for list="{{ qe.gOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+                    </label>
+                    <sc-if value="{{ qe.on }}" hint-placeholder-val="{{ false }}">
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ qe.nPts }}. Drag the round handles on the map to move points.</p>
+                      <div><button type="button" class="btn danger" onClick="{{ qe.del }}">Delete route</button></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+

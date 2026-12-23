@@ -1,0 +1,28 @@
+.trsvg .pkhit{stroke:transparent;pointer-events:none}
+.pk-edit:not(.tr-tool) .pksvg .pkfill{pointer-events:visiblePainted;cursor:pointer}
+.pk-edit:not(.tr-tool) .pksvg .pkhit{pointer-events:stroke;cursor:pointer}
+.pk-edit .trsvg .trhit{pointer-events:none !important}
+.pktag{position:absolute;left:0;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;padding:3px 9px 3px 4px;border-radius:6px;border:1.5px solid #FFFFFF;font-size:12px;font-weight:600;line-height:1.3;color:#FFFFFF;box-shadow:0 1px 3px rgba(14,23,38,.35)}
+.pktag .pki{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;background:#FFFFFF;font-size:11.5px;font-weight:800}
+.pktag small{display:block;font-size:10.5px;font-weight:500;opacity:.92}
+.pktag.rt{border-radius:999px;padding:2px 9px 2px 4px;font-size:11.5px}
+.pktag.rt .pki{border-radius:50%;width:15px;height:15px;font-size:10px}
+.pkswn{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #D92D20;background:repeating-linear-gradient(135deg,#D92D20 0 2.5px,#FDE3E1 2.5px 5px)}
+.gasvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;transform:translateZ(.2px)}
+.gasel path{fill:none;stroke-linejoin:round}
+.ga-edit:not(.tr-tool) .viewport,.viewport.ga-edit:not(.tr-tool){cursor:default}
+.ga-edit .trsvg .trhit,.ga-edit .pksvg *{pointer-events:none !important}
+.trh.gam{background:#1B2E4B;border-color:#FFFFFF;box-shadow:0 0 0 1.5px #1B2E4B;opacity:.85}
+.gapick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gapick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gapick .btn{flex-direction:column;gap:5px;min-height:58px;padding:7px 4px;font-size:12.5px}
+.gapick .btn[aria-pressed="true"]{border-color:#1B2E4B;box-shadow:0 0 0 1px #1B2E4B;background:#EEF2F8}
+.gasw{display:block;width:100%;height:18px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(14,23,38,.18)}
+.gasw.sm{width:16px;height:16px;flex:none}
+.gasw.none{background:linear-gradient(135deg,#E3E6EA 0 50%,#7C875F 50%)}
+.gasw.gravel{background:#B3A996 radial-gradient(#8B8271 1px,transparent 1.4px) 0 0/5px 5px}
+.gasw.asphalt{background:#868B92}
+.gasw.grass{background:#8DB06A}
+.pkwhere{margin:4px 0 6px;padding:8px 10px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
+.pkwhere b{display:block;font-weight:600;color:#101828;margin-bottom:2px}
+.trtip{padding:10px 12px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
+.trwarn{padding:10px 12px;border-radius:6px;background:#FEF6EE;border:1px solid #F9DBAF;font-size:12.5px;line-height:1.5;color:#7A2E0E}

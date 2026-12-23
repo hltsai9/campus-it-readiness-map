@@ -1,0 +1,48 @@
+function footBox(x, y, hw, hd, ang) {
+  var a = (Number(ang) || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return { x: Number(x) || 0, y: Number(y) || 0, hw: hw, hd: hd, c: c, s: s, bx: Math.abs(c) * hw + Math.abs(s) * hd, by: Math.abs(s) * hw + Math.abs(c) * hd };
+}
+// True when two footprints overlap (separating axis test on the two boxes' edges).
+function footHit(A, B) {
+  if (Math.abs(A.x - B.x) >= A.bx + B.bx || Math.abs(A.y - B.y) >= A.by + B.by) return false;
+  var dx = B.x - A.x, dy = B.y - A.y, axes = [[A.c, A.s], [-A.s, A.c], [B.c, B.s], [-B.s, B.c]];
+  for (var i = 0; i < 4; i++) {
+    var ux = axes[i][0], uy = axes[i][1];
+    var ra = A.hw * Math.abs(A.c * ux + A.s * uy) + A.hd * Math.abs(-A.s * ux + A.c * uy);
+    var rb = B.hw * Math.abs(B.c * ux + B.s * uy) + B.hd * Math.abs(-B.s * ux + B.c * uy);
+    if (Math.abs(dx * ux + dy * uy) >= ra + rb) return false;
+  }
+  return true;
+}
+// Half the ground width a plant or tree takes up.
+function greenHalf(kind, s) {
+  var def = GREEN_DEF[kind], w = def && def.w ? def.w : kind === 'tree' ? 30 : 22;
+  return Math.max(2, w * clamp(Number(s) || 1, 0.5, 2) * greenK(kind) * 0.4);
+}
+// Where a sky bridge runs between buildings A and B. Buildings side by side get a straight bridge across their shared span;
+// off shifts it along that span (map px from the middle), kept inside the walls. Returns null when they touch or overlap.
+function bridgeGeom(A, B, kw, off) {
+  var ax = Number(A.x), ay = Number(A.y), bx = Number(B.x), by = Number(B.y);
+  var ahd = (Number(A.d) || 80) / 2, bhd = (Number(B.d) || 80) / 2, ahw = (Number(A.w) || 100) / 2, bhw = (Number(B.w) || 100) / 2;
+  var oy0 = Math.max(ay - ahd, by - bhd), oy1 = Math.min(ay + ahd, by + bhd);
+  var ox0 = Math.max(ax - ahw, bx - bhw), ox1 = Math.min(ax + ahw, bx + bhw);
+  var maxOff = 0, o = 0, px = 0, py = 0, sx = ax, sy = ay, ex = bx, ey = by;
+  if (oy1 - oy0 > 20) { maxOff = Math.max(0, (oy1 - oy0 - kw) / 2 - 2); o = clamp(Number(off) || 0, -maxOff, maxOff); sy = ey = (oy0 + oy1) / 2 + o; }
+  else if (ox1 - ox0 > 20) { maxOff = Math.max(0, (ox1 - ox0 - kw) / 2 - 2); o = clamp(Number(off) || 0, -maxOff, maxOff); sx = ex = (ox0 + ox1) / 2 + o; }
+  var dx = ex - sx, dy = ey - sy, full = Math.sqrt(dx * dx + dy * dy);
+  if (full < 1) return null;
+  var ux = dx / full, uy = dy / full;
+  if (!(oy1 - oy0 > 20) && !(ox1 - ox0 > 20)) {
+    maxOff = Math.max(0, Math.min(ahw, ahd, bhw, bhd) - kw / 2 - 2); o = clamp(Number(off) || 0, -maxOff, maxOff);
+    px = -uy * o; py = ux * o; sx += px; sy += py; ex += px; ey += py;
+  }
+  var exitT = function (qx, qy, cx, cy, hw, hd, vx, vy) {
+    var tx = Math.abs(vx) > 1e-6 ? (vx > 0 ? cx + hw - qx : qx - (cx - hw)) / Math.abs(vx) : Infinity;
+    var ty = Math.abs(vy) > 1e-6 ? (vy > 0 ? cy + hd - qy : qy - (cy - hd)) / Math.abs(vy) : Infinity;
+    return Math.max(0, Math.min(tx, ty));
+  };
+  var tA = exitT(sx, sy, ax, ay, ahw, ahd, ux, uy), tB = exitT(ex, ey, bx, by, bhw, bhd, -ux, -uy);
+  var len = full - tA - tB;
+  if (len < 2) return null;
+  return { x: sx + ux * tA, y: sy + uy * tA, len: len, deg: Math.atan2(dy, dx) * 180 / Math.PI, maxOff: Math.floor(maxOff), off: Math.round(o) };
+}

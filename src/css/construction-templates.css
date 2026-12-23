@@ -1,0 +1,19 @@
+.stage{border-bottom:1px solid #E4E7EC}
+.stghead{display:grid;grid-template-columns:16px 24px minmax(0,1fr) 120px auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 4px;border:0;background:transparent;text-align:left;cursor:pointer;color:#0E1726}
+.stghead:hover{background:#F7F8FA}
+.stghead.cur{background:#F3F6FA}
+.stgno{font-size:12px;font-weight:700;color:#475467;font-variant-numeric:tabular-nums}
+.stgtitle{font-size:14px;font-weight:600}
+.stgstate{font-size:12px;color:#475467;white-space:nowrap;text-align:right;min-width:70px}
+.stgsteps{padding:0 0 8px 28px}
+.stgedlist{display:flex;flex-direction:column;gap:10px}
+.stged{border:1px solid #D5DAE1;background:#FFFFFF}
+.stged-head{display:grid;grid-template-columns:26px minmax(0,1fr) auto 34px 34px 34px;gap:6px;align-items:center;padding:8px 10px;background:#F2F4F7;border-bottom:1px solid #E4E7EC}
+.stgnum{display:grid;place-items:center;width:24px;height:24px;background:#1B2E4B;color:#FFFFFF;font-size:12px;font-weight:700}
+.inp.stgname{height:34px;font-weight:600;font-size:14px}
+.stged-body{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px}
+.stedrow{padding:6px 0;border-bottom:1px solid #EEF0F3}
+.stedline{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 34px 34px;gap:6px;align-items:center}
+.stedlinks{display:flex;flex-direction:column;gap:4px;margin:4px 0 0 40px}
+.sopgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width: 1100px){.sopgrid{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,94 @@
+      <sc-if value="{{ comparing }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+          <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
+          <div>
+            <h2 class="hd" style="margin: 0; font-size: 22px; font-weight: 600">Comparing {{ cmp.count }} buildings</h2>
+            <p class="muted" style="margin-top: 4px">Shift-click buildings on the map to add or remove them. Click a building's code to open it.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+              <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                <span class="cmpchip"><span class="sw" style="background: {{ cr.roof }}"></span>{{ cr.code }}<button type="button" aria-label="Remove {{ cr.code }} from comparison" onClick="{{ cr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+              </sc-for>
+            </div>
+          </div>
+
+          <section>
+            <h3 class="sh">Progress</h3>
+            <table class="ptable">
+              <thead><tr><th scope="col" style="width: 26%">Building</th><th scope="col" style="width: 30%">Progress</th><th scope="col" style="width: 20%">Current stage</th><th scope="col" style="width: 24%">Next milestone</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                  <tr>
+                    <th scope="row" style="text-align: left; font-weight: 400"><div style="display: flex; flex-direction: column; gap: 2px"><button type="button" class="link-btn mono" style="padding: 0; min-height: 24px; justify-content: flex-start; font-weight: 700" onClick="{{ cr.focus }}">{{ cr.code }}</button><span style="font-size: 12px; color: #475467">{{ cr.name }}</span></div></th>
+                    <td><div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px"><span class="bar"><span class="bar-fill" style="width: {{ cr.pct }}%; background: {{ cr.roof }}"></span></span><span class="mono" style="font-weight: 600; width: 36px; text-align: right">{{ cr.pct }}%</span></div><sc-if value="{{ cr.hasParts }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; color: #475467">{{ cr.parts }}</span></sc-if></div></td>
+                    <td>{{ cr.stage }}</td>
+                    <td style="color: {{ cr.msColor }}; font-size: 12.5px">{{ cr.ms }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
+            <h3 class="sh">Budget</h3>
+            <table class="ptable">
+              <thead><tr><th scope="col" style="width: 26%">Building</th><th scope="col" style="width: 28%; text-align: right">Received / planned</th><th scope="col" style="width: 16%; text-align: right">On POs</th><th scope="col" style="width: 14%; text-align: right">Paid</th><th scope="col" style="width: 16%">Flags</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ cmp.rows }}" as="cr" hint-placeholder-count="2">
+                  <tr>
+                    <th scope="row" class="mono" style="text-align: left">{{ cr.code }}</th>
+                    <td class="mono" style="text-align: right">{{ cr.bRec }}</td>
+                    <td class="mono" style="text-align: right">{{ cr.bCom }}</td>
+                    <td class="mono" style="text-align: right">{{ cr.bPaid }}</td>
+                    <td><div style="display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 600"><sc-if value="{{ cr.bLate }}" hint-placeholder-val="{{ false }}"><span style="color: #7A4D0B">Tranche late</span></sc-if><sc-if value="{{ cr.bOver }}" hint-placeholder-val="{{ false }}"><span style="color: #912018">POs over received</span></sc-if></div></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
+            <h3 class="sh">Progress by stage</h3>
+            <div class="heatwrap">
+              <table class="ptable heat">
+                <thead><tr><th scope="col">Building</th><sc-for list="{{ cmp.cols }}" as="cc" hint-placeholder-count="5"><th scope="col" style="text-align: center">{{ cc.name }}</th></sc-for></tr></thead>
+                <tbody>
+                  <sc-for list="{{ cmp.matrix }}" as="mr" hint-placeholder-count="2">
+                    <tr><th scope="row" class="mono" style="text-align: left">{{ mr.code }}</th><sc-for list="{{ mr.cells }}" as="mc" hint-placeholder-count="5"><td class="hc" style="background: {{ mc.bg }}; color: {{ mc.color }}">{{ mc.text }}</td></sc-for></tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section>
+            <h3 class="sh">Milestone timeline</h3>
+            <sc-if value="{{ cmp.hasTl }}" hint-placeholder-val="{{ true }}">
+              <div class="tlwrap">
+                <sc-for list="{{ cmp.tl }}" as="tl" hint-placeholder-count="2">
+                  <div class="tlrow">
+                    <span class="mono" style="font-size: 12.5px; font-weight: 700">{{ tl.code }}</span>
+                    <div class="tltrack">
+                      <sc-for list="{{ tl.dots }}" as="dt" hint-placeholder-count="3">
+                        <span class="{{ dt.cls }}" style="left: {{ dt.left }}%" title="{{ dt.tip }}" role="img" aria-label="{{ dt.tip }}"></span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+                <div class="tlaxis">
+                  <sc-for list="{{ cmp.ticks }}" as="tk" hint-placeholder-count="4"><span class="tltick" style="left: {{ tk.left }}%">{{ tk.label }}</span></sc-for>
+                  <span class="tltoday" style="left: {{ cmp.todayLeft }}%; top: -200px" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; color: #475467">
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot done" style="margin: 0"></span>Reached</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot next" style="margin: 0"></span>Upcoming</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span class="msdot late" style="margin: 0"></span>Late</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 0; height: 14px; border-left: 2px dashed #B42318"></span>Today</span>
+                <span>Hover a dot to see the milestone.</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ cmp.noTl }}" hint-placeholder-val="{{ false }}"><p class="muted">None of these buildings has dated milestones yet.</p></sc-if>
+          </section>
+        </div>
+      </sc-if>
+

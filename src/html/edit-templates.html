@@ -1,0 +1,84 @@
+        <sc-if value="{{ tabIsSop }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+            <div>
+              <h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Construction template editor</h2>
+              <p class="muted" style="margin-top: 4px">A template is a list of stages, each with its own steps. Buildings that start from a template get their own copy, which they can customize. Changing a template only affects buildings that start from it afterwards.</p>
+            </div>
+            <div class="sopgrid">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <p class="subh">Templates</p>
+                <div class="tplpick">
+                  <sc-for list="{{ tplRows }}" as="tr2" hint-placeholder-count="3">
+                    <button type="button" class="{{ tr2.cls }}" onClick="{{ tr2.pick }}" style="flex-direction: column; align-items: flex-start; gap: 2px"><span>{{ tr2.name }}</span><span class="mt-n2">{{ tr2.ns }} stages · {{ tr2.n }} steps · {{ tr2.used }} buildings</span></button>
+                  </sc-for>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <button type="button" class="btn" onClick="{{ newTpl }}">New</button>
+                  <button type="button" class="btn" onClick="{{ dupTpl }}">Duplicate</button>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+                <sc-if value="{{ noTpl }}" hint-placeholder-val="{{ false }}"><p class="muted">No templates yet. Create one to get started.</p></sc-if>
+                <sc-if value="{{ hasTpl }}" hint-placeholder-val="{{ true }}">
+                  <label class="fld"><span>Template name</span><input class="inp" type="text" value="{{ tplEd.name }}" onChange="{{ renameTpl }}"></label>
+                  <p class="subh">Stages and steps</p>
+                  <div class="stgedlist">
+              <sc-for list="{{ sopStages }}" as="sg" hint-placeholder-count="4">
+                <div class="stged">
+                  <div class="stged-head">
+                    <span class="stgnum">{{ sg.n }}</span>
+                    <input class="inp stgname" type="text" aria-label="Stage {{ sg.n }} name" value="{{ sg.name }}" onChange="{{ sg.rename }}">
+                    <span class="mt-n2">{{ sg.count }} steps</span>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} up" disabled="{{ sg.first }}" onClick="{{ sg.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} down" disabled="{{ sg.last }}" onClick="{{ sg.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove stage {{ sg.n }} and its steps" onClick="{{ sg.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                  <div class="stged-body">
+                    <sc-for list="{{ sg.rows }}" as="sr" hint-placeholder-count="2">
+                      <div class="stedrow">
+                        <div class="stedline">
+                          <span class="mono snum">{{ sr.n }}</span>
+                          <input class="inp sm" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                        </div>
+                        <div class="stedlinks">
+                          <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                              <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                              <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                              <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            </div>
+                          </sc-for>
+                          <div><button type="button" class="link-btn" style="font-size: 12.5px; min-height: 28px" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <div><button type="button" class="link-btn" onClick="{{ sg.addStep }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step to {{ sg.name }}</button></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div><button type="button" class="btn" onClick="{{ addTplStage }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add stage</button></div>
+
+                  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #E4E7EC">
+                    <sc-if value="{{ canAskDelTpl }}" hint-placeholder-val="{{ true }}">
+                      <button type="button" class="link-btn" onClick="{{ askDelTpl }}" style="color: #B42318">Delete this template</button>
+                    </sc-if>
+                    <sc-if value="{{ confirmDelTpl }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size: 13px; color: #B42318">Delete “{{ tplEd.name }}”? Buildings keep their steps.</span>
+                      <button type="button" class="btn danger" onClick="{{ doDelTpl }}">Delete</button>
+                      <button type="button" class="btn" onClick="{{ cancelDelTpl }}">Cancel</button>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-if>
+    </aside>
+  </sc-if>
+</div>
+

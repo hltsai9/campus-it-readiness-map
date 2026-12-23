@@ -1,0 +1,25 @@
+        <sc-if value="{{ tabIsLayout }}" hint-placeholder-val="{{ true }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">This map</h3>
+              <label class="fld"><span>Map name</span><input class="inp" type="text" value="{{ mapName }}" onChange="{{ renameMap }}"></label>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px">
+                <button type="button" class="btn" onClick="{{ addMapBlank }}">New blank map</button>
+                <button type="button" class="btn" onClick="{{ addMapDup }}">Duplicate map</button>
+                <button type="button" class="btn" onClick="{{ openOsm }}">Import from OpenStreetMap</button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px">
+                <sc-if value="{{ canAskDelMap }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ askDelMap }}" style="color: #B42318">Delete this map</button>
+                </sc-if>
+                <sc-if value="{{ confirmDelMap }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; color: #B42318">Delete “{{ mapName }}” and its buildings?</span>
+                  <button type="button" class="btn danger" onClick="{{ doDelMap }}">Delete</button>
+                  <button type="button" class="btn" onClick="{{ cancelDelMap }}">Cancel</button>
+                </sc-if>
+                <sc-if value="{{ onlyOneMap }}" hint-placeholder-val="{{ false }}">
+                  <span class="muted" style="font-size: 12.5px">This is the only map, so it can’t be deleted.</span>
+                </sc-if>
+              </div>
+            </section>
+

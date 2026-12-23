@@ -1,0 +1,9 @@
+<div class="maptabs" role="tablist" aria-label="Maps">
+  <sc-for list="{{ mapTabs }}" as="mt" hint-placeholder-count="1">
+    <button type="button" role="tab" class="{{ mt.cls }}" aria-selected="{{ mt.on }}" onClick="{{ mt.pick }}">{{ mt.name }}<span class="mt-n">{{ mt.pct }}%</span></button>
+  </sc-for>
+  <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+    <button type="button" class="maptab add" onClick="{{ addMapBlank }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New map</button>
+  </sc-if>
+</div>
+

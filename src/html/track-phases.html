@@ -1,0 +1,149 @@
+        <sc-if value="{{ tabPhases }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+              <div>
+                <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Budget phases</h2>
+                <p class="muted" style="margin-top: 4px">Each phase holds the money tranches for a group of buildings. A tranche is due when the lead building ticks its gate step.</p>
+              </div>
+              <button type="button" class="btn" onClick="{{ addPhase }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New phase</button>
+            </div>
+            <sc-if value="{{ noPhases }}" hint-placeholder-val="{{ false }}"><p class="muted">No phases yet. Choose New phase to group buildings and set their tranches.</p></sc-if>
+            <sc-for list="{{ phCards }}" as="pc" hint-placeholder-count="2">
+              <div class="phcard">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <h3 class="sh" style="margin: 0">{{ pc.name }}</h3>
+                  <button type="button" class="link-btn" onClick="{{ pc.toggleEdit }}">{{ pc.editLabel }}</button>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ pc.countText }} · lead {{ pc.leadText }}</p>
+                <p style="margin: 4px 0 0; font-size: 12.5px; color: #344054">{{ pc.membersText }}</p>
+                <sc-if value="{{ pc.leadWarn }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.leadWarnText }}</p></sc-if>
+                <sc-if value="{{ pc.noLeadWarn }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">This phase has no fab, so the first building leads it. Pick a lead in Edit if another building should release the money.</p></sc-if>
+                <div class="bstat" style="margin-top: 10px">
+                  <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ pc.planned }}</span><span class="s">All tranches</span></div>
+                  <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ pc.received }}</span><span class="s">{{ pc.recSub }}</span></div>
+                  <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ pc.used }}</span><span class="s">{{ pc.usedSub }}</span></div>
+                  <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ pc.paid }}</span><span class="s">{{ pc.paidSub }}</span></div>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin-top: 6px">{{ pc.readyText }}</p>
+                <sc-if value="{{ pc.over }}" hint-placeholder-val="{{ false }}"><p class="bwarn red">{{ pc.overText }}</p></sc-if>
+                <sc-if value="{{ pc.ahead }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.aheadText }}</p></sc-if>
+                <sc-if value="{{ pc.early }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.earlyText }}</p></sc-if>
+                <sc-if value="{{ pc.budgetGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ pc.budgetGapText }}</p></sc-if>
+
+                <sc-if value="{{ pc.viewing }}" hint-placeholder-val="{{ true }}">
+                  <p class="subh" style="margin-top: 14px">Tranches</p>
+                  <sc-if value="{{ pc.noTranches }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No tranches yet. Choose Edit to add them.</p></sc-if>
+                  <table class="ptable ttable" style="margin-top: 6px">
+                    <thead><tr><th scope="col" style="width: 11%">Got it</th><th scope="col" style="width: 9%">#</th><th scope="col" style="width: 34%">Due at</th><th scope="col" style="width: 20%; text-align: right">Amount</th><th scope="col" style="width: 26%">Status</th></tr></thead>
+                    <tbody>
+                      <sc-for list="{{ pc.rows }}" as="pr" hint-placeholder-count="5">
+                        <tr>
+                          <td><input type="checkbox" aria-label="Received tranche {{ pr.label }}" checked="{{ pr.received }}" onChange="{{ pr.toggle }}"></td>
+                          <th scope="row" class="mono" style="text-align: left">{{ pr.label }}</th>
+                          <td>{{ pr.gateText }}</td>
+                          <td class="mono" style="text-align: right">{{ pr.amount }}</td>
+                          <td style="color: {{ pr.color }}; font-weight: 500">{{ pr.state }}</td>
+                        </tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+
+                  <p class="subh" style="margin-top: 16px">PO list</p>
+                  <p class="muted" style="font-size: 12.5px; margin-top: 2px">Upload a CSV with these columns: Phase, Building, Source, PO / PR number, Owner, Description / category, Supplier, Notes, Amount, Paid. Paid can be an amount, a percent such as 40%, or yes / no. From Excel, use File, Save As, CSV. The template comes filled with this phase's current POs.</p>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
+                    <label class="btn filebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Upload PO list<input type="file" accept=".csv,text/csv" onChange="{{ pc.poUpload.onFile }}"></label>
+                    <button type="button" class="btn" onClick="{{ pc.poUpload.download }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Download template</button>
+                  </div>
+                  <sc-if value="{{ pc.poUpload.hasDone }}" hint-placeholder-val="{{ false }}">
+                    <div class="bwarn green" style="display: flex; align-items: center; gap: 8px"><span style="flex: 1">{{ pc.poUpload.doneText }}</span><button type="button" class="btn ibtn sm" aria-label="Close message" onClick="{{ pc.poUpload.closeDone }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+                  </sc-if>
+                  <sc-if value="{{ pc.poUpload.err }}" hint-placeholder-val="{{ false }}">
+                    <div class="bwarn red" style="display: flex; align-items: center; gap: 8px"><span style="flex: 1">{{ pc.poUpload.fileName }}: {{ pc.poUpload.errText }}</span><button type="button" class="btn ibtn sm" aria-label="Close message" onClick="{{ pc.poUpload.cancel }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+                  </sc-if>
+                  <sc-if value="{{ pc.poUpload.preview }}" hint-placeholder-val="{{ false }}">
+                    <div class="poprev">
+                      <p class="subh">Check before saving: {{ pc.poUpload.fileName }}</p>
+                      <p style="margin: 4px 0 0; font-size: 12.5px; color: #344054">{{ pc.poUpload.summary }}</p>
+                      <sc-if value="{{ pc.poUpload.hasAdds }}" hint-placeholder-val="{{ true }}">
+                        <p class="poprev-h">Add</p>
+                        <sc-for list="{{ pc.poUpload.adds }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasUpdates }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h">Update</p>
+                        <sc-for list="{{ pc.poUpload.updates }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasRemoves }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h">Remove</p>
+                        <sc-for list="{{ pc.poUpload.removes }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasFlagged }}" hint-placeholder-val="{{ false }}">
+                        <p class="poprev-h" style="color: #7A4D0B">{{ pc.poUpload.flaggedHead }}</p>
+                        <sc-for list="{{ pc.poUpload.flagged }}" as="x" hint-placeholder-count="2"><p class="poprev-r">{{ x.text }}</p></sc-for>
+                      </sc-if>
+                      <sc-if value="{{ pc.poUpload.hasOther }}" hint-placeholder-val="{{ false }}"><p class="poprev-r" style="margin-top: 8px">{{ pc.poUpload.otherText }}</p></sc-if>
+                      <sc-if value="{{ pc.poUpload.canRemove }}" hint-placeholder-val="{{ false }}">
+                        <label class="ckrow" style="margin-top: 8px; font-size: 13px"><input type="checkbox" checked="{{ pc.poUpload.removeMissing }}" onChange="{{ pc.poUpload.toggleRemove }}">{{ pc.poUpload.removeLabel }}</label>
+                      </sc-if>
+                      <div style="display: flex; gap: 8px; margin-top: 10px">
+                        <button type="button" class="btn primary" disabled="{{ pc.poUpload.applyDisabled }}" onClick="{{ pc.poUpload.apply }}">Apply</button>
+                        <button type="button" class="btn" onClick="{{ pc.poUpload.cancel }}">Cancel</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{ pc.editing }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px">
+                    <label class="fld"><span>Phase name</span><input class="inp" type="text" value="{{ pc.name }}" onChange="{{ pc.rename }}"></label>
+                    <div>
+                      <p class="subh">Buildings in this phase</p>
+                      <p class="muted" style="font-size: 12px; margin-top: 2px">A building belongs to one phase. Ticking one that is in another phase moves it here.</p>
+                      <div class="phmembers">
+                        <sc-for list="{{ pc.memberRows }}" as="mr" hint-placeholder-count="6">
+                          <label class="ckrow" style="font-size: 13px"><input type="checkbox" checked="{{ mr.on }}" onChange="{{ mr.toggle }}">{{ mr.label }}<sc-if value="{{ mr.hasOther }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; color: #475467">{{ mr.otherText }}</span></sc-if></label>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <label class="fld"><span>Lead building (its steps release the money)</span>
+                      <select class="inp" value="{{ pc.leadId }}" onChange="{{ pc.setLead }}">
+                        <option value="">Pick for me (first fab)</option>
+                        <sc-for list="{{ pc.leadOpts }}" as="lo" hint-placeholder-count="3"><option value="{{ lo.id }}">{{ lo.label }}</option></sc-for>
+                      </select>
+                    </label>
+                    <div>
+                      <p class="subh">Tranches</p>
+                      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+                        <sc-for list="{{ pc.rows }}" as="pr" hint-placeholder-count="5">
+                          <div class="phtr">
+                            <span class="mono" style="font-weight: 700; font-size: 12.5px">{{ pr.label }}</span>
+                            <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ pr.amountRaw }}" onChange="{{ pr.setAmount }}"></label>
+                            <label class="fld"><span>Due when the lead ticks</span>
+                              <select class="inp sm" value="{{ pr.gateId }}" onChange="{{ pr.setGate }}">
+                                <option value="">No gate: months before target</option>
+                                <sc-for list="{{ pc.leadSteps }}" as="ls" hint-placeholder-count="5"><option value="{{ ls.id }}">{{ ls.label }}</option></sc-for>
+                              </select>
+                            </label>
+                            <button type="button" class="btn ibtn sm danger" aria-label="Remove tranche {{ pr.label }}" onClick="{{ pr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            <sc-if value="{{ pr.noGate }}" hint-placeholder-val="{{ false }}">
+                              <label class="fld" style="grid-column: 2 / 4; flex-direction: row; align-items: center; gap: 6px"><input class="inp sm" type="number" min="0" max="120" aria-label="Months before target for tranche {{ pr.label }}" value="{{ pr.months }}" onChange="{{ pr.setMonths }}" style="width: 64px"><span>months before the lead's target date</span></label>
+                            </sc-if>
+                          </div>
+                        </sc-for>
+                        <div><button type="button" class="btn" onClick="{{ pc.addTranche }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add tranche</button></div>
+                      </div>
+                    </div>
+                    <sc-if value="{{ pc.canAskDel }}" hint-placeholder-val="{{ true }}"><div><button type="button" class="btn danger" onClick="{{ pc.askDel }}">Delete phase</button></div></sc-if>
+                    <sc-if value="{{ pc.confirmDel }}" hint-placeholder-val="{{ false }}">
+                      <div class="bwarn red" style="display: flex; flex-direction: column; gap: 8px">
+                        <span>Delete {{ pc.name }} and its tranches? Its buildings keep their POs and leave the phase.</span>
+                        <div style="display: flex; gap: 8px"><button type="button" class="btn danger" onClick="{{ pc.doDel }}">Delete phase</button><button type="button" class="btn" onClick="{{ pc.cancelDel }}">Cancel</button></div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </sc-if>
+

@@ -1,0 +1,42 @@
+        <sc-for list="{{ labels }}" as="l" hint-placeholder-count="8">
+          <div class="lblpos" data-obj="b:{{ l.id }}" style="left: {{ l.cx }}px; top: {{ l.cy }}px; transform: {{ l.tf }}">
+            <div class="{{ l.cls }}">
+              <div class="lbl-card">
+                <div class="lbl-top">
+                  <span class="lbl-code">{{ l.code }}</span>
+                  <sc-if value="{{ l.showName }}" hint-placeholder-val="{{ true }}"><span class="lbl-name">{{ l.name }}</span></sc-if>
+                </div>
+                <div class="lbl-status">
+                  <span class="sw" style="background: {{ l.roof }}"></span>
+                  <span style="color: {{ l.text }}; font-weight: 600">{{ l.statusLabel }}</span>
+                  <span class="lbl-pct">{{ l.pctText }}</span>
+                </div>
+                <sc-if value="{{ l.isBudCard }}" hint-placeholder-val="{{ false }}">
+                  <div class="lbb">
+                    <div class="lbb-bar" role="img" aria-label="{{ l.barLabel }}">
+                      <span style="width: {{ l.wRec }}%; background: #9CC5B2"></span>
+                      <span style="width: {{ l.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
+                      <span style="width: {{ l.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
+                    </div>
+                    <div class="lbb-row">
+                      <div class="lbb-dots" role="img" aria-label="{{ l.dotsLabel }}"><sc-for list="{{ l.dots }}" as="dt" hint-placeholder-count="5"><span class="{{ dt.cls }}"></span></sc-for></div>
+                      <span class="lbb-paid">{{ l.paidText }}</span>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ l.isOvCard }}" hint-placeholder-val="{{ false }}">
+                  <div class="lbo" role="img" aria-label="{{ l.ovLabel }}">
+                    <div class="lbo-row"><span class="lbo-k">Done</span><span class="lbo-bar"><span style="width: {{ l.ovDone }}%; background: #4E9A7C"></span></span><span class="lbo-v">{{ l.ovDone }}%</span></div>
+                    <div class="lbo-row"><span class="lbo-k">Used</span><span class="lbo-bar"><span style="width: {{ l.ovUsed }}%; background: #1B2E4B"></span></span><span class="lbo-v">{{ l.ovUsedText }}</span></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ l.hasParts }}" hint-placeholder-val="{{ false }}"><div class="lbl-parts">{{ l.partsText }}</div></sc-if>
+                <sc-if value="{{ l.hasMs }}" hint-placeholder-val="{{ false }}"><div class="{{ l.msCls }}">{{ l.msText }}</div></sc-if>
+              </div>
+              <div class="lbl-stem"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+

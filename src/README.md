@@ -1,0 +1,64 @@
+# Source files
+
+The map page is built from the files in this folder. Edit these, never `index.html`.
+
+```sh
+cd tools
+npm install        # first time only
+npm run build      # joins src/ into ../index.html, and into ../build/Main.dc.html for the design canvas
+npm run check      # looks for mistakes, and says if index.html is behind src/
+npm run pull -- <Main.dc.html>   # brings a design file from the canvas into src/
+```
+
+`order.json` lists the files in the order they are joined. A new file does nothing until it is listed there.
+Order matters in `css/` (a later rule wins) and in `html/` (some files open an element that a later file closes).
+
+## Where things are
+
+**`css/`**: styles, one file per part of the page or map. `base.css` comes first, `small-screens.css` last.
+
+**`html/`**: the page's layout.
+
+| Files | What they show |
+| --- | --- |
+| `header`, `map-tabs` | Title bar and mode buttons, and the row of map tabs |
+| `map-scene*` | What is drawn on the map: ground and roads, buildings, other objects, parking / ground / traffic layers, labels |
+| `map-overlays`, `map-view-options`, `map-layer-cards`, `map-controls` | Cards and buttons on top of the map |
+| `track-*` | Right panel in Tracking: buildings and unpaid list, budget phases, compare, one building's details |
+| `edit-*` | Right panel in Edit: tabs, Traffic, Parking, Ground, Layout (`edit-layout-*`), Templates |
+| `dialogs` | Export, Import, OpenStreetMap import, and the large map question |
+
+**`js/`**: data and calculations that don't touch the page's state.
+
+| Files | What they do |
+| --- | --- |
+| `constants`, `units-and-steps`, `statuses-and-budget` | Shared settings, map scale, small helpers, status colors, budget rules |
+| `builtin-maps-data`, `builtin-maps`, `sample-data`, `builtin-logos` | Data built into the page |
+| `map-data` | Reads, cleans up and saves map data |
+| `po-csv` | Reads purchase order files |
+| `realistic-3d` | The Realistic 3D look (three.js) |
+| `plants`, `logos`, `yards-lots-curves`, `road-lanes`, `closures`, `ground`, `parking` | One kind of map object each |
+| `traffic`, `traffic-drawing`, `traffic-compare` | Traffic routes, signs and versions |
+| `road-network` | How moving cars find their way |
+| `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
+| `osm-import` | Turns OpenStreetMap data into map objects |
+
+**`js/app/`**: the app itself, one class split by feature. It holds the page's state and reacts to clicks and keys.
+Each file starts with `class Component extends DCLogic {` and ends with `}`, so editors can read it on its own;
+the build puts the parts back into one class. Give each method a name no other part uses (`npm run check` tells you).
+
+| Files | What they do |
+| --- | --- |
+| `lifecycle` | Starting state, start-up and updates |
+| `render-values` | Every value the `html/` files use as `{{ … }}` (the largest file, one long method) |
+| `traffic-render`; also in `ground`, `parking` | The same, for those layers |
+| `pointer`, `keyboard-and-paste`, `zoom-commands` | Mouse, touch and keys |
+| `camera`, `view-animation`, `looks` | Moving the view, Current / Realistic 3D |
+| `selection`, `objects`, `add-objects`, `object-sets`, `save-and-undo` | Editing the map |
+| `traffic-state`, `traffic-editing`, `parking`, `ground`, `logos`, `osm-import`, `moving-cars` | One feature each |
+| `switch-map`, `maps-and-modes`, `construction-templates` | Map tabs, modes, SOP templates |
+| `building-info`, `budget-editing`, `po-upload` | Progress, budget and purchase orders |
+
+**`frame/`**: the few lines around the rest: page start, fonts, and the Display settings list (`3-script-start.html`).
+
+Not here: `tools/runtime.js` (Display panel, loading of `demomap/`, `demosop/` and `config.json`) and `tools/vendor/` (three.js).

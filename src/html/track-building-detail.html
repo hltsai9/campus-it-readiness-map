@@ -1,0 +1,304 @@
+      <sc-if value="{{ trackDetail }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+          <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span class="mono" style="font-size: 13px; font-weight: 700; color: #475467">{{ selB.code }}</span>
+              <span class="chip"><span class="sw" style="background: {{ selB.roof }}"></span>{{ selB.statusLabel }}</span>
+            </div>
+            <h2 class="hd" style="margin: 6px 0 0; font-size: 24px; font-weight: 600">{{ selB.name }}</h2>
+            <p class="muted" style="margin-top: 2px">{{ selB.type }} · {{ selB.floors }} floors · {{ selB.bstateLabel }}</p>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px">
+              <span>Overall progress</span>
+              <span class="mono" style="font-weight: 600">{{ selB.pct }}%</span>
+            </div>
+            <span class="bar" style="margin-top: 8px; height: 8px"><span class="bar-fill" style="width: {{ selB.pct }}%; background: {{ selB.roof }}"></span></span>
+            <sc-if value="{{ selB.split }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px">
+                <sc-for list="{{ selParts }}" as="sp" hint-placeholder-count="2">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12.5px"><span style="font-weight: 600">{{ sp.name }}</span><span class="mono">{{ sp.pct }}%</span></div>
+                    <span class="bar" style="margin-top: 6px"><span class="bar-fill" style="width: {{ sp.pct }}%; background: {{ sp.roof }}"></span></span>
+                    <span style="display: block; margin-top: 4px; font-size: 12px; color: #475467">{{ sp.stage }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 0; border-top: 1px solid #E4E7EC; border-bottom: 1px solid #E4E7EC">
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Target date</span><span style="font-size: 13px; font-weight: 500; color: {{ selB.targetColor }}">{{ selB.targetText }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Owner</span><span style="font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis">{{ selB.ownerText }}</span></div>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; color: #475467">Last update</span><span style="font-size: 13px; font-weight: 500">{{ selB.updatedText }}</span></div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">Milestones</h3>
+              <button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button>
+            </div>
+            <sc-if value="{{ ms.summary }}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ ms.summaryText }}</p></sc-if>
+            <sc-if value="{{ ms.viewing }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet. Choose Edit to add target dates, such as rooms handed over, network live or go-live.</p></sc-if>
+              <div style="display: flex; flex-direction: column; margin-top: 6px">
+                <sc-for list="{{ ms.rows }}" as="m" hint-placeholder-count="3">
+                  <div class="ms">
+                    <span class="{{ m.dotCls }}"></span>
+                    <span class="msname">{{ m.name }}</span>
+                    <span class="msdate" style="color: {{ m.color }}">{{ m.dateText }}</span>
+                    <span class="msmeta"><span style="color: {{ m.color }}; font-weight: 500">{{ m.state }}</span> · {{ m.basis }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ ms.editing }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; margin-top: 6px; border-top: 1px solid #EEF0F3">
+                <sc-for list="{{ ms.edRows }}" as="m" hint-placeholder-count="2">
+                  <div class="msed">
+                    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                      <input class="inp sm" type="text" placeholder="Milestone name" aria-label="Milestone name" value="{{ m.name }}" onChange="{{ m.setName }}">
+                      <div class="row2">
+                        <input class="inp sm" type="date" aria-label="Milestone date" value="{{ m.date }}" onChange="{{ m.setDate }}">
+                        <div class="selwrap">
+                          <select class="inp sm" aria-label="Milestone reached when" value="{{ m.stepId }}" onChange="{{ m.setStep }}">
+                            <option value="">Mark reached by hand</option>
+                            <sc-for list="{{ ms.stepOpts }}" as="o" hint-placeholder-count="5">
+                              <option value="{{ o.id }}">{{ o.label }}</option>
+                            </sc-for>
+                          </select>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                        </div>
+                      </div>
+                      <sc-if value="{{ m.manual }}" hint-placeholder-val="{{ false }}">
+                        <label class="ckrow" style="min-height: 28px; font-size: 13px"><input type="checkbox" checked="{{ m.done }}" onChange="{{ m.toggleDone }}">Reached</label>
+                      </sc-if>
+                    </div>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove milestone" onClick="{{ m.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ ms.add }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add milestone</button></div>
+              <p class="muted" style="font-size: 12px; margin-top: 8px">Link a milestone to a construction step and it is reached automatically when that step is ticked.</p>
+            </sc-if>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">Budget</h3>
+              <button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button>
+            </div>
+            <label class="fld" style="margin-top: 8px"><span>Budget phase</span>
+              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}">
+                <option value="">Not in a phase</option>
+                <sc-for list="{{ bud.phaseOpts }}" as="po2" hint-placeholder-count="2"><option value="{{ po2.id }}">{{ po2.label }}</option></sc-for>
+              </select>
+            </label>
+            <sc-if value="{{ bud.noPhase }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">{{ bud.noPhaseText }}</p></sc-if>
+            <sc-if value="{{ bud.inPhase }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 10px">
+                <span style="font-size: 12.5px; color: #344054"><span style="font-weight: 600; color: #0E1726">{{ bud.phaseName }}</span> · {{ bud.phaseLine }}</span>
+                <button type="button" class="link-btn" onClick="{{ bud.openPhase }}">Open phase</button>
+              </div>
+              <div class="bstat" style="margin-top: 8px">
+                <div><span class="k"><span class="sw" style="background: #C3C9D1"></span>Planned</span><span class="v">{{ bud.planned }}</span><span class="s">Whole phase</span></div>
+                <div><span class="k"><span class="sw" style="background: #9CC5B2"></span>Received</span><span class="v">{{ bud.received }}</span><span class="s">{{ bud.recSub }}</span></div>
+                <div><span class="k"><span class="sw" style="background: #6F95C6"></span>On POs</span><span class="v">{{ bud.committed }}</span><span class="s">{{ bud.comSub }}</span></div>
+                <div><span class="k"><span class="sw" style="background: #1B2E4B"></span>Paid</span><span class="v">{{ bud.paid }}</span><span class="s">{{ bud.paidSub }}</span></div>
+              </div>
+              <div class="bbar" role="img" aria-label="Phase budget received {{ bud.received }}, on purchase orders {{ bud.committed }}, paid {{ bud.paid }}, of {{ bud.planned }} planned">
+                <span style="width: {{ bud.wRec }}%; background: #9CC5B2"></span>
+                <span style="width: {{ bud.wCom }}%; top: 3px; bottom: 3px; background: #6F95C6"></span>
+                <span style="width: {{ bud.wPaid }}%; top: 3px; bottom: 3px; background: #1B2E4B"></span>
+              </div>
+              <p class="muted" style="font-size: 12.5px; margin-top: 6px">{{ bud.ownText }}</p>
+            </sc-if>
+            <sc-if value="{{ bud.over }}" hint-placeholder-val="{{ false }}"><p class="bwarn red">{{ bud.overText }}</p></sc-if>
+            <sc-if value="{{ bud.ahead }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.aheadText }}</p></sc-if>
+            <sc-if value="{{ bud.late }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.lateText }}</p></sc-if>
+            <sc-if value="{{ bud.early }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.earlyText }}</p></sc-if>
+            <sc-if value="{{ bud.poGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.poGapText }}</p></sc-if>
+            <sc-if value="{{ bud.budgetGap }}" hint-placeholder-val="{{ false }}"><p class="bwarn amber">{{ bud.budgetGapText }}</p></sc-if>
+            <sc-if value="{{ bud.noTarget }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 8px">Some tranches have no gate step. Set the lead building's target date in Edit mode to see when they are due.</p></sc-if>
+
+            <sc-if value="{{ bud.hasRows }}" hint-placeholder-val="{{ true }}">
+              <p class="subh" style="margin-top: 16px">Phase tranches</p>
+              <table class="ptable ttable" style="margin-top: 6px">
+                <thead><tr><th scope="col" style="width: 11%">Got it</th><th scope="col" style="width: 9%">#</th><th scope="col" style="width: 34%">Due at</th><th scope="col" style="width: 20%; text-align: right">Amount</th><th scope="col" style="width: 26%">Status</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
+                    <tr>
+                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}"></td>
+                      <th scope="row" class="mono" style="text-align: left">{{ br.label }}</th>
+                      <td>{{ br.gateText }}</td>
+                      <td class="mono" style="text-align: right">{{ br.amount }}</td>
+                      <td style="color: {{ br.color }}; font-weight: 500">{{ br.state }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Amounts and gate steps are set on the phase. Choose Open phase to change them.</p>
+            </sc-if>
+
+            <p class="subh" style="margin-top: 16px">This building's purchase orders</p>
+            <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet. Choose Edit to add them, or upload a PO list on the phase.</p></sc-if>
+              <table class="ptable ttable" style="margin-top: 6px">
+                <thead><tr><th scope="col" style="width: 18%">PO / PR</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="3">
+                    <tr>
+                      <th scope="row" class="mono" style="text-align: left; font-weight: 600">{{ po.ref }}</th>
+                      <td>{{ po.desc }}<sc-if value="{{ po.hasMeta }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467">{{ po.meta }}</span></sc-if><sc-if value="{{ po.hasNotes }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467; font-style: italic">{{ po.notes }}</span></sc-if></td>
+                      <td class="mono" style="text-align: right">{{ po.amount }}</td>
+                      <td class="mono" style="text-align: right">{{ po.paid }}</td>
+                      <td><div style="display: flex; align-items: center; gap: 6px"><span class="bar"><span class="bar-fill" style="width: {{ po.pct }}%; background: {{ po.barColor }}"></span></span><span class="mono" style="font-size: 11.5px; width: 32px; text-align: right">{{ po.pct }}%</span></div></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+                <tfoot><tr><th scope="row" style="text-align: left">Total</th><td><br></td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.poTotal }}</td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.paidTotal }}</td><td><br></td></tr></tfoot>
+              </table>
+            </sc-if>
+            <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+                <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="2">
+                  <div class="poed">
+                    <label class="fld"><span>PO / PR number</span><input class="inp sm mono" type="text" value="{{ po.refRaw }}" onChange="{{ po.setRef }}"></label>
+                    <label class="fld" style="grid-column: span 2"><span>Description / category</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove purchase order" onClick="{{ po.remove }}" style="align-self: end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.amountRaw }}" onChange="{{ po.setAmount }}"></label>
+                    <label class="fld"><span>Paid ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.paidRaw }}" onChange="{{ po.setPaid }}"></label>
+                    <label class="fld"><span>Supplier</span><input class="inp sm" type="text" value="{{ po.supplierRaw }}" onChange="{{ po.setSupplier }}"></label>
+                    <span></span>
+                    <label class="fld"><span>Source</span><input class="inp sm" type="text" value="{{ po.sourceRaw }}" onChange="{{ po.setSource }}"></label>
+                    <label class="fld"><span>Owner</span><input class="inp sm" type="text" value="{{ po.ownerRaw }}" onChange="{{ po.setOwner }}"></label>
+                    <label class="fld"><span>Notes</span><input class="inp sm" type="text" value="{{ po.notesRaw }}" onChange="{{ po.setNotes }}"></label>
+                  </div>
+                </sc-for>
+                <div><button type="button" class="btn" onClick="{{ bud.addPo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase order</button></div>
+              </div>
+            </sc-if>
+          </div>
+          <div class="{{ selB.blockCls }}">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; font-weight: 500; cursor: pointer">
+              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
+              Flag as blocked
+            </label>
+            <sc-if value="{{ selB.blocked }}" hint-placeholder-val="{{ false }}">
+              <label class="fld" style="margin-top: 10px">
+                <span>What is blocking progress?</span>
+                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}"></textarea>
+              </label>
+            </sc-if>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <h3 class="sh" style="margin: 0">Construction checklist</h3>
+              <div style="display: flex; gap: 2px">
+                <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
+                  <button type="button" class="link-btn" onClick="{{ tr.none }}">Clear</button>
+                </sc-if>
+                <button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button>
+              </div>
+            </div>
+            <p class="muted" style="font-size: 12.5px; margin-top: 2px">Template: <span style="color: #0E1726; font-weight: 600">{{ selB.tplLabel }}</span> · {{ selB.tplNote }}</p>
+            <sc-if value="{{ selB.split }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+                <div class="tabs" role="tablist" aria-label="Building part" style="margin-top: 10px">
+                  <sc-for list="{{ partTabs }}" as="pt" hint-placeholder-count="2">
+                    <button type="button" role="tab" class="{{ pt.cls }}" aria-selected="{{ pt.on }}" onClick="{{ pt.pick }}">{{ pt.name }} · {{ pt.pct }}%</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ stepEdit }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px">
+              <p class="subh">Start from a template</p>
+              <div class="tplpick">
+                <sc-for list="{{ tplChoices }}" as="tc" hint-placeholder-count="3">
+                  <button type="button" class="{{ tc.cls }}" onClick="{{ tc.pick }}"><span>{{ tc.name }}</span><span class="mt-n2">{{ tc.n }} steps</span></button>
+                </sc-for>
+                <button type="button" class="{{ blankCls }}" onClick="{{ pickBlank }}"><span>Blank, no template</span><span class="mt-n2">0 steps</span></button>
+              </div>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Choosing one replaces this building’s steps with a fresh copy. Ticks on steps that exist in both are kept.</p>
+              <p class="subh" style="margin-top: 8px">Stages and steps for this building</p>
+            <div class="stgedlist">
+              <sc-for list="{{ bsStages }}" as="sg" hint-placeholder-count="4">
+                <div class="stged">
+                  <div class="stged-head">
+                    <span class="stgnum">{{ sg.n }}</span>
+                    <input class="inp stgname" type="text" aria-label="Stage {{ sg.n }} name" value="{{ sg.name }}" onChange="{{ sg.rename }}">
+                    <span class="mt-n2">{{ sg.count }} steps</span>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} up" disabled="{{ sg.first }}" onClick="{{ sg.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm" aria-label="Move stage {{ sg.n }} down" disabled="{{ sg.last }}" onClick="{{ sg.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove stage {{ sg.n }} and its steps" onClick="{{ sg.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                  </div>
+                  <div class="stged-body">
+                    <sc-for list="{{ sg.rows }}" as="sr" hint-placeholder-count="2">
+                      <div class="stedrow">
+                        <div class="stedline">
+                          <span class="mono snum">{{ sr.n }}</span>
+                          <input class="inp sm" type="text" aria-label="Step {{ sr.n }} name" value="{{ sr.name }}" onChange="{{ sr.rename }}">
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} up" disabled="{{ sr.first }}" onClick="{{ sr.up }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm" aria-label="Move step {{ sr.n }} down" disabled="{{ sr.last }}" onClick="{{ sr.down }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+                          <button type="button" class="btn ibtn sm danger" aria-label="Remove step {{ sr.n }}" onClick="{{ sr.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                        </div>
+                        <div class="stedlinks">
+                          <sc-for list="{{ sr.links }}" as="lk" hint-placeholder-count="0">
+                            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 34px; gap: 6px; align-items: center">
+                              <input class="inp sm" type="text" placeholder="Label" aria-label="Link label for step {{ sr.n }}" value="{{ lk.label }}" onChange="{{ lk.setLabel }}">
+                              <input class="{{ lk.urlCls }}" type="url" placeholder="https://…" aria-label="Link address for step {{ sr.n }}" value="{{ lk.url }}" onChange="{{ lk.setUrl }}">
+                              <button type="button" class="btn ibtn sm danger" aria-label="Remove link" onClick="{{ lk.remove }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                            </div>
+                          </sc-for>
+                          <div><button type="button" class="link-btn" style="font-size: 12.5px; min-height: 28px" onClick="{{ sr.addLink }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Add link</button></div>
+                        </div>
+                      </div>
+                    </sc-for>
+                    <div><button type="button" class="link-btn" onClick="{{ sg.addStep }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add step to {{ sg.name }}</button></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div><button type="button" class="btn" onClick="{{ addBStage }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add stage</button></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no construction steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
+            <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #E4E7EC">
+              <sc-for list="{{ selStages }}" as="sg" hint-placeholder-count="5">
+                <div class="stage">
+                  <button type="button" class="{{ sg.headCls }}" aria-expanded="{{ sg.open }}" onClick="{{ sg.toggle }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ sg.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+                    <span class="stgno">{{ sg.n }}</span>
+                    <span class="stgtitle">{{ sg.name }}</span>
+                    <span class="bar"><span class="bar-fill" style="width: {{ sg.pct }}%; background: {{ sg.barColor }}"></span></span>
+                    <span class="stgstate">{{ sg.stateText }}</span>
+                  </button>
+                  <sc-if value="{{ sg.open }}" hint-placeholder-val="{{ true }}">
+                    <div class="stgsteps">
+                      <sc-for list="{{ sg.steps }}" as="st" hint-placeholder-count="3">
+                        <label class="{{ st.cls }}">
+                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}">
+                          <span class="snum mono">{{ st.n }}</span>
+                          <span class="sname">{{ st.name }}
+                            <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">
+                              <span class="slinks">
+                                <sc-for list="{{ st.links }}" as="lk" hint-placeholder-count="1">
+                                  <a href="{{ lk.href }}" target="_blank" rel="noopener noreferrer">{{ lk.text }}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></a>
+                                </sc-for>
+                              </span>
+                            </sc-if>
+                          </span>
+                          <span class="stag" style="color: {{ st.tagColor }}">{{ st.tag }}</span>
+                        </label>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+

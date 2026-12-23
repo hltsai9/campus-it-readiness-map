@@ -1,0 +1,55 @@
+        <sc-for list="{{ bridges }}" as="k" hint-placeholder-count="0">
+          <div class="kb" data-obj="k:{{ k.id }}" style="left: {{ k.x }}px; top: {{ k.y }}px; transform: translateZ({{ k.z }}px) rotateZ({{ k.ang }}deg)">
+            <div class="kf" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.w }}px; background-color: {{ k.cBot }}; opacity: {{ k.op }}"></div>
+            <div class="kf side" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.t }}px; transform: rotateX(90deg); background-color: {{ k.c1 }}; opacity: {{ k.op }}"></div>
+            <div class="kf side" style="top: {{ k.y1 }}px; width: {{ k.len }}px; height: {{ k.t }}px; transform: rotateX(90deg); background-color: {{ k.c2 }}; opacity: {{ k.op }}"></div>
+            <div class="{{ k.topCls }}" style="top: {{ k.y0 }}px; width: {{ k.len }}px; height: {{ k.w }}px; transform: translateZ({{ k.t }}px); background-color: {{ k.cTop }}; opacity: {{ k.op }}"></div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ greens }}" as="g" hint-placeholder-count="12">
+          <div class="gwrap" data-obj="g:{{ g.id }}" style="left: {{ g.x }}px; top: {{ g.y }}px; transform: translateZ(2.2px)">
+            <sc-if value="{{ g.shadow }}" hint-placeholder-val="{{ true }}"><div class="gshadow" style="transform: translate(6px, 4px) translateZ(-0.4px)"></div></sc-if>
+            <div class="bill" style="transform: {{ g.tf }}">
+              <div class="bill-in">
+                <sc-if value="{{ g.sel }}" hint-placeholder-val="{{ false }}"><div class="gsel"></div></sc-if>
+                <sc-if value="{{ g.isTree }}" hint-placeholder-val="{{ true }}">
+                  <svg width="28" height="42" viewBox="0 0 28 42" aria-hidden="true"><rect x="12.5" y="26" width="3" height="16" fill="#6E6457"></rect><circle cx="14" cy="16" r="12.5" fill="#62806E"></circle><circle cx="10.5" cy="12" r="7" fill="#7C9A88"></circle></svg>
+                </sc-if>
+                <sc-if value="{{ g.isPlant }}" hint-placeholder-val="{{ false }}">
+                  <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><ellipse cx="13" cy="10" rx="12" ry="6" fill="#6C8A77"></ellipse><ellipse cx="9" cy="8" rx="6.5" ry="4.5" fill="#8AA696"></ellipse></svg>
+                </sc-if>
+                <sc-if value="{{ g.isBarrel }}" hint-placeholder-val="{{ false }}">
+                  <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><ellipse cx="10" cy="16.5" rx="8" ry="1.5" fill="rgba(14,23,38,.18)"></ellipse><ellipse cx="10" cy="10" rx="8.5" ry="7.5" fill="#6E9A4E"></ellipse><g stroke="#E6C15A" stroke-width="1" fill="none"><path d="M10 2.6V17.4"></path><path d="M6 3.6Q4 10 6 16.6"></path><path d="M14 3.6Q16 10 14 16.6"></path><path d="M3 6Q1.6 10 3 14"></path><path d="M17 6Q18.4 10 17 14"></path></g><ellipse cx="10" cy="3.6" rx="3.2" ry="1.4" fill="#F2D46B"></ellipse></svg>
+                </sc-if>
+                <sc-if value="{{ g.isAgave }}" hint-placeholder-val="{{ false }}">
+                  <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><ellipse cx="15" cy="18.6" rx="10" ry="1.4" fill="rgba(14,23,38,.16)"></ellipse><g fill="#7FA6A0" stroke="#5E8580" stroke-width=".6"><path d="M15 18L2 8.5L15 15.5z"></path><path d="M15 18L28 8.5L15 15.5z"></path><path d="M15 18L6 2.5L16 15z"></path><path d="M15 18L24 2.5L14 15z"></path></g><g fill="#93BAB3" stroke="#5E8580" stroke-width=".6"><path d="M15 18L11 1L17 16z"></path><path d="M15 18L19 1L13 16z"></path><path d="M15 18L0.5 14L15 16.5z"></path><path d="M15 18L29.5 14L15 16.5z"></path></g></svg>
+                </sc-if>
+                <sc-if value="{{ g.isImg }}" hint-placeholder-val="{{ false }}"><img class="gimg" src="{{ g.src }}" width="{{ g.iw }}" height="{{ g.ih }}" alt=""></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ movers }}" as="m" hint-placeholder-count="0">
+          <div class="mv" style="left: {{ m.x }}px; top: {{ m.y }}px; transform: translateZ(1.2px) rotate({{ m.ang }}deg)">
+            <div class="{{ m.cls }}" data-obj="m:{{ m.id }}" style="left: {{ m.half }}px; width: {{ m.len }}px">
+              <div class="{{ m.runCls }}" style="animation-duration: {{ m.dur }}s; animation-delay: {{ m.delay }}s">
+                <sc-if value="{{ m.isCar }}" hint-placeholder-val="{{ true }}"><div class="{{ m.carCls }}" style="background-color: {{ m.color }}"></div></sc-if>
+                <sc-if value="{{ m.isPerson }}" hint-placeholder-val="{{ false }}"><div class="pbill"><div class="bill" style="transform: {{ m.ptf }}"><div class="bill-in"><svg width="8" height="15" viewBox="0 0 8 15" aria-hidden="true"><circle cx="4" cy="2.2" r="1.9" fill="#C8A27E"></circle><rect x="1.8" y="4.3" width="4.4" height="5.4" rx="1.2" fill="{{ m.color }}"></rect><rect class="leg" x="2.2" y="9.3" width="1.5" height="5.5" fill="#2D3B52" style="animation-duration: {{ m.legDur }}s"></rect><rect class="leg b" x="4.3" y="9.3" width="1.5" height="5.5" fill="#2D3B52" style="animation-duration: {{ m.legDur }}s"></rect></svg></div></div></div></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-for list="{{ netCars }}" as="nc" hint-placeholder-count="0">
+          <div class="ncar" data-ncar="{{ nc.id }}"><div class="carbody" style="background-color: {{ nc.color }}"></div></div>
+        </sc-for>
+
+        <sc-for list="{{ guidesX }}" as="gv" hint-placeholder-count="0">
+          <div class="guide-v" style="left: {{ gv.x }}px; height: {{ gv.h }}px"></div>
+        </sc-for>
+        <sc-for list="{{ guidesY }}" as="gh" hint-placeholder-count="0">
+          <div class="guide-h" style="top: {{ gh.y }}px; width: {{ gh.w }}px"></div>
+        </sc-for>
+

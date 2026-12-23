@@ -1,0 +1,23 @@
+/* fab in operation: wafers moving along overhead transport */
+.fabops{position:absolute;inset:10%;display:flex;justify-content:space-around;pointer-events:none}
+.fabops.h{flex-direction:column}
+.fabops.v{flex-direction:row}
+.waf{position:relative;background-color:rgba(14,23,38,.35);background-image:radial-gradient(circle at 50% 50%,#F4F7FB 0 2px,#B9C7E8 2.5px,#9E8BD6 3.5px,#7FC7C9 4.4px,transparent 5px)}
+.fabops.h .waf{height:9px;background-size:22px 9px;background-repeat:repeat-x;animation:wafx 3.2s linear infinite}
+.fabops.v .waf{width:9px;background-size:9px 22px;background-repeat:repeat-y;animation:wafy 3.2s linear infinite}
+.fabops .waf:nth-child(2){animation-direction:reverse;animation-duration:4.1s}
+.fabops .waf:nth-child(3){animation-duration:2.7s}
+@keyframes wafx{from{background-position:0 0}to{background-position:44px 0}}
+@keyframes wafy{from{background-position:0 0}to{background-position:0 44px}}
+.fabglow{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(150,200,255,.25),transparent 70%);animation:fabglow 3s ease-in-out infinite;pointer-events:none}
+@keyframes fabglow{0%,100%{opacity:.35}50%{opacity:1}}
+/* office in operation: lit windows and people moving inside */
+.occ{position:absolute;inset:0;transform:scaleY(-1);overflow:hidden;background:repeating-linear-gradient(to bottom,rgba(255,214,140,.32) 0 9px,transparent 9px 14px)}
+.oppl{position:absolute;width:3px;height:6px;border-radius:1px;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.oppl::before{content:'';position:absolute;left:-0.5px;top:-4px;width:4px;height:4px;border-radius:50%;background:inherit}
+.oppl.w1{animation-name:pw1;animation-duration:6s}
+.oppl.w2{animation-name:pw2;animation-duration:8s}
+.oppl.w3{animation-name:pw3;animation-duration:11s}
+@keyframes pw1{from{transform:translateX(0)}to{transform:translateX(18px)}}
+@keyframes pw2{from{transform:translateX(0)}to{transform:translateX(-26px)}}
+@keyframes pw3{0%,30%{transform:translateX(0)}70%,100%{transform:translateX(34px)}}

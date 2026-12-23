@@ -1,0 +1,52 @@
+        <sc-for list="{{ blds }}" as="b" hint-placeholder-count="8">
+          <div class="bld" data-obj="b:{{ b.id }}" style="left: {{ b.left }}px; top: {{ b.top }}px; width: {{ b.w }}px; height: {{ b.d }}px">
+            <div class="foot" style="transform: translate(9px, 12px) translateZ(1px); opacity: {{ b.op }}"></div>
+            <div class="{{ b.fcls }}" style="width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cN }}; opacity: {{ b.op }}"><sc-if value="{{ b.offOp }}" hint-placeholder-val="{{ false }}"><div class="occ"><sc-for list="{{ b.occN }}" as="pp" hint-placeholder-count="0"><span class="{{ pp.cls }}" style="left: {{ pp.left }}px; bottom: {{ pp.bottom }}px; background: {{ pp.color }}; animation-delay: {{ pp.delay }}s"></span></sc-for></div></sc-if></div>
+            <div class="{{ b.fcls }}" style="top: {{ b.d }}px; width: {{ b.w }}px; height: {{ b.h }}px; transform: rotateX(90deg); background-color: {{ b.cS }}; opacity: {{ b.op }}"><sc-if value="{{ b.offOp }}" hint-placeholder-val="{{ false }}"><div class="occ"><sc-for list="{{ b.occS }}" as="pp" hint-placeholder-count="0"><span class="{{ pp.cls }}" style="left: {{ pp.left }}px; bottom: {{ pp.bottom }}px; background: {{ pp.color }}; animation-delay: {{ pp.delay }}s"></span></sc-for></div></sc-if></div>
+            <div class="{{ b.fvcls }}" style="width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cW }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.fvcls }}" style="left: {{ b.w }}px; width: {{ b.h }}px; height: {{ b.d }}px; transform: rotateY(-90deg); background-color: {{ b.cE }}; opacity: {{ b.op }}"></div>
+            <div class="{{ b.roofCls }}" style="transform: translateZ({{ b.h }}px); background-color: {{ b.roof }}; border-color: {{ b.edge }}; opacity: {{ b.op }}"><sc-if value="{{ b.split }}" hint-placeholder-val="{{ false }}"><div class="{{ b.aCls }}" style="left: {{ b.ax }}%; top: {{ b.ay }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofA }}"></div><div class="{{ b.bCls }}" style="left: {{ b.bx }}%; top: {{ b.by }}%; width: {{ b.aw }}%; height: {{ b.ah }}%; background: {{ b.roofB }}"></div></sc-if><div class="{{ b.rtop }}"></div><sc-if value="{{ b.fabOp }}" hint-placeholder-val="{{ false }}"><div class="fabglow"></div><div class="{{ b.fabCls }}"><div class="waf"></div><div class="waf"></div><div class="waf"></div></div></sc-if></div>
+            <sc-if value="{{ b.uc }}" hint-placeholder-val="{{ false }}">
+              <div class="cr3" style="left: {{ b.craneL }}px; top: {{ b.craneT }}px; opacity: {{ b.op }}">
+                <div class="crmast">
+                  <div class="crf" style="width: 12px; height: {{ b.crH }}px; transform: rotateX(90deg)"></div>
+                  <div class="crf" style="top: 12px; width: 12px; height: {{ b.crH }}px; transform: rotateX(90deg)"></div>
+                  <div class="crf v" style="width: {{ b.crH }}px; height: 12px; transform: rotateY(-90deg)"></div>
+                  <div class="crf v" style="left: 12px; width: {{ b.crH }}px; height: 12px; transform: rotateY(-90deg)"></div>
+                  <div class="crcab" style="transform: translateZ({{ b.crH }}px)"></div>
+                </div>
+                <div class="crtop" style="transform: translateZ({{ b.crH }}px)">
+                  <div class="crslew">
+                    <div class="crjib" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px"></div>
+                    <div class="crjibside" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px; top: -4px"></div>
+                    <div class="crjibside" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px; top: 4px"></div>
+                    <div class="crties" style="left: -{{ b.crCj }}px; width: {{ b.crSpan }}px">
+                      <span class="crtie" style="width: {{ b.tie1L }}px; transform: rotate({{ b.tie1A }}deg)"></span>
+                      <span class="crtie" style="left: {{ b.crSpan }}px; width: {{ b.tie2L }}px; transform: rotate({{ b.tie2A }}deg)"></span>
+                      <span class="crpeak" style="left: {{ b.crCj }}px"></span>
+                    </div>
+                    <div class="crweight" style="left: -{{ b.crCj }}px"></div>
+                    <div class="crrun" style="width: {{ b.crJl }}px">
+                      <div class="crtrolley">
+                        <div class="crcable" style="height: {{ b.crCable }}px"></div>
+                        <div class="crcable x" style="height: {{ b.crCable }}px"></div>
+                        <div class="crload" style="transform: translateZ(-{{ b.crCable }}px)"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <sc-for list="{{ b.workers }}" as="wk" hint-placeholder-count="0">
+                <div class="{{ wk.cls }}" style="left: {{ wk.left }}px; top: {{ wk.top }}px; opacity: {{ b.op }}"><div class="bill" style="transform: {{ b.billTf }}"><div class="bill-in"><svg width="9" height="17" viewBox="0 0 9 17" aria-hidden="true"><path d="M1.5 4 a3 3 0 0 1 6 0 z" fill="#F2B705"></path><circle cx="4.5" cy="5" r="1.8" fill="#C8A27E"></circle><rect x="2.3" y="7" width="4.4" height="5" rx="1" fill="#F07C1B"></rect><rect x="2.6" y="12" width="1.5" height="5" fill="#2D3B52"></rect><rect x="4.9" y="12" width="1.5" height="5" fill="#2D3B52"></rect></svg></div></div></div>
+              </sc-for>
+              <div class="wkpath" style="left: 0; top: {{ b.walkT }}px; width: {{ b.walkW }}px; opacity: {{ b.op }}">
+                <div class="wkrun" style="animation-duration: {{ b.walkDur }}s"><div class="bill" style="transform: {{ b.billTf }}"><div class="bill-in"><svg width="9" height="17" viewBox="0 0 9 17" aria-hidden="true"><path d="M1.5 4 a3 3 0 0 1 6 0 z" fill="#F2B705"></path><circle cx="4.5" cy="5" r="1.8" fill="#C8A27E"></circle><rect x="2.3" y="7" width="4.4" height="5" rx="1" fill="#F07C1B"></rect><rect x="2.6" y="12" width="1.5" height="5" fill="#2D3B52"></rect><rect x="4.9" y="12" width="1.5" height="5" fill="#2D3B52"></rect></svg></div></div></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ b.showRoofName }}" hint-placeholder-val="{{ false }}">
+              <div class="roofname" style="transform: translateZ({{ b.hz }}px); opacity: {{ b.op }}"><span style="font-size: {{ b.nfs }}px; width: {{ b.nmax }}px; transform: rotate({{ b.nrot }}deg)">{{ b.rname }}</span></div>
+            </sc-if>
+            <sc-for list="{{ b.logos }}" as="lg" hint-placeholder-count="0"><img class="blogo" src="{{ lg.src }}" alt="" style="width: {{ lg.w }}px; height: {{ lg.h }}px; transform: {{ lg.tf }}; opacity: {{ b.op }}"></sc-for>
+          </div>
+        </sc-for>
+

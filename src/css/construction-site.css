@@ -1,0 +1,28 @@
+/* building under construction */
+.face.uc{background-image:repeating-linear-gradient(to right,rgba(150,110,40,.55) 0 2px,transparent 2px 18px),repeating-linear-gradient(to bottom,rgba(150,110,40,.55) 0 2px,transparent 2px 14px),repeating-linear-gradient(45deg,transparent 0 12px,rgba(150,110,40,.3) 12px 13.5px,transparent 13.5px 25px) !important;background-color:#CFC7B8 !important}
+.cr3{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.crmast{position:absolute;left:-6px;top:-6px;width:12px;height:12px;transform-style:preserve-3d}
+.crf{position:absolute;left:0;top:0;transform-origin:0 0;background-color:#EDC24A;background-image:repeating-linear-gradient(45deg,#9A7212 0 1.6px,transparent 1.6px 9px),repeating-linear-gradient(-45deg,#9A7212 0 1.6px,transparent 1.6px 9px);box-shadow:inset 2px 0 0 #9A7212,inset -2px 0 0 #9A7212}
+.crf.v{box-shadow:inset 0 2px 0 #9A7212,inset 0 -2px 0 #9A7212}
+.crcab{position:absolute;left:-3px;top:2px;width:18px;height:12px;background:#E8B931;box-shadow:inset 0 0 0 1px #A87C14}
+.crtop{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.crslew{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:crslew 26s ease-in-out infinite}
+@keyframes crslew{0%,100%{transform:rotateZ(150deg)}50%{transform:rotateZ(235deg)}}
+.crjib{position:absolute;top:-4px;height:8px;background-color:#EDC24A;background-image:repeating-linear-gradient(90deg,#9A7212 0 1.4px,transparent 1.4px 7px);box-shadow:inset 0 1.6px 0 #9A7212,inset 0 -1.6px 0 #9A7212}
+.crjibside{position:absolute;height:6px;transform-origin:0 0;transform:rotateX(-90deg);background-color:#E3B53A;background-image:repeating-linear-gradient(60deg,#9A7212 0 1.4px,transparent 1.4px 6px),repeating-linear-gradient(-60deg,#9A7212 0 1.4px,transparent 1.4px 6px)}
+.crties{position:absolute;top:0;height:24px;transform-origin:0 0;transform:rotateX(90deg);pointer-events:none}
+.crtie{position:absolute;left:0;top:0;height:1.6px;background:#9A7212;transform-origin:0 50%}
+.crpeak{position:absolute;top:0;width:6px;margin-left:-3px;height:24px;background:#EDC24A;box-shadow:inset 0 0 0 1px #9A7212}
+.crweight{position:absolute;top:-7px;width:16px;height:14px;background:#6C7480;transform:translateZ(-6px);box-shadow:inset 0 0 0 1px #4A5160}
+.crrun{position:absolute;left:8px;top:0;height:0;transform-style:preserve-3d}
+.crtrolley{position:absolute;top:0;width:0;height:0;transform-style:preserve-3d;animation:crtrol 9s ease-in-out infinite}
+@keyframes crtrol{0%,100%{left:25%}45%,55%{left:95%}}
+.crcable{position:absolute;left:0;top:0;width:1.4px;background:#3C4452;transform-origin:0 0;transform:rotateX(-90deg)}
+.crcable.x{transform:rotateZ(90deg) rotateX(-90deg)}
+.crload{position:absolute;left:-7px;top:-6px;width:14px;height:12px;background:#9BA3AE;box-shadow:inset 0 0 0 1px #6C7480}
+.wk{position:absolute;width:0;height:0}
+.wk .bill-in{animation:wkbob .7s ease-in-out infinite}
+.wk.bob2 .bill-in{animation-duration:.9s;animation-delay:-.3s}
+@keyframes wkbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-1.5px)}}
+.wkpath{position:absolute;height:0;transform-style:preserve-3d}
+.wkrun{position:absolute;top:0;width:0;height:0;transform-style:preserve-3d;animation-name:walkx;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}

@@ -1,0 +1,25 @@
+/* plants sit above every road surface (roads, roundabouts and medians use 0.45 to 1.4px), so they are drawn and picked first */
+.gwrap{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.gshadow{position:absolute;left:-12px;top:-5px;width:24px;height:10px;border-radius:50%;background:rgba(14,23,38,.15)}
+.bill{position:absolute;left:0;top:0;width:0;height:0}
+.bill-in{position:absolute;left:0;bottom:0;transform:translateX(-50%);line-height:0}
+.gimg{display:block}
+.addgrp{border-top:1px solid #E4E7EC}
+.addgrp:last-child{border-bottom:1px solid #E4E7EC}
+.addgh{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 2px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#0E1726;cursor:pointer;text-align:left}
+.addgh:hover{color:#1B2E4B}
+.addgh svg{color:#475467;flex:none}
+.addgn{margin-left:auto;font-size:12px;font-weight:500;color:#667085}
+.addhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.addhead .sh{margin:0}
+.pillsw{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:500;color:#475467;cursor:pointer}
+.pillsw .trk{position:relative;width:32px;height:18px;border-radius:9px;background:#C9CFD8;transition:background .15s;flex:none}
+.pillsw .knb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(14,23,38,.25);transition:transform .15s}
+.pillsw.on .trk{background:#1B2E4B}
+.pillsw.on .knb{transform:translateX(14px)}
+.pillsw:focus-visible{outline:2px solid #1B2E4B;outline-offset:2px}
+.addgrid.ico{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.addgrid.ico .btn{font-size:0;gap:0;padding:0;min-height:44px;grid-column:auto !important}
+.addgrid.ico .btn svg{width:20px;height:20px}
+.addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 12px}
+.gsel{position:absolute;left:50%;bottom:-6px;width:40px;height:40px;margin-left:-20px;border:2px dashed #1B2E4B}

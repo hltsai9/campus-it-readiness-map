@@ -1,0 +1,54 @@
+        <sc-if value="{{ pk.show }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ pk.zones }}" as="pz" hint-placeholder-count="2">
+            <svg class="trsvg pksvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true" opacity="{{ pz.op }}"><sc-if value="{{ pz.none }}" hint-placeholder-val="{{ false }}"><defs><pattern id="{{ pz.pid }}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(253,227,225,.55)"></rect><rect width="3.5" height="9" fill="rgba(217,45,32,.6)"></rect></pattern></defs></sc-if><path class="pkfill" d="{{ pz.d }}" style="{{ pz.fillSt }}" stroke="{{ pz.col }}" stroke-width="{{ pz.sw }}" stroke-dasharray="{{ pz.dash }}" data-pk="{{ pz.key }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ pk.lines }}" as="pl" hint-placeholder-count="1">
+            <svg class="trsvg pksvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path class="trcase" d="{{ pl.d }}" stroke-width="{{ pl.caseW }}"></path><path d="{{ pl.d }}" stroke="{{ pl.color }}" stroke-width="{{ pl.w }}" stroke-dasharray="{{ pl.dash }}"></path><path class="trarr" d="{{ pl.arr }}" fill="{{ pl.color }}"></path><path class="pkhit" d="{{ pl.d }}" stroke-width="{{ pl.hitW }}" data-pk="{{ pl.key }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ pk.hnd }}" as="ph" hint-placeholder-count="0">
+            <div class="{{ ph.cls }}" data-trh="{{ ph.key }}" style="left: {{ ph.x }}px; top: {{ ph.y }}px; width: {{ ph.s }}px; height: {{ ph.s }}px"></div>
+          </sc-for>
+          <sc-for list="{{ pk.tags }}" as="pt" hint-placeholder-count="2">
+            <div class="trpos" style="left: {{ pt.x }}px; top: {{ pt.y }}px; transform: {{ pt.tf }}; opacity: {{ pt.op }}"><div class="{{ pt.cls }}" style="background: {{ pt.bg }}"><span class="pki" style="color: {{ pt.bg }}">{{ pt.icon }}</span><span>{{ pt.text }}<sc-if value="{{ pt.hasSub }}" hint-placeholder-val="{{ false }}"><small>{{ pt.sub }}</small></sc-if></span></div></div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ ga.tab }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ ga.outs }}" as="go" hint-placeholder-count="0">
+            <svg class="trsvg gasel" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path d="{{ go.d }}" stroke="#FFFFFF" stroke-width="{{ go.w2 }}"></path><path d="{{ go.d }}" stroke="#1B2E4B" stroke-width="{{ go.w }}" stroke-dasharray="{{ go.dash }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ ga.hnd }}" as="gh2" hint-placeholder-count="0">
+            <div class="{{ gh2.cls }}" data-trh="{{ gh2.key }}" style="left: {{ gh2.x }}px; top: {{ gh2.y }}px; width: {{ gh2.s }}px; height: {{ gh2.s }}px"></div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ trShow }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ trLines }}" as="tl" hint-placeholder-count="2">
+            <svg class="trsvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true" opacity="{{ tl.op }}"><path class="trcase" d="{{ tl.d }}" stroke-width="{{ tl.caseW }}" stroke-dasharray="{{ tl.dash }}"></path><path d="{{ tl.d }}" stroke="{{ tl.color }}" stroke-width="{{ tl.w }}" stroke-dasharray="{{ tl.dash }}"></path><path class="trflow" d="{{ tl.d }}" stroke-width="{{ tl.flowW }}"></path><path class="trarr" d="{{ tl.arr }}" fill="{{ tl.color }}"></path><path class="trhit" d="{{ tl.d }}" stroke-width="{{ tl.hitW }}" data-trr="{{ tl.id }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ trDots }}" as="td" hint-placeholder-count="1">
+            <div class="trdot" style="left: {{ td.x }}px; top: {{ td.y }}px; width: {{ td.s }}px; height: {{ td.s }}px; background: {{ td.bg }}; opacity: {{ td.op }}"></div>
+          </sc-for>
+          <sc-for list="{{ trHnd }}" as="th" hint-placeholder-count="1">
+            <div class="{{ th.cls }}" data-trh="{{ th.key }}" style="left: {{ th.x }}px; top: {{ th.y }}px; width: {{ th.s }}px; height: {{ th.s }}px"></div>
+          </sc-for>
+          <sc-for list="{{ trClAreas }}" as="ca" hint-placeholder-count="1">
+            <svg class="trsvg clsvg" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path class="{{ ca.cls }}" d="{{ ca.d }}" stroke-width="{{ ca.w }}" stroke-dasharray="{{ ca.dash }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ trProps }}" as="tp" hint-placeholder-count="3">
+            <div class="trpos" style="left: {{ tp.x }}px; top: {{ tp.y }}px; transform: {{ tp.tf }}"><img class="trprop" src="{{ tp.src }}" width="{{ tp.w }}" height="{{ tp.h }}" alt=""></div>
+          </sc-for>
+          <sc-for list="{{ trSigns }}" as="ts" hint-placeholder-count="1">
+            <div class="trpos" style="left: {{ ts.x }}px; top: {{ ts.y }}px; transform: {{ ts.tf }}; opacity: {{ ts.op }}">
+              <div class="{{ ts.cls }}">
+                <sc-if value="{{ ts.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="{{ ts.bdgCls }}">{{ ts.badge }}</span></sc-if>
+                <sc-if value="{{ ts.hasNote }}" hint-placeholder-val="{{ false }}"><span class="nt">{{ ts.note }}</span></sc-if>
+                <span class="bd">{{ ts.title }}</span><span class="bar"></span><span class="post"></span>
+              </div>
+            </div>
+          </sc-for>
+          <sc-for list="{{ trTags }}" as="tt" hint-placeholder-count="2">
+            <div class="trpos" style="left: {{ tt.x }}px; top: {{ tt.y }}px; transform: {{ tt.tf }}"><div class="{{ tt.cls }}" style="background: {{ tt.bg }}">{{ tt.text }}</div></div>
+          </sc-for>
+        </sc-if>
+

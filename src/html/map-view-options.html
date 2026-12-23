@@ -1,0 +1,49 @@
+    <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <div class="card lblseg" role="group" aria-label="Map view">
+        <span>View</span>
+        <sc-if value="{{ showOvBtn }}" hint-placeholder-val="{{ true }}"><button type="button" class="{{ viewOvCls }}" aria-pressed="{{ isOv }}" onClick="{{ setViewOv }}">Overview</button></sc-if>
+        <button type="button" class="{{ viewSopCls }}" aria-pressed="{{ isSop }}" onClick="{{ setViewSop }}">Construction progress</button>
+        <button type="button" class="{{ viewBudCls }}" aria-pressed="{{ isBud }}" onClick="{{ setViewBud }}">Budget</button>
+      </div>
+      <div class="card lblseg" role="group" aria-label="Building labels">
+        <span>Labels</span>
+        <button type="button" class="{{ lblCardsCls }}" aria-pressed="{{ lblIsCards }}" onClick="{{ setLblCards }}">Cards</button>
+        <button type="button" class="{{ lblNamesCls }}" aria-pressed="{{ lblIsNames }}" onClick="{{ setLblNames }}">Names</button>
+      </div>
+      <div class="card lblseg" role="group" aria-label="Map look">
+        <span>Look</span>
+        <button type="button" class="{{ lookCurCls }}" aria-pressed="{{ isCurLook }}" onClick="{{ setLookCur }}">Current</button>
+        <button type="button" class="{{ lookRealCls }}" aria-pressed="{{ isReal }}" onClick="{{ setLookReal }}">Realistic 3D</button>
+      </div>
+      <sc-if value="{{ isReal }}" hint-placeholder-val="{{ false }}">
+        <div class="card lblseg" role="group" aria-label="Light">
+          <span>Light</span>
+          <button type="button" class="{{ lightDayCls }}" aria-pressed="{{ isDay }}" onClick="{{ setLightDay }}">Daylight</button>
+          <button type="button" class="{{ lightDuskCls }}" aria-pressed="{{ isDusk }}" onClick="{{ setLightDusk }}">Dusk</button>
+        </div>
+      </sc-if>
+      <div class="card lblseg" style="padding: 3px 10px 3px 3px">
+        <span>Traffic</span>
+        <button type="button" class="{{ trSwCls }}" role="switch" aria-checked="{{ trOn }}" aria-label="Show the traffic layer" onClick="{{ toggleTr }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
+      </div>
+      <div class="card lblseg" style="padding: 3px 10px 3px 3px">
+        <span>Parking</span>
+        <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
+      </div>
+      <sc-if value="{{ lookNote }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">On a phone or tablet, maps over 1 km a side open in Realistic 3D. The current look is too heavy for them there.</div>
+      </sc-if>
+      <sc-if value="{{ openNote }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">{{ openNote }} <button type="button" onClick="{{ closeOpenNote }}" style="border: 0; background: none; padding: 0; color: #1D4ED8; font: inherit; cursor: pointer; text-decoration: underline">OK</button></div>
+      </sc-if>
+      <sc-if value="{{ realErr }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">Realistic 3D can't start in this browser, so the map stays in the current look.</div>
+      </sc-if>
+      <button type="button" class="card" aria-label="Map controls help" aria-expanded="{{ hintOpen }}" onClick="{{ toggleHint }}" style="width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #344054">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
+      </button>
+      <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; color: #344054; white-space: pre-line; cursor: default">{{ hint }}</div>
+      </sc-if>
+    </div>
+

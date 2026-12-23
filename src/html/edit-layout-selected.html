@@ -1,0 +1,388 @@
+            <section>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
+                <h3 class="sh" style="margin: 0">Selected</h3>
+                <div style="display: flex; gap: 2px">
+                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ copySel }}" title="Copy (Ctrl/Cmd+C)">Copy</button>
+                  <button type="button" class="link-btn" disabled="{{ clipEmpty }}" onClick="{{ pasteClip }}" title="Paste (Ctrl/Cmd+V)">Paste</button>
+                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ dupSel }}" title="Duplicate (Ctrl/Cmd+D)">Duplicate</button>
+                </div>
+              </div>
+              <sc-if value="{{ clipNote }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ clipText }}</p></sc-if>
+              <sc-if value="{{ canSaveSet }}" hint-placeholder-val="{{ false }}">
+                <div style="margin: 0 0 12px"><button type="button" class="btn" onClick="{{ askSetName }}" title="Save the selected objects as a set you can add again from Add to map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>Save as set</button></div>
+              </sc-if>
+              <sc-if value="{{ setNaming }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; align-items: end; margin: 0 0 12px; flex-wrap: wrap">
+                  <label class="fld" style="flex: 1 1 160px; margin: 0"><span>Set name</span><input class="inp setname-inp" type="text" placeholder="e.g. Parking block" value="{{ setName }}" onChange="{{ typeSetName }}" onKeyDown="{{ setNameKey }}"></label>
+                  <button type="button" class="btn primary" onClick="{{ doSaveSet }}">Save</button>
+                  <button type="button" class="btn" onClick="{{ cancelSetName }}">Cancel</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ setInfoOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ setInfo }}</p></sc-if>
+              <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
+                <p class="muted">Click a building, road, tree or plant on the map to edit it. New items appear in the middle of the map.</p>
+              </sc-if>
+              <sc-if value="{{ selMulti }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px">{{ selCount }} objects selected</p>
+                <sc-if value="{{ canBridge }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-bottom: 14px"><button type="button" class="btn primary" onClick="{{ addBridge }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Connect with sky bridge</button></div>
+                </sc-if>
+                <p class="muted" style="font-size: 12.5px; margin-bottom: 6px">Align</p>
+                <div class="align-grid">
+                  <button type="button" class="btn" onClick="{{ al.left }}">Left edges</button>
+                  <button type="button" class="btn" onClick="{{ al.hcenter }}">Centres ↔</button>
+                  <button type="button" class="btn" onClick="{{ al.right }}">Right edges</button>
+                  <button type="button" class="btn" onClick="{{ al.top }}">Top edges</button>
+                  <button type="button" class="btn" onClick="{{ al.vmiddle }}">Centres ↕</button>
+                  <button type="button" class="btn" onClick="{{ al.bottom }}">Bottom edges</button>
+                </div>
+                <p class="muted" style="font-size: 12.5px; margin: 12px 0 6px">Spacing and size</p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                  <button type="button" class="btn" disabled="{{ cantDist }}" onClick="{{ al.hdist }}">Space evenly ↔</button>
+                  <button type="button" class="btn" disabled="{{ cantDist }}" onClick="{{ al.vdist }}">Space evenly ↕</button>
+                  <button type="button" class="btn" onClick="{{ al.samew }}">Match width</button>
+                  <button type="button" class="btn" onClick="{{ al.samed }}">Match depth</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 8px">Edges are measured from the outer bounds of the selection. Match width and depth copy the first object you selected.</p>
+                <p class="muted" style="font-size: 12.5px; margin: 14px 0 6px">Resize all selected</p>
+                <div style="display: flex; gap: 6px; align-items: center">
+                  <button type="button" class="btn" onClick="{{ sizeDown }}" title="Make the selected objects 10% smaller">−10%</button>
+                  <label style="display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0"><input class="inp" type="number" min="10" max="1000" step="5" value="{{ sizePct }}" onChange="{{ setSizePct }}" aria-label="New size in percent" style="min-width: 0"><span class="muted" style="font-size: 13px">%</span></label>
+                  <button type="button" class="btn" onClick="{{ sizeUp }}" title="Make the selected objects 10% larger">+10%</button>
+                  <button type="button" class="btn primary" onClick="{{ sizeApply }}">Apply</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ sizeText }}</p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
+                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
+                <div style="display: flex; margin-top: 14px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete selected</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selSingle }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px">
+                  <label class="fld"><span>Centre X, E–W (m)</span><input class="inp" type="number" step="1" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
+                  <label class="fld"><span>Centre Y, N–S (m)</span><input class="inp" type="number" step="1" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
+                </div>
+                <sc-if value="{{ canMirror1 }}" hint-placeholder-val="{{ false }}"><div style="margin: -4px 0 14px">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0">
+                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
+                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
+                </div></sc-if>
+              </sc-if>
+              <sc-if value="{{ selIsB }}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <label class="fld"><span>Code</span><input class="inp mono" type="text" value="{{ edB.code }}" onChange="{{ ed.code }}"></label>
+                  <label class="fld"><span>Floors</span><input class="inp" type="number" min="1" max="40" value="{{ edB.floors }}" onChange="{{ ed.floors }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Name</span><input class="inp" type="text" value="{{ edB.name }}" onChange="{{ ed.name }}"></label>
+                  <div class="fld" style="grid-column: span 2"><span id="lbl-type">Type</span>
+                    <div class="dd">
+                      <button type="button" class="{{ typeBtnCls }}" aria-haspopup="listbox" aria-expanded="{{ ddTypeOpen }}" aria-labelledby="lbl-type" onClick="{{ toggleDDType }}">
+                        <span class="{{ edTypeSw }}"></span>
+                        <span class="ddval">{{ edB.type }}</span>
+                        <svg class="ddchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                      </button>
+                      <sc-if value="{{ ddTypeOpen }}" hint-placeholder-val="{{ false }}">
+                        <div class="ddscrim" onClick="{{ closeDD }}"></div>
+                        <div class="ddlist" role="listbox" aria-labelledby="lbl-type">
+                          <sc-for list="{{ typeOpts }}" as="to" hint-placeholder-count="7">
+                            <button type="button" role="option" aria-selected="{{ to.on }}" class="{{ to.cls }}" onClick="{{ to.pick }}">
+                              <span class="{{ to.sw }}"></span>
+                              <span class="ddtext"><span>{{ to.label }}</span><span class="ddhint">{{ to.hint }}</span></span>
+                              <sc-if value="{{ to.on }}" hint-placeholder-val="{{ false }}"><svg class="ddcheck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+                            </button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div class="fld" style="grid-column: span 2"><span>Building status</span>
+                    <div class="tabs" role="group" aria-label="Building status" style="border: 1px solid #D5DAE1">
+                      <sc-for list="{{ bstates }}" as="bs" hint-placeholder-count="3"><button type="button" class="{{ bs.cls }}" aria-pressed="{{ bs.on }}" onClick="{{ bs.pick }}">{{ bs.label }}</button></sc-for>
+                    </div>
+                    <span style="font-weight: 400">{{ bstateHint }}</span>
+                  </div>
+                  <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="5" max="330" step="1" value="{{ edB.w }}" onChange="{{ ed.w }}"></label>
+                  <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="5" max="330" step="1" value="{{ edB.d }}" onChange="{{ ed.d }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Owner</span><input class="inp" type="text" value="{{ edB.owner }}" onChange="{{ ed.owner }}"></label>
+                  <label class="fld" style="grid-column: span 2"><span>Target date</span><input class="inp" type="date" value="{{ edB.target }}" onChange="{{ ed.target }}"></label>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 14px">
+                  <button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete building</button>
+                </div>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 6px">
+                  <label class="ckrow"><input type="checkbox" checked="{{ edNonIT }}" onChange="{{ toggleNonIT }}">Not an IT building</label>
+                  <p class="muted" style="font-size: 12px">Shown on the map in grey with no card. Left out of readiness, budget totals, the building list and Needs attention. Its construction and budget data are kept.</p>
+                </div>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 10px">
+                  <p class="subh">Logos</p>
+                  <p class="muted" style="font-size: 12px">Put one or more pictures on a wall or the roof. They show in both looks.</p>
+                  <sc-for list="{{ logoRows }}" as="lg" hint-placeholder-count="1">
+                    <div class="{{ lg.cls }}">
+                      <div class="lghead">
+                        <img class="lgthumb" src="{{ lg.src }}" alt="">
+                        <div class="lgtext"><b>{{ lg.title }}</b><small>{{ lg.summary }}</small></div>
+                        <button type="button" class="btn sm" aria-expanded="{{ lg.open }}" onClick="{{ lg.toggle }}">{{ lg.toggleLabel }}</button>
+                        <button type="button" class="btn danger icon" aria-label="{{ lg.removeLabel }}" title="Remove logo" onClick="{{ lg.remove }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+                      </div>
+                      <sc-if value="{{ lg.open }}" hint-placeholder-val="{{ true }}">
+                        <div class="fld"><span>Side of the building</span>
+                          <div class="tabs" role="group" aria-label="Side of the building" style="border: 1px solid #D5DAE1">
+                            <sc-for list="{{ lg.faces }}" as="fc" hint-placeholder-count="5"><button type="button" class="{{ fc.cls }}" aria-pressed="{{ fc.on }}" onClick="{{ fc.pick }}">{{ fc.label }}</button></sc-for>
+                          </div>
+                        </div>
+                        <div class="fld"><span>Position on that side</span>
+                          <div style="display: flex; align-items: center; gap: 14px">
+                            <div class="lgpos" role="group" aria-label="Position on that side">
+                              <sc-for list="{{ lg.spots }}" as="sp" hint-placeholder-count="9"><button type="button" class="{{ sp.cls }}" aria-pressed="{{ sp.on }}" aria-label="{{ sp.label }}" title="{{ sp.label }}" onClick="{{ sp.pick }}"><span></span></button></sc-for>
+                            </div>
+                            <span style="font-weight: 400; line-height: 1.5">{{ lg.posHint }}</span>
+                          </div>
+                        </div>
+                        <label class="fld"><span>{{ lg.sizeLabel }}</span><input class="rng" type="range" min="5" max="90" step="1" value="{{ lg.size }}" onChange="{{ lg.setSize }}"></label>
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                          <label class="fld"><span>Shift right (%)</span><input class="inp" type="number" min="-50" max="50" step="1" value="{{ lg.ox }}" onChange="{{ lg.setOx }}"></label>
+                          <label class="fld"><span>Shift up (%)</span><input class="inp" type="number" min="-50" max="50" step="1" value="{{ lg.oy }}" onChange="{{ lg.setOy }}"></label>
+                        </div>
+                        <p class="muted" style="font-size: 12px">Shifts are a share of that side's width or height. Use a minus number to shift left or down.</p>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ canAddLogo }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px"><label class="btn filebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Upload a logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange="{{ addLogo }}"></label>
+                      <sc-if value="{{ demoLogoOn }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" aria-expanded="{{ lgPickOpen }}" onClick="{{ toggleLgPick }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V18a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8.5a1 1 0 0 0-1-1h-8l-2-2.5H4a1 1 0 0 0-1 1z"></path></svg>From logo folder</button></sc-if>
+                    </div>
+                    <sc-if value="{{ lgPickShow }}" hint-placeholder-val="{{ false }}">
+                      <div class="lgpick" role="group" aria-label="Logos in the logo folder">
+                        <sc-for list="{{ demoLogoItems }}" as="dl" hint-placeholder-count="3"><button type="button" class="lgpk" title="{{ dl.label }}" aria-label="{{ dl.label }}" onClick="{{ dl.pick }}"><img class="lgthumb" src="{{ dl.url }}" alt=""><span>{{ dl.name }}</span></button></sc-for>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                  <sc-if value="{{ logoMsgOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12px; color: #B42318">{{ logoMsg }}</p></sc-if>
+                </div>
+                <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
+                    <p class="subh">Build-out in two parts</p>
+                    <label class="ckrow"><input type="checkbox" checked="{{ isSplit }}" onChange="{{ toggleSplit }}">Track the first half and second half separately</label>
+                    <sc-if value="{{ isSplit }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                        <sc-for list="{{ splitParts }}" as="sp" hint-placeholder-count="2">
+                          <label class="fld"><span>Part name</span><input class="inp" type="text" value="{{ sp.name }}" onChange="{{ sp.rename }}"></label>
+                        </sc-for>
+                      </div>
+                      <div class="fld"><span>Halves</span>
+                        <div class="tabs" role="group" aria-label="How the building is divided" style="border: 1px solid #D5DAE1">
+                          <button type="button" class="{{ splitEwCls }}" aria-pressed="{{ splitIsEw }}" onClick="{{ setSplitEw }}">North / south</button>
+                          <button type="button" class="{{ splitNsCls }}" aria-pressed="{{ splitIsNs }}" onClick="{{ setSplitNs }}">West / east</button>
+                        </div>
+                      </div>
+                      <p class="muted" style="font-size: 12px">{{ splitHint }}</p>
+                      <p class="muted" style="font-size: 12px">Each part has its own ticks against the same construction steps. The roof shows each half in its own status colour.</p>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
+                  <p class="subh">Construction template</p>
+                  <p class="muted" style="font-size: 12.5px">{{ tgtSum.tplLabel }} · {{ tgtSum.tplNote }} · {{ tgtStepCount }} steps</p>
+                  <sc-if value="{{ showTplPick }}" hint-placeholder-val="{{ false }}">
+              <div class="tplpick">
+                <sc-for list="{{ tplChoices }}" as="tc" hint-placeholder-count="3">
+                  <button type="button" class="{{ tc.cls }}" onClick="{{ tc.pick }}"><span>{{ tc.name }}</span><span class="mt-n2">{{ tc.n }} steps</span></button>
+                </sc-for>
+                <button type="button" class="{{ blankCls }}" onClick="{{ pickBlank }}"><span>Blank, no template</span><span class="mt-n2">0 steps</span></button>
+              </div>
+              <p class="muted" style="font-size: 12px; margin-top: 6px">Choosing one replaces this building’s steps with a fresh copy. Ticks on steps that exist in both are kept.</p>
+                  </sc-if>
+                  <sc-if value="{{ notShowTplPick }}" hint-placeholder-val="{{ true }}">
+                    <div><button type="button" class="btn" onClick="{{ toggleTplPick }}">Choose template</button></div>
+                  </sc-if>
+                  <p class="muted" style="font-size: 12px">To change individual steps, open this building in Tracking mode and choose Customize steps.</p>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsR }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">{{ edR.kindLabel }}</p>
+                <sc-if value="{{ edR.isRound }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <label class="fld"><span>Diameter (m)</span><input class="inp" type="number" min="11" max="167" step="1" value="{{ edR.w }}" onChange="{{ edRoad.diam }}"></label>
+                    <label class="fld"><span>Inner circle (m)</span><input class="inp" type="number" min="3" max="{{ edR.innerMax }}" step="1" value="{{ edR.inner }}" onChange="{{ edRoad.inner }}"></label>
+                  </div>
+                  <p class="muted" style="font-size: 12px; margin-top: 6px">The ring between the inner circle and the outer edge is the road.</p>
+                </sc-if>
+                <sc-if value="{{ edR.notRound }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <sc-if value="{{ edR.notCurve }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Length (m)</span><input class="inp" type="number" min="3" max="1111" step="1" value="{{ edR.w }}" onChange="{{ edRoad.w }}"></label></sc-if>
+                    <sc-if value="{{ edR.isCurve }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Radius (m)</span><input class="inp" type="number" min="6" max="417" step="1" value="{{ edR.rad }}" onChange="{{ edRoad.rad }}" aria-label="Curve radius"></label><label class="fld"><span>Width (m)</span><input class="inp" type="number" min="2" max="33" step="0.5" value="{{ edR.cw }}" onChange="{{ edRoad.cwid }}" aria-label="Curved road width"></label>
+                      <label class="fld" style="grid-column: span 2"><span>Bend (degrees, 90 = a quarter turn)</span>
+                        <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                          <input class="inp" type="number" min="15" max="270" step="5" value="{{ edR.sweep }}" onChange="{{ edRoad.sweep }}" aria-label="Bend in degrees">
+                          <input class="rng" type="range" min="15" max="270" step="5" value="{{ edR.sweep }}" onChange="{{ edRoad.sweep }}" aria-label="Bend slider" style="height: 28px">
+                        </div>
+                      </label>
+                    </sc-if>
+                    <sc-if value="{{ edR.hasWidth }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Width (m)</span><input class="inp" type="number" min="0.5" max="1111" step="0.5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label></sc-if>
+                    <sc-if value="{{ edR.isRoad }}" hint-placeholder-val="{{ false }}">
+                      <div class="lnbox">
+                        <p class="lnh">Lanes</p>
+                        <div class="lnrow"><span><span><i class="lnkey a"></i>{{ edR.sideA }} side</span><small>{{ edR.dirA }}</small></span>
+                          <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideA }} side" disabled="{{ edR.noDecA }}" onClick="{{ edRoad.decA }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnA }}" onChange="{{ edRoad.lnA }}" aria-label="Lanes on the {{ edR.sideA }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideA }} side" disabled="{{ edR.noIncA }}" onClick="{{ edRoad.incA }}">+</button></div>
+                        </div>
+                        <div class="lnrow"><span><span><i class="lnkey b"></i>{{ edR.sideB }} side</span><small>{{ edR.dirB }}</small></span>
+                          <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideB }} side" disabled="{{ edR.noDecB }}" onClick="{{ edRoad.decB }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnB }}" onChange="{{ edRoad.lnB }}" aria-label="Lanes on the {{ edR.sideB }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideB }} side" disabled="{{ edR.noIncB }}" onClick="{{ edRoad.incB }}">+</button></div>
+                        </div>
+                        <p class="muted" style="font-size: 12px; margin: 0">{{ edR.laneHint }}</p>
+                        <button type="button" class="{{ edR.medCls }}" role="switch" aria-checked="{{ edR.med }}" onClick="{{ edRoad.toggleMed }}"><span class="trk"><span class="knb"></span></span>Median in the middle</button>
+                        <sc-if value="{{ edR.med }}" hint-placeholder-val="{{ false }}">
+                          <button type="button" class="{{ edR.walkCls }}" role="switch" aria-checked="{{ edR.walk }}" onClick="{{ edRoad.toggleWalk }}"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
+                          <sc-if value="{{ edR.walk }}" hint-placeholder-val="{{ false }}"><div class="fld"><span>Walkway position</span><div class="wpos"><button type="button" class="btn" aria-pressed="{{ edR.wpL }}" onClick="{{ edRoad.wpL }}">{{ edR.wpLabelL }}</button><button type="button" class="btn" aria-pressed="{{ edR.wpMid }}" onClick="{{ edRoad.wpMid }}">Middle</button><button type="button" class="btn" aria-pressed="{{ edR.wpR }}" onClick="{{ edRoad.wpR }}">{{ edR.wpLabelR }}</button></div></div><label class="fld"><span>Walkway width (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width">
+                              <input class="rng" type="range" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width slider" style="height: 28px">
+                            </div>
+                          </label></sc-if>
+                          <label class="fld"><span>Median width (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="1" max="22" step="0.5" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width">
+                              <input class="rng" type="range" min="1" max="22" step="0.5" value="{{ edR.medW }}" onChange="{{ edRoad.medW }}" aria-label="Median width slider" style="height: 28px">
+                            </div>
+                          </label>
+                        </sc-if>
+                      </div>
+                    </sc-if>
+                    <label class="fld" style="grid-column: span 2"><span>Angle (degrees, 0 = east–west)</span>
+                      <div style="display: grid; grid-template-columns: 40px 36px minmax(0, 1fr) 36px 40px; gap: 6px">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edRoad.ccw }}">−15</button>
+                        <button type="button" class="btn ibtn" style="width: 36px" aria-label="Rotate 1 degree left" onClick="{{ edRoad.ccw1 }}">−1</button>
+                        <input class="inp" type="number" min="-180" max="180" step="1" value="{{ edR.ang }}" onChange="{{ edRoad.ang }}">
+                        <button type="button" class="btn ibtn" style="width: 36px" aria-label="Rotate 1 degree right" onClick="{{ edRoad.cw1 }}">+1</button>
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees right" onClick="{{ edRoad.cw }}">+15</button>
+                      </div>
+                      <input class="rng" type="range" min="-180" max="180" step="1" value="{{ edR.ang }}" onChange="{{ edRoad.ang }}" aria-label="Angle in degrees" style="height: 28px">
+                    </label>
+                    <sc-if value="{{ edR.isYard }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.gravelCls }}" role="switch" aria-checked="{{ edR.gravel }}" onClick="{{ edR.toggleGravel }}" style="grid-column: span 2"><span class="trk"><span class="knb"></span></span>Gravel ground</button></sc-if>
+                    <sc-if value="{{ edR.isMedianObj }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.mWalkCls }}" role="switch" aria-checked="{{ edR.mWalk }}" onClick="{{ edR.toggleMWalk }}" style="grid-column: span 2"><span class="trk"><span class="knb"></span></span>Walkway on the median</button>
+                      <sc-if value="{{ edR.mWalk }}" hint-placeholder-val="{{ false }}"><div style="grid-column: span 2"><div class="fld"><span>Walkway position</span><div class="wpos"><button type="button" class="btn" aria-pressed="{{ edR.wpL }}" onClick="{{ edRoad.wpL }}">{{ edR.wpLabelL }}</button><button type="button" class="btn" aria-pressed="{{ edR.wpMid }}" onClick="{{ edRoad.wpMid }}">Middle</button><button type="button" class="btn" aria-pressed="{{ edR.wpR }}" onClick="{{ edRoad.wpR }}">{{ edR.wpLabelR }}</button></div></div><label class="fld"><span>Walkway width (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width">
+                              <input class="rng" type="range" min="0.3" max="{{ edR.walkMax }}" step="0.1" value="{{ edR.walkW }}" onChange="{{ edRoad.walkW }}" aria-label="Walkway width slider" style="height: 28px">
+                            </div>
+                          </label></div></sc-if></sc-if>
+                    <sc-if value="{{ edR.isSolarObj }}" hint-placeholder-val="{{ false }}">
+                      <div class="lnbox">
+                        <p class="lnh">Solar panels</p>
+                        <label class="fld"><span>Panel size (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="1" max="{{ edR.panDMax }}" step="0.1" value="{{ edR.panD }}" onChange="{{ edRoad.panD }}" aria-label="Panel size">
+                              <input class="rng" type="range" min="1" max="{{ edR.panDMax }}" step="0.1" value="{{ edR.panD }}" onChange="{{ edRoad.panD }}" aria-label="Panel size slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <label class="fld"><span>Gap between panels (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="0" max="10" step="0.1" value="{{ edR.panGap }}" onChange="{{ edRoad.panGap }}" aria-label="Gap between panels">
+                              <input class="rng" type="range" min="0" max="10" step="0.1" value="{{ edR.panGap }}" onChange="{{ edRoad.panGap }}" aria-label="Gap between panels slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <p class="muted" style="font-size: 12px; margin: 0">{{ edR.panHint }}</p>
+                        <button type="button" class="btn" onClick="{{ edRoad.panReset }}">Default panels</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ edR.isLotObj }}" hint-placeholder-val="{{ false }}">
+                      <div class="lnbox">
+                        <p class="lnh">Parking lines</p>
+                        <button type="button" class="{{ edR.oneRowCls }}" role="switch" aria-checked="{{ edR.oneRow }}" onClick="{{ edRoad.toggleOneRow }}"><span class="trk"><span class="knb"></span></span>Single row of stalls</button>
+                        <sc-if value="{{ edR.oneRow }}" hint-placeholder-val="{{ false }}"><button type="button" class="{{ edR.rowSideCls }}" role="switch" aria-checked="{{ edR.rowSideB }}" onClick="{{ edRoad.toggleRowSide }}"><span class="trk"><span class="knb"></span></span>{{ edR.rowSideLabel }}</button></sc-if>
+                        <label class="fld"><span>Stall width (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="1.5" max="8" step="0.1" value="{{ edR.stallW }}" onChange="{{ edRoad.stallW }}" aria-label="Stall width">
+                              <input class="rng" type="range" min="1.5" max="8" step="0.1" value="{{ edR.stallW }}" onChange="{{ edRoad.stallW }}" aria-label="Stall width slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <label class="fld"><span>Stall length (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="1" max="{{ edR.stallDMax }}" step="0.1" value="{{ edR.stallD }}" onChange="{{ edRoad.stallD }}" aria-label="Stall length">
+                              <input class="rng" type="range" min="1" max="{{ edR.stallDMax }}" step="0.1" value="{{ edR.stallD }}" onChange="{{ edRoad.stallD }}" aria-label="Stall length slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <label class="fld"><span>Line thickness (m)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="0.1" max="1.5" step="0.1" value="{{ edR.lineW }}" onChange="{{ edRoad.lineW }}" aria-label="Line thickness">
+                              <input class="rng" type="range" min="0.1" max="1.5" step="0.1" value="{{ edR.lineW }}" onChange="{{ edRoad.lineW }}" aria-label="Line thickness slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <label class="fld"><span>Line angle (degrees, 90 = straight in)</span>
+                            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; align-items: center">
+                              <input class="inp" type="number" min="30" max="90" step="1" value="{{ edR.stallAng }}" onChange="{{ edRoad.stallAng }}" aria-label="Line angle">
+                              <input class="rng" type="range" min="30" max="90" step="1" value="{{ edR.stallAng }}" onChange="{{ edRoad.stallAng }}" aria-label="Line angle slider" style="height: 28px">
+                            </div>
+                          </label>
+                        <button type="button" class="btn" onClick="{{ edRoad.stallReset }}">Default lines</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <div style="display: flex; gap: 8px; margin-top: 14px">
+                  <sc-if value="{{ edR.notRound }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ rotateSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>Rotate 90°</button></sc-if>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edR.kindLower }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsG }}" hint-placeholder-val="{{ false }}">
+                <label class="fld"><span>{{ edG.kindLabel }} size · {{ edG.sText }}</span><input type="range" min="0.5" max="2" step="0.1" value="{{ edG.s }}" onChange="{{ edGreen.s }}" style="accent-color: #1B2E4B; height: 32px"></label>
+                <div style="display: flex; margin-top: 12px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edG.kindLower }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsM }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">Moving {{ edMv.title }}</p>
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <div class="fld"><span>Speed</span><div class="tabs" role="group" aria-label="Speed" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.speeds }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+                  <div class="fld"><span>Direction</span><div class="tabs" role="group" aria-label="Direction" style="border: 1px solid #D5DAE1"><sc-for list="{{ edMv.dirs }}" as="o" hint-placeholder-count="2"><button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <label class="fld"><span>Path length (m)</span><input class="inp" type="number" min="5" max="1111" step="1" value="{{ edMv.len }}" onChange="{{ edMv.setLen }}"></label>
+                    <label class="fld"><span>Angle</span>
+                      <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees left" onClick="{{ edMv.ccw }}">−15</button>
+                        <input class="inp" type="number" min="-180" max="180" value="{{ edMv.ang }}" onChange="{{ edMv.setAng }}">
+                        <button type="button" class="btn ibtn" aria-label="Rotate 15 degrees right" onClick="{{ edMv.cw }}">+15</button>
+                      </div>
+                    </label>
+                  </div>
+                  <sc-if value="{{ edMv.isCar }}" hint-placeholder-val="{{ true }}">
+                    <div class="fld"><span>Colour</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ edMv.colors }}" as="o" hint-placeholder-count="7"><button type="button" class="{{ o.cls }}" aria-label="{{ o.label }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="background: {{ o.c }}"></button></sc-for></div></div>
+                    <div><button type="button" class="btn" onClick="{{ edMv.snap }}">Snap to nearest road</button></div>
+                  </sc-if>
+                  <p class="muted" style="font-size: 12px">Drag the dashed path to move it. Cars drive along it and loop; people walk back and forth.</p>
+                </div>
+                <div style="display: flex; margin-top: 14px">
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edMv.title }}</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ selIsK }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 0 12px; font-size: 13.5px">Sky bridge between <span style="font-weight: 600">{{ edK.aName }}</span> and <span style="font-weight: 600">{{ edK.bName }}</span></p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <label class="fld"><span>Floor level (1–{{ edK.maxLevel }})</span><input class="inp" type="number" min="1" max="{{ edK.maxLevel }}" value="{{ edK.level }}" onChange="{{ edBridge.level }}"></label>
+                  <label class="fld"><span>Width (m)</span><input class="inp" type="number" min="2" max="17" step="0.5" value="{{ edK.w }}" onChange="{{ edBridge.w }}"></label>
+                </div>
+                <div class="fld" style="margin-top: 12px"><span>Position along the walls (m)</span>
+                  <sc-if value="{{ edK.canShift }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: grid; grid-template-columns: 40px 36px minmax(0, 1fr) 36px 40px; gap: 6px">
+                      <button type="button" class="btn ibtn" aria-label="Move 10 back" onClick="{{ edBridge.nudgeM10 }}">−10</button>
+                      <button type="button" class="btn ibtn" style="width: 36px" aria-label="Move 1 back" onClick="{{ edBridge.nudgeM1 }}">−1</button>
+                      <input class="inp" type="number" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="0.5" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Position along the walls">
+                      <button type="button" class="btn ibtn" style="width: 36px" aria-label="Move 1 forward" onClick="{{ edBridge.nudgeP1 }}">+1</button>
+                      <button type="button" class="btn ibtn" aria-label="Move 10 forward" onClick="{{ edBridge.nudgeP10 }}">+10</button>
+                    </div>
+                    <input class="rng" type="range" min="{{ edK.minOff }}" max="{{ edK.maxOff }}" step="0.5" value="{{ edK.off }}" onChange="{{ edBridge.off }}" aria-label="Bridge position slider" style="height: 28px">
+                  </sc-if>
+                  <p class="muted" style="font-size: 12px; font-weight: 400">{{ edK.offHint }}</p>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px">
+                  <button type="button" class="btn" onClick="{{ edBridge.another }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add another bridge</button>
+                  <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete sky bridge</button>
+                </div>
+              </sc-if>
+            </section>
+

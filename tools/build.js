@@ -1,10 +1,16 @@
-// Builds a standalone index.html from a Claude design-canvas file (Main.dc.html).
-// Usage: node build.js <Main.dc.html> <out/index.html>
+// Builds the standalone index.html from the files in src/. Usage: npm run build
+// It also writes build/Main.dc.html, the same design as one file, for the design canvas.
+// npm run check only looks for problems, and says if index.html is behind src/.
 const fs = require('fs');
 const path = require('path');
+const src = require('./src.js');
 
-const [src, out] = process.argv.slice(2);
-const html = fs.readFileSync(src, 'utf8');
+const checkOnly = process.argv.includes('--check');
+const out = path.join(__dirname, '../index.html');
+const designOut = path.join(__dirname, '../build/Main.dc.html');
+const problems = src.check();
+if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+const html = src.join();
 
 const helmet = html.match(/<helmet>([\s\S]*?)<\/helmet>/)[1];
 const body = html.match(/<\/helmet>([\s\S]*?)<\/x-dc>/)[1];
@@ -132,5 +138,12 @@ dcMount(Component);
 </body>
 </html>
 `;
-fs.writeFileSync(out, page);
-console.log('wrote', out, page.length, 'bytes');
+if (checkOnly) {
+  if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== page) { console.error('index.html is not up to date. Run: npm run build'); process.exit(1); }
+  console.log('src/ is fine and index.html is up to date.');
+} else {
+  fs.writeFileSync(out, page);
+  fs.mkdirSync(path.dirname(designOut), { recursive: true });
+  fs.writeFileSync(designOut, html);
+  console.log('wrote index.html and build/Main.dc.html');
+}

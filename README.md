@@ -108,15 +108,15 @@ Notes:
 
 ## Files
 
-- `index.html`: the standalone map page
+- `index.html`: the standalone map page. It is built from `src/`, so don't edit it by hand
 - `config.json`: default look, labels and Display settings
-- `Main.dc.html`: the original design source from the Claude design canvas
+- `src/`: the source files that `index.html` is built from: styles, page layout and code, one file per part (see [`src/README.md`](src/README.md))
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs
 - `demomap/main-campus.json`: the default map (the sample campus), one map per file
 - `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
 - `demologo/index.json` and `demologo/*`: logo pictures that Edit mode can put on buildings
 - `CLAUDE.md`: how Claude syncs the design into this repo
-- `tools/`: script that rebuilds `index.html` from `Main.dc.html` (`cd tools && npm install && npm run build`)
+- `tools/`: scripts that build `index.html` from `src/` (`cd tools && npm install && npm run build`) and bring changes from the design canvas into `src/`
 
 The standalone page uses [Preact](https://preactjs.com) (MIT License), bundled inline.

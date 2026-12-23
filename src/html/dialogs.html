@@ -1,0 +1,86 @@
+<sc-if value="{{ bigAsk }}" hint-placeholder-val="{{ false }}">
+  <div class="modal-bg" onClick="{{ bigAsk.cancel }}">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bigask-title" onClick="{{ stop }}" style="width: min(420px, 100%)">
+      <h2 id="bigask-title" class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Open a large map?</h2>
+      <p class="muted" style="margin: 0">{{ bigAsk.text }}</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button type="button" class="btn" onClick="{{ bigAsk.cancel }}">Cancel</button>
+        <button type="button" class="btn primary" onClick="{{ bigAsk.open }}">Open it</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
+  <div class="modal-bg" onClick="{{ closeModal }}">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick="{{ stop }}">
+      <sc-if value="{{ modalExport }}" hint-placeholder-val="{{ true }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Export map data</h2>
+        <p class="muted">Copy this JSON to back up the map, or paste it into Import in another browser.</p>
+        <textarea class="inp mono" rows="14" value="{{ exportText }}" onChange="{{ noop }}" style="font-size: 12px"></textarea>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Close</button>
+          <button type="button" class="btn primary" onClick="{{ copyExport }}">{{ copyLabel }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ modalOsm }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Import from OpenStreetMap</h2>
+        <p class="muted" style="margin: 0">Builds buildings, roads, walkways and parking lots at their real size from OpenStreetMap, a free world map made by volunteers. Check the result against what you know: some places are mapped in more detail than others.</p>
+        <label class="fld"><span>Place: a link from openstreetmap.org or Google Maps, or latitude, longitude</span><input class="inp" type="text" value="{{ osm.loc }}" onChange="{{ osm.setLoc }}" placeholder="https://www.openstreetmap.org/#map=17/33.42420/-111.92810"></label>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="100" max="5000" step="50" value="{{ osm.wM }}" onChange="{{ osm.setW }}" disabled="{{ osm.isHere }}"></label>
+          <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="100" max="5000" step="50" value="{{ osm.dM }}" onChange="{{ osm.setD }}" disabled="{{ osm.isHere }}"></label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 18px">
+          <button type="button" class="{{ osm.bCls }}" role="switch" aria-checked="{{ osm.b }}" onClick="{{ osm.toggleB }}"><span class="trk"><span class="knb"></span></span>Buildings</button>
+          <button type="button" class="{{ osm.rCls }}" role="switch" aria-checked="{{ osm.r }}" onClick="{{ osm.toggleR }}"><span class="trk"><span class="knb"></span></span>Roads</button>
+          <button type="button" class="{{ osm.wCls }}" role="switch" aria-checked="{{ osm.w }}" onClick="{{ osm.toggleW }}"><span class="trk"><span class="knb"></span></span>Walkways</button>
+          <button type="button" class="{{ osm.pCls }}" role="switch" aria-checked="{{ osm.p }}" onClick="{{ osm.togglePk }}"><span class="trk"><span class="knb"></span></span>Parking lots</button>
+          <button type="button" class="{{ osm.alignCls }}" role="switch" aria-checked="{{ osm.align }}" onClick="{{ osm.toggleAlign }}"><span class="trk"><span class="knb"></span></span>Keep buildings square to the map</button>
+        </div>
+        <div class="fld"><span>Put it on</span>
+          <div class="tabs" role="group" aria-label="Where the import goes" style="border: 1px solid #D5DAE1; align-self: flex-start">
+            <button type="button" class="{{ osm.newCls }}" aria-pressed="{{ osm.isNew }}" onClick="{{ osm.setNew }}">A new map</button>
+            <button type="button" class="{{ osm.hereCls }}" aria-pressed="{{ osm.isHere }}" onClick="{{ osm.setHere }}">This map (adds to it)</button>
+          </div>
+        </div>
+        <sc-if value="{{ osm.isNew }}" hint-placeholder-val="{{ true }}">
+          <label class="fld"><span>New map name</span><input class="inp" type="text" value="{{ osm.name }}" onChange="{{ osm.setName }}" placeholder="Campus from OpenStreetMap"></label>
+        </sc-if>
+        <sc-if value="{{ osm.isHere }}" hint-placeholder-val="{{ false }}">
+          <p class="muted" style="margin: 0; font-size: 12.5px">The place goes in the middle of this map, at this map’s size. Nothing already on the map is removed.</p>
+        </sc-if>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <button type="button" class="btn" onClick="{{ osm.fetch }}" disabled="{{ osm.isBusy }}">Get OpenStreetMap data</button>
+          <label class="btn filebtn">Use a file (.osm or .json)<input type="file" accept=".osm,.xml,.json,application/json,application/xml,text/xml" onChange="{{ osm.onFile }}"></label>
+          <sc-if value="{{ osm.isBusy }}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size: 13px">{{ osm.busy }}</span></sc-if>
+        </div>
+        <sc-if value="{{ osm.hasErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B42318">{{ osm.err }}</p></sc-if>
+        <sc-if value="{{ osm.hasPlan }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 10px 12px; background: #F2F4F7; font-size: 13px; display: flex; flex-direction: column; gap: 4px">
+            <span><b>{{ osm.summary }}</b></span>
+            <span class="muted">From {{ osm.src }}.</span>
+            <sc-if value="{{ osm.hasTurn }}" hint-placeholder-val="{{ false }}"><span class="muted">{{ osm.turn }}</span></sc-if>
+            <sc-if value="{{ osm.hasTilted }}" hint-placeholder-val="{{ false }}"><span class="muted">{{ osm.tilted }}</span></sc-if>
+          </div>
+        </sc-if>
+        <p class="muted" style="margin: 0; font-size: 12px">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, under the Open Database License. The map shows this credit while it has imported data.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button>
+          <button type="button" class="btn primary" onClick="{{ osm.apply }}" disabled="{{ osm.cantApply }}">Import</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ modalImport }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Import map data</h2>
+        <p class="muted">Paste JSON exported from this map. It replaces all maps and construction templates.</p>
+        <textarea class="inp mono" rows="14" value="{{ importText }}" onChange="{{ setImportText }}" style="font-size: 12px"></textarea>
+        <sc-if value="{{ hasImportErr }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #B42318">{{ importErr }}</p></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button>
+          <button type="button" class="btn primary" onClick="{{ applyImport }}">Replace map data</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+</div>

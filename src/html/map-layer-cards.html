@@ -1,0 +1,61 @@
+    <sc-if value="{{ ovCardsOn }}" hint-placeholder-val="{{ false }}">
+    <div class="bcards" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 76px; bottom: 16px; max-height: max(200px, calc(100% - 330px)); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px">
+    <sc-if value="{{ pk.cardOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card trcard" style="flex: 0 1 auto; min-height: 0">
+        <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #101828">Parking</p>
+        <sc-if value="{{ pk.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No parking yet. Draw it in Edit, under Parking.</p></sc-if>
+        <sc-if value="{{ pk.hasRows }}" hint-placeholder-val="{{ true }}">
+          <label class="fld" style="margin-bottom: 8px"><span>Show parking for</span>
+            <select class="inp sm" aria-label="Who to show parking for" value="{{ pk.forId }}" onChange="{{ pk.setFor }}"><sc-for list="{{ pk.forOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+          </label>
+        </sc-if>
+        <sc-if value="{{ pk.focusOn }}" hint-placeholder-val="{{ false }}">
+          <div class="pkwhere"><b>{{ pk.focusName }} park at</b>
+            <sc-for list="{{ pk.where }}" as="w" hint-placeholder-count="1"><div>{{ w.text }}<sc-if value="{{ w.hasNote }}" hint-placeholder-val="{{ false }}"><span class="muted"> · {{ w.note }}</span></sc-if></div></sc-for>
+            <sc-if value="{{ pk.noWhere }}" hint-placeholder-val="{{ false }}"><div class="muted">No parking zone set for this group yet.</div></sc-if>
+            <sc-if value="{{ pk.hasRouteNote }}" hint-placeholder-val="{{ false }}"><div class="muted" style="margin-top: 4px">{{ pk.routeNote }}</div></sc-if>
+          </div>
+        </sc-if>
+        <sc-for list="{{ pk.rows }}" as="pr" hint-placeholder-count="2">
+          <div class="trrow"><span class="{{ pr.swCls }}" style="background: {{ pr.sw }}"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ pr.name }}</span><span class="trwhen">{{ pr.count }}</span></span><button type="button" class="{{ pr.cls }}" role="switch" aria-checked="{{ pr.on }}" aria-label="Show this group" onClick="{{ pr.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+        </sc-for>
+        <div class="trrow"><span class="pkswn"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span>{{ pk.noneRow.name }}</span><span class="trwhen">{{ pk.noneRow.count }}</span></span><button type="button" class="{{ pk.noneRow.cls }}" role="switch" aria-checked="{{ pk.noneRow.on }}" aria-label="Show no-parking zones" onClick="{{ pk.noneRow.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ trCardOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card trcard" style="flex: 0 1 auto; min-height: 0">
+        <p style="margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #101828">Traffic routes</p>
+        <sc-if value="{{ trHasPeriods }}" hint-placeholder-val="{{ false }}">
+          <label class="fld" style="margin-bottom: 8px"><span>Time of day</span>
+            <select class="inp sm" aria-label="Time of day to show routes for" value="{{ trTimeId }}" onChange="{{ setTrTime }}"><sc-for list="{{ trTimeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+          </label>
+          <p class="muted" style="margin: 0 0 8px; font-size: 12px">{{ trTimeNote }}</p>
+        </sc-if>
+        <label class="fld"><span>Version</span>
+          <select class="inp sm" aria-label="Traffic version to show" value="{{ trViewId }}" onChange="{{ setTrView }}"><sc-for list="{{ trVerOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+        </label>
+        <sc-if value="{{ trHasVers }}" hint-placeholder-val="{{ false }}">
+          <label class="fld" style="margin-top: 8px"><span>Compare with</span>
+            <select class="inp sm" aria-label="Traffic version to compare with" value="{{ trCmpId }}" onChange="{{ setTrCmp }}"><sc-for list="{{ trCmpOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
+          </label>
+        </sc-if>
+        <sc-if value="{{ trComparing }}" hint-placeholder-val="{{ false }}">
+          <p class="muted" style="margin: 10px 0 4px; font-size: 12px">{{ trCmpTitle }}</p>
+          <sc-if value="{{ trNoDiff }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">No differences.</p></sc-if>
+          <sc-for list="{{ trDiffLines }}" as="dl" hint-placeholder-count="2"><div class="trln"><span class="{{ dl.k }}"></span><span>{{ dl.text }}</span></div></sc-for>
+        </sc-if>
+        <sc-if value="{{ trNotComparing }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top: 10px">
+            <sc-if value="{{ trNoRoutes }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No routes yet. Draw them in Edit, under Traffic.</p></sc-if>
+            <sc-for list="{{ trRouteRows }}" as="rr" hint-placeholder-count="2">
+              <div class="trrow"><span class="trsw" style="background: {{ rr.sw }}"></span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ rr.name }}</span><sc-if value="{{ rr.hasWhen }}" hint-placeholder-val="{{ false }}"><span class="trwhen">{{ rr.when }}</span></sc-if></span><button type="button" class="{{ rr.cls }}" role="switch" aria-checked="{{ rr.on }}" aria-label="Show this route" onClick="{{ rr.toggle }}"><span class="trk"><span class="knb"></span></span></button></div>
+            </sc-for>
+            <sc-if value="{{ trNoRoutesNow }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">No routes at this time of day.</p></sc-if>
+            <sc-if value="{{ trOtherTimes }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 6px 0 0; font-size: 12px">{{ trOtherTimes }}</p></sc-if>
+            <p class="muted" style="margin: 6px 0 0; font-size: 12px">{{ trSignText }}</p>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    </div>
+    </sc-if>

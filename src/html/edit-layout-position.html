@@ -1,0 +1,28 @@
+            <section>
+              <h3 class="sh">Alignment</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end">
+                <div class="fld"><span id="lbl-snap">Snap to grid</span>
+                  <div class="dd">
+                    <button type="button" class="{{ snapBtnCls }}" aria-haspopup="listbox" aria-expanded="{{ ddSnapOpen }}" aria-labelledby="lbl-snap" onClick="{{ toggleDDSnap }}">
+                      <span class="ddval">{{ snapLabel }}</span>
+                      <svg class="ddchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                    <sc-if value="{{ ddSnapOpen }}" hint-placeholder-val="{{ false }}">
+                      <div class="ddscrim" onClick="{{ closeDD }}"></div>
+                      <div class="ddlist" role="listbox" aria-labelledby="lbl-snap">
+                        <sc-for list="{{ snapOpts }}" as="so" hint-placeholder-count="5">
+                          <button type="button" role="option" aria-selected="{{ so.on }}" class="{{ so.cls }}" onClick="{{ so.pick }}">
+                            <span class="ddtext">{{ so.label }}</span>
+                            <sc-if value="{{ so.on }}" hint-placeholder-val="{{ false }}"><svg class="ddcheck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+                <button type="button" class="btn" onClick="{{ topView }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"></rect><path d="M4 12h16M12 4v16"></path></svg>Plan view</button>
+              </div>
+              <label class="ckrow" style="margin-top: 8px"><input type="checkbox" checked="{{ smartOn }}" onChange="{{ toggleSmart }}">Snap to edges and centres of other objects</label>
+              <p class="muted" style="margin-top: 6px; font-size: 12.5px">Shift-click to select several objects, then line them up below. Arrow keys nudge the selection by one grid step; hold Shift for ten.</p>
+            </section>
+

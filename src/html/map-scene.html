@@ -1,0 +1,39 @@
+<div class="main" style="flex: 1 1 0; display: flex; min-height: 0">
+
+  <div class="{{ vpCls }}" data-viewport="1" tabIndex="0" aria-label="3D campus map" onKeyDown="{{ onKey }}" onKeyUp="{{ onKeyUp }}" onBlur="{{ onVpBlur }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onContextMenu="{{ noMenu }}" style="position: relative; flex: 999 1 560px; min-width: 0; min-height: 0; overflow: hidden; perspective: 2200px; touch-action: none; user-select: none; background: linear-gradient(180deg, #F5F6F8 0%, #E7EAEE 100%)">
+
+    <sc-if value="{{ isReal }}" hint-placeholder-val="{{ false }}"><canvas class="realcv" data-realcv="1" aria-hidden="true"></canvas></sc-if>
+    <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ camTf }}">
+      <div class="ground" style="left: {{ gLeft }}px; top: {{ gTop }}px; width: {{ mapW }}px; height: {{ mapD }}px; background-size: {{ gridBg }}px {{ gridBg }}px">
+        <div class="slab" style="top: {{ mapD }}px; width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg); background: #B2B9C3"></div>
+        <div class="slab" style="width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg)"></div>
+        <div class="slab" style="width: 16px; height: {{ mapD }}px; transform: rotateY(90deg)"></div>
+        <div class="slab" style="left: {{ mapW }}px; width: 16px; height: {{ mapD }}px; transform: rotateY(90deg); background: #A7AFBA"></div>
+
+        <sc-if value="{{ flatRoads }}" hint-placeholder-val="{{ false }}"><canvas data-roadcv="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{ mapW }}px; height: {{ mapD }}px; transform: translateZ(0.3px); pointer-events: none"></canvas></sc-if>
+        <sc-if value="{{ ga.show }}" hint-placeholder-val="{{ false }}">
+          <svg class="gasvg" data-ground="1" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><defs>
+            <pattern id="gap-gravel" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.3" fill="#8F8573"></circle><circle cx="10" cy="2.5" r="1" fill="#D2C9B8"></circle><circle cx="14" cy="8" r="1.4" fill="#9A907E"></circle><circle cx="6" cy="11" r="1.1" fill="#CFC5B2"></circle><circle cx="11.5" cy="14" r="1.2" fill="#877D6C"></circle><circle cx="2" cy="15" r=".9" fill="#A2988A"></circle></pattern>
+            <pattern id="gap-asphalt" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".8" fill="#747A82"></circle><circle cx="13" cy="3" r=".7" fill="#A0A5AB"></circle><circle cx="9" cy="12" r=".8" fill="#767C84"></circle><circle cx="16" cy="15" r=".7" fill="#9CA1A8"></circle></pattern>
+            <pattern id="gap-grass" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M3 8l1-4M5 8l1.5-3M14 6l1-4M16 6l1.4-3M8 18l1-4M10 18l1.5-3M18 19l1-4" stroke="#6F9450" stroke-width="1" stroke-linecap="round" fill="none"></path></pattern></defs>
+            <sc-for list="{{ ga.shapes }}" as="gs" hint-placeholder-count="2"><g><path d="{{ gs.d }}" fill="{{ gs.c }}"></path><path d="{{ gs.d }}" fill="{{ gs.pat }}" stroke="{{ gs.edge }}" stroke-width="1"></path></g></sc-for>
+          </svg>
+        </sc-if>
+        <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
+          <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
+            <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
+            <sc-if value="{{ r.vert }}" hint-placeholder-val="{{ false }}"><div class="dash-v"></div></sc-if>
+            <sc-for list="{{ r.lnEls }}" as="le" hint-placeholder-count="0"><div class="{{ le.cls }}" style="{{ le.st }}"><sc-if value="{{ le.walk }}" hint-placeholder-val="{{ false }}"><div class="{{ le.wcls }}" style="{{ le.wst }}"></div></sc-if></div></sc-for>
+            <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-ring" style="{{ r.ringSt }}"></div><div class="rb-island" style="{{ r.islSt }}"></div></sc-if>
+            <sc-if value="{{ r.isLot }}" hint-placeholder-val="{{ false }}"><div class="lot-row a" style="{{ r.lotSt }}"></div><div class="lot-row b" style="{{ r.lotStB }}"></div></sc-if>
+            <sc-if value="{{ r.isPond }}" hint-placeholder-val="{{ false }}"><div class="pond-w"><div class="pond-r"></div></div></sc-if>
+            <sc-if value="{{ r.isSolar }}" hint-placeholder-val="{{ false }}"><div class="solar-sh" style="{{ r.solShSt }}"></div><div class="solar-p" style="{{ r.solSt }}"></div></sc-if>
+            <sc-if value="{{ r.isYard }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ r.yItems }}" as="yi" hint-placeholder-count="0"><div class="yard-i" style="{{ yi.st }}"></div></sc-for></sc-if>
+            <sc-if value="{{ r.isFence }}" hint-placeholder-val="{{ false }}"><div class="{{ r.fenceCls }}"></div></sc-if>
+            <sc-if value="{{ r.mWalk }}" hint-placeholder-val="{{ false }}"><div class="{{ r.mWalkCls }}" style="{{ r.mWalkSt }}"></div></sc-if>
+            <sc-if value="{{ r.isCurve }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ r.arcD }}" fill="none" stroke="#4A515C" stroke-width="{{ r.arcEdge }}"></path><path d="{{ r.arcD }}" fill="none" stroke="#5B6370" stroke-width="{{ r.arcW }}"></path><path d="{{ r.arcD }}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="{{ r.arcDashW }}" stroke-dasharray="{{ r.arcDash }}"></path><sc-for list="{{ r.arcLn }}" as="al" hint-placeholder-count="0"><path d="{{ al.d }}" fill="none" stroke="{{ al.c }}" stroke-width="{{ al.w }}" stroke-dasharray="{{ al.dash }}"></path></sc-for></svg></sc-if>
+            <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
+            <sc-if value="{{ r.showArr }}" hint-placeholder-val="{{ false }}"><svg class="lnarr" viewBox="{{ r.arrVB }}" preserveAspectRatio="none" aria-hidden="true"><sc-for list="{{ r.arrows }}" as="ar" hint-placeholder-count="0"><path d="{{ ar.d }}" fill="{{ ar.c }}" stroke="#fff" stroke-width="{{ ar.sw }}" stroke-linejoin="round"></path></sc-for></svg></sc-if>
+          </div>
+        </sc-for>
+

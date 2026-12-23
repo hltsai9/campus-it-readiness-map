@@ -6,22 +6,36 @@ Instructions for Claude when working in this repository.
 
 A standalone, static copy of the **Campus IT Readiness Map**. It is designed in a Claude design artifact
 (Claude Design canvas, artifact slug `422ad198-8a22-489c-9cf5-7d2cad3e3b2b`, file `project/Main.dc.html`).
-This repo turns that design into a plain web page (`index.html`) that runs in any browser and on GitHub Pages.
+This repo keeps that design split into small files in `src/`, and builds from them a plain web page (`index.html`)
+that runs in any browser and on GitHub Pages.
 
-The design is the source of truth for the app's look and behavior. The standalone page must behave exactly
-like the design. Never change the app logic in `index.html` by hand. Change the design, or `tools/runtime.js`
-for standalone-only features.
+The owner keeps designing in the canvas, so the canvas and `src/` must hold the same design. The standalone page must
+behave exactly like it. `index.html` is built: never edit it by hand. Edit `src/` (file map in `src/README.md`), or
+`tools/runtime.js` for standalone-only features. There is no `Main.dc.html` in the repo any more; `npm run build` makes
+it as `build/Main.dc.html` (not committed) for the canvas.
+
+## Changing the app
+
+1. **Pull first**, so canvas edits by the owner aren't lost: step 1 below. Commit what it brings.
+2. Edit the files in `src/`. Put new code in the file for that feature. A new file must be added to `src/order.json`.
+3. `cd tools && npm install && npm run build`, then test (step 5 below).
+4. **Send it to the canvas**: publish `build/Main.dc.html` as `project/Main.dc.html` (`publish_files`, mode patch). On a
+   conflict the canvas has changed: with your work committed, pull again and look at `git diff src/`, because the pull also
+   undoes your own changes that the canvas doesn't have yet. Restore those, then build and publish again.
+5. Commit `src/` and `index.html` together and push to `main`.
 
 ## "Update it" = sync the design to this repo
 
 When the owner says the design is updated ("update it", "push it to GitHub"):
 
-1. **Pull** the latest `project/Main.dc.html` (and `project/canvas.json`) from the artifact, then save it as
-   `Main.dc.html` / `canvas.json` in the repo root. Summarize what changed (`git diff Main.dc.html`).
-2. **Rebuild** `index.html`:
+1. **Pull** the latest `project/Main.dc.html` from the artifact to a file outside the repo, then
    ```sh
-   cd tools && npm install && npm run build     # node build.js ../Main.dc.html ../index.html
+   cd tools && npm run pull -- /path/to/Main.dc.html
    ```
+   It puts each changed line in the `src/` file it belongs to, and stops if `src/` has uncommitted changes. Read its "Check:"
+   lines: new code that sits between two files goes to the end of the first one, so move it if it belongs elsewhere.
+   Save `project/canvas.json` as `canvas.json` in the repo root. Summarize what changed (`git diff src/`).
+2. **Rebuild** `index.html`: `cd tools && npm install && npm run build`.
 3. **Check the runtime still fits** the design (see "How the build works"). If the design uses a new
    template feature (a new `sc-*` tag, a non-path `{{ }}` expression, new event props), extend `runtime.js`.
 4. **Check the default data.** If `sampleData()` changed in the design, regenerate the demo files, which are
@@ -33,7 +47,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 
 ## How the build works
 
-- `tools/build.js` reads `Main.dc.html` and pulls out:
+- `tools/src.js` joins `src/` in the order of `src/order.json` into one design text (the same as the canvas's
+  `Main.dc.html`; pull and build keep it identical), and checks each JavaScript file for syntax errors.
+- `tools/build.js` takes that text and pulls out:
   - `<helmet>` contents → `<head>` (fonts and CSS),
   - the template between `</helmet>` and `</x-dc>` → parsed with a small case-preserving HTML tokenizer
     into a JSON tree (`DC_TEMPLATE`). It doesn't use the browser HTML parser, which would drop `<sc-for>`
@@ -74,7 +90,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   and `stallAng` (degrees, 30–90; 90 = square stalls), and `rows: 1` (single row; `rowSide: 'b'` puts it on the bottom/right side, else top/left). Solar parking (`shape: 'solar'`) may carry `panD` (size of each panel across its row, units; missing = 20)
   and `panGap` (gap between panels; missing = 7), see `solarRows`. **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
-- **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, design code under `// ---- OpenStreetMap import ----`): Overpass
+- **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, code in `src/js/osm-import.js` and `src/js/app/osm-import.js`): Overpass
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
   required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 18000 units (5000 m).
@@ -92,7 +108,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   When depth scales by zoom (`camDeep()`: Realistic 3D, or a map over 3600 units) the view also carries `panZ`, which keeps the spot you zoom to at
   the same distance; without it, near parts of a big map end up behind the camera. The CSS (`camTf`) and the three.js camera must use the same
   formula, or clicks miss what is drawn. Typed zoom commands (Z, then W / O / E) are `state.zc` + `zcKey` / `zcDown`.
-- **Ground areas** (Edit > Ground, code under `// ---- ground`): always below every object. Current look: one SVG at translateZ(0.2px) (`gaRender`);
+- **Ground areas** (Edit > Ground, code in `src/js/ground.js` and `src/js/app/ground.js`): always below every object. Current look: one SVG at translateZ(0.2px) (`gaRender`);
   phones on big maps: painted first in `drawFlatRoads`; Realistic 3D: `makeArea`, drawn right after the map plate (`renderOrder` below 0) with no depth
   test or write, so objects always cover it without flicker. Keep the plate and areas first in the render order. Areas are picked by position (`gaHit`), not
   by DOM elements, and only in the Ground tab, so they never get in the way of selecting objects.

@@ -1,0 +1,6 @@
+.road.round{border-radius:50%;background:#5B6370;box-shadow:inset 0 0 0 2px #6C7480}
+.road.round .selbox{border-radius:50%}
+.rb-ring{position:absolute;inset:22%;border:2px dashed rgba(255,255,255,.7);border-radius:50%}
+.rb-island{position:absolute;inset:32%;border-radius:50%;background:#9DB59F;box-shadow:0 0 0 3px #D7DCE2}
+.road.lot{background:#7A828E;box-shadow:inset 0 0 0 2px #D7DCE2}
+.road.walk{background-color:#D9D3C5;background-image:repeating-linear-gradient(90deg,rgba(110,98,78,.32) 0 1px,transparent 1px 8px);box-shadow:inset 0 0 0 1px #B8AE98}

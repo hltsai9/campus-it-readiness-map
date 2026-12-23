@@ -1,0 +1,36 @@
+.slab{position:absolute;left:0;top:0;transform-origin:0 0;background:#C3C9D1}
+.bld{position:absolute;transform-style:preserve-3d}
+.foot{position:absolute;inset:0;background:rgba(14,23,38,.16);filter:blur(6px)}
+.face{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:inset 0 0 0 1px rgba(14,23,38,.14);background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 9px,rgba(255,255,255,0) 9px 14px)}
+.face.v{background-image:repeating-linear-gradient(to right,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 9px,rgba(255,255,255,0) 9px 14px)}
+.roof{position:absolute;inset:0;border:2px solid}
+.rtop{position:absolute;inset:12%;border:1px solid rgba(255,255,255,.45)}
+.rtop.ty-fab{inset:8%;border:0;background-image:radial-gradient(circle,rgba(255,255,255,.6) 0 4px,rgba(14,23,38,.16) 4px 5px,transparent 5.5px);background-size:26px 26px}
+.rtop.ty-util{inset:10%;border:0;background-image:radial-gradient(circle,rgba(14,23,38,.2) 0 7px,rgba(255,255,255,.55) 7px 9px,transparent 9.5px);background-size:32px 32px}
+.rtop.ty-dc{inset:10%;border:0;background-image:repeating-linear-gradient(to bottom,rgba(14,23,38,.2) 0 5px,transparent 5px 11px)}
+.rtop.ty-wh{inset:0;border:0;background-image:repeating-linear-gradient(to right,rgba(255,255,255,.25) 0 2px,transparent 2px 9px)}
+.face.ty-fab{background-image:repeating-linear-gradient(to right,rgba(20,30,50,.14) 0 1px,transparent 1px 34px),linear-gradient(to bottom,transparent 0 80%,rgba(20,30,50,.12) 80% 100%)}
+.face.v.ty-fab{background-image:repeating-linear-gradient(to bottom,rgba(20,30,50,.14) 0 1px,transparent 1px 34px),linear-gradient(to right,transparent 0 80%,rgba(20,30,50,.12) 80% 100%)}
+.face.ty-office{background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.45) 0 2px,transparent 2px 14px),repeating-linear-gradient(to right,rgba(15,30,60,.24) 0 1px,transparent 1px 9px)}
+.face.v.ty-office{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.45) 0 2px,transparent 2px 14px),repeating-linear-gradient(to bottom,rgba(15,30,60,.24) 0 1px,transparent 1px 9px)}
+.face.ty-util{background-image:repeating-linear-gradient(to right,rgba(0,0,0,.1) 0 2px,transparent 2px 6px),linear-gradient(to bottom,transparent 0 55%,rgba(20,30,50,.18) 55% 63%,transparent 63%)}
+.face.v.ty-util{background-image:repeating-linear-gradient(to bottom,rgba(0,0,0,.1) 0 2px,transparent 2px 6px),linear-gradient(to right,transparent 0 55%,rgba(20,30,50,.18) 55% 63%,transparent 63%)}
+.face.ty-dc{background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 2px,transparent 2px 6px)}
+.face.v.ty-dc{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.12) 0 2px,transparent 2px 6px)}
+.face.ty-wh{background-image:repeating-linear-gradient(to right,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(to right,transparent 0 24px,rgba(40,50,70,.38) 24px 42px,transparent 42px 66px);background-size:auto,auto 60%;background-repeat:repeat,repeat-x}
+.face.v.ty-wh{background-image:repeating-linear-gradient(to bottom,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(to bottom,transparent 0 24px,rgba(40,50,70,.38) 24px 42px,transparent 42px 66px);background-size:auto,60% auto;background-repeat:repeat,repeat-y}
+.face.ty-lab{background-image:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(30,55,95,.4) 4px 8px,transparent 8px 14px)}
+.face.v.ty-lab{background-image:repeating-linear-gradient(to right,transparent 0 4px,rgba(30,55,95,.4) 4px 8px,transparent 8px 14px)}
+.kb{position:absolute;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0}
+.kf{position:absolute;left:0;transform-origin:0 0;box-shadow:inset 0 0 0 1px rgba(14,23,38,.18)}
+.kf.side{background-image:repeating-linear-gradient(to right,rgba(255,255,255,.5) 0 1px,transparent 1px 7px),linear-gradient(to bottom,rgba(20,40,70,.25) 0 2px,transparent 2px)}
+.kf.top.sel{box-shadow:0 0 0 3px #0E1726}
+.mode-edit [data-obj^="k:"]{cursor:pointer}
+.tysw{display:inline-block;width:26px;height:18px;flex:none;border:1px solid rgba(14,23,38,.2);background-color:#D9DCE1;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,0) 0 3px,rgba(27,46,75,.14) 3px 6px)}
+.tysw.ty-fab{background-color:#E2DFDA;background-image:repeating-linear-gradient(to right,rgba(20,30,50,.18) 0 1px,transparent 1px 8px)}
+.tysw.ty-office{background-color:#A9BDD3;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.55) 0 1px,transparent 1px 5px),repeating-linear-gradient(to right,rgba(15,30,60,.3) 0 1px,transparent 1px 4px)}
+.tysw.ty-util{background-color:#BFC4CB;background-image:repeating-linear-gradient(to right,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+.tysw.ty-dc{background-color:#4B5566;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,.18) 0 1px,transparent 1px 3px)}
+.tysw.ty-wh{background-color:#D4CEC2;background-image:repeating-linear-gradient(to right,transparent 0 5px,rgba(40,50,70,.4) 5px 10px,transparent 10px 14px)}
+.tysw.ty-lab{background-color:#C9D1D6;background-image:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(30,55,95,.45) 2px 4px,transparent 4px 6px)}
+.tysw.ty-sup{background-color:#E0D8CC}

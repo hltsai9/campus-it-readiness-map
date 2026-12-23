@@ -1,0 +1,48 @@
+        <sc-if value="{{ ga.tab }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">Add a ground area</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Pick what the ground is made of, then draw where. Ground always lies under roads, buildings, plants and everything else, and drawing here never moves them.</p>
+              <div class="gapick" role="group" aria-label="Ground for the new area">
+                <sc-for list="{{ ga.picks }}" as="gp" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gp.on }}" onClick="{{ gp.pick }}"><span class="{{ gp.sw }}"></span>{{ gp.name }}</button></sc-for>
+              </div>
+              <sc-if value="{{ ga.toolOn }}" hint-placeholder-val="{{ false }}">
+                <div class="trtip" style="margin-top: 10px">{{ ga.tip }}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                  <sc-if value="{{ ga.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ ga.finish }}">Finish</button></sc-if>
+                  <sc-if value="{{ ga.hasDraft }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ ga.undo }}">Undo point</button></sc-if>
+                  <button type="button" class="btn" onClick="{{ ga.cancel }}">{{ ga.stopLabel }}</button>
+                </div>
+              </sc-if>
+            </section>
+            <section>
+              <h3 class="sh">Rest of the map</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The ground everywhere you have not drawn an area. Default keeps the normal background of each look.</p>
+              <div class="gapick four" role="group" aria-label="Ground for the rest of the map">
+                <sc-for list="{{ ga.bases }}" as="gb" hint-placeholder-count="4"><button type="button" class="btn" aria-pressed="{{ gb.on }}" onClick="{{ gb.pick }}"><span class="{{ gb.sw }}"></span>{{ gb.name }}</button></sc-for>
+              </div>
+            </section>
+            <section>
+              <h3 class="sh">Ground areas</h3>
+              <sc-if value="{{ ga.none }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No ground areas yet.</p></sc-if>
+              <sc-if value="{{ ga.some }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Click an area on the map or in this list to change it. Where two overlap, the one higher in the list shows.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ ga.list }}" as="ge" hint-placeholder-count="2">
+                  <div class="{{ ge.cls }}" data-garow="{{ ge.id }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="{{ ge.sw }}"></span>
+                      <span style="font-weight: 600; font-size: 12.5px; flex: 1 1 auto">{{ ge.title }} <span class="muted" style="font-weight: 500">{{ ge.size }}</span></span>
+                      <button type="button" class="btn" onClick="{{ ge.pick }}">{{ ge.pickLabel }}</button>
+                    </div>
+                    <sc-if value="{{ ge.on }}" hint-placeholder-val="{{ false }}">
+                      <div class="gapick" role="group" aria-label="Ground for this area"><sc-for list="{{ ge.surfs }}" as="gs" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gs.on }}" onClick="{{ gs.pick }}"><span class="{{ gs.sw }}"></span>{{ gs.name }}</button></sc-for></div>
+                      <p class="muted" style="font-size: 12px; margin: 0">Drag the area to move it, or a white handle to move a corner. Drag a small dark handle to add a corner, and drag a corner onto the next one to remove it.</p>
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{ ge.canUp }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ ge.up }}">Show on top</button></sc-if><button type="button" class="btn danger" onClick="{{ ge.del }}">Delete area</button></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+

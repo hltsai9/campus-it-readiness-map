@@ -1,0 +1,72 @@
+  <sc-if value="{{ showPanel }}" hint-placeholder-val="{{ false }}">
+    <div class="{{ gripCls }}" role="separator" aria-orientation="vertical" aria-label="Resize the panel" title="Drag to resize the panel. Double-click to reset." onPointerDown="{{ gripDown }}" onPointerMove="{{ gripMove }}" onPointerUp="{{ gripUp }}" onPointerCancel="{{ gripUp }}" onDblClick="{{ gripReset }}"></div>
+    <aside class="{{ panelCls }}" style="{{ panelStyle }}" aria-label="{{ panelLabel }}">
+
+      <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
+        <div class="tabs" role="tablist" aria-label="Tracking lists" style="padding: 0 12px">
+          <sc-for list="{{ listTabs }}" as="lt" hint-placeholder-count="3">
+            <button type="button" role="tab" class="{{ lt.cls }}" aria-selected="{{ lt.on }}" onClick="{{ lt.pick }}">{{ lt.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ tabBuildings }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 16px 20px 8px">
+          <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
+          <p class="muted" style="margin-top: 4px">Select a building on the map or in this list to update its construction progress. Shift-click several to compare them. Stuck items are listed first.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
+          <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">
+            <button type="button" class="brow" onClick="{{ row.pick }}">
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                  <span class="mono" style="font-weight: 700; font-size: 13px">{{ row.code }}</span>
+                  <span style="font-size: 13px; color: #344054; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.name }}</span>
+                </span>
+                <span class="chip"><span class="sw" style="background: {{ row.roof }}"></span>{{ row.statusLabel }}</span>
+              </span>
+              <span style="display: flex; align-items: center; gap: 10px; margin-top: 9px">
+                <span class="bar"><span class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.roof }}"></span></span>
+                <span class="mono" style="font-size: 12px; font-weight: 600; color: #344054; width: 38px; text-align: right">{{ row.pct }}%</span>
+              </span>
+              <sc-if value="{{ row.hasMs }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; color: {{ row.msColor }}">{{ row.msText }}</span></sc-if>
+              <sc-if value="{{ row.hasNote }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; line-height: 1.4; color: #A4461C">{{ row.note }}</span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ tabUnpaid }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+            <div>
+              <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Waiting to be paid</h2>
+              <p class="muted" style="margin-top: 4px">Every PO with money still to pay. Select a row to open its building.</p>
+            </div>
+            <sc-if value="{{ unpaid.any }}" hint-placeholder-val="{{ true }}">
+              <div class="bstat" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+                <div><span class="k">Still to pay</span><span class="v">{{ unpaid.totalText }}</span><span class="s">{{ unpaid.countText }}</span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ unpaid.empty }}" hint-placeholder-val="{{ false }}"><p class="muted">Every PO on this map is fully paid.</p></sc-if>
+            <sc-for list="{{ unpaid.groups }}" as="ug" hint-placeholder-count="2">
+              <div>
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #D5DAE1">
+                  <span class="subh">{{ ug.name }}</span>
+                  <span class="mono" style="font-size: 12.5px; font-weight: 600">{{ ug.total }} <span style="font-weight: 400; color: #475467">· {{ ug.count }}</span></span>
+                </div>
+                <sc-for list="{{ ug.rows }}" as="ur" hint-placeholder-count="3">
+                  <button type="button" class="brow" style="padding: 10px 0" onClick="{{ ur.pick }}">
+                    <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+                      <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                        <span class="mono" style="font-weight: 700; font-size: 12.5px">{{ ur.ref }}</span>
+                        <span class="mono" style="font-size: 12px; color: #475467">{{ ur.code }}</span>
+                      </span>
+                      <span class="mono" style="font-size: 13px; font-weight: 600">{{ ur.unpaid }}</span>
+                    </span>
+                    <span style="display: block; margin-top: 4px; font-size: 12.5px; color: #344054">{{ ur.desc }}</span>
+                    <span style="display: block; margin-top: 2px; font-size: 12px; color: #475467">{{ ur.paidText }}<sc-if value="{{ ur.hasSupplier }}" hint-placeholder-val="{{ false }}"> · {{ ur.supplier }}</sc-if></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+

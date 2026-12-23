@@ -1,0 +1,24 @@
+/* moving cars and people */
+.mv{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.mpath{position:absolute;top:-7px;height:14px;transform-style:preserve-3d;pointer-events:none}
+.mode-edit .mpath{pointer-events:auto;cursor:move;background-image:linear-gradient(to right,rgba(27,46,75,.55) 50%,transparent 50%);background-size:8px 1px;background-repeat:repeat-x;background-position:0 50%}
+.mpath.sel{outline:2px dashed #1B2E4B;outline-offset:2px}
+.mrun{position:absolute;top:7px;width:0;height:0;transform-style:preserve-3d;animation-iteration-count:infinite}
+.mrun.car{animation-name:drive;animation-timing-function:linear}
+.mrun.car.rev{animation-direction:reverse}
+.mrun.walk{animation-name:walkx;animation-timing-function:ease-in-out;animation-direction:alternate}
+.mrun.walk.rev{animation-direction:alternate-reverse}
+@keyframes drive{0%{left:0;opacity:0}4%{opacity:1}96%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes walkx{from{left:0}to{left:100%}}
+.carbody{position:absolute;left:-8.3px;top:-3.4px;width:16.6px;height:6.8px;border-radius:2.5px;box-shadow:0 1.5px 2px rgba(14,23,38,.35),inset 0 0 0 1px rgba(14,23,38,.25);transform:translateZ(1px)}
+.carbody.rev{transform:translateZ(1px) rotate(180deg)}
+.mrun.net{display:none}
+.ncar{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.look-real .ncar{opacity:0 !important}
+.carbody::before{content:'';position:absolute;left:9.2px;top:1px;width:3.6px;height:4.8px;border-radius:1px;background:rgba(20,32,52,.75)}
+.carbody::after{content:'';position:absolute;left:2.8px;top:1px;width:2.8px;height:4.8px;border-radius:1px;background:rgba(20,32,52,.55)}
+.pbill{position:absolute;width:0;height:0}
+.pbill .bill-in svg{display:block}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .6s ease-in-out infinite alternate}
+.leg.b{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}

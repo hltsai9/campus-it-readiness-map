@@ -1,0 +1,30 @@
+            <section>
+              <h3 class="sh">Map size</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                <label class="fld"><span>Width, E–W (m)</span><input class="inp" type="number" min="111" max="5000" step="10" value="{{ mapWm }}" onChange="{{ setMapWm }}"></label>
+                <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="111" max="5000" step="10" value="{{ mapDm }}" onChange="{{ setMapDm }}"></label>
+              </div>
+              <div style="margin-top: 10px"><button type="button" class="link-btn" onClick="{{ resetView }}">Fit map to view</button></div>
+            </section>
+
+            <section>
+              <h3 class="sh">Data</h3>
+              <p class="muted">Changes save automatically in this browser. Export the data to back it up or hand it to a teammate.</p>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px">
+                <button type="button" class="btn" onClick="{{ openExport }}">Export JSON</button>
+                <button type="button" class="btn" onClick="{{ openImport }}">Import JSON</button>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px">
+                <sc-if value="{{ notConfirming }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" class="link-btn" onClick="{{ askReset }}" style="color: #B42318">Reset to sample data</button>
+                </sc-if>
+                <sc-if value="{{ confirmReset }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 13px; color: #B42318">Replace all map data with the sample?</span>
+                  <button type="button" class="btn danger" onClick="{{ doReset }}">Reset</button>
+                  <button type="button" class="btn" onClick="{{ cancelReset }}">Cancel</button>
+                </sc-if>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+

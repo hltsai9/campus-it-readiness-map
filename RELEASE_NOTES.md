@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 23, 2026
 
+**Source split into small files**
+- The code behind the map is now in `src/`, in about 100 files by feature, instead of one 9,600-line file. `src/README.md` says what is where.
+- Nothing changes on the page: `index.html` is built from these files, comes out exactly the same as before, and is still one file you can open anywhere.
+- You can keep designing in the canvas. Changes made there are sorted into the right files.
+
 **Bigger solar panels**
 - Solar parking has a new **Solar panels** box in Edit: **Panel size** makes each panel bigger or smaller, from 1 m up to one panel that covers the whole lot, and **Gap between panels** sets the space between them.
 - The lot keeps its size, and the box says how many panels fit. Making the lot bigger still adds more panels, now at the size you chose.

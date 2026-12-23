@@ -1,0 +1,12 @@
+@media (max-width: 900px){
+  .app{height:auto;overflow:visible}
+  .main{flex-direction:column}
+  .viewport{flex:none !important;height:72vh}
+  .panel{max-width:none;border-left:0;border-top:1px solid #D5DAE1;overflow:visible}
+  .panel.custom{flex-basis:auto;max-width:none}
+  .pgrip{display:none}
+  .kpi{width:240px !important}
+  .kpi.wide{width:calc(100vw - 32px) !important}
+  .hstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .attn{display:none}
+}
