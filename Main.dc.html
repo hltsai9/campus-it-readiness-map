@@ -127,6 +127,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lnstep{display:grid;grid-template-columns:36px 52px 36px;gap:4px}
 .lnstep .inp{text-align:center;padding:0 4px}
 .selbox{position:absolute;inset:-6px;border:2px dashed #1B2E4B}
+.lnarr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.lnkey{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(16,24,40,.25)}
+.lnkey.a{background:#2563EB}.lnkey.b{background:#EA7A1E}
 .realcv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 .viewport.look-real{background:linear-gradient(180deg,#DCE5EE 0%,#EEF1F4 100%) !important}
 .viewport.look-real.light-dusk{background:linear-gradient(180deg,#1E2740 0%,#463F55 60%,#6F5A60 100%) !important}
@@ -137,8 +140,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .look-real .road{background:none !important;box-shadow:none !important}
 .flatroads .ground{background:none !important;box-shadow:none !important}
 .flatroads .road{background:none !important;box-shadow:none !important}
-.flatroads .road > :not(.selbox){display:none !important}
-.look-real .road > :not(.selbox){opacity:0 !important}
+.flatroads .road > :not(.selbox):not(.lnarr){display:none !important}
+.look-real .road > :not(.selbox):not(.lnarr){opacity:0 !important}
 .look-real .roof.sel{opacity:1 !important;background:transparent !important;border-color:transparent !important}
 .look-real .roof.sel > *{opacity:0 !important}
 .look-real .kf.top.sel{opacity:1 !important;background:transparent !important}
@@ -662,6 +665,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <sc-if value="{{ r.mWalk }}" hint-placeholder-val="{{ false }}"><div class="{{ r.mWalkCls }}" style="{{ r.mWalkSt }}"></div></sc-if>
             <sc-if value="{{ r.isCurve }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ r.arcD }}" fill="none" stroke="#4A515C" stroke-width="{{ r.arcEdge }}"></path><path d="{{ r.arcD }}" fill="none" stroke="#5B6370" stroke-width="{{ r.arcW }}"></path><path d="{{ r.arcD }}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="{{ r.arcDashW }}" stroke-dasharray="{{ r.arcDash }}"></path><sc-for list="{{ r.arcLn }}" as="al" hint-placeholder-count="0"><path d="{{ al.d }}" fill="none" stroke="{{ al.c }}" stroke-width="{{ al.w }}" stroke-dasharray="{{ al.dash }}"></path></sc-for></svg></sc-if>
             <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
+            <sc-if value="{{ r.showArr }}" hint-placeholder-val="{{ false }}"><svg class="lnarr" viewBox="{{ r.arrVB }}" preserveAspectRatio="none" aria-hidden="true"><sc-for list="{{ r.arrows }}" as="ar" hint-placeholder-count="0"><path d="{{ ar.d }}" fill="{{ ar.c }}" stroke="#fff" stroke-width="{{ ar.sw }}" stroke-linejoin="round"></path></sc-for></svg></sc-if>
           </div>
         </sc-for>
 
@@ -2353,10 +2357,10 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                     <sc-if value="{{ edR.isRoad }}" hint-placeholder-val="{{ false }}">
                       <div class="lnbox">
                         <p class="lnh">Lanes</p>
-                        <div class="lnrow"><span>{{ edR.sideA }} side<small>{{ edR.dirA }}</small></span>
+                        <div class="lnrow"><span><span><i class="lnkey a"></i>{{ edR.sideA }} side</span><small>{{ edR.dirA }}</small></span>
                           <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideA }} side" disabled="{{ edR.noDecA }}" onClick="{{ edRoad.decA }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnA }}" onChange="{{ edRoad.lnA }}" aria-label="Lanes on the {{ edR.sideA }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideA }} side" disabled="{{ edR.noIncA }}" onClick="{{ edRoad.incA }}">+</button></div>
                         </div>
-                        <div class="lnrow"><span>{{ edR.sideB }} side<small>{{ edR.dirB }}</small></span>
+                        <div class="lnrow"><span><span><i class="lnkey b"></i>{{ edR.sideB }} side</span><small>{{ edR.dirB }}</small></span>
                           <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideB }} side" disabled="{{ edR.noDecB }}" onClick="{{ edRoad.decB }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnB }}" onChange="{{ edRoad.lnB }}" aria-label="Lanes on the {{ edR.sideB }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideB }} side" disabled="{{ edR.noIncB }}" onClick="{{ edRoad.incB }}">+</button></div>
                         </div>
                         <p class="muted" style="font-size: 12px; margin: 0">{{ edR.laneHint }}</p>
@@ -4431,6 +4435,28 @@ function roadLanes(r) {
   return { W: W, nA: nA, nB: nB, med: med, walk: med > 0 && !!r.medianWalk, ww: walkWidth(med, r.walkW), lw: (W - med) / (nA + nB), plain: nA === 1 && nB === 1 && !med };
 }
 // Compass names for the two sides of a straight road and the way each side's traffic goes
+// Direction arrows on each lane of the selected road (Edit mode), blue for side A and orange for side B, as in the Lanes box.
+var LANE_COL = { a: '#2563EB', b: '#EA7A1E' };
+function laneArrows(ln, cv, w, d) {
+  var out = [], k, j;
+  var arrow = function (x, y, ang, len, wid, col, s) { // an arrow centred at x,y pointing at ang (radians), sizes in svg units
+    var c = Math.cos(ang), sn = Math.sin(ang), P = function (u, v) { return (x + u * c - v * sn).toFixed(2) + ' ' + (y + u * sn + v * c).toFixed(2); };
+    var h = len / 2, hw = wid / 2, sh = wid * 0.22, hd = len * 0.42;
+    out.push({ d: 'M ' + P(h, 0) + ' L ' + P(h - hd, hw) + ' L ' + P(h - hd, sh) + ' L ' + P(-h, sh) + ' L ' + P(-h, -sh) + ' L ' + P(h - hd, -sh) + ' L ' + P(h - hd, -hw) + ' Z', c: col, sw: (s * 0.9).toFixed(2) });
+  };
+  var lanes = [];
+  for (k = 0; k < ln.nA; k++) lanes.push({ c: (k + 0.5) * ln.lw, fwd: false, col: LANE_COL.a });
+  for (k = 0; k < ln.nB; k++) lanes.push({ c: ln.nA * ln.lw + ln.med + (k + 0.5) * ln.lw, fwd: true, col: LANE_COL.b });
+  var len = clamp(ln.lw * 1.5, 6, 22), wid = clamp(ln.lw * 0.75, 3, 11);
+  if (cv) {
+    var sc = 100 / cv.box, swp = cv.sweep * Math.PI / 180, R0 = cv.rad + cv.cw / 2, n = Math.round(clamp(cv.rad * swp / 70, 2, 10));
+    lanes.forEach(function (l) { var R = R0 - l.c; for (j = 0; j < n; j++) { var t = swp * (j + 0.5) / n; arrow(50 + R * Math.cos(t) * sc, 50 + R * Math.sin(t) * sc, t + (l.fwd ? 1 : -1) * Math.PI / 2, len * sc, wid * sc, l.col, sc); } });
+  } else {
+    var hz = w >= d, L = Math.max(w, d), W = ln.W, m = Math.round(clamp(L / 70, 2, 10));
+    lanes.forEach(function (l) { for (j = 0; j < m; j++) { var u = L * (j + 0.5) / m; if (hz) arrow(u, l.c, l.fwd ? 0 : Math.PI, len, wid, l.col, 1); else arrow(W - l.c, u, l.fwd ? Math.PI / 2 : -Math.PI / 2, len, wid, l.col, 1); } });
+  }
+  return out;
+}
 function roadSides(r) {
   if (r.shape === 'curve') {
     // name the sides of a bend by outside / inside, and the way each side drives by its heading at the middle of the bend
@@ -8087,7 +8113,8 @@ class Component extends DCLogic {
         isCurve: isCurve, isMedian: isMedian, rad: cv ? cv.rad : 0, cw: cv ? cv.cw : 0, sweep: cv ? cv.sweep : 0,
         arcD: cv ? cv.path : '', arcW: cv ? cv.sw : 0, arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0, arcDashW: cv && !lnOn ? 100 / cv.box * 1.6 : 0, arcDash: cv ? (100 / cv.box * 9).toFixed(2) + ' ' + (100 / cv.box * 9).toFixed(2) : '',
         horiz: shape === 'road' && !lnOn && w >= dd, vert: shape === 'road' && !lnOn && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
-        sel: isEdit && inSel('r', r.id)
+        sel: isEdit && inSel('r', r.id),
+        showArr: !!ln && isEdit && inSel('r', r.id), arrVB: isCurve ? '0 0 100 100' : '0 0 ' + w + ' ' + dd, arrows: ln && isEdit && inSel('r', r.id) ? laneArrows(ln, isCurve ? cv : null, w, dd) : []
       };
     });
     var rNet = this.roadNetFor(d), netCars = [], netSpec = [];
@@ -8487,7 +8514,7 @@ class Component extends DCLogic {
       isRoad: !!rLn, lnA: rLn ? rLn.nA : 1, lnB: rLn ? rLn.nB : 1, sideA: rSd ? rSd.a : '', sideB: rSd ? rSd.b : '',
       dirA: rSd ? (rLn.nA ? rSd.dirA + 'bound' : 'No lanes') : '', dirB: rSd ? (rLn.nB ? rSd.dirB + 'bound' : 'No lanes') : '',
       noDecA: !rLn || rLn.nA === 0 || rLn.nA + rLn.nB <= 1, noDecB: !rLn || rLn.nB === 0 || rLn.nA + rLn.nB <= 1, noIncA: !rLn || rLn.nA >= 6, noIncB: !rLn || rLn.nB >= 6,
-      laneHint: rLn ? 'Each lane is ' + toM(rLn.lw) + ' m wide' + (rLn.nA && rLn.nB ? '' : ', and the road is one-way') + '. Adding a lane makes the road wider. Set a side to 0 for a one-way road.' : '',
+      laneHint: rLn ? 'Each lane is ' + toM(rLn.lw) + ' m wide' + (rLn.nA && rLn.nB ? '' : ', and the road is one-way') + '. The blue and orange arrows on the map show which way each side drives. Adding a lane makes the road wider. Set a side to 0 for a one-way road.' : '',
       med: !!(rLn && selObj.median), medCls: 'pillsw' + (rLn && selObj.median ? ' on' : ''), medW: rLn ? Math.round(rLn.med || Number(selObj.medianW) || 12) : 12,
       walk: !!(rLn && selObj.median && selObj.medianWalk), walkCls: 'pillsw' + (rLn && selObj.median && selObj.medianWalk ? ' on' : '')
     } : { w: 0, d: 0, ang: 0, isRound: false, notRound: true, isCurve: false, notCurve: true, kindLabel: '', kindLower: 'road', isYard: false, gravel: false, gravelCls: 'pillsw', toggleGravel: function () {}, isMedianObj: false, mWalk: false, mWalkCls: 'pillsw', toggleMWalk: function () {}, isLotObj: false, walk: false };

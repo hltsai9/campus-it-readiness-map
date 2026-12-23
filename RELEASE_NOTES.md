@@ -5,6 +5,10 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 22, 2026
 
+**Road direction arrows while editing**
+- Select a road or curved road in Edit mode and arrows appear on every lane, showing which way it drives. Blue arrows are the first side in the Lanes box and orange arrows the second, and the Lanes box shows the same colours next to each side's name. One-way roads show only the side that has lanes.
+- The arrows show in both looks and go away when the road is no longer selected.
+
 **Walkway width on medians**
 - When a median has a walkway, a new **Walkway width (m)** box sets how wide the path is. It works on straight roads, curved roads and the Road median object, in both looks and on phones. Undo covers it.
 - Demo: the wide road west of the roundabout on the Main campus has a wider walkway.
