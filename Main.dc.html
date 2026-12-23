@@ -3404,6 +3404,17 @@ function makeRealMap(THREE, canvas) {
     noise(g, w, h, '#6a7650', 0.2, 9000);
     for (var i = 0; i < 60; i++) { g.fillStyle = 'rgba(40,60,20,0.08)'; g.beginPath(); g.arc(R() * w, R() * h, 8 + R() * 26, 0, 6.3); g.fill(); }
   }), [24 * K, 24 * K]);
+  // desert landscaping rock for medians: small mixed pebbles on tan decomposed granite
+  T.rock = tex(cv(256, 256, function (g, w, h) {
+    noise(g, w, h, '#a8916f', 0.16, 5000);
+    var pc = ['#c9b79a', '#8f7a5f', '#b5a184', '#76695a', '#d8cbb3', '#9c8c7a', '#6d5f50', '#bfa98a'];
+    for (var i = 0; i < 2600; i++) {
+      var x = R() * w, y = R() * h, rx = 1 + R() * 2.6, ry = rx * (0.6 + R() * 0.4), a = R() * 3.14;
+      g.fillStyle = 'rgba(40,30,20,0.35)'; g.beginPath(); g.ellipse(x + 0.6, y + 0.8, rx, ry, a, 0, 6.3); g.fill();
+      g.fillStyle = pc[Math.floor(R() * pc.length)]; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 6.3); g.fill();
+      if (R() < 0.4) { g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.4, ry * 0.35, a, 0, 6.3); g.fill(); }
+    }
+  }), [5 * K, 5 * K]);
   T.pave = tex(cv(256, 256, function (g, w, h) {
     noise(g, w, h, '#b3ada2', 0.1, 3000);
     g.fillStyle = 'rgba(0,0,0,0.07)'; for (var i = 0; i < 8; i++) { g.fillRect(i * w / 8, 0, 1, h); g.fillRect(0, i * h / 8, w, 1); }
@@ -3440,7 +3451,7 @@ function makeRealMap(THREE, canvas) {
     creo: mat(null, { color: 0x67773d, r: 0.95 }), crStem: mat(null, { color: 0x5c5540, r: 1 }), britt: mat(null, { color: 0xaab49d, r: 0.95 }), brStem: mat(null, { color: 0x8a967a, r: 1 }),
     bloomY: mat(null, { color: 0xe8c23c, r: 0.8 }), bloomP: mat(null, { color: 0xd88ab2, r: 0.8 }), bloomM: mat(null, { color: 0xa8325f, r: 0.7 }), bloomR: mat(null, { color: 0xc8402b, r: 0.8 }), bloomC: mat(null, { color: 0xe0573f, r: 0.8 }),
     crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }),
-    tankW: mat(null, { color: 0xe8ebed, r: 0.32, m: 0.3, env: 1 }), panel: mat(null, { color: 0x1d2f52, r: 0.22, m: 0.55, env: 1.1 }), dirt: mat(null, { color: 0xb8956a, r: 1 }), gravel: mat(null, { color: 0x8e8a82, r: 1 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
+    tankW: mat(null, { color: 0xe8ebed, r: 0.32, m: 0.3, env: 1 }), panel: mat(null, { color: 0x1d2f52, r: 0.22, m: 0.55, env: 1.1 }), dirt: mat(null, { color: 0xb8956a, r: 1 }), rock: mat(T.rock, { r: 1 }), gravel: mat(null, { color: 0x8e8a82, r: 1 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
     dash: new THREE.MeshBasicMaterial({ map: T.dash, transparent: true, depthWrite: false })
   };
@@ -3678,7 +3689,8 @@ function makeRealMap(THREE, canvas) {
             var wall = new THREE.Mesh(new THREE.CylinderGeometry(wr, wr, 1.6, Math.max(16, Math.round(r.sweep / 3)), 1, true, Math.PI / 2 - sw, sw), M.curbD);
             wall.castShadow = true; wall.receiveShadow = true; put(g, wall, 0, 0.8, 0);
           });
-          if (cln.med > 3) ring(mi + 0.8, mo - 0.8, M.grass, 1.62);
+          if (cln.med > 3) ring(mi + 0.8, mo - 0.8, M.rock, 1.62);
+          medianPlants(g, r.id, mm * sw - 2, cln.med - 1.6, cln.walk ? cln.ww : 0, 1.62, function (u, v) { var t = (u / (mm * sw) + 0.5) * sw, R2 = mm + v; return [R2 * Math.cos(t), R2 * Math.sin(t)]; });
           if (cln.walk) { var hw2 = clamp(cln.ww / 2, 0.5, Math.max(0.5, cln.med / 2 - 0.4)); ring(mm - hw2, mm + hw2, M.pave, 1.68, true); }
         } else if (cln.nA > 0 && cln.nB > 0) {
           if (!M.yline) M.yline = new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false });
@@ -3711,7 +3723,8 @@ function makeRealMap(THREE, canvas) {
     } else if (r.isMedian) {
       // a raised road median: concrete curb with grass on top
       var mc = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), M.concrete); mc.castShadow = true; mc.receiveShadow = true; put(g, mc, 0, 0.8, 0);
-      if (w > 4 && d > 4) { var mg = plane(w - 2, d - 2, M.grass); put(g, mg, 0, 1.65, 0); }
+      if (w > 4 && d > 4) { var mg = plane(w - 2, d - 2, M.rock); put(g, mg, 0, 1.65, 0); }
+      var mdH = w >= d; medianPlants(g, r.id, (mdH ? w : d) - 3, Math.min(w, d) - 2, r.mWalk ? (r.mWalkW || Math.min(w, d) * 0.52) : 0, 1.65, function (u, v) { return mdH ? [u, v] : [v, u]; });
       if (r.mWalk) { var mwH = w >= d, mwS = r.mWalkW || Math.min(w, d) * 0.52; var mwk = plane(mwH ? w - 1 : mwS, mwH ? mwS : d - 1, M.pave); put(g, mwk, 0, 1.7, 0); }
     } else if (r.isFence) {
       // a metal fence: posts, top and bottom rails, and thin pickets
@@ -3779,7 +3792,8 @@ function makeRealMap(THREE, canvas) {
       if (ln.med > 0) {
         var mz = ln.nA * ln.lw + ln.med / 2 - LW / 2;
         var mcb = new THREE.Mesh(new THREE.BoxGeometry(ll, 1.6, ln.med), M.concrete); mcb.castShadow = true; mcb.receiveShadow = true; put(lg, mcb, 0, 0.8, mz);
-        if (ln.med > 3) { var mgr = plane(ll - 1, ln.med - 1.6, M.grass); put(lg, mgr, 0, 1.62, mz); }
+        if (ln.med > 3) { var mgr = plane(ll - 1, ln.med - 1.6, M.rock); put(lg, mgr, 0, 1.62, mz); }
+        medianPlants(lg, r.id, ll - 2, ln.med - 1.6, ln.walk ? ln.ww : 0, 1.62, function (u, v) { return [u, mz + v]; });
         if (ln.walk) { var mwk = plane(ll - 1, clamp(ln.ww, 1, Math.max(1, ln.med - 0.8)), M.pave); mwk.renderOrder = 1; put(lg, mwk, 0, 1.68, mz); }
       } else if (ln.nA > 0 && ln.nB > 0) {
         strip(ln.nA * ln.lw - 1.1, 0.8, M.yline, 0.92, 4); strip(ln.nA * ln.lw + 1.1, 0.8, M.yline, 0.92, 4);
@@ -3965,6 +3979,23 @@ function makeRealMap(THREE, canvas) {
   }
   function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.base || 0, gr.id].join('|'); }
   // height of the raised surface (roundabout island, median) under a plant, so a small plant isn't buried in it
+  // Small desert plants scattered on a median, the same every time for a given road id. L = length, Wm = planted width,
+  // walk = width of a walkway down the middle to keep clear, at(u, v) = local x/z for along u (centred) and across v.
+  var MED_KINDS = ['creosote', 'brittle', 'agave', 'barrel', 'spoon', 'ryucca', 'brittle', 'creosote', 'pear'];
+  function medianPlants(parent, id, L, Wm, walk, y, at) {
+    if (!(L > 6) || !(Wm > 2.4)) return;
+    var rr = rnd(hs('medp|' + id)), half = Wm / 2 - 0.3, clear = walk > 0 ? walk / 2 + 0.3 : -1, u = -L / 2 + 2 + rr() * 8, n = 0;
+    var bands = clear > 0 ? (half - clear > 0.45 ? [[clear, half], [-half, -clear]] : []) : [[-half, half]];
+    if (!bands.length) return;
+    while (u < L / 2 - 2 && n < 90) {
+      if (rr() > 0.25) {
+        var b = bands[Math.floor(rr() * bands.length)], v = b[0] + rr() * (b[1] - b[0]), kind = MED_KINDS[Math.floor(rr() * MED_KINDS.length)];
+        var p = at(u, v), pg = makeGreen({ id: id + '~' + n, kind: kind, s: 0.7 + rr() * 0.45, x: p[0], y: p[1], base: y });
+        pg.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); parent.add(pg); n++;
+      }
+      u += 7 + rr() * 16;
+    }
+  }
   function raisedAt(x, y, roads) {
     var h = 0;
     roads.forEach(function (r) {
