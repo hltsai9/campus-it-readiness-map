@@ -5,6 +5,10 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 23, 2026
 
+**Walkway on one side of a median**
+- When a median has a walkway, a new **Walkway position** choice puts it along one side or in the middle (the default). The buttons name the sides, such as North side / Middle / South side, or Outer / Inner on a curved road.
+- It works for medians on straight roads, on curved roads and the Road median object, in both looks and on phones. In Realistic 3D the desert plants move to the open side. Undo covers it.
+
 **Zoom to the cursor, a window, or objects, like AutoCAD**
 - The scroll wheel (or a trackpad pinch) now zooms toward whatever is under the cursor, buildings included. That spot stays under the cursor.
 - The **+** and **−** buttons zoom on the middle of the selected objects and bring it to the middle of the map. With nothing selected they zoom on the middle of the view.
@@ -15,10 +19,8 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 - When you are zoomed in, rotating turns around what you are looking at instead of the middle of the map.
 - In Realistic 3D, clicks and labels now line up with the picture at every zoom level.
 
-## December 23, 2026
-
 **Desert medians in Realistic 3D**
-- Road medians in Realistic 3D are now covered in small landscaping rocks instead of grass, with small desert plants (creosote, brittlebush, agave, barrel cactus, desert spoon, prickly pear) scattered along them.
+- Road medians in Realistic 3D are now covered in small landscaping rocks instead of grass, with small desert plants (creosote, brittlebush, agave, barrel cactus, desert spoon, red yucca, prickly pear) scattered along them.
 - This covers the medians on straight roads, on curved roads, and the Road median object. Where a median has a walkway, the plants stay off the path.
 - The plants are placed the same way every time the map is drawn or reopened. They are part of the median, so they can't be moved one by one.
 - The Current look is unchanged.
