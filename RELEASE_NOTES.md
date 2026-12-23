@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 23, 2026
 
+**Bigger solar panels**
+- Solar parking has a new **Solar panels** box in Edit: **Panel size** makes each panel bigger or smaller, from 1 m up to one panel that covers the whole lot, and **Gap between panels** sets the space between them.
+- The lot keeps its size, and the box says how many panels fit. Making the lot bigger still adds more panels, now at the size you chose.
+- **Default panels** goes back to the original 5.6 m panels. Solar parking you don't change looks the same as before. It works in both looks, is saved with the map, and undo covers it.
+
 **Gravel, asphalt or grass ground**
 - Edit has a new **Ground** tab, where you decide which parts of the ground are gravel, asphalt or grass. Pick one, then drag a rectangle on the map, or click the corners one by one for any other shape.
 - Ground always lies under everything else: roads, parking lots, buildings and plants stay on top, and drawing ground never moves them.
