@@ -65,6 +65,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   A map file is the map object itself: `id`, `name`, `mapW`, `mapD`, `buildings`, `roads`, `greens`,
   `skybridges`, `movers`, `traffic` (routes, signs, versions and `periods` = times of day; a route's `periods`
   lists the times it is used, none = all day), `parking` (`groups`, `zones` with `kind` park/none, `routes`),
+  `ground` (`base`: '' = the look's normal background, or gravel / asphalt / grass; `areas`: `{ id, surf, pts }` polygons in map units, last one on top),
   and whatever new fields the design adds. Straight and curved roads may carry `lanesA` / `lanesB` (lanes on the left / right
   of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`.
   A standalone Road median (`shape: 'median'`) may carry `walk: true` (a paved path along its middle). Roads and medians may carry
@@ -90,6 +91,10 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   When depth scales by zoom (`camDeep()`: Realistic 3D, or a map over 3600 units) the view also carries `panZ`, which keeps the spot you zoom to at
   the same distance; without it, near parts of a big map end up behind the camera. The CSS (`camTf`) and the three.js camera must use the same
   formula, or clicks miss what is drawn. Typed zoom commands (Z, then W / O / E) are `state.zc` + `zcKey` / `zcDown`.
+- **Ground areas** (Edit > Ground, code under `// ---- ground`): always below every object. Current look: one SVG at translateZ(0.2px) (`gaRender`);
+  phones on big maps: painted first in `drawFlatRoads`; Realistic 3D: `makeArea`, drawn right after the map plate (`renderOrder` below 0) with no depth
+  test or write, so objects always cover it without flicker. Keep the plate and areas first in the render order. Areas are picked by position (`gaHit`), not
+  by DOM elements, and only in the Ground tab, so they never get in the way of selecting objects.
 - **Phones and big maps:** on touch devices (`isTouchDev()`) the app starts on a small map in the Current look (safe start).
   A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`, a centered modal). In the Current look such a map on a touch device
   (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 3072 px) and leaves

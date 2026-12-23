@@ -245,6 +245,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pktag.rt{border-radius:999px;padding:2px 9px 2px 4px;font-size:11.5px}
 .pktag.rt .pki{border-radius:50%;width:15px;height:15px;font-size:10px}
 .pkswn{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #D92D20;background:repeating-linear-gradient(135deg,#D92D20 0 2.5px,#FDE3E1 2.5px 5px)}
+.gasvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;transform:translateZ(.2px)}
+.gasel path{fill:none;stroke-linejoin:round}
+.ga-edit:not(.tr-tool) .viewport,.viewport.ga-edit:not(.tr-tool){cursor:default}
+.ga-edit .trsvg .trhit,.ga-edit .pksvg *{pointer-events:none !important}
+.trh.gam{background:#1B2E4B;border-color:#FFFFFF;box-shadow:0 0 0 1.5px #1B2E4B;opacity:.85}
+.gapick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gapick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gapick .btn{flex-direction:column;gap:5px;min-height:58px;padding:7px 4px;font-size:12.5px}
+.gapick .btn[aria-pressed="true"]{border-color:#1B2E4B;box-shadow:0 0 0 1px #1B2E4B;background:#EEF2F8}
+.gasw{display:block;width:100%;height:18px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(14,23,38,.18)}
+.gasw.sm{width:16px;height:16px;flex:none}
+.gasw.none{background:linear-gradient(135deg,#E3E6EA 0 50%,#7C875F 50%)}
+.gasw.gravel{background:#B3A996 radial-gradient(#8B8271 1px,transparent 1.4px) 0 0/5px 5px}
+.gasw.asphalt{background:#868B92}
+.gasw.grass{background:#8DB06A}
 .pkwhere{margin:4px 0 6px;padding:8px 10px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
 .pkwhere b{display:block;font-weight:600;color:#101828;margin-bottom:2px}
 .trtip{padding:10px 12px;border-radius:6px;background:#F2F4F7;font-size:12.5px;line-height:1.5;color:#344054}
@@ -576,7 +590,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 .ibtn{width:40px;min-height:40px;padding:0}
 .ibtn:disabled{opacity:.35;cursor:default}
 .tabs{display:flex;border-bottom:1px solid #D5DAE1}
-.tab{flex:1;height:40px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;font-size:13px;font-weight:600;color:#475467;cursor:pointer}
+.tab{flex:1 1 auto;padding:0 6px;white-space:nowrap;height:40px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;font-size:13px;font-weight:600;color:#475467;cursor:pointer}
 .tab.on{color:#0E1726;border-bottom-color:#1B2E4B}
 .backbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;background:#0F1E33;color:#FFFFFF;border:0;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(14,23,38,.18)}
 .backbtn:hover{background:#1B2E4B}
@@ -652,6 +666,14 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
         <div class="slab" style="left: {{ mapW }}px; width: 16px; height: {{ mapD }}px; transform: rotateY(90deg); background: #A7AFBA"></div>
 
         <sc-if value="{{ flatRoads }}" hint-placeholder-val="{{ false }}"><canvas data-roadcv="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: {{ mapW }}px; height: {{ mapD }}px; transform: translateZ(0.3px); pointer-events: none"></canvas></sc-if>
+        <sc-if value="{{ ga.show }}" hint-placeholder-val="{{ false }}">
+          <svg class="gasvg" data-ground="1" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><defs>
+            <pattern id="gap-gravel" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.3" fill="#8F8573"></circle><circle cx="10" cy="2.5" r="1" fill="#D2C9B8"></circle><circle cx="14" cy="8" r="1.4" fill="#9A907E"></circle><circle cx="6" cy="11" r="1.1" fill="#CFC5B2"></circle><circle cx="11.5" cy="14" r="1.2" fill="#877D6C"></circle><circle cx="2" cy="15" r=".9" fill="#A2988A"></circle></pattern>
+            <pattern id="gap-asphalt" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r=".8" fill="#747A82"></circle><circle cx="13" cy="3" r=".7" fill="#A0A5AB"></circle><circle cx="9" cy="12" r=".8" fill="#767C84"></circle><circle cx="16" cy="15" r=".7" fill="#9CA1A8"></circle></pattern>
+            <pattern id="gap-grass" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M3 8l1-4M5 8l1.5-3M14 6l1-4M16 6l1.4-3M8 18l1-4M10 18l1.5-3M18 19l1-4" stroke="#6F9450" stroke-width="1" stroke-linecap="round" fill="none"></path></pattern></defs>
+            <sc-for list="{{ ga.shapes }}" as="gs" hint-placeholder-count="2"><g><path d="{{ gs.d }}" fill="{{ gs.c }}"></path><path d="{{ gs.d }}" fill="{{ gs.pat }}" stroke="{{ gs.edge }}" stroke-width="1"></path></g></sc-for>
+          </svg>
+        </sc-if>
         <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
           <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
             <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
@@ -789,6 +811,15 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </sc-for>
           <sc-for list="{{ pk.tags }}" as="pt" hint-placeholder-count="2">
             <div class="trpos" style="left: {{ pt.x }}px; top: {{ pt.y }}px; transform: {{ pt.tf }}; opacity: {{ pt.op }}"><div class="{{ pt.cls }}" style="background: {{ pt.bg }}"><span class="pki" style="color: {{ pt.bg }}">{{ pt.icon }}</span><span>{{ pt.text }}<sc-if value="{{ pt.hasSub }}" hint-placeholder-val="{{ false }}"><small>{{ pt.sub }}</small></sc-if></span></div></div>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ ga.tab }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ ga.outs }}" as="go" hint-placeholder-count="0">
+            <svg class="trsvg gasel" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><path d="{{ go.d }}" stroke="#FFFFFF" stroke-width="{{ go.w2 }}"></path><path d="{{ go.d }}" stroke="#1B2E4B" stroke-width="{{ go.w }}" stroke-dasharray="{{ go.dash }}"></path></svg>
+          </sc-for>
+          <sc-for list="{{ ga.hnd }}" as="gh2" hint-placeholder-count="0">
+            <div class="{{ gh2.cls }}" data-trh="{{ gh2.key }}" style="left: {{ gh2.x }}px; top: {{ gh2.y }}px; width: {{ gh2.s }}px; height: {{ gh2.s }}px"></div>
           </sc-for>
         </sc-if>
 
@@ -1728,7 +1759,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
             <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map layout</button>
             <button type="button" role="tab" class="{{ tabTrCls }}" aria-selected="{{ tabIsTraffic }}" onClick="{{ tabTraffic }}">Traffic</button>
             <button type="button" role="tab" class="{{ pk.tabCls }}" aria-selected="{{ pk.tab }}" onClick="{{ pk.tabPick }}">Parking</button>
-            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Construction templates</button>
+            <button type="button" role="tab" class="{{ ga.tabCls }}" aria-selected="{{ ga.tab }}" onClick="{{ ga.tabPick }}">Ground</button>
+            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Templates</button>
           </div>
         </div>
 
@@ -1992,6 +2024,54 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
           </div>
         </sc-if>
 
+        <sc-if value="{{ ga.tab }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
+            <section>
+              <h3 class="sh">Add a ground area</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Pick what the ground is made of, then draw where. Ground always lies under roads, buildings, plants and everything else, and drawing here never moves them.</p>
+              <div class="gapick" role="group" aria-label="Ground for the new area">
+                <sc-for list="{{ ga.picks }}" as="gp" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gp.on }}" onClick="{{ gp.pick }}"><span class="{{ gp.sw }}"></span>{{ gp.name }}</button></sc-for>
+              </div>
+              <sc-if value="{{ ga.toolOn }}" hint-placeholder-val="{{ false }}">
+                <div class="trtip" style="margin-top: 10px">{{ ga.tip }}</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+                  <sc-if value="{{ ga.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ ga.finish }}">Finish</button></sc-if>
+                  <sc-if value="{{ ga.hasDraft }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ ga.undo }}">Undo point</button></sc-if>
+                  <button type="button" class="btn" onClick="{{ ga.cancel }}">{{ ga.stopLabel }}</button>
+                </div>
+              </sc-if>
+            </section>
+            <section>
+              <h3 class="sh">Rest of the map</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The ground everywhere you have not drawn an area. Default keeps the normal background of each look.</p>
+              <div class="gapick four" role="group" aria-label="Ground for the rest of the map">
+                <sc-for list="{{ ga.bases }}" as="gb" hint-placeholder-count="4"><button type="button" class="btn" aria-pressed="{{ gb.on }}" onClick="{{ gb.pick }}"><span class="{{ gb.sw }}"></span>{{ gb.name }}</button></sc-for>
+              </div>
+            </section>
+            <section>
+              <h3 class="sh">Ground areas</h3>
+              <sc-if value="{{ ga.none }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No ground areas yet.</p></sc-if>
+              <sc-if value="{{ ga.some }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Click an area on the map or in this list to change it. Where two overlap, the one higher in the list shows.</p></sc-if>
+              <div class="trlist">
+                <sc-for list="{{ ga.list }}" as="ge" hint-placeholder-count="2">
+                  <div class="{{ ge.cls }}" data-garow="{{ ge.id }}">
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <span class="{{ ge.sw }}"></span>
+                      <span style="font-weight: 600; font-size: 12.5px; flex: 1 1 auto">{{ ge.title }} <span class="muted" style="font-weight: 500">{{ ge.size }}</span></span>
+                      <button type="button" class="btn" onClick="{{ ge.pick }}">{{ ge.pickLabel }}</button>
+                    </div>
+                    <sc-if value="{{ ge.on }}" hint-placeholder-val="{{ false }}">
+                      <div class="gapick" role="group" aria-label="Ground for this area"><sc-for list="{{ ge.surfs }}" as="gs" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gs.on }}" onClick="{{ gs.pick }}"><span class="{{ gs.sw }}"></span>{{ gs.name }}</button></sc-for></div>
+                      <p class="muted" style="font-size: 12px; margin: 0">Drag the area to move it, or a white handle to move a corner. Drag a small dark handle to add a corner, and drag a corner onto the next one to remove it.</p>
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{ ge.canUp }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ ge.up }}">Show on top</button></sc-if><button type="button" class="btn danger" onClick="{{ ge.del }}">Delete area</button></div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ tabIsLayout }}" hint-placeholder-val="{{ true }}">
           <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
             <section>
@@ -2042,7 +2122,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                 </sc-if>
               </div>
               <div class="addgrp">
-                <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">13</span></button>
+                <button type="button" class="addgh" aria-expanded="{{ ag.site.open }}" onClick="{{ ag.site.toggle }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ ag.site.chev }}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg><span>Site</span><span class="addgn">14</span></button>
                 <sc-if value="{{ ag.site.open }}" hint-placeholder-val="{{ true }}"><div class="{{ addGridCls }}">
                   <button type="button" class="btn" onClick="{{ addBuilding }}" title="Building"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"></path></svg>Building</button>
                   <button type="button" class="btn" onClick="{{ addRoad }}" title="Road"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"></path></svg>Road</button>
@@ -2054,6 +2134,7 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
                   <button type="button" class="btn" onClick="{{ addLot }}" title="Parking lot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"></rect><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"></path></svg>Parking lot</button>
                   <button type="button" class="btn" onClick="{{ addSolar }}" title="Solar parking"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5zM9 4l-1 5M15 4l1 5M5 6.5h14M8 9v10M16 9v10M3 19h18"></path></svg>Solar parking</button>
                   <button type="button" class="btn" onClick="{{ addYard }}" title="Laydown yard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" stroke-dasharray="3 2"></rect><rect x="6" y="12" width="7" height="4"></rect><path d="M15 16l2-6 2 6z"></path></svg>Laydown yard</button>
+                  <button type="button" class="btn" onClick="{{ ga.begin }}" title="Ground area: gravel, asphalt or grass"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l9-3 7 6-3 9-11 1z"></path><path d="M9 10h.01M13 9h.01M11 14h.01M15 13h.01M9 17h.01"></path></svg>Ground area</button>
                   <button type="button" class="btn" onClick="{{ addG.tank }}" title="Storage tank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"></ellipse><path d="M5 6v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M16 7v13"></path></svg>Storage tank</button>
                   <button type="button" class="btn" onClick="{{ addPond }}" title="Pond"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6.5"></ellipse><path d="M8 11.5c1.2-1 2.4-1 3.6 0s2.4 1 3.6 0M9.5 14.5c.9-.7 1.8-.7 2.7 0"></path></svg>Pond</button>
                   <button type="button" class="btn" onClick="{{ addBridge }}" title="Sky bridge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9h5v11M16 20V9h5v11M8 12h8M8 15h8"></path></svg>Sky bridge</button>
@@ -3075,12 +3156,12 @@ function unpack(p) {
   var a = null;
   p.maps.forEach(function (m) { if (m.id === p.activeMapId) a = m; });
   if (!a) a = p.maps[0];
-  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic(), parking: a.parking || emptyParking(), geo: a.geo || null });
+  return Object.assign({}, p, { activeMapId: a.id, mapW: a.mapW, mapD: a.mapD, buildings: a.buildings, roads: a.roads, greens: a.greens, skybridges: a.skybridges || [], movers: a.movers || [], phases: a.phases || [], traffic: a.traffic || emptyTraffic(), parking: a.parking || emptyParking(), ground: a.ground || emptyGround(), geo: a.geo || null });
 }
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, objSets: d.objSets || [], activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking(), geo: d.geo || undefined } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking(), ground: d.ground || emptyGround(), geo: d.geo || undefined } : m; })
   };
 }
 function safeUrl(u) {
@@ -3199,7 +3280,8 @@ function normMapBase(d, legacy) {
     }),
     greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }),
     traffic: normTraffic(d.traffic, num),
-    parking: normParking(d.parking, num)
+    parking: normParking(d.parking, num),
+    ground: normGround(d.ground, num)
   };
 }
 
@@ -3416,6 +3498,24 @@ function makeRealMap(THREE, canvas) {
       if (R() < 0.4) { g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.4, ry * 0.35, a, 0, 6.3); g.fill(); }
     }
   }), [5 * K, 5 * K]);
+  // ground areas: loose grey gravel, a worn (lighter) asphalt so roads stand out on it, and a green lawn
+  T.gGravel = tex(cv(256, 256, function (g, w, h) {
+    noise(g, w, h, '#9a958b', 0.16, 5000);
+    var pc = ['#b9b4a8', '#7f7a70', '#a59f93', '#6b675f', '#c9c4b8', '#8d877b'];
+    for (var i = 0; i < 2800; i++) {
+      var x = R() * w, y = R() * h, rx = 1 + R() * 2, ry = rx * (0.6 + R() * 0.4), a = R() * 3.14;
+      g.fillStyle = 'rgba(30,28,24,0.32)'; g.beginPath(); g.ellipse(x + 0.6, y + 0.8, rx, ry, a, 0, 6.3); g.fill();
+      g.fillStyle = pc[Math.floor(R() * pc.length)]; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 6.3); g.fill();
+    }
+  }), [7 * K, 7 * K]);
+  T.gAsphalt = tex(cv(256, 256, function (g, w, h) {
+    noise(g, w, h, '#74777b', 0.16, 9000);
+    for (var i = 0; i < 24; i++) { g.fillStyle = 'rgba(30,32,36,0.05)'; g.beginPath(); g.arc(R() * w, R() * h, 10 + R() * 26, 0, 6.3); g.fill(); }
+  }), [14 * K, 14 * K]);
+  T.gGrass = tex(cv(256, 256, function (g, w, h) {
+    noise(g, w, h, '#567c38', 0.2, 9000);
+    for (var i = 0; i < 1800; i++) { var x = R() * w, y = R() * h; g.strokeStyle = R() < 0.5 ? 'rgba(36,66,18,0.3)' : 'rgba(150,190,96,0.25)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R() * 3 - 1.5, y - 2 - R() * 4); g.stroke(); }
+  }), [12 * K, 12 * K]);
   T.pave = tex(cv(256, 256, function (g, w, h) {
     noise(g, w, h, '#b3ada2', 0.1, 3000);
     g.fillStyle = 'rgba(0,0,0,0.07)'; for (var i = 0; i < 8; i++) { g.fillRect(i * w / 8, 0, 1, h); g.fillRect(0, i * h / 8, w, 1); }
@@ -3456,6 +3556,12 @@ function makeRealMap(THREE, canvas) {
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
     dash: new THREE.MeshBasicMaterial({ map: T.dash, transparent: true, depthWrite: false })
   };
+  ['gravel', 'asphalt', 'grass'].forEach(function (k) {
+    var t = T['g' + k.charAt(0).toUpperCase() + k.slice(1)];
+    M['gt_' + k] = mat(t, { r: 1 });
+    // areas are painted right after the map plate and leave no depth, so everything else always covers them without flicker
+    var am = M['ga_' + k] = mat(t, { r: 1 }); am.depthTest = false; am.depthWrite = false;
+  });
   M.bridge.userData.tile = [16, 10];
   M.glass.emissiveMap = T.glassLit; M.glass.emissive = new THREE.Color(0x000000);
   M.ribbon.emissiveMap = T.ribbonLit; M.ribbon.emissive = new THREE.Color(0x000000);
@@ -3508,7 +3614,7 @@ function makeRealMap(THREE, canvas) {
   function put(parent, o, x, y, z) { o.position.set(x, y, z); parent.add(o); return o; }
 
   var root = new THREE.Group(); scene.add(root);
-  var ground = { sig: '', obj: null };
+  var ground = { sig: '', obj: null }, areas = { of: null, sig: '', obj: null };
   var cache = { b: {}, r: {}, g: {}, k: {} };
   var texCache = {}, logoMats = [];
   var api = { canvas: canvas, frameReq: 0, dead: false };
@@ -4086,14 +4192,28 @@ function makeRealMap(THREE, canvas) {
     placeSun();
   }
 
+  // one gravel, asphalt or grass area, flat on the map plate
+  function makeArea(a, W, D) {
+    var pts = gaClip(a.pts, W, D), m = M['ga_' + a.surf];
+    if (pts.length < 3 || !m) return null;
+    var g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(function (q) { return new THREE.Vector2(q[0], -q[1]); }))), uv = g.attributes.uv, t = m.userData.tile;
+    for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / t[0], uv.getY(i) / t[1]);
+    var o = new THREE.Mesh(g, m); o.rotation.x = -Math.PI / 2; o.position.y = 0.05; o.receiveShadow = true; return o;
+  }
   function sync(sd) {
-    var gsig = sd.mapW + 'x' + sd.mapD;
+    var gd = sd.ground || emptyGround(), gsig = sd.mapW + 'x' + sd.mapD + gd.base;
     if (ground.sig !== gsig) {
       if (ground.obj) { root.remove(ground.obj); freeObj(ground.obj); }
-      var slab = box(sd.mapW, 16, sd.mapD, M.side, M.grass); slab.castShadow = false;
+      var slab = box(sd.mapW, 16, sd.mapD, M.side, gd.base ? M['gt_' + gd.base] : M.grass); slab.castShadow = false; slab.renderOrder = -1000;
       slab.position.set(sd.mapW / 2, -8, sd.mapD / 2); root.add(slab);
       ground = { sig: gsig, obj: slab };
       mapBox.w = sd.mapW; mapBox.d = sd.mapD; placeSun();
+    }
+    if (areas.of !== gd.areas || areas.sig !== gsig) {
+      if (areas.obj) { root.remove(areas.obj); freeObj(areas.obj); }
+      areas = { of: gd.areas, sig: gsig, obj: new THREE.Group() };
+      gd.areas.forEach(function (a, i) { var am = makeArea(a, sd.mapW, sd.mapD); if (am) { am.renderOrder = -999 + i / (gd.areas.length + 1); areas.obj.add(am); } });
+      root.add(areas.obj);
     }
     Object.keys(texCache).forEach(function (k) { texCache[k].used = false; });
     syncList('b', sd.blds, bSig, makeBuilding);
@@ -4165,6 +4285,7 @@ function makeRealMap(THREE, canvas) {
     api.dead = true; cancelAnimationFrame(api.frameReq);
     ['b', 'r', 'g', 'k'].forEach(function (k) { Object.keys(cache[k]).forEach(function (id) { freeObj(cache[k][id].obj); }); });
     if (ground.obj) freeObj(ground.obj);
+    if (areas.obj) freeObj(areas.obj);
     Object.keys(texCache).forEach(function (k) { texCache[k].tex.dispose(); texCache[k].mat.dispose(); });
     Object.keys(T).forEach(function (k) { T[k].dispose(); });
     allMats.forEach(function (m) { m.dispose(); });
@@ -4251,6 +4372,50 @@ function normTraffic(t, num) {
       return { id: String(v.id), at: String(v.at || ''), note: String(v.note || ''), routes: normTrRoutes(v.routes, num), marks: normTrMarks(v.marks, num) };
     })
   };
+}
+// ---- ground: which parts of the map are gravel, asphalt or grass. Always drawn under every object. ----
+// base = the rest of the map ('' = the look's normal background). areas are drawn in order, so the last one shows on top.
+var GROUND_DEF = {
+  gravel: { label: 'Gravel', c: '#B3A996', edge: 'rgba(90,80,62,.45)' },
+  asphalt: { label: 'Asphalt', c: '#868B92', edge: 'rgba(60,66,74,.5)' },
+  grass: { label: 'Grass', c: '#8DB06A', edge: 'rgba(62,92,40,.45)' }
+};
+var GROUND_KINDS = ['gravel', 'asphalt', 'grass'];
+function emptyGround() { return { base: '', areas: [] }; }
+function normGround(g, num) {
+  if (!g || typeof g !== 'object') return emptyGround();
+  return {
+    base: GROUND_DEF.hasOwnProperty(g.base) ? g.base : '',
+    areas: (Array.isArray(g.areas) ? g.areas : []).filter(function (a) { return a && a.id; }).map(function (a) {
+      return { id: String(a.id), surf: GROUND_DEF.hasOwnProperty(a.surf) ? a.surf : 'gravel', pts: normPkPts(a.pts, num) };
+    }).filter(function (a) { return a.pts.length >= 3; })
+  };
+}
+function gaInside(pts, x, y) {
+  var c = false;
+  for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    var a = pts[i], b = pts[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function gaSize(pts) { // m²
+  var a = 0;
+  for (var i = 0; i < pts.length; i++) { var p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; }
+  return Math.abs(a) / 2 / (U_PER_M * U_PER_M);
+}
+// the part of an area inside the map (the map can be made smaller after an area was drawn)
+function gaClip(pts, W, D) {
+  [[0, 1, 0], [0, -1, -W], [1, 1, 0], [1, -1, -D]].forEach(function (e) {
+    var out = [], side = function (p) { return p[e[0]] * e[1] - e[2]; };
+    pts.forEach(function (p, i) {
+      var q = pts[(i + 1) % pts.length], a = side(p), b = side(q);
+      if (a >= 0) out.push(p);
+      if ((a >= 0) !== (b >= 0)) { var t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    pts = out;
+  });
+  return pts;
 }
 // ---- parking layer: who parks where, the way there, and no-parking zones ----
 var PK_COLORS = ['#2563EB', '#15803D', '#C2410C', '#7C3AED', '#0E7490', '#BE185D', '#A16207'];
@@ -4900,13 +5065,17 @@ var OPENING_KEY = 'campus-it-readiness:opening';
 // Big maps on phones and tablets, Current look: roads, walkways, lots and yards are painted on one picture (drawFlatRoads)
 // instead of one graphics layer each. The road elements stay, unpainted, so clicking and selecting still work.
 var FLAT_PX = 3072; // keeps the canvas well under iOS's 16.7 million pixel limit
-function drawFlatRoads(cv, mapW, mapD, roads) {
+function drawFlatRoads(cv, mapW, mapD, roads, ground) {
   var k = Math.min(1, FLAT_PX / Math.max(mapW, mapD, 1));
   cv.width = Math.max(1, Math.round(mapW * k)); cv.height = Math.max(1, Math.round(mapD * k));
   var c = cv.getContext('2d'); if (!c) return;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = '#E3E6EA'; c.fillRect(0, 0, cv.width, cv.height);
+  c.fillStyle = ground && ground.base ? GROUND_DEF[ground.base].c : '#E3E6EA'; c.fillRect(0, 0, cv.width, cv.height);
   c.scale(k, k);
+  (ground ? ground.areas : []).forEach(function (a) {
+    c.beginPath(); a.pts.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath();
+    c.fillStyle = GROUND_DEF[a.surf].c; c.fill();
+  });
   var Z = { yard: 0.45, lot: 0.5, solar: 0.52, road: 0.6, curve: 0.6, walk: 0.65, fence: 0.66, pond: 0.7, round: 0.9, median: 1.4 };
   var list = roads.slice().sort(function (a, b) { return (Z[a.shape || 'road'] || 0.6) - (Z[b.shape || 'road'] || 0.6); });
   var px = 1 / k;
@@ -5515,7 +5684,7 @@ class Component extends DCLogic {
       smart: true,
       guides: null,
       filter: null,
-      editTab: 'layout',
+      editTab: 'layout', gaSurf: 'gravel', gaRect: null,
       panelW: (function () { try { var v = JSON.parse(window.localStorage.getItem('campus-it-readiness:panelW')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),
       gripOn: false,
       modal: null,
@@ -5673,9 +5842,9 @@ class Component extends DCLogic {
     if (!this.flatOn()) { this._flatKey = null; return; }
     var cv = null; try { cv = document.querySelector('[data-roadcv]'); } catch (e) { cv = null; }
     var d = this.state.data;
-    if (!cv || (this._flatKey === d.roads && this._flatCv === cv)) return;
-    this._flatKey = d.roads; this._flatCv = cv;
-    try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || []); } catch (e) {}
+    if (!cv || (this._flatKey === d.roads && this._flatGa === d.ground && this._flatCv === cv)) return;
+    this._flatKey = d.roads; this._flatGa = d.ground; this._flatCv = cv;
+    try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || [], d.ground); } catch (e) {}
   }
   markOpening(id) {
     var self = this;
@@ -6338,7 +6507,7 @@ class Component extends DCLogic {
       if (k === 'h' || k === 'H') { this.setState({ tool: 'hand' }); return; }
     }
     if (this.state.mode !== 'edit') return;
-    if (this.state.editTab === 'traffic' || this.state.editTab === 'parking') { this.trOnKey(e); return; }
+    if (this.state.editTab === 'traffic' || this.state.editTab === 'parking' || this.state.editTab === 'ground') { this.trOnKey(e); return; }
     if ((this.state.pastePick || this.state.pasteAt) && k === 'Escape') { this.cancelPaste(); return; }
     var list = this.selList();
     var mod = e.metaKey || e.ctrlKey, lk = String(k).toLowerCase();
@@ -6945,8 +7114,8 @@ class Component extends DCLogic {
 
   // ---- traffic layer ----
   // the Traffic and Parking edit tabs share map drawing: clicks add points, round handles move them
-  trTab() { return this.state.mode === 'edit' && (this.state.editTab === 'traffic' || this.state.editTab === 'parking'); }
-  trEditable() { var s = this.state; if (this.pkTab()) return true; return s.mode === 'edit' && s.editTab === 'traffic' && (s.trView || 'cur') === 'cur' && !s.trCmp; }
+  trTab() { return this.state.mode === 'edit' && (this.state.editTab === 'traffic' || this.state.editTab === 'parking' || this.state.editTab === 'ground'); }
+  trEditable() { var s = this.state; if (this.pkTab() || this.gaTab()) return true; return s.mode === 'edit' && s.editTab === 'traffic' && (s.trView || 'cur') === 'cur' && !s.trCmp; }
   trData() { return this.state.data.traffic || emptyTraffic(); }
   trSet(fn) {
     this.setData(function (d) {
@@ -7049,10 +7218,11 @@ class Component extends DCLogic {
   }
   trStartRoute() { this.setState({ trTool: 'route', trDraft: [], trSel: null }); }
   trPlace(kind) { this.setState({ trTool: kind, trDraft: null, trSel: null }); }
-  trCancel() { this.setState({ trTool: null, trDraft: null }); }
+  trCancel() { this.setState({ trTool: null, trDraft: null, gaRect: null }); }
   trUndoPt() { this.setState({ trDraft: (this.state.trDraft || []).slice(0, -1) }); }
   trFinishRoute() {
     if (this.pkTab()) { this.pkFinish(); return; }
+    if (this.gaTab()) { this.gaFinish(); return; }
     var pts = this.state.trDraft || [];
     if (this.state.trTool === 'cline') {
       if (pts.length < 2) { this.setState({ trTool: null, trDraft: null }); return; }
@@ -7069,6 +7239,7 @@ class Component extends DCLogic {
   trClickAt(c) {
     var s = this.state;
     if (this.pkTab()) { this.pkClickAt(c); return; }
+    if (this.gaTab()) { this.gaClickAt(c); return; }
     if (!this.trEditable()) return;
     var gp = c.gp;
     if (s.trTool === 'route' || s.trTool === 'cline') { if (gp) this.setState({ trDraft: (s.trDraft || []).concat([gp]) }); return; }
@@ -7101,6 +7272,10 @@ class Component extends DCLogic {
     }
     if (a[0] === 'p') { var rt = t.routes.filter(function (r) { return r.id === a[1]; })[0]; var q = rt && rt.pts[Number(a[2])]; return q ? q.slice() : null; }
     if (a[0] === 'z' || a[0] === 'q') { var pk = this.pkData(), it = (a[0] === 'z' ? pk.zones : pk.routes).filter(function (x) { return x.id === a[1]; })[0], pq = it && it.pts[Number(a[2])]; return pq ? pq.slice() : null; }
+    if (a[0] === 'a' || a[0] === 'i') { // a corner of a ground area, or the middle of a side (i), where a new corner starts
+      var ga = this.gaArea(a[1]), n = ga && ga.pts.length, g0 = ga && ga.pts[Number(a[2])], g1 = ga && ga.pts[(Number(a[2]) + 1) % n];
+      return !g0 ? null : a[0] === 'a' ? g0.slice() : [(g0[0] + g1[0]) / 2, (g0[1] + g1[1]) / 2];
+    }
     return null;
   }
   trMoveHandle(key, x, y) {
@@ -7117,6 +7292,7 @@ class Component extends DCLogic {
       }) }); });
       return;
     }
+    if (a[0] === 'a') { var gk = Number(a[2]); this.gaPatch(a[1], function (g) { var gp = g.pts.slice(); gp[gk] = [x, y]; return { pts: gp }; }); return; }
     if (a[0] === 'z' || a[0] === 'q') {
       var kk = Number(a[2]), lk = a[0] === 'z' ? 'zones' : 'routes';
       this.pkSet(function (p) { var o = {}; o[lk] = p[lk].map(function (it) { if (it.id !== a[1]) return it; var pts = it.pts.slice(); pts[kk] = [x, y]; return Object.assign({}, it, { pts: pts }); }); return Object.assign({}, p, o); });
@@ -7150,6 +7326,7 @@ class Component extends DCLogic {
     else if (k.indexOf('c:') === 0) this.trDelClosure(k.slice(2));
     else if (k.indexOf('z:') === 0) this.pkDelZone(k.slice(2));
     else if (k.indexOf('q:') === 0) this.pkDelRoute(k.slice(2));
+    else if (k.indexOf('a:') === 0) this.gaDel(k.slice(2));
   }
   trAddPeriod() {
     var id = uid('tp'), pers = this.trData().periods || [];
@@ -7188,7 +7365,7 @@ class Component extends DCLogic {
   }
   trOnKey(e) {
     var s = this.state, k = e.key;
-    if (s.trTool === 'route' || s.trTool === 'cline' || PK_TOOLS[s.trTool]) {
+    if (s.trTool === 'route' || s.trTool === 'cline' || s.trTool === 'garea' || PK_TOOLS[s.trTool]) {
       if (k === 'Enter') { e.preventDefault(); this.trFinishRoute(); return true; }
       if (k === 'Escape') { this.trCancel(); return true; }
       if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); this.trUndoPt(); return true; }
@@ -7198,6 +7375,127 @@ class Component extends DCLogic {
     if (k === 'Escape') { this.setState({ trSel: null }); return true; }
     if ((k === 'Delete' || k === 'Backspace') && s.trSel && this.trEditable()) { e.preventDefault(); this.trDelSel(); return true; }
     return true;
+  }
+  // ---- ground areas ----
+  gaTab() { return this.state.mode === 'edit' && this.state.editTab === 'ground'; }
+  gaArea(id) { return (this.state.data.ground || emptyGround()).areas.filter(function (a) { return a.id === id; })[0] || null; }
+  gaSet(fn) { this.setData(function (d) { return Object.assign({}, d, { ground: fn(d.ground || emptyGround()) }); }); }
+  gaPatch(id, fn) { this.gaSet(function (g) { return Object.assign({}, g, { areas: g.areas.map(function (a) { return a.id === id ? Object.assign({}, a, fn(a)) : a; }) }); }); }
+  gaDel(id) {
+    this.gaSet(function (g) { return Object.assign({}, g, { areas: g.areas.filter(function (a) { return a.id !== id; }) }); });
+    this.setState({ trSel: null });
+  }
+  gaTop(id) { this.gaSet(function (g) { var me = g.areas.filter(function (a) { return a.id === id; }); return Object.assign({}, g, { areas: g.areas.filter(function (a) { return a.id !== id; }).concat(me) }); }); }
+  gaStart(surf) { this.setState({ mode: 'edit', editTab: 'ground', sel: null, extra: [], gaSurf: surf || this.state.gaSurf, trTool: 'garea', trDraft: [], trSel: null, gaRect: null }); }
+  gaAdd(pts) {
+    var id = uid('ga'), surf = this.state.gaSurf;
+    this.gaSet(function (g) { return Object.assign({}, g, { areas: g.areas.concat([{ id: id, surf: surf, pts: pts }]) }); });
+    this.setState({ trTool: null, trDraft: null, gaRect: null, trSel: 'a:' + id });
+  }
+  gaFinish() {
+    var pts = this.state.trDraft || [];
+    if (pts.length < 3) this.trCancel(); else this.gaAdd(pts);
+  }
+  gaSnap(p) {
+    var gr = this.state.snap || 0, d = this.state.data;
+    return !p || !(gr > 0) ? p : [clamp(Math.round(p[0] / gr) * gr, 0, d.mapW), clamp(Math.round(p[1] / gr) * gr, 0, d.mapD)];
+  }
+  gaHit(p) {
+    var hit = null;
+    if (p) (this.state.data.ground || emptyGround()).areas.forEach(function (a) { if (gaInside(a.pts, p[0], p[1])) hit = a; });
+    return hit;
+  }
+  gaClickAt(c) {
+    if (this.state.trTool === 'garea') {
+      var p = this.gaSnap(c.gp), dp = this.state.trDraft || [];
+      if (!p) return;
+      if (dp.length > 2 && Math.hypot(c.gp[0] - dp[0][0], c.gp[1] - dp[0][1]) < 14 / Math.max(this.state.view.zoom, 0.15)) { this.gaFinish(); return; } // back at the first corner
+      this.setState({ trDraft: dp.concat([p]) });
+      return;
+    }
+    var hit = this.gaHit(c.gp);
+    this.setState({ trSel: hit ? 'a:' + hit.id : null });
+  }
+  // What a press starts in the Ground tab: a rectangle, moving the selected area, or (as elsewhere) turning the map.
+  gaDown(dr, key) {
+    var s = this.state;
+    if (key) {
+      var a = key.split(':');
+      if (a[0] === 'i') dr.gaIns = [a[1], Number(a[2])];
+      dr.gp0 = this.groundAt(dr.x0, dr.y0);
+      return;
+    }
+    dr.trClick.gp = dr.gp0 = this.groundAt(dr.x0, dr.y0);
+    if (!dr.gp0) return;
+    if (s.trTool === 'garea') { if (!(s.trDraft || []).length) dr.kind = 'garect'; return; }
+    var hit = this.gaHit(dr.gp0);
+    if (hit && s.trSel === 'a:' + hit.id) { dr.kind = 'gamove'; dr.gaId = hit.id; dr.gaPts = hit.pts; }
+  }
+  gaDrag(dr, e) {
+    var p = this.groundAt(e.clientX, e.clientY);
+    if (!p) return;
+    if (dr.kind === 'garect') { this.setState({ gaRect: [this.gaSnap(dr.gp0), this.gaSnap(p)] }); return; }
+    var d = this.state.data, gr = this.state.snap || 0, dx = p[0] - dr.gp0[0], dy = p[1] - dr.gp0[1];
+    var xs = dr.gaPts.map(function (q) { return q[0]; }), ys = dr.gaPts.map(function (q) { return q[1]; }), x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+    if (gr > 0) { dx = Math.round((x0 + dx) / gr) * gr - x0; dy = Math.round((y0 + dy) / gr) * gr - y0; }
+    dx = clamp(dx, Math.min(0, -x0), Math.max(0, d.mapW - Math.max.apply(null, xs))); dy = clamp(dy, Math.min(0, -y0), Math.max(0, d.mapD - Math.max.apply(null, ys)));
+    this.gaPatch(dr.gaId, function () { return { pts: dr.gaPts.map(function (q) { return [r1(q[0] + dx), r1(q[1] + dy)]; }) }; });
+  }
+  // Returns true when the release was handled here. dr is still this.drag, so a change made here joins the drag's undo step.
+  gaUp(dr, e) {
+    if (dr.kind === 'garect' && dr.moved) {
+      var q = this.state.gaRect;
+      this.setState({ gaRect: null });
+      if (e.type !== 'pointercancel' && q && Math.abs(q[1][0] - q[0][0]) >= 2 && Math.abs(q[1][1] - q[0][1]) >= 2) this.gaAdd([[q[0][0], q[0][1]], [q[1][0], q[0][1]], [q[1][0], q[1][1]], [q[0][0], q[1][1]]]);
+      return true;
+    }
+    if (!dr.trh) return false;
+    if (!dr.moved) return true;
+    var a = dr.trh.split(':'), ar = a[0] === 'a' ? this.gaArea(a[1]) : null, k = Number(a[2]);
+    if (ar && ar.pts.length > 3) {
+      var n = ar.pts.length, me = ar.pts[k], near = 10 / Math.max(this.state.view.zoom, 0.15);
+      if ([ar.pts[(k + 1) % n], ar.pts[(k + n - 1) % n]].some(function (o) { return Math.hypot(o[0] - me[0], o[1] - me[1]) < near; })) this.gaPatch(a[1], function (g) { return { pts: g.pts.filter(function (x, i) { return i !== k; }) }; });
+    }
+    return true;
+  }
+  gaRender(d, s, v, isEdit, flat) {
+    var self = this, g = d.ground || emptyGround(), tab = isEdit && s.editTab === 'ground', W = d.mapW, D = d.mapD;
+    var z = Math.max(v.zoom, 0.15), lw = clamp(2.5 / z, 1.2, 12), hs = clamp(15 / z, 5, 60), outs = [], hnd = [], shapes = [];
+    var tool = tab && s.trTool === 'garea', dp = s.trDraft || [], selId = tab && !tool && (s.trSel || '').indexOf('a:') === 0 ? s.trSel.slice(2) : '';
+    var closed = function (p) { return trPathD(p) + ' Z'; }, shape = function (surf, dd, noEdge) { var k = GROUND_DEF[surf]; return { d: dd, c: k.c, pat: 'url(#gap-' + surf + ')', edge: noEdge ? 'none' : k.edge }; };
+    var out = function (dd, dash) { outs.push({ d: dd, w: r1(lw), w2: r1(lw * 2.2), dash: dash ? r1(lw * 4) + ' ' + r1(lw * 2.6) : 'none' }); };
+    var dot = function (key, p, k, cls) { var q = hs * k; hnd.push({ key: key, x: r1(p[0] - q / 2), y: r1(p[1] - q / 2), s: r1(q), cls: cls }); };
+    if (g.base) shapes.push(shape(g.base, 'M 0 0 H ' + W + ' V ' + D + ' H 0 Z', true));
+    g.areas.forEach(function (a) { shapes.push(shape(a.surf, closed(a.pts))); });
+    var sa = selId ? g.areas.filter(function (a) { return a.id === selId; })[0] : null;
+    if (sa) {
+      out(closed(sa.pts));
+      sa.pts.forEach(function (p, i) { var q = sa.pts[(i + 1) % sa.pts.length]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) > hs * 2.6) dot('i:' + sa.id + ':' + i, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], 0.66, 'trh gam'); });
+      sa.pts.forEach(function (p, i) { dot('a:' + sa.id + ':' + i, p, 1, 'trh'); });
+    }
+    if (tool && s.gaRect) { var a0 = s.gaRect[0], b0 = s.gaRect[1]; out(closed([a0, [b0[0], a0[1]], b0, [a0[0], b0[1]]]), true); }
+    if (tool && dp.length) { if (dp.length > 1) out(dp.length > 2 ? closed(dp) : trPathD(dp), true); dp.forEach(function (p, i) { dot('d:' + i, p, i ? 0.8 : 1.15, 'trh dr'); }); }
+    var opt = function (k, on, pick) { return { name: k ? GROUND_DEF[k].label : 'Default', sw: 'gasw ' + (k || 'none'), on: on, pick: pick }; };
+    var nm = tool ? GROUND_DEF[s.gaSurf].label.toLowerCase() : '';
+    return {
+      tab: tab, tabCls: 'tab' + (s.editTab === 'ground' ? ' on' : ''), show: !flat && shapes.length > 0, shapes: shapes, outs: outs, hnd: hnd,
+      tabPick: function () { self.setState({ editTab: 'ground', sel: null, extra: [], trTool: null, trDraft: null, trSel: null, gaRect: null }); },
+      begin: function () { self.gaStart(); },
+      picks: GROUND_KINDS.map(function (k) { return opt(k, tool && s.gaSurf === k, function () { if (tool && dp.length) self.setState({ gaSurf: k }); else self.gaStart(k); }); }),
+      bases: [''].concat(GROUND_KINDS).map(function (k) { return opt(k, g.base === k, function () { if (g.base !== k) self.gaSet(function (x) { return Object.assign({}, x, { base: k }); }); }); }),
+      toolOn: tool, hasDraft: tool && dp.length > 0, canFinish: tool && dp.length > 2, stopLabel: 'Cancel',
+      tip: !dp.length ? 'Drag on the map to draw a ' + nm + ' rectangle, or click the corners one by one for any other shape. Esc cancels.'
+        : dp.length + (dp.length === 1 ? ' corner' : ' corners') + ' of the ' + nm + ' area so far. Keep clicking around it, then click the first corner, or press Enter or Finish. Backspace undoes a corner.',
+      finish: function () { self.gaFinish(); }, undo: function () { self.trUndoPt(); }, cancel: function () { self.trCancel(); },
+      none: !g.areas.length, some: g.areas.length > 0,
+      list: g.areas.map(function (a, i) {
+        var on = a.id === selId;
+        return { id: a.id, title: GROUND_DEF[a.surf].label, sw: 'gasw sm ' + a.surf, size: Math.round(gaSize(a.pts)).toLocaleString('en-US') + ' m²', on: on, cls: 'tritem' + (on ? ' on' : ''), pickLabel: on ? 'Done' : 'Edit',
+          pick: function () { self.setState({ trSel: on ? null : 'a:' + a.id, trTool: null, trDraft: null }); },
+          surfs: GROUND_KINDS.map(function (k) { return opt(k, a.surf === k, function () { if (a.surf !== k) self.gaPatch(a.id, function () { return { surf: k }; }); }); }),
+          canUp: i < g.areas.length - 1, up: function () { self.gaTop(a.id); }, del: function () { self.gaDel(a.id); } };
+      }).reverse()
+    };
   }
   // ---- parking layer ----
   pkTab() { return this.state.mode === 'edit' && this.state.editTab === 'parking'; }
@@ -7587,6 +7885,7 @@ class Component extends DCLogic {
         var pkh = e.target && e.target.closest ? e.target.closest('[data-pk]') : null;
         trd.trClick = { gp: this.groundPt(e), route: rr ? rr.getAttribute('data-trr') : null, pk: pkh ? pkh.getAttribute('data-pk') : null };
       }
+      if (this.gaTab()) this.gaDown(trd, hp ? hk : '');
       this.drag = trd;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
       return;
@@ -7666,8 +7965,15 @@ class Component extends DCLogic {
       this.setState({ marquee: { cls: dr.cross ? 'marquee cross' : 'marquee', x: Math.round(bx - dr.vr.left), y: Math.round(by - dr.vr.top), w: Math.round(dr.rect.r - dr.rect.l), h: Math.round(dr.rect.b - dr.rect.t) } });
       return;
     }
+    if (dr.kind === 'garect' || dr.kind === 'gamove') { this.gaDrag(dr, e); return; }
+    if (dr.gaIns) { // the middle of a side becomes a new corner
+      var gi = dr.gaIns; dr.gaIns = null; dr.trh = 'a:' + gi[0] + ':' + (gi[1] + 1);
+      this.gaPatch(gi[0], function (g) { var gp = g.pts.slice(); gp.splice(gi[1] + 1, 0, [dr.ox, dr.oy]); return { pts: gp }; });
+    }
     if (dr.kind === 'trh') {
       var gm = this.screenToMap(dx, dy), grd = this.state.snap || 0;
+      var gq = dr.gp0 && this.groundAt(e.clientX, e.clientY); // ground areas: stay right under the pointer, however far it moves
+      if (gq) gm = [gq[0] - dr.gp0[0], gq[1] - dr.gp0[1]];
       var nx = dr.ox + gm[0], ny = dr.oy + gm[1];
       if (grd > 0) { nx = Math.round(nx / grd) * grd; ny = Math.round(ny / grd) * grd; }
       this.trMoveHandle(dr.trh, nx, ny);
@@ -7715,6 +8021,7 @@ class Component extends DCLogic {
     this.drag = null;
     if (!dr) return;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (dr.trh || dr.kind === 'garect') { if (this.gaTab()) { this.drag = dr; var gaDone = this.gaUp(dr, e); this.drag = null; if (gaDone) return; } }
     if (this.state.guides) this.setState({ guides: null });
     if (dr.kind === 'zwin') {
       if (e.type === 'pointercancel') { this.zcEnd(); return; }
@@ -8341,6 +8648,7 @@ class Component extends DCLogic {
 
     var T = this.trRender(d, s, v, billTf, lblScale, isEdit);
     var PK = this.pkRender(d, s, v, billTf, lblScale, isEdit);
+    var GA = this.gaRender(d, s, v, isEdit, this.flatOn() || this.lookNow() === 'real');
     var roads = d.roads.map(function (r) {
       var shape = r.shape || 'road', isRound = shape === 'round', isLot = shape === 'lot', isPond = shape === 'pond', isWalk = shape === 'walk', isFence = shape === 'fence', isCurve = shape === 'curve', isMedian = shape === 'median', isSolar = shape === 'solar', isYard = shape === 'yard';
       var w = clamp(Number(r.w) || 30, isFence || isMedian ? 2 : 10, 4000), dd = clamp(Number(r.d) || 30, isFence || isMedian ? 2 : 10, 4000);
@@ -8924,7 +9232,7 @@ class Component extends DCLogic {
       this._realIn = {
         cam: { panX: r1(v.panX), panY: r1(v.panY), panZ: r1(v.panZ || 0), zoom: Number(v.zoom.toFixed(4)), tilt: r1(v.tilt), rot: r1(v.rot), gLeft: -mapW / 2, gTop: -mapD / 2 },
         scene: {
-          mapW: mapW, mapD: mapD,
+          mapW: mapW, mapD: mapD, ground: d.ground,
           blds: blds.map(function (b) { return { id: b.id, left: b.left, top: b.top, w: b.w, d: b.d, h: b.h, tk: b.tk, fl: b.fl, bst: b.bst, ring: b.roof, dim: b.op < 1, logos: b.rawLogos }; }),
           roads: roads, greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }), bridges: bridges
         }
@@ -9100,8 +9408,8 @@ class Component extends DCLogic {
       },
       clearSel: function () { self.backToCampus(); },
 
-      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking', tabIsSop: s.editTab === 'sop',
-      tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
+      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' && s.editTab !== 'ground', tabIsSop: s.editTab === 'sop',
+      tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' && s.editTab !== 'ground' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
       tabLayout: function () { self.setState({ editTab: 'layout' }); },
       tabSop: function () { self.setState({ editTab: 'sop' }); },
       addG: addG, ag: ag,
@@ -9194,7 +9502,7 @@ class Component extends DCLogic {
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab ? ' tr-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab) && s.trTool ? ' tr-tool' : '') + ((isEdit && s.pastePick) || (s.zc && s.zc.st !== 'z' && s.zc.st !== 'obj') ? ' paste-pick' : ''),
+      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab || GA.tab ? ' tr-edit' : '') + (GA.tab ? ' ga-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab || GA.tab) && s.trTool ? ' tr-tool' : '') + ((isEdit && s.pastePick) || (s.zc && s.zc.st !== 'z' && s.zc.st !== 'obj') ? ' paste-pick' : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
       trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
       trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
@@ -9204,7 +9512,7 @@ class Component extends DCLogic {
       trRouteRows: T.trRouteRows, trNoRoutes: T.trNoRoutes, trSignCount: T.trSignCount, trSignText: T.trSignText,
       trNoRoutesNow: T.trNoRoutesNow, trHasPeriods: T.trHasPeriods, trTimeOpts: T.trTimeOpts, trTimeId: T.trTimeId, trTimeNote: T.trTimeNote, trOtherTimes: T.trOtherTimes, setTrTime: T.setTrTime,
       trPeriodsEd: T.trPeriodsEd, trNoPeriods: T.trNoPeriods, trAddPeriod: T.trAddPeriod,
-      pk: PK, ovCardsOn: T.trCardOn || PK.cardOn,
+      pk: PK, ga: GA, ovCardsOn: T.trCardOn || PK.cardOn,
       tabIsTraffic: T.tabIsTraffic, tabTrCls: T.tabTrCls, tabTraffic: T.tabTraffic, trEditable: T.trEditable, trPaused: T.trPaused, trPausedText: T.trPausedText, trBackCur: T.trBackCur,
       trToolNone: T.trToolNone, trToolRoute: T.trToolRoute, trToolSign: T.trToolSign, trSignToolName: T.trSignToolName, trDraftText: T.trDraftText, trCanFinish: T.trCanFinish, trCantFinish: T.trCantFinish,
       trNewRoute: T.trNewRoute, trFinish: T.trFinish, trUndo: T.trUndo, trCancelTool: T.trCancelTool, trAddClosed: T.trAddClosed, trAddDetour: T.trAddDetour,

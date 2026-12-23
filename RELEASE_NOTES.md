@@ -5,6 +5,14 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 23, 2026
 
+**Gravel, asphalt or grass ground**
+- Edit has a new **Ground** tab, where you decide which parts of the ground are gravel, asphalt or grass. Pick one, then drag a rectangle on the map, or click the corners one by one for any other shape.
+- Ground always lies under everything else: roads, parking lots, buildings and plants stay on top, and drawing ground never moves them.
+- Click an area to change what it is made of, drag it to move it, drag its corners to reshape it, or delete it. Where two areas overlap, **Show on top** decides which one you see.
+- **Rest of the map** sets the ground everywhere else. Default keeps the background you had before.
+- It works in both looks and on phones, is saved with each map (and in its .json file), and undo covers it. **Ground area** is also in Add to map, under Site.
+- The Construction templates tab in Edit is now called **Templates**, to make room.
+
 **Walkway on one side of a median**
 - When a median has a walkway, a new **Walkway position** choice puts it along one side or in the middle (the default). The buttons name the sides, such as North side / Middle / South side, or Outer / Inner on a curved road.
 - It works for medians on straight roads, on curved roads and the Road median object, in both looks and on phones. In Realistic 3D the desert plants move to the open side. Undo covers it.
