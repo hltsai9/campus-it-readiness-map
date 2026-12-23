@@ -69,7 +69,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`.
   A standalone Road median (`shape: 'median'`) may carry `walk: true` (a paved path along its middle). Roads and medians may carry
   `walkW` (walkway width, units; missing = 52% of the median). Parking lots (`shape: 'lot'`) may carry `stallW`, `stallD`, `lineW` (units)
-  and `stallAng` (degrees, 30–90; 90 = square stalls). **Never** use one big multi-map export
+  and `stallAng` (degrees, 30–90; 90 = square stalls), and `rows: 1` (single row; `rowSide: 'b'` puts it on the bottom/right side, else top/left). **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
 - **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, design code under `// ---- OpenStreetMap import ----`): Overpass
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`

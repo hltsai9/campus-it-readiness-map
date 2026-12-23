@@ -5,6 +5,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 22, 2026
 
+**Single-row parking lots**
+- The Parking lines box has a new **Single row of stalls** switch, for a lot with stalls along one side and the driving lane beside them. **Row on the other side** moves the row across. Undo covers both.
+- It works in both looks, with angled stalls too, and in Realistic 3D the parked cars use only that row.
+- Demo: the contractor lot at the south-east corner of the Main campus is now a single row.
+
 **Road direction arrows while editing**
 - Select a road or curved road in Edit mode and arrows appear on every lane, showing which way it drives. Blue arrows are the first side in the Lanes box and orange arrows the second, and the Lanes box shows the same colours next to each side's name. One-way roads show only the side that has lanes.
 - The arrows show in both looks and go away when the road is no longer selected.

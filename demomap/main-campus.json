@@ -2167,7 +2167,9 @@
       "y": 850,
       "w": 180,
       "d": 56,
-      "shape": "lot"
+      "shape": "lot",
+      "rows": 1,
+      "rowSide": "b"
     }
   ],
   "greens": [
