@@ -380,7 +380,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var phEditId = s.phEdit;
     var trackedIds = tracked.map(function (it) { return it.b; });
     var phCards = phInfos.map(function (p) {
-      var ph = p.ph, editing = phEditId === ph.id;
+      var ph = p.ph, editing = phEditId === ph.id && self.can('budget');
       var leadSteps = p.lead ? p.lead.ord.map(function (o) { var nm = o.st.name.length > 40 ? o.st.name.slice(0, 39) + '…' : o.st.name; return { id: o.st.id, label: 'Step ' + o.num + ': ' + nm }; }) : [];
       var setT = function (tid, patch) { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
       var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };

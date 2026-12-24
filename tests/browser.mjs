@@ -129,6 +129,7 @@ await part('teams', async () => {
   await c.st(() => [...document.querySelectorAll('.stgsteps input')].find((x) => !x.checked && !x.disabled).click()); await wait(300);
   ok('the construction team ticks a step', (await c.st(() => __app.findObj({ t: 'b', id: 'b2' }).parts.reduce((s, q) => s + q.done.length, 0))) === t0 + 1);
   ok('and can’t change money', await c.st(() => ![...document.querySelectorAll('.panel button')].some((x) => /Add purchase|Customize steps/.test(x.textContent)) && [...document.querySelectorAll('.ttable input')].every((x) => x.disabled)));
+  await c.click1('Open phase'); ok('nor open a phase for editing', await c.st(() => document.querySelectorAll('.phcard').length > 0 && ![...document.querySelectorAll('.phcard input, .phcard select')].some((x) => !x.disabled)));
   const cf = await c.saved(() => c.click1('Save my changes for the admin'));
   await focus(o); ok('the operation team only looks', await o.st(() => ![...document.querySelectorAll('.panel input, .panel select, .panel textarea')].some((e) => !e.disabled) && !document.querySelector('.shbox')));
   await a.click1('Files'); await a.upload('.modal input[type=file]', [put('budget.json', bf.t), put('progress.json', cf.t)]);

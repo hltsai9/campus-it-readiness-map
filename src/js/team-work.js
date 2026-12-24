@@ -129,7 +129,7 @@ function teamChanges(team, B, T, O, data) {
       if (part.ticks) {
         if (!o[id]) { if (ti !== bi) put('chg', id, false, { gone: true }); return; }
         var steps = {}, num = {}, had = (B ? b[id] || { done: [] } : o[id]).done, bl = x.b[it.b];
-        orderSteps(bl.stages, bl.steps).forEach(function (s) { steps[s.st.id] = s.num + ' ' + shortStep(s.st.name); });
+        orderSteps(bl.stages, bl.steps).forEach(function (s) { steps[s.st.id] = s.num + ' ' + (s.st.name.length > 48 ? s.st.name.slice(0, 47) + '…' : s.st.name); });
         var on = it.done.filter(function (s) { return steps[s] && had.indexOf(s) < 0 && o[id].done.indexOf(s) < 0; }), off = had.filter(function (s) { return steps[s] && it.done.indexOf(s) < 0 && o[id].done.indexOf(s) >= 0; });
         num = function (l) { return twSome(l.map(function (s) { return steps[s]; }).sort(function (p, q) { return parseFloat(p) - parseFloat(q); }), 4); };
         if (on.length || off.length) put('chg', id, false, { on: on, off: off, detail: [on.length ? 'Ticked ' + num(on) : '', off.length ? 'Unticked ' + num(off) : ''].filter(function (s) { return s; }).join('. ') });

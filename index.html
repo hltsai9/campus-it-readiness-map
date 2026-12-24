@@ -3239,7 +3239,7 @@ function teamChanges(team, B, T, O, data) {
       if (part.ticks) {
         if (!o[id]) { if (ti !== bi) put('chg', id, false, { gone: true }); return; }
         var steps = {}, num = {}, had = (B ? b[id] || { done: [] } : o[id]).done, bl = x.b[it.b];
-        orderSteps(bl.stages, bl.steps).forEach(function (s) { steps[s.st.id] = s.num + ' ' + shortStep(s.st.name); });
+        orderSteps(bl.stages, bl.steps).forEach(function (s) { steps[s.st.id] = s.num + ' ' + (s.st.name.length > 48 ? s.st.name.slice(0, 47) + '…' : s.st.name); });
         var on = it.done.filter(function (s) { return steps[s] && had.indexOf(s) < 0 && o[id].done.indexOf(s) < 0; }), off = had.filter(function (s) { return steps[s] && it.done.indexOf(s) < 0 && o[id].done.indexOf(s) >= 0; });
         num = function (l) { return twSome(l.map(function (s) { return steps[s]; }).sort(function (p, q) { return parseFloat(p) - parseFloat(q); }), 4); };
         if (on.length || off.length) put('chg', id, false, { on: on, off: off, detail: [on.length ? 'Ticked ' + num(on) : '', off.length ? 'Unticked ' + num(off) : ''].filter(function (s) { return s; }).join('. ') });
@@ -8406,7 +8406,7 @@ class Component extends DCLogic {
     var phEditId = s.phEdit;
     var trackedIds = tracked.map(function (it) { return it.b; });
     var phCards = phInfos.map(function (p) {
-      var ph = p.ph, editing = phEditId === ph.id;
+      var ph = p.ph, editing = phEditId === ph.id && self.can('budget');
       var leadSteps = p.lead ? p.lead.ord.map(function (o) { var nm = o.st.name.length > 40 ? o.st.name.slice(0, 39) + '…' : o.st.name; return { id: o.st.id, label: 'Step ' + o.num + ': ' + nm }; }) : [];
       var setT = function (tid, patch) { self.editPhase(ph.id, function (q) { q.tranches = q.tranches.map(function (t) { return t.id === tid ? Object.assign({}, t, patch) : t; }); return q; }); };
       var numIn = function (fn) { return function (e) { var n = parseFloat(String(e.target.value).replace(/[$,\s]/g, '')); if (isFinite(n)) fn(Math.max(0, n)); }; };
