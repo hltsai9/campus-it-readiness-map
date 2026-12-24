@@ -129,6 +129,7 @@ Notes:
 
 - `index.html`: the standalone map page. It is built from `src/`, so don't edit it by hand
 - `config.json`: default look, labels and Display settings
+- `.nojekyll`: makes GitHub Pages serve these files as they are, without building them first
 - `src/`: the source files that `index.html` is built from: styles, page layout and code, one file per part (see [`src/README.md`](src/README.md))
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs
