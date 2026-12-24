@@ -105,7 +105,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var a = angles || { rot: -28, tilt: 56 };
     var m = modeHint || this.state.mode;
     var leftOn = (this.props.leftCards ?? true) !== false;
-    var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : 0;
+    var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : m === 'edit' && vw > 620 ? 90 : 0;
     // Center what you see in the free map area, perspective included, so large maps are centered like small ones.
     // In a narrow map area the cards sit above the map instead of beside it: push the map down a little.
     var dy = (leftOn && m !== 'edit' && !side) ? 40 : 0;

@@ -1075,7 +1075,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       trRouteRows: T.trRouteRows, trNoRoutes: T.trNoRoutes, trSignCount: T.trSignCount, trSignText: T.trSignText,
       trNoRoutesNow: T.trNoRoutesNow, trHasPeriods: T.trHasPeriods, trTimeOpts: T.trTimeOpts, trTimeId: T.trTimeId, trTimeNote: T.trTimeNote, trOtherTimes: T.trOtherTimes, setTrTime: T.setTrTime,
       trPeriodsEd: T.trPeriodsEd, trAddPeriod: T.trAddPeriod,
-      pk: PK, ga: GA, ovCardsOn: T.trCardOn || PK.cardOn,
+      pk: PK, ga: GA, ovCardsOn: !isEdit && (T.trCardOn || PK.cardOn), // while editing, the panel has these switches
       tabIsTraffic: T.tabIsTraffic, tabTrCls: T.tabTrCls, tabTraffic: T.tabTraffic, trEditable: T.trEditable, trPaused: T.trPaused, trPausedText: T.trPausedText, trBackCur: T.trBackCur,
       trRoutesEd: T.trRoutesEd, trNoRoutesEd: T.trNoRoutesEd, trMarksEd: T.trMarksEd, trNoMarksEd: T.trNoMarksEd,
       trPendText: T.trPendText, trNote: T.trNote, setTrNote: T.setTrNote, trSave: T.trSave, trVersEd: T.trVersEd, trNoVers: T.trNoVers,

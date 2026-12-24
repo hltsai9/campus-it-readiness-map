@@ -32,7 +32,7 @@
         </div><label class="btn filebtn">Choose files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
         <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
           <div class="flrow"><div><b>Import from OpenStreetMap</b><p class="muted">Builds a real place from the free world map.</p></div><button type="button" class="btn" onClick="{{ openOsm }}">Import</button></div>
-          <div class="flrow"><div><b>Back up everything</b><p class="muted">All maps and templates in one file. Open a file reads it back.</p></div><button type="button" class="btn" onClick="{{ fl.saveAll }}">Save backup</button></div>
+          <div class="flrow"><div><b>Back up everything</b><p class="muted">All maps and templates in one file. Open files reads it back.</p></div><button type="button" class="btn" onClick="{{ fl.saveAll }}">Save backup</button></div>
           <div class="flrow last"><div><b>As text</b><p class="muted">Copy or paste the data of all maps.</p></div><span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{ openExport }}">Copy out</button><button type="button" class="btn" onClick="{{ openImport }}">Paste in</button></span></div>
           <div>
             <sc-if value="{{ notConfirming }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ askReset }}" style="color: #B42318">Reset to sample data</button></sc-if>

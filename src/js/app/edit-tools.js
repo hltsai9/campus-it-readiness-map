@@ -115,7 +115,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           dup: function () { self.copySel(); self.pasteClip(); }, turnIt: function () { self.rotateSel(); }, lock: function () { self.toggleLock(); }, del: function () { self.deleteSel(); }, canDup: !!list.filter(function (o) { return o.t !== 'k'; }).length };
       }
     }
-    out.hasBar = !!out.bar;
+    out.hasBar = !!out.bar && !out.fly && !out.flySets;
     // one line of help at the bottom, with the buttons that finish a drawing, so nobody has to look at the panel for them
     var tool = s.trTool, nPts = (s.trDraft || []).length, need = tool === 'pzone' || tool === 'nzone' || tool === 'garea' ? 3 : 2, draw = tool === 'route' || tool === 'cline' || tool === 'proute' || tool === 'pzone' || tool === 'nzone' || (tool === 'garea' && nPts > 0);
     var text = '', b = null;

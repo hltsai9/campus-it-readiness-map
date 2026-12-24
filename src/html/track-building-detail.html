@@ -40,7 +40,7 @@
             </div>
             <sc-if value="{{ ms.summary }}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ ms.summaryText }}</p></sc-if>
             <sc-if value="{{ ms.viewing }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet. Choose Edit to add target dates, such as rooms handed over, network live or go-live.</p></sc-if>
+              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet.<sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"> Choose Edit to add target dates, such as rooms handed over, network live or go-live.</sc-if></p></sc-if>
               <div style="display: flex; flex-direction: column; margin-top: 6px">
                 <sc-for list="{{ ms.rows }}" as="m" hint-placeholder-count="3">
                   <div class="ms">
@@ -141,7 +141,7 @@
 
             <p class="subh" style="margin-top: 16px">This building's purchase orders</p>
             <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet. Choose Edit to add them, or upload a PO list on the phase.</p></sc-if>
+              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet.<sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"> Choose Edit to add them, or upload a PO list on the phase.</sc-if></p></sc-if>
               <table class="ptable ttable" style="margin-top: 6px">
                 <thead><tr><th scope="col" style="width: 18%">PO / PR</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
                 <tbody>

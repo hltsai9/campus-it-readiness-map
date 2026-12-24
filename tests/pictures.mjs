@@ -28,6 +28,7 @@ await part('phone', { role: 'view', phone: true }, async (p) => { await p.g('pho
 
 // ---- suggestions, with invented people and places ----
 const seed = async (p) => { await p.st(() => {
+  const spot = (x, y, w, h) => { const f = __app.freeSpotNear(x, y, w, h, 0); return [f.x, f.y]; };
   const mk = (kind, pt, over, note, by, yes, no) => {
     const m = __app.makeObj(kind, pt), votes = {};
     for (let k = 0; k < yes; k++) votes['demo-y' + k] = { v: 1, at: '2026-12-20' };
@@ -35,14 +36,15 @@ const seed = async (p) => { await p.st(() => {
     return sugClean({ id: uid('s'), map: __app.state.data.activeMapId, mapName: 'Main campus', kind, t: m.t, obj: { ...m.obj, ...over }, note, by, who: 'demo-' + by, at: '2026-12-23T16:20:00Z', votes, st: 'open' });
   };
   __app.sugPut([
-    mk('building', [1290, 90], { name: 'North guard house', w: 80, d: 60, floors: 1 }, 'Opened last week beside the north gate', 'Alex', 4, 0),
-    mk('lot', [180, 850], { w: 220, d: 70 }, 'Behind the office, already in use', 'Jo', 2, 1),
-    mk('palm', [690, 430], {}, '', 'Sam', 0, 0)].filter(Boolean));
+    mk('building', spot(900, 800, 40, 30), { name: 'South guard house', w: 80, d: 60, floors: 1 }, 'Opened last week beside the south gate', 'Alex', 4, 0),
+    mk('lot', spot(1150, 760, 110, 35), { w: 220, d: 70 }, 'Gravel lot, already in use', 'Jo', 2, 1),
+    mk('palm', spot(780, 640, 12, 12), {}, '', 'Sam', 0, 0)].filter(Boolean));
 }); await wait(300); };
 await part('suggest', { role: 'view' }, async (p) => {
   await p.nav('Suggestions'); await seed(p); await p.g('suggest-vote');
   await p.click1('Buildings'); await p.g('suggest-pick'); await p.click1('Building');
-  await p.mouse.click(...await p.at(700, 60)); await wait(500);
+  const f = await p.st(() => __app.freeSpotNear(700, 800, 75, 55, 0)); await p.mouse.click(...await p.at(f.x, f.y)); await wait(500);
+  await p.st(() => __app.sugDraftSet({ floors: 1, w: 110, d: 60 }));
   const t = await p.$$('.panel .tritem.on input[type=text]');
   await t[0].type('Bike shelter'); await t[1].type('Next to the main entrance'); await t[2].type('Pat');
   await p.g('suggest-new');
@@ -57,7 +59,7 @@ await part('security', { role: 'security', storage: TR }, async (p) => {
   await p.g('security-draw-route'); await p.click1('Finish'); await wait(400); await p.g('security-route-settings');
   await p.st(() => { const c = __app.state.data.traffic.closures[0]; __app.setState({ trSel: 'c:' + c.id }); }); await wait(300); await scroll(p, 'Cones'); await p.g('security-cones');
   await scroll(p, 'Times of day'); await p.g('security-times'); await scroll(p, 'History'); await p.g('security-history');
-  await p.click1('Parking'); await p.st(() => __app.setState({ trSel: null })); await wait(500); await p.g('security-parking');
+  await p.click1('Parking'); await p.st(() => { __app.setState({ trSel: null }); document.querySelector('.panel .tabs').scrollIntoView({ block: 'start' }); }); await wait(500); await p.g('security-parking');
 });
 
 // ---- admin ----

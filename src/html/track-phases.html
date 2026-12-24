@@ -32,7 +32,7 @@
 
                 <sc-if value="{{ pc.viewing }}" hint-placeholder-val="{{ true }}">
                   <p class="subh" style="margin-top: 14px">Tranches</p>
-                  <sc-if value="{{ pc.noTranches }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No tranches yet. Choose Edit to add them.</p></sc-if>
+                  <sc-if value="{{ pc.noTranches }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No tranches yet.<sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"> Choose Edit to add them.</sc-if></p></sc-if>
                   <table class="ptable ttable" style="margin-top: 6px">
                     <thead><tr><th scope="col" style="width: 11%">Got it</th><th scope="col" style="width: 9%">#</th><th scope="col" style="width: 34%">Due at</th><th scope="col" style="width: 20%; text-align: right">Amount</th><th scope="col" style="width: 26%">Status</th></tr></thead>
                     <tbody>
