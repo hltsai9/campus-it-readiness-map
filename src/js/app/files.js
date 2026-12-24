@@ -36,7 +36,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var all = {};
     try { all = JSON.parse(window.localStorage.getItem(TEAM_BASE_KEY)) || {}; } catch (e) {}
     all[team] = maps;
-    try { window.localStorage.setItem(TEAM_BASE_KEY, JSON.stringify(all)); } catch (e) { this.setState({ saveBad: true }); }
+    try { window.localStorage.setItem(TEAM_BASE_KEY, JSON.stringify(all)); copySave(); } catch (e) { this.setState({ saveBad: true }); }
   }
   // remember the starting point of every map that has none yet, or of every map (fresh)
   baseKeep(fresh) {
