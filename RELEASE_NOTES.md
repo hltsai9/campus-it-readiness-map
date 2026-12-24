@@ -5,7 +5,7 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 24, 2026
 
-These changes are on the `easier-editing` branch. **Inside buildings** is on the `interior-maps` branch, which has all the rest too.
+These changes are on the `easier-editing` branch.
 
 **Inside buildings**
 - Every building can be opened, floor by floor. Pick **Inside buildings** at the top, or **Open the inside** on a building.
@@ -17,6 +17,8 @@ These changes are on the `easier-editing` branch. **Inside buildings** is on the
 - Resizing, turning, mirroring, copying or deleting a building on the campus map takes its inside into account.
 - The demo map has made-up insides for five buildings: Data Center, Fab 1, Central Utility Plant, Main Admin Building and Warehouse.
 - A page from before this change drops the insides when it saves a map, so everyone should move to the new page together.
+- A map your browser saved before this change has no insides yet, the demo map included. Your own changes to it are all still there.
+- **Drew something on the separate `interior-maps` page?** There, set **Working as** to Admin and pick **Files > Save this map as a file**. Here, as Admin, pick **Files > Open files** and choose it. **Keep both** leaves the map you already have as it is.
 - The mode buttons at the top are a little closer together, so they still fit on one line.
 
 **Easier editing**
@@ -34,7 +36,7 @@ These changes are on the `easier-editing` branch. **Inside buildings** is on the
 - This guides people. It isn't a lock, because the page has no sign-in.
 
 **Budget, construction and operation teams**
-- **Budget team** changes phases, tranches, purchase requests and purchase orders. **Construction team** ticks steps and changes milestones and blocked flags. **Operation team** looks at everything and changes nothing yet, until buildings have an interior map.
+- **Budget team** changes phases, tranches, purchase requests and purchase orders. **Construction team** ticks steps and changes milestones and blocked flags. **Operation team** draws the inside of buildings.
 - Each team saves its own work as one file for the admin. The file holds only that team's part.
 - The admin sees every change before it goes in, such as an amount before and after or which steps were ticked, and picks what to use. Ticks from two people are added up.
 - **Purchase requests** are new. They have their own tag and total, and don't count as used, so the execution rate stays used ÷ received. Change a request's type to Order once it's ordered.
