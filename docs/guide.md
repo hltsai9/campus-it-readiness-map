@@ -1,0 +1,223 @@
+# Every feature, for admins
+
+This covers the whole page. If you only look at the map, suggest objects or work on the security team, [the shorter guide](guide-for-everyone.md) has what you need. The pictures show the demo maps, with made-up names.
+
+- [Start](#start)
+- [Who can do what](#who-can-do-what)
+- [Edit the map](#edit-the-map)
+- [Traffic and parking](#traffic-and-parking)
+- [The review queue](#the-review-queue)
+- [Files](#files)
+- [Progress and budget](#progress-and-budget)
+- [What people see](#what-people-see)
+- [Shortcuts](#shortcuts)
+- [On a web server](#on-a-web-server)
+- [Limits](#limits)
+
+## Start
+
+Open `index.html`. The page opens for looking. Pick **Admin** under **Working as** at the top right, and your browser remembers it.
+
+| Mode | For |
+| --- | --- |
+| **Presentation** | Showing the map |
+| **Tracking** | Progress, budget and purchase orders |
+| **Edit map** | Buildings, roads, plants, ground, templates |
+| **Traffic and routes** | Routes, closures, signs, parking zones |
+| **Suggestions** | What people say is missing. The number is how many wait for you |
+
+The top right says when your work was last saved in this browser. If it can't be saved, it says **Not saved** and a red note on the map tells you what to do.
+
+## Who can do what
+
+| | Admin | Security team | Viewer |
+| --- | --- | --- | --- |
+| Look at the map, layers, progress and budget | Yes | Yes | Yes |
+| Suggest a new object, and vote | Yes | Yes | Yes |
+| Traffic routes, closures, signs, times of day, parking | Yes | Yes | No |
+| Change the map | Yes | No | No |
+| Change steps, budget, purchase orders, templates | Yes | No | No |
+| Accept or decline suggestions and security's changes | Yes | No | No |
+
+A link can set the role: put `?role=security` or `?role=view` at the end of the page's address.
+
+**This is a guide, not a lock.** The page has no server and no sign-in, so it can't check who someone is, and anyone can pick Admin. What protects your map is that everyone changes only their own copy. Nothing reaches yours until you open their file and accept it.
+
+## Edit the map
+
+### Pick something and change it
+
+Click an object. Its settings show at the top of the panel, and only its settings.
+
+![A picked building, with handles and a toolbar](pictures/admin-picked.webp)
+
+- **Drag it** to move it. It lines up with the grid and with other objects.
+- **Drag a corner** to resize it. The size in metres shows beside it.
+- **Drag an end** of a road, walkway or fence to make it longer and turn it.
+- **Drag the round blue handle** to turn a parking lot, solar parking, pond, yard or curved road.
+- **The toolbar** beside it has Duplicate, Turn, Lock and Delete.
+- **Type exact numbers** in the panel for size, place and angle.
+
+Buildings turn a quarter at a time. **Undo** and **Redo** are at the top left of the map, and go back 100 steps.
+
+### Add something
+
+Pick a group on the left, then the object, then click the map where it goes. Hold Shift to add several. Press Enter to put it in the middle of the view, or Esc to stop. The search box finds an object by name.
+
+![Adding from the tools on the left](pictures/admin-add.webp)
+
+| Group | What's in it |
+| --- | --- |
+| Buildings | Building, sky bridge (Shift-click two buildings first) |
+| Roads | Road, curved road, roundabout, road median |
+| Parking | Parking lot, solar parking |
+| Plants | Trees, cacti, succulents, shrubs and flowers |
+| Site | Walkway, metal fence, pond, laydown yard, storage tank |
+| Moving | Cars and walking people |
+
+What each object can do in its settings:
+
+- **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
+- **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch join into one network that the cars follow.
+- **Parking lot:** stall width and depth, line width, line angle, one or two rows.
+- **Solar parking:** panel size and gap.
+- **Laydown yard:** gravel or not.
+- **Sky bridge:** floor, width and where along the wall. Two buildings can have several.
+
+![A road and its lanes](pictures/admin-road.webp)
+
+### Several at once
+
+Shift-click objects, or drag a box over empty ground. From left to right picks what is fully inside, from right to left picks everything it touches. Then line them up, space them evenly, make them the same size, resize by percent, mirror or copy them.
+
+![Several buildings picked](pictures/admin-several.webp)
+
+- **Copy and paste** (Ctrl/Cmd+C, then V) asks where the last copy goes and how many you want.
+- **Save as set** keeps a group of objects. It is then under **My sets** on the left, for any map.
+
+### Lock what shouldn't move
+
+**Lock** in the toolbar locks one object. **View and layers** locks a whole kind, such as all roads, so you can work on the rest.
+
+![Locking a whole kind](pictures/admin-locks.webp)
+
+### Ground
+
+**Ground** makes areas gravel, asphalt or grass. Drag a rectangle, or click the corners one by one. Ground always lies under everything else.
+
+![Ground areas](pictures/admin-ground.webp)
+
+### The map itself
+
+Click empty ground to see the map's own settings: name, width and depth, new, duplicate and delete, and how things snap. Press Enter after you type a size.
+
+![The settings of the map](pictures/admin-map-settings.webp)
+
+### Construction templates
+
+**Templates** holds the lists of stages and steps that buildings use. Each building keeps its own copy, so changing a template doesn't change buildings that already have it.
+
+![Construction templates](pictures/admin-templates.webp)
+
+## Traffic and parking
+
+You have the same tools as the security team. The [guide for everyone](guide-for-everyone.md#security-team-traffic-routes-and-parking) shows each one.
+
+### Take in the security team's work
+
+1. Send them the map: **Files > Save this map as a file**.
+2. They draw, and send you their file.
+3. Pick **Files > Open files** and choose it.
+
+![The security team's changes, before they go in](pictures/admin-review-traffic.webp)
+
+The page lists what is new, changed and removed. Untick what you don't want. If you both changed the same item, yours stays unless you pick theirs. Only traffic and parking change. The traffic layer from before is kept as a version under **History**, and Undo works.
+
+## The review queue
+
+Anyone can suggest a new object. It waits in **Suggestions** until you decide, and shows on the map as an orange dashed outline there. People vote on whether it is really there. Votes never add anything by themselves: they put the most confirmed ones at the top of your list.
+
+![The review queue](pictures/admin-suggestions.webp)
+
+1. **Open files** at the bottom of the panel takes in what people sent you. Pick as many files as you like at once. Votes from different people add up, and the same file twice counts once.
+2. **Show** takes you to a suggestion on the map.
+3. **Accept** puts it on the map. To adjust it afterwards, click it in Edit map. **Decline** takes it off the list, with a reason if you give one.
+4. **Save map for everyone** makes one file with the new map, the queue and the votes so far. Send that out, and people can vote on what others suggested and see what you decided.
+
+A decision isn't final: under **Decided**, **Back to the queue** puts it back.
+
+Suggestions are for new objects only. Moving or removing something stays with you.
+
+**What a vote is worth:** the page counts one vote per browser. It can't check who voted, so someone could vote twice from two browsers. The names people type aren't checked either.
+
+## Files
+
+![The Files window for an admin](pictures/admin-files.webp)
+
+| | What it does |
+| --- | --- |
+| **Save this map as a file** | One map with everything on it: progress, budget, purchase orders and the queue. Think about who you send it to |
+| **Open files** | A map, security's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
+| **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking |
+| **Back up everything** | All maps, templates, sets and suggestions in one file |
+| **As text** | Copy the data out or paste it in |
+| **Reset to sample data** | Replaces all your maps with the sample. It asks first |
+
+![Import from OpenStreetMap](pictures/admin-openstreetmap.webp)
+
+With the page open in two tabs of the same browser, a change in one shows in the other.
+
+## Progress and budget
+
+**Tracking** has the list of buildings, the unpaid list and the phases.
+
+![Tracking](pictures/admin-tracking.webp)
+
+### One building
+
+Click a building. Tick its steps, set its target date and milestones, mark it as blocked with a note, and add links to steps. A building with two halves has progress for each. Shift-click buildings to compare them.
+
+![One building](pictures/admin-building.webp)
+
+### Phases, budget and purchase orders
+
+A phase is a group of buildings with one budget. Each phase has its tranches (planned and received), its purchase orders and what is paid. The execution rate is what is used divided by what has been received.
+
+![Budget phases](pictures/admin-phases.webp)
+
+**Upload** in a phase takes in a list of purchase orders. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
+
+## What people see
+
+- **View and layers:** Overview, Construction progress or Budget; labels as names or cards; Current or Realistic 3D, in daylight or at dusk; traffic and parking on or off.
+- **Display:** typeface, label size, building names, animation, and the cards on the left. **Download this map** and **Download this template** are for the demo folders of a web server.
+
+![The budget view](pictures/look-budget.webp)
+
+![Display](pictures/admin-display.webp)
+
+![Realistic 3D at dusk](pictures/look-dusk.webp)
+
+## Shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z | Undo, redo |
+| Ctrl/Cmd+C, V, D | Copy, paste, duplicate |
+| Delete | Delete what is picked, unless it's locked |
+| Arrow keys | Nudge. With Shift, ten times as far |
+| Shift-click | Pick one more |
+| V, H, or hold Space | Pick, hand, hand for now |
+| Z Enter, then W, O or E and Enter | Zoom to a window, to objects, or to everything |
+| Enter, Backspace, Esc | Finish a line, take back a point, cancel |
+
+## On a web server
+
+The page also works from a web server or GitHub Pages. There it reads its default settings from `config.json`, including the role a new visitor starts with, and maps, templates and logos from folders. The [README](../README.md) explains these.
+
+## Limits
+
+- **Each browser has its own copy.** Nothing is shared until someone sends a file.
+- **Roles don't protect anything.** A real lock needs a server with sign-in.
+- **Budget travels with the map file.** Viewers can see it, as they can on the page.
+- **On a phone or tablet,** maps over about 1 km a side ask before they open.

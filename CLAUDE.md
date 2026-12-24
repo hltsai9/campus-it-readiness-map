@@ -71,7 +71,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
     labelScale, showNames…), built generically from `data-props`. Choices are saved in localStorage
     (`campus-it-readiness:tweaks`).
   - **Download this map (.json)** and **Download this template (.json)** buttons in the Display panel.
-  - **config.json** (owner's default settings: look, light, labels, presentation view, and the Display tweaks),
+  - **config.json** (owner's default settings: look, light, labels, presentation view, starting role, and the Display tweaks),
     read by `dcLoadConfig` before mounting. Browser choices win; untouched settings follow the file
     (`campus-it-readiness:config-seeded` records what was applied). Only changed tweaks are saved.
 
@@ -104,6 +104,16 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Current look on big maps:** maps over 3600 units (`cssDepth < 1`) scale depth by zoom (`scale3d(zoom, zoom, zoom)`), like
   Realistic 3D, or the near edge passes the camera (perspective 2200px) and the far side is squeezed. `fitView` passes
   `depthScale: true` for them.
+- **Locks:** an object may carry `lock: true`, and a map `locks` (`{ b, r, g, m }`, each true = that kind can't be moved here).
+- **Traffic versions** also hold `closures` and `periods`. Older versions without them are still read.
+- **Roles** (`src/js/roles.js`): Viewer, Security team, Admin. `roleAllows` in `src/js/app/roles.js` is checked in `setData`, so every
+  edit goes through it; a change that skips `setData` needs its own `can('map')`. Roles guide people and are not protection.
+  Never add a password to the page.
+- **Trading layers** (`src/js/layer-exchange.js`): the security team's file has `kind: 'campus-layers'`, `mapId`, `base` (the layers as
+  they were when security opened the map), `traffic`, `parking`. Items are compared by id, base against both sides.
+- **Suggestions** (`src/js/suggestions.js`): kept beside the maps in `campus-it-readiness:suggestions`, not in the map data, so Undo leaves them
+  alone. Files only, by the owner's choice: no server. Items and votes merge by id, one vote per browser, newest wins. Accepted / declined
+  marks are taken only from an admin's map file. Votes never approve anything.
 - **Camera:** zoom, orbit and pan go through `camSee` / `camAt` / `camHold` / `camNorm` (pure) and `camZoom` / `camTurn` / `camGlide` / `zoomToPts`.
   When depth scales by zoom (`camDeep()`: Realistic 3D, or a map over 3600 units) the view also carries `panZ`, which keeps the spot you zoom to at
   the same distance; without it, near parts of a big map end up behind the camera. The CSS (`camTf`) and the three.js camera must use the same
@@ -133,6 +143,12 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   to `BUILTIN_LOGOS` in the design. Keep the sample logos generic (no real brands).
 - The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
   compatibility, not as the preferred format.
+
+## Guides
+
+`docs/guide.md` (admins, every feature) and `docs/guide-for-everyone.md` (viewers and the security team). Update them with every
+user-facing change. Their pictures come from `tests/pictures.mjs`, demo maps and made-up names only. On GitHub, a commit message with
+`[pictures]` takes them again. `tests/browser.mjs` checks the page in Chrome.
 
 ## Release notes
 

@@ -1,5 +1,6 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions) or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
 import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
@@ -7,7 +8,8 @@ let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-const part = async (name, fn) => { try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
+const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
+const part = async (name, fn) => { if (only && (GROUP[name] || name.split('-')[0]) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(1000); await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
 for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) await part(`${where}-${look}`, async () => {
@@ -133,16 +135,17 @@ await part('saved work', async () => {
   const p = await open(WEB, { storage: { 'campus-it-readiness:v1': JSON.stringify({ sample: false, templates: one.templates || [], activeMapId: m0.id, maps: one.maps }) } });
   ok('a map saved by the older page opens with everything on it', await p.st((c) => { const m = pack(__app.state.data).maps.find((x) => x.id === c.id); return m && m.roads.length === c.r && m.greens.length === c.g; }, { id: String(m0.id), r: m0.roads.length, g: m0.greens.length }));
   // two tabs, one browser
+  await wait(6500); // a map counts as opened after a few seconds
   const q = await p.browserContext().newPage(); await q.goto(WEB, { waitUntil: 'load' }); await wait(1200);
   await p.st(() => __app.renameMap('Renamed in the first tab')); await wait(1500);
   ok('a second tab takes over the change', await q.evaluate(() => document.querySelector('header p').textContent.includes('Renamed in the first tab')));
   await q.close();
   // storage that is full
   await p.st(() => { const o = Storage.prototype.setItem; window.__o = o; Storage.prototype.setItem = function (k, v) { if (k === 'campus-it-readiness:v1') throw new Error('full'); return o.call(this, k, v); }; __app.renameMap('X'); }); await wait(700);
-  ok('the page says so when it can’t save', await p.st(() => /aren’t being saved/.test(document.body.textContent) && /Not saved/.test(document.querySelector('header').textContent)));
+  ok('the page says so when it can’t save', await p.st(() => /aren’t being saved/.test(document.getElementById('app').textContent) && /Not saved/.test(document.querySelector('header').textContent)));
   await p.st(() => { Storage.prototype.setItem = window.__o; __app.renameMap('Last edit'); }); // reload at once, before the timed save
   await p.reload({ waitUntil: 'load' }); await wait(700); await p.reload({ waitUntil: 'load' }); await wait(1500);
-  ok('an edit just before a reload is kept, and a quick second reload opens the same map', await p.st(() => document.querySelector('header p').textContent.includes('Last edit') && !/did not finish/.test(document.body.textContent)), await p.st(() => document.querySelector('header p').textContent));
+  ok('an edit just before a reload is kept, and a quick second reload opens the same map', await p.st(() => document.querySelector('header p').textContent.includes('Last edit') && !/did not finish/.test(document.getElementById('app').textContent)), await p.st(() => document.querySelector('header p').textContent));
   await p.done();
 });
 

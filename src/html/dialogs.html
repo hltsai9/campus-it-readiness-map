@@ -29,7 +29,7 @@
           <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}"><b>Open files</b><p class="muted">Maps, the security team’s changes, or people’s suggestions and votes. Pick several at once if you like.</p></sc-if>
           <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. Your own traffic and parking work stays on top of it.</p></sc-if>
           <sc-if value="{{ fl.viewer }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. It takes the place of the one you have.</p></sc-if>
-        </div><label class="btn filebtn">Choose files<input type="file" multiple accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
+        </div><label class="btn filebtn">Choose files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
         <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
           <div class="flrow"><div><b>Import from OpenStreetMap</b><p class="muted">Builds a real place from the free world map.</p></div><button type="button" class="btn" onClick="{{ openOsm }}">Import</button></div>
           <div class="flrow"><div><b>Back up everything</b><p class="muted">All maps and templates in one file. Open a file reads it back.</p></div><button type="button" class="btn" onClick="{{ fl.saveAll }}">Save backup</button></div>

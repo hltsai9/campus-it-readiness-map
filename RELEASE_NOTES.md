@@ -3,6 +3,46 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 24, 2026
+
+These changes are on the `easier-editing` branch.
+
+**Easier editing**
+- Click an object and its settings are at the top of the panel. Click empty ground for the map's own settings.
+- Drag a corner to resize an object, an end to make a road longer or turn it, and the round blue handle to turn the rest. The size shows in metres while you drag.
+- The tools are on the left of the map, with names. Pick one, then click where the object goes. Hold Shift to add several. The search box finds an object by name.
+- A small toolbar beside the picked object has Duplicate, Turn, Lock and Delete.
+- **Lock** one object, or a whole kind under **View and layers**, so it can't be dragged by accident.
+- **View and layers** holds the view, labels, look, traffic and parking switches in one place.
+- The top right shows when your work was last saved, and the page warns you when it can't save.
+
+**Who does what**
+- **Working as** at the top right picks Viewer, Security team or Admin. Your browser remembers it. If you edited here before, pick **Admin** once.
+- Viewers look at everything, Tracking included, but can't change it. The security team also edits traffic, closures, signs and parking. Admins do everything.
+- This guides people. It isn't a lock, because the page has no sign-in.
+
+**Files**
+- **Files** saves a map, opens one, and backs up everything.
+- The security team saves only its traffic and parking work. The admin sees what is new, changed and removed, and picks what goes in. If both changed the same item, the admin chooses.
+
+**Suggest objects and vote**
+- Anyone can suggest a new object in **Suggestions**. It waits in a queue, with a dashed outline on the map, until an admin accepts or declines it.
+- Other people vote on whether it is really there. The most confirmed come first for the admin. Votes never add anything by themselves.
+- Suggestions and votes travel as files. The admin can open many at once: votes add up, and the same file twice counts once.
+
+**Fixed**
+- Pressing Delete in Templates no longer removes a building from the map.
+- Typing a new map size no longer squeezes the objects together. It is used when you press Enter or leave the box.
+- An edit made just before you close the page is saved.
+- Saved traffic versions now include cones, lane closures and times of day.
+- A lane closure whose road is gone says so.
+- Reloading twice quickly no longer opens a different map.
+- A building copied to another map no longer keeps the first map's budget phase.
+- With the page open in two tabs, a change in one shows in the other.
+
+**Guides**
+- [Every feature, for admins](docs/guide.md) and [for everyone else](docs/guide-for-everyone.md), with pictures.
+
 ## December 23, 2026
 
 **Source split into small files**

@@ -60,7 +60,7 @@
               <sc-if value="{{ sq.admin }}" hint-placeholder-val="{{ false }}">
                 <h3 class="sh">Files from people</h3>
                 <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Pick as many as you like. Votes add up, and the same file twice counts once.</p>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap"><label class="btn primary filebtn" style="flex: 1 1 140px">Open files<input type="file" multiple accept=".json,application/json" onChange="{{ fl.pick }}"></label><button type="button" class="btn" onClick="{{ fl.saveMap }}" style="flex: 1 1 140px">Save map for everyone</button></div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap"><label class="btn primary filebtn" style="flex: 1 1 140px">Open files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label><button type="button" class="btn" onClick="{{ fl.saveMap }}" style="flex: 1 1 140px">Save map for everyone</button></div>
               </sc-if>
               <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
               <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>

@@ -1,17 +1,29 @@
 # Review of `main` and plan for easier editing
 
-December 24, 2026. This covers `main` as of commit `751a79c`. The plan is a proposal: nothing on the page has changed yet.
+December 24, 2026. The review covers `main` as of commit `751a79c`. **The plan is built on this branch.** What came out differently is under [What changed from the plan](#what-changed-from-the-plan).
 
+To use the page, see the guides: [every feature, for admins](guide.md) and [for everyone else](guide-for-everyone.md).
+
+- [What changed from the plan](#what-changed-from-the-plan)
 - [What makes editing hard today](#what-makes-editing-hard-today)
 - [Bugs found](#bugs-found)
 - [Plan: easier editing for admins](#plan-easier-editing-for-admins)
 - [Plan: who can do what](#plan-who-can-do-what)
+- [Suggested objects and votes](#suggested-objects-and-votes)
 - [How work gets from security to the admin and back](#how-work-gets-from-security-to-the-admin-and-back)
 - [What the roles don't do](#what-the-roles-dont-do)
 - [The guides](#the-guides)
 - [How it is tested](#how-it-is-tested)
 - [Joining this branch with main and the design canvas](#joining-this-branch-with-main-and-the-design-canvas)
-- [Every feature today](#every-feature-today)
+- [Every feature on main](#every-feature-on-main)
+
+## What changed from the plan
+
+- **Everyone can see Tracking, and only admins can change it.** The plan's table said so, but the security mock-up had no Tracking button. The page, the guides and this plan now agree.
+- **Everyone can suggest new objects and vote.** This was added after the plan. See [Suggested objects and votes](#suggested-objects-and-votes).
+- **One map file for everyone.** There is no separate file for security. The admin saves the map once, and viewers and security open the same file.
+- **Roads turn by dragging an end,** so they have no round handle. Parking lots, ponds, yards and curves do.
+- **Two open tabs stay in step** instead of showing a warning.
 
 ## What makes editing hard today
 
@@ -51,14 +63,14 @@ Also seen, by reading the code: with the page open in two tabs of the same brows
 *Mock-up: the map is real, the tools on top are a drawing.*
 
 1. **Click an object and its settings are at the top of the panel,** and only its settings. Click empty ground to see the map's own settings.
-2. **Handles on the map:** drag a corner to resize, with the size in metres beside it. Roads, parking lots, ponds and fences also get a round handle to turn them. Buildings turn a quarter at a time, as today. Typing exact numbers stays.
+2. **Handles on the map:** drag a corner to resize, with the size in metres beside it. Roads, walkways and fences have a handle at each end, which also turns them. Parking lots, ponds and yards get a round handle to turn them. Buildings turn a quarter at a time, as today. Typing exact numbers stays.
 3. **A small toolbar beside the picked object:** Duplicate, Turn, Lock, Delete.
 4. **Tools on the left, with names.** Pick one, then click where the object goes. Search finds an object by name.
 5. **Lock** an object, or a whole kind such as all roads, so it can't be dragged by accident.
 6. **"Saved" with the time,** always in view, and a clear warning when the browser can't save.
-7. **One Files menu:** open a map file, save a map file, share with security, import from OpenStreetMap.
+7. **One Files window:** open a file, save a map file, import from OpenStreetMap, back up everything.
 8. **One View and layers button** in place of the stack of cards at the top right. This also clears the overlap on phones.
-9. **The eight bugs above are fixed,** and a second open tab gets a warning.
+9. **The eight bugs above are fixed,** and two open tabs stay in step.
 
 Everything there is today stays: both looks, the shortcuts, the zoom commands, sets, undo, and maps saved before this change. It stays one `index.html` you open from disk with nothing to install.
 
@@ -70,28 +82,39 @@ Everything there is today stays: both looks, the shortcuts, the zoom commands, s
 
 | | Admin | Security team | Everyone else |
 | --- | --- | --- | --- |
-| Look at the map, layers, progress and budget | Yes | Yes | Yes |
+| Look at the map, layers, progress (Tracking) and budget | Yes | Yes | Yes |
+| Suggest a new object, and vote | Yes | Yes | Yes |
+| Accept or decline a suggestion | Yes | No | No |
 | Change the map: buildings, roads, plants, ground, sets | Yes | No | No |
 | Traffic routes, times of day, versions | Yes | Yes | No |
-| Road closed and Detour signs, cones, lane closures | Yes | Yes *(proposal)* | No |
-| Parking zones and parking routes | Yes | Yes *(proposal)* | No |
-| Construction steps, budget, purchase orders, templates | Yes | No *(proposal)* | No *(proposal)* |
+| Road closed and Detour signs, cones, lane closures | Yes | Yes | No |
+| Parking zones and parking routes | Yes | Yes | No |
+| Construction steps, budget, purchase orders, templates | Yes | No | No |
 
-What you asked for: map editing for admins, traffic and routes for security, and guides for people who aren't admins. The rows and columns marked as a proposal go beyond that:
+What you asked for: map editing for admins, traffic and routes for security, and guides for people who aren't admins. The rest, which you agreed to with the plan:
 
 - **Closures and signs go to security.** The page already keeps them in the traffic layer, and a detour route needs its Road closed sign.
 - **Parking goes to security.** Parking zones and parking routes are drawn over the map, like traffic, and never change it. The parking lots themselves are map objects, so they stay with admins.
-- **Everyone else can look but not change anything.** That includes ticking construction steps, which anyone can do in Tracking today.
+- **Everyone else can look, suggest and vote, but not change the map.** That includes ticking construction steps, which anyone can do in Tracking on `main`.
 
 The page opens for looking. **Working as** at the top right switches to Security team or Admin, and the browser remembers it. A link can set it too, such as `index.html?role=security`, so the security team can bookmark their own screen. On a web server, `config.json` can set the starting role.
+
+## Suggested objects and votes
+
+Anyone can add a new object as a suggestion. It waits in the admin's review queue, with a dashed outline on the map, and other people vote on whether it is really there.
+
+- **Votes help, admins decide.** The most confirmed suggestions come first in the admin's list. A vote never adds anything by itself.
+- **New objects only.** Moving or removing something stays with the admin.
+- **By files, with no server.** People save one file with their suggestions and votes. The admin opens as many files at once as they like. Votes from different people add up, and the same file twice counts once. The admin's map file carries the queue, the votes so far and the decisions back to everyone.
+- **One vote per browser, not per person.** Without a server or sign-in, the page can't stop someone from voting twice from two browsers, or check the name they type.
 
 ## How work gets from security to the admin and back
 
 Each browser keeps its own copy, so the work travels as small files, by email, chat or a shared folder.
 
-1. The admin picks **Files > Share with security**. This saves the map with its current traffic and parking.
+1. The admin picks **Files > Save this map as a file**. This saves the map with its current traffic and parking.
 2. Security picks **Open the latest map from the admin**. If they have work of their own that isn't sent yet, the page keeps it and puts the new map underneath.
-3. Security draws, then picks **Save my changes for the admin**. The file holds only the traffic and parking layers and the name of the map they belong to. It never holds buildings, roads or budget.
+3. Security draws, then picks **Save my changes for the admin**. The file holds the traffic and parking layers, the name of the map they belong to, and the person's suggestions and votes. It never holds the map or its budget.
 4. The admin opens that file. The page finds the right map and lists what is new, changed and removed, using the green, amber and red of today's version compare.
 5. The admin accepts all of it or picks single items. The map itself is not touched. The layer as it was is saved as a version first, and Undo works.
 
@@ -116,7 +139,14 @@ The pictures come from a script, so they can be made again after a change. They 
 
 ## How it is tested
 
-`tests/browser.mjs` opens the page in Chrome on GitHub's machines each time this branch changes. It opens the page from a web server and from disk, in both looks, and checks adding, undo and reload. It also opens it at phone size. Building the plan adds checks for each role, the file exchange, handles, and maps saved before this change.
+`tests/browser.mjs` opens the page in Chrome on GitHub's machines each time this branch changes. It opens the page from a web server and from disk, in both looks, and checks:
+
+- adding, dragging, locking, undo and reload
+- what each role can and can't do
+- the security team's file, with a clash
+- suggestions and votes from several files, with the same file twice
+- maps saved by the page on `main`, full storage, and two open tabs
+- at phone and desktop size, that no button covers another
 
 It can't try a real iPhone or iPad, Safari, or a real graphics card, so those stay untested.
 
@@ -130,9 +160,9 @@ It can't try a real iPhone or iPad, Safari, or a real graphics card, so those st
 
 Until then, changes made in the canvas or on `main` have to be brought into this branch. The longer the two run side by side, the more there is to join, mostly in the Edit panel files.
 
-## Every feature today
+## Every feature on `main`
 
-This is the list the full guide will cover.
+All of these are still there.
 
 **Looking at the map**
 - Presentation, Tracking and Edit modes; several maps as tabs

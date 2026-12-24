@@ -24,9 +24,11 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `header`, `map-tabs` | Title bar and mode buttons, and the row of map tabs |
 | `map-scene*` | What is drawn on the map: ground and roads, buildings, other objects, parking / ground / traffic layers, labels |
 | `map-overlays`, `map-view-options`, `map-layer-cards`, `map-controls` | Cards and buttons on top of the map |
+| `map-tools` | While editing: tools on the left, handles, the toolbar beside a picked object, the line of help, and the outlines of suggested objects |
 | `track-*` | Right panel in Tracking: buildings and unpaid list, budget phases, compare, one building's details |
-| `edit-*` | Right panel in Edit: tabs, Traffic, Parking, Ground, Layout (`edit-layout-*`), Templates |
-| `dialogs` | Export, Import, OpenStreetMap import, and the large map question |
+| `edit-*` | Right panel in Edit map (Map = `edit-layout-*`, Ground, Templates) and in Traffic and routes (Traffic, Parking) |
+| `suggest` | Right panel in Suggestions: the form, the queue, votes, the admin's buttons |
+| `dialogs` | Files, the security team's changes, Export, Import, OpenStreetMap import, and the large map question |
 
 **`js/`**: data and calculations that don't touch the page's state.
 
@@ -42,6 +44,10 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `road-network` | How moving cars find their way |
 | `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
 | `osm-import` | Turns OpenStreetMap data into map objects |
+| `roles` | Who may do what, and where the role comes from |
+| `layer-exchange` | Compares and joins traffic and parking work from two browsers |
+| `suggestions` | The queue of suggested objects: cleaning, adding up files and votes, outlines |
+| `handles`, `add-list` | Resizing and turning by dragging, and the list of what can be added |
 
 **`js/app/`**: the app itself, one class split by feature. It holds the page's state and reacts to clicks and keys.
 Each file starts with `class Component extends DCLogic {` and ends with `}`, so editors can read it on its own;
@@ -55,6 +61,8 @@ the build puts the parts back into one class. Give each method a name no other p
 | `pointer`, `keyboard-and-paste`, `zoom-commands` | Mouse, touch and keys |
 | `camera`, `view-animation`, `looks` | Moving the view, Current / Realistic 3D |
 | `selection`, `objects`, `add-objects`, `object-sets`, `save-and-undo` | Editing the map |
+| `roles`, `files`, `suggestions` | Working as, saving and opening files, the review queue |
+| `edit-tools` | Tools on the left, placing, handles, locks |
 | `traffic-state`, `traffic-editing`, `parking`, `ground`, `logos`, `osm-import`, `moving-cars` | One feature each |
 | `switch-map`, `maps-and-modes`, `construction-templates` | Map tabs, modes, SOP templates |
 | `building-info`, `budget-editing`, `po-upload` | Progress, budget and purchase orders |
