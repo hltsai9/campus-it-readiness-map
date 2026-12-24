@@ -1,4 +1,4 @@
-// Mock-ups for the plan: the real map with a drawing of the proposed screens on top. Nothing here is part of the page.
+// How the plan's two mock-ups were made, from the page as it was on main at 751a79c. Kept for reference: it no longer runs on this page.
 import { open, wait, stop, WEB } from './lib.mjs';
 const I = (d, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ic = { sel: '<path d="M5 3l14 8-6 1.6L10 19z"/>', bld: '<path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5"/>', road: '<path d="M6 21L9 3M18 21L15 3M12 5v2M12 11v2M12 17v2"/>', lot: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 4v5M11 4v5M15 4v5M7 15v5M11 15v5M15 15v5"/>',

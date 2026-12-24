@@ -49,17 +49,25 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }
     return { x: sx, y: sy };
   }
-  addObj(kind) {
+  addObj(kind, pt) {
+    var m = this.makeObj(kind, pt), key = this.listKey(m.t);
+    this.setData(function (dd) { var o = Object.assign({}, dd); o[key] = dd[key].concat([m.obj]); return o; });
+    this.setState({ sel: { t: m.t, id: m.obj.id }, extra: [], showTplPick: m.t === 'b', bridgeHint: false });
+  }
+  // A new object, not on the map yet. pt = the map point that was clicked. Without it, the middle of the view is used.
+  makeObj(kind, pt) {
     var d = this.state.data;
     // New objects appear in the middle of what you see on screen.
     // If something is already there, it goes to the closest spot nearby that overlaps nothing.
-    var at = this.viewCenterOnMap();
+    var at = pt ? { x: pt[0], y: pt[1] } : this.viewCenterOnMap(), grid = this.state.snap || 0;
+    if (pt && grid > 0) at = { x: clamp(Math.round(at.x / grid) * grid, 0, d.mapW), y: clamp(Math.round(at.y / grid) * grid, 0, d.mapD) };
     var size = { building: [70, 50], road: [150, 14], roundabout: [55, 55], lot: [100, 30], solar: [120, 60], yard: [110, 80], pond: [80, 55], walk: [100, 7], fence: [80, 3], person: [6, 6] }[kind];
     // A person walks along the nearest walkway when the map has one.
     var walkSnap = kind === 'person' ? this.roadLane(at.x, at.y, false, true) : null;
+    if (walkSnap && pt && Math.hypot(walkSnap.x - at.x, walkSnap.y - at.y) > Math.max(60, walkSnap.len / 2 + 20)) walkSnap = null; // clicked far from any walkway
     if (walkSnap) size = null;
     if (!size && kind !== 'car') { var gh = greenHalf(kind, 1); size = [gh, gh]; }
-    if (size) at = this.freeSpotNear(at.x, at.y, size[0], size[1], 0);
+    if (size && !pt) at = this.freeSpotNear(at.x, at.y, size[0], size[1], 0);
     var cx = at.x, cy = at.y;
     var obj, t;
     if (kind === 'building') {
@@ -94,12 +102,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         t = 'g'; obj = { id: uid('g'), kind: kind, x: cx, y: cy, s: 1 };
       }
     }
-    var key = this.listKey(t);
-    this.setData(function (dd) { var o = Object.assign({}, dd); o[key] = dd[key].concat([obj]); return o; });
-    this.setState({ sel: { t: t, id: obj.id }, extra: [], showTplPick: t === 'b', bridgeHint: false });
+    return { t: t, obj: obj };
   }
   deleteSel() {
-    var list = this.selList();
+    var list = this.freeSel();
     if (!list.length) return;
     var self = this;
     this.setData(function (d) {
@@ -142,7 +148,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   rotateSel() {
     var sel = this.state.sel, o = this.findObj(sel);
-    if (!o || sel.t === 'g' || sel.t === 'k' || (sel.t === 'r' && o.shape === 'round')) return;
+    if (!o || this.isLocked(sel) || sel.t === 'g' || sel.t === 'k' || (sel.t === 'r' && o.shape === 'round')) return;
     if (sel.t === 'r' && o.shape === 'curve') { var na2 = (((Number(o.ang) || 0) + 90) % 360 + 540) % 360 - 180; this.patchObj('r', sel.id, { ang: Math.round(na2) }); return; }
     this.patchObj(sel.t, sel.id, { w: o.d, d: o.w });
   }

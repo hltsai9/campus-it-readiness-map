@@ -1,6 +1,7 @@
       <sc-if value="{{ trackDetail }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 18px">
           <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
+          <sc-if value="{{ lookOnly }}" hint-placeholder-val="{{ false }}"><p class="lookonly">You can look at this building’s progress and budget. Only admins change them.</p></sc-if>
           <div>
             <div style="display: flex; align-items: center; gap: 8px">
               <span class="mono" style="font-size: 13px; font-weight: 700; color: #475467">{{ selB.code }}</span>
@@ -35,7 +36,7 @@
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
               <h3 class="sh" style="margin: 0">Milestones</h3>
-              <button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button>
+              <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button></sc-if>
             </div>
             <sc-if value="{{ ms.summary }}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ ms.summaryText }}</p></sc-if>
             <sc-if value="{{ ms.viewing }}" hint-placeholder-val="{{ true }}">
@@ -84,10 +85,10 @@
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
               <h3 class="sh" style="margin: 0">Budget</h3>
-              <button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button>
+              <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button></sc-if>
             </div>
             <label class="fld" style="margin-top: 8px"><span>Budget phase</span>
-              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}">
+              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}" disabled="{{ lookOnly }}">
                 <option value="">Not in a phase</option>
                 <sc-for list="{{ bud.phaseOpts }}" as="po2" hint-placeholder-count="2"><option value="{{ po2.id }}">{{ po2.label }}</option></sc-for>
               </select>
@@ -126,7 +127,7 @@
                 <tbody>
                   <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
                     <tr>
-                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}"></td>
+                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}" disabled="{{ lookOnly }}"></td>
                       <th scope="row" class="mono" style="text-align: left">{{ br.label }}</th>
                       <td>{{ br.gateText }}</td>
                       <td class="mono" style="text-align: right">{{ br.amount }}</td>
@@ -179,13 +180,13 @@
           </div>
           <div class="{{ selB.blockCls }}">
             <label style="display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; font-weight: 500; cursor: pointer">
-              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
+              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" disabled="{{ lookOnly }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
               Flag as blocked
             </label>
             <sc-if value="{{ selB.blocked }}" hint-placeholder-val="{{ false }}">
               <label class="fld" style="margin-top: 10px">
                 <span>What is blocking progress?</span>
-                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}"></textarea>
+                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}" disabled="{{ lookOnly }}"></textarea>
               </label>
             </sc-if>
           </div>
@@ -194,10 +195,10 @@
               <h3 class="sh" style="margin: 0">Construction checklist</h3>
               <div style="display: flex; gap: 2px">
                 <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
-                  <button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
-                  <button type="button" class="link-btn" onClick="{{ tr.none }}">Clear</button>
+                  <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
+                  <button type="button" class="link-btn" onClick="{{ tr.none }}">Clear</button></sc-if>
                 </sc-if>
-                <button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button>
+                <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button></sc-if>
               </div>
             </div>
             <p class="muted" style="font-size: 12.5px; margin-top: 2px">Template: <span style="color: #0E1726; font-weight: 600">{{ selB.tplLabel }}</span> · {{ selB.tplNote }}</p>
@@ -278,7 +279,7 @@
                     <div class="stgsteps">
                       <sc-for list="{{ sg.steps }}" as="st" hint-placeholder-count="3">
                         <label class="{{ st.cls }}">
-                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}">
+                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}" disabled="{{ lookOnly }}">
                           <span class="snum mono">{{ st.n }}</span>
                           <span class="sname">{{ st.name }}
                             <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">

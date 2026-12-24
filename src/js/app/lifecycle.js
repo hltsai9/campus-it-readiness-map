@@ -2,8 +2,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   constructor() {
     super(...arguments);
     this.state = Object.assign({}, this.state || {}, {
-      mode: 'present',
-      addShut: {}, addIco: true, look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '', demoLogos: [], lgPickOpen: false,
+      mode: 'present', role: startRole(), placing: null, fly: '', flyFind: '', viewOpen: false, sizing: false,
+      saveBad: false, savedAt: 0, toast: '', fileMsg: '', fileErr: '', layTake: {}, szDraft: null,
+      look: 'current', light: 'day', realErr: false, logoOpen: '', logoMsg: '', demoLogos: [], lgPickOpen: false,
       data: sampleData(),
       view: { rot: -28, tilt: 56, zoom: 0.6, panX: 160, panY: 24 },
       sel: null,
@@ -24,6 +25,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       bridgeHint: false,
       dd: null,
       confirmDelTpl: false,
+      sug: [], sugDraft: null, sugSel: null, sugAsk: '', sugWhy: '',
       stepEdit: false,
       msEdit: false,
       budEdit: false,
@@ -62,6 +64,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
 
   componentDidMount() {
     this.loadDemoLogos();
+    this.setState({ sug: this.sugLoad() });
     var saved = null;
     try {
       var raw = window.localStorage.getItem(LS_KEY);
@@ -109,9 +112,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var lk = JSON.parse(window.localStorage.getItem(LOOK_KEY) || 'null');
       if (lk) this.setState({ look: lk.look === 'real' && !this._safeStart ? 'real' : 'current', light: lk.light === 'dusk' ? 'dusk' : 'day' });
     } catch (e) {}
-    try { if (window.localStorage.getItem(ADDVIEW_KEY) === 'names') this.setState({ addIco: false }); } catch (e) {}
     this.attachWheel();
     var self = this;
+    // Save what is still waiting when the page is closed or put away, and mark the map as opened: this start did not crash.
+    this._onHide = function (e) { self.saveNow(); if (e.type === 'pagehide') { try { window.localStorage.removeItem(OPENING_KEY); } catch (x) {} } };
+    window.addEventListener('pagehide', this._onHide);
+    document.addEventListener('visibilitychange', this._onHide);
+    // The same page in another tab saved something: take it over, so the two tabs don't overwrite each other.
+    this._onStore = function (e) { if (e.key === LS_KEY && e.newValue) self.takeOtherTab(e.newValue); if (e.key === SUG_KEY) self.setState({ sug: self.sugLoad() }); };
+    window.addEventListener('storage', this._onStore);
+    if (this.state.role === 'security') setTimeout(function () { self.baseKeep(); }, 0);
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).

@@ -25,7 +25,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!st) return;
     this.setData(function (d) { return Object.assign({}, d, { objSets: (d.objSets || []).concat([st]) }); });
     var n = st.buildings.length + st.roads.length + st.greens.length + st.movers.length;
-    this.setState(function (s) { var o = Object.assign({}, s.addShut); o.sets = false; return { setNaming: false, setName: '', addShut: o, setInfo: '“' + st.name + '” saved with ' + n + (n === 1 ? ' object' : ' objects') + '. Find it under My sets in Add to map.' }; });
+    this.setState({ setNaming: false, setName: '', setInfo: '“' + st.name + '” saved with ' + n + (n === 1 ? ' object' : ' objects') + '. Find it under My sets, on the left of the map.' });
   }
   renameObjSet(id, name) {
     this.setData(function (d) { return Object.assign({}, d, { objSets: (d.objSets || []).map(function (st) { return st.id === id ? Object.assign({}, st, { name: name }) : st; }) }); });
@@ -35,25 +35,26 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.setState({ setDelAsk: '' });
   }
   // Puts a copy of a set in the middle of the view (or the closest free spot), and selects it so it can be dragged as one.
-  placeObjSet(id) {
+  placeObjSet(id, pt) {
     var d = this.state.data, st = null;
     (d.objSets || []).forEach(function (x) { if (x.id === id) st = x; });
     if (!st) return;
-    var at = this.viewCenterOnMap();
-    at = this.freeSpotNear(at.x, at.y, st.w / 2, st.d / 2, 0);
+    var at = pt ? { x: pt[0], y: pt[1] } : this.viewCenterOnMap();
+    if (!pt) at = this.freeSpotNear(at.x, at.y, st.w / 2, st.d / 2, 0);
+    var known = {}; (d.phases || []).forEach(function (p) { known[p.id] = true; });
     var ox = at.x - st.w / 2, oy = at.y - st.d / 2, map = {}, now = new Date().toISOString();
     var place = function (it) { return { x: clamp(r1(Number(it.x) + ox), 0, d.mapW), y: clamp(r1(Number(it.y) + oy), 0, d.mapD) }; };
     var nb = st.buildings.map(function (b) {
       var nid = uid('b'); map[b.id] = nid;
       return Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
-        id: nid, parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
+        id: nid, parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now, lock: undefined, phaseId: known[b.phaseId] ? b.phaseId : '',
         budget: { tranches: [], pos: [] }, logos: (b.logos || []).map(function (lg) { return Object.assign({}, lg, { id: uid('lg') }); }),
         milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
       });
     });
-    var nr = st.roads.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r') }); });
-    var ng = st.greens.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g') }); });
-    var nm = st.movers.map(function (m) { return Object.assign({}, m, place(m), { id: uid('m') }); });
+    var nr = st.roads.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r'), lock: undefined }); });
+    var ng = st.greens.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g'), lock: undefined }); });
+    var nm = st.movers.map(function (m) { return Object.assign({}, m, place(m), { id: uid('m'), lock: undefined }); });
     var nk = st.skybridges.filter(function (k) { return map[k.a] && map[k.b]; }).map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
     this.setData(function (dd) {
       return Object.assign({}, dd, {

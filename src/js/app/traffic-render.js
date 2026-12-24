@@ -73,7 +73,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         });
       }
       // closures: true-size cones and barricades, with the closed area or cone line drawn so it shows at any zoom
-      (tr.closures || []).forEach(function (c) {
+      (viewId !== 'cur' && !cmpV && shown.closures ? shown.closures : cmpV && findV(toId).closures || tr.closures || []).forEach(function (c) {
         var on = editable && s.trSel === 'c:' + c.id;
         if (!on && !atTime(c)) return;
         var g = closureGeom(c, d);
@@ -103,20 +103,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var on = !hide[r.id];
       return { name: r.name, sw: r.color, on: on, when: whenTxt(r), hasWhen: pers.length > 0, cls: 'pillsw' + (on ? ' on' : ''), toggle: function () { var h = Object.assign({}, self.state.trHide || {}); if (h[r.id]) delete h[r.id]; else h[r.id] = true; self.setState({ trHide: h }); } };
     });
-    var last = vers.length ? vers[vers.length - 1] : { routes: [], marks: [] };
+    var last = vers.length ? vers[vers.length - 1] : { routes: [], marks: [], closures: [] };
     var pend = trDiff(last, tr).lines.length;
     var selKey = s.trSel || '';
     return {
       trShow: show, trLines: lines, trTags: tags, trSigns: signs, trDots: dots, trHnd: hnd, trClAreas: clAreas, trProps: props,
-      trAddCline: function () { self.setState({ trTool: 'cline', trDraft: [], trSel: null, trClMsg: '' }); },
-      trAddClane: function () { self.setState({ trTool: 'clane', trDraft: null, trSel: null, trClMsg: '' }); },
-      trToolCline: s.trTool === 'cline', trToolClane: s.trTool === 'clane', trClMsg: s.trClMsg || '', trHasClMsg: !!s.trClMsg && s.trTool === 'clane',
       trNoClosuresEd: !(tr.closures || []).length,
       trClosuresEd: (tr.closures || []).map(function (c) {
         var on = selKey === 'c:' + c.id, g = closureGeom(c, d), nc = 0, nb = 0;
         (g ? g.items : []).forEach(function (it) { if (it.k === 'cone') nc++; else nb++; });
         var what = c.kind === 'lane'
-          ? (g ? 'Lane closure · ' + g.sides[g.side === 'A' ? 'dirA' : 'dirB'] + 'bound lane ' + (g.lane + 1) + ' of ' + g.nLanes : 'Lane closure · its road is gone')
+          ? (g ? 'Lane closure · ' + g.sides[g.side === 'A' ? 'dirA' : 'dirB'] + 'bound lane ' + (g.lane + 1) + ' of ' + g.nLanes : 'Its road is no longer on the map, so this closure doesn’t show. Delete it, or close a lane again.')
           : 'Cone line';
         return { id: c.id, name: c.name, on: on, cls: 'tritem' + (on ? ' on' : ''), pickLabel: on ? 'Done' : 'Edit', isLane: c.kind === 'lane', isLine: c.kind !== 'lane',
           what: what, counts: nc + (nc === 1 ? ' cone' : ' cones') + (nb ? ', ' + nb + (nb === 1 ? ' barricade' : ' barricades') : ''),
@@ -150,7 +147,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           setTo: function (e) { if (/^\d{2}:\d{2}$/.test(e.target.value)) self.trPatchPeriod(p.id, { to: e.target.value }); },
           del: function () { self.trDelPeriod(p.id); } };
       }),
-      trNoPeriods: pers.length === 0,
       trAddPeriod: function () { self.trAddPeriod(); },
       trSignText: shown.marks.length === 1 ? '1 sign on the map' : shown.marks.length + ' signs on the map',
       // edit tab
@@ -159,12 +155,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       trEditable: editable, trPaused: tab && !editable,
       trPausedText: cmpV ? 'You are comparing versions, so editing is paused.' : 'You are looking at a saved version (' + vName(viewId) + '), so editing is paused.',
       trBackCur: function () { self.setState({ trView: 'cur', trCmp: '' }); },
-      trToolNone: !s.trTool, trToolRoute: s.trTool === 'route', trToolSign: s.trTool === 'closed' || s.trTool === 'detour',
-      trSignToolName: trSignName(s.trTool), trDraftN: (s.trDraft || []).length,
-      trDraftText: (s.trDraft || []).length === 1 ? '1 point so far' : (s.trDraft || []).length + ' points so far',
-      trCanFinish: (s.trDraft || []).length >= 2, trCantFinish: (s.trDraft || []).length < 2,
-      trNewRoute: function () { self.trStartRoute(); }, trFinish: function () { self.trFinishRoute(); }, trUndo: function () { self.trUndoPt(); }, trCancelTool: function () { self.trCancel(); },
-      trAddClosed: function () { self.trPlace('closed'); }, trAddDetour: function () { self.trPlace('detour'); },
       trRoutesEd: tr.routes.map(function (r) {
         var on = selKey === 'r:' + r.id;
         return { id: r.id, name: r.name, sw: r.color, on: on, cls: 'tritem' + (on ? ' on' : ''), nPts: r.pts.length + ' points', pickLabel: on ? 'Done' : 'Edit',
@@ -188,7 +178,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       trNote: s.trNote || '', setTrNote: function (e) { self.setState({ trNote: e.target.value }); },
       trSave: function () { self.trSaveVersion(); },
       trVersEd: newest.map(function (x) {
-        return { when: trWhen(x.at), note: x.note || 'No note', counts: x.routes.length + (x.routes.length === 1 ? ' route' : ' routes') + ' · ' + x.marks.length + (x.marks.length === 1 ? ' sign' : ' signs'),
+        return { when: trWhen(x.at), note: x.note || 'No note', counts: x.routes.length + (x.routes.length === 1 ? ' route' : ' routes') + ' · ' + x.marks.length + (x.marks.length === 1 ? ' sign' : ' signs') + (x.closures ? ' · ' + x.closures.length + (x.closures.length === 1 ? ' closure' : ' closures') : ''),
           isShown: viewId === x.id,
           view: function () { self.setState({ trView: x.id, trCmp: '', trSel: null, trTool: null, trDraft: null }); },
           cmp: function () { self.setState({ trView: 'cur', trCmp: x.id, trSel: null, trTool: null, trDraft: null }); },

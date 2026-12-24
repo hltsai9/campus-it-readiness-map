@@ -13,6 +13,56 @@
 <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
   <div class="modal-bg" onClick="{{ closeModal }}">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick="{{ stop }}">
+      <sc-if value="{{ fl.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center"><h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Files</h2><button type="button" class="btn sm" onClick="{{ closeModal }}">Close</button></div>
+        <p class="muted">Your work is kept in this browser only. Files are how it gets to someone else, or to another computer.</p>
+        <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}">
+          <div class="flrow"><div><b>Save my changes for the admin</b><p class="muted">Your traffic and parking work on {{ mapName }}, with your suggestions and votes. {{ fl.unsent }}</p></div><button type="button" class="btn primary" onClick="{{ fl.saveLayers }}">Save file</button></div>
+        </sc-if>
+        <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
+          <div class="flrow"><div><b>Save this map as a file</b><p class="muted">For everyone else to open, or as a backup of {{ mapName }}. It holds everything on this map, budget, purchase orders and suggestions too.</p></div><button type="button" class="btn primary" onClick="{{ fl.saveMap }}">Save file</button></div>
+        </sc-if>
+        <sc-if value="{{ fl.viewer }}" hint-placeholder-val="{{ false }}">
+          <div class="flrow"><div><b>Save my suggestions and votes</b><p class="muted">For the admin to open. Make them under Suggestions.</p></div><button type="button" class="btn primary" disabled="{{ fl.noSug }}" onClick="{{ fl.saveSug }}">Save file</button></div>
+        </sc-if>
+        <div class="flrow"><div>
+          <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}"><b>Open files</b><p class="muted">Maps, the security team’s changes, or people’s suggestions and votes. Pick several at once if you like.</p></sc-if>
+          <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. Your own traffic and parking work stays on top of it.</p></sc-if>
+          <sc-if value="{{ fl.viewer }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. It takes the place of the one you have.</p></sc-if>
+        </div><label class="btn filebtn">Choose files<input type="file" multiple accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
+        <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
+          <div class="flrow"><div><b>Import from OpenStreetMap</b><p class="muted">Builds a real place from the free world map.</p></div><button type="button" class="btn" onClick="{{ openOsm }}">Import</button></div>
+          <div class="flrow"><div><b>Back up everything</b><p class="muted">All maps and templates in one file. Open a file reads it back.</p></div><button type="button" class="btn" onClick="{{ fl.saveAll }}">Save backup</button></div>
+          <div class="flrow last"><div><b>As text</b><p class="muted">Copy or paste the data of all maps.</p></div><span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{ openExport }}">Copy out</button><button type="button" class="btn" onClick="{{ openImport }}">Paste in</button></span></div>
+          <div>
+            <sc-if value="{{ notConfirming }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ askReset }}" style="color: #B42318">Reset to sample data</button></sc-if>
+            <sc-if value="{{ confirmReset }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; color: #B42318">Replace all your maps with the sample?</span><button type="button" class="btn danger" onClick="{{ doReset }}">Reset</button><button type="button" class="btn" onClick="{{ cancelReset }}">Cancel</button></span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
+        <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
+      </sc-if>
+      <sc-if value="{{ fl.isOpenMap }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">You already have this map</h2>
+        <p class="muted">The file holds {{ fl.openName }}. Replace your copy with the file, or keep both? Undo takes a replacement back.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button><button type="button" class="btn" onClick="{{ fl.openNew }}">Keep both</button><button type="button" class="btn primary" onClick="{{ fl.openReplace }}">Replace my copy</button></div>
+      </sc-if>
+      <sc-if value="{{ fl.isIn }}" hint-placeholder-val="{{ false }}">
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Changes from the security team</h2>
+        <p class="muted">For {{ fl.inMap }}, saved {{ fl.inWhen }}. Only traffic and parking change. Buildings, roads and budget stay as they are.</p>
+        <sc-if value="{{ fl.inNone }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">There is nothing new in this file. Your map already has it all.</p></sc-if>
+        <sc-if value="{{ fl.inNoBase }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">This file doesn’t say which map it started from, so removed items can’t be shown.</p></sc-if>
+        <sc-if value="{{ fl.inClash }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">You both changed some of the same items. Yours is kept unless you pick theirs.</p></sc-if>
+        <sc-if value="{{ fl.inSome }}" hint-placeholder-val="{{ true }}"><div class="lylist">
+          <sc-for list="{{ fl.inRows }}" as="ir" hint-placeholder-count="3">
+            <div class="lyrow"><span class="{{ ir.cls }}">{{ ir.word }}</span><span class="lyname">{{ ir.name }}<sc-if value="{{ ir.lost }}" hint-placeholder-val="{{ false }}"><small>Its road isn’t on your map, so it won’t show.</small></sc-if></span>
+              <sc-if value="{{ ir.plain }}" hint-placeholder-val="{{ true }}"><label class="ckrow" style="min-height: 30px"><input type="checkbox" checked="{{ ir.on }}" onChange="{{ ir.toggle }}">Use</label></sc-if>
+              <sc-if value="{{ ir.clash }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px"><button type="button" class="{{ ir.mineCls }}" aria-pressed="{{ ir.notOn }}" onClick="{{ ir.mine }}">Keep mine</button><button type="button" class="{{ ir.theirsCls }}" aria-pressed="{{ ir.on }}" onClick="{{ ir.theirs }}">Use theirs</button></span></sc-if>
+            </div>
+          </sc-for>
+        </div></sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button><button type="button" class="btn primary" onClick="{{ fl.accept }}">{{ fl.inBtn }}</button></div>
+      </sc-if>
       <sc-if value="{{ modalExport }}" hint-placeholder-val="{{ true }}">
         <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Export map data</h2>
         <p class="muted">Copy this JSON to back up the map, or paste it into Import in another browser.</p>

@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..'), out = path.join(here, 'out');
-fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(path.join(out, 'guide'), { recursive: true });
 const TYPES = { '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript' };
 const server = http.createServer((q, r) => {
   const p = path.normalize(path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)));
@@ -24,20 +24,21 @@ const browser = await puppeteer.launch({
 });
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function open(url, { phone = false, look = 'current', storage = {} } = {}) {
+export async function open(url, { role = 'admin', phone = false, look = 'current', storage = {} } = {}) {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
   page.errs = [];
   page.on('pageerror', (e) => page.errs.push(String(e.message || e)));
   await page.setViewport(phone ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
-  await page.evaluateOnNewDocument((look, storage) => {
+  await page.evaluateOnNewDocument((role, look, storage) => {
     try {
       if (localStorage.getItem('t:seeded')) return;
       localStorage.setItem('t:seeded', '1');
       localStorage.setItem('campus-it-readiness:look', JSON.stringify({ look, light: 'day' }));
       localStorage.setItem('campus-it-readiness:tweaks', JSON.stringify({ animation: false }));
+      if (role) localStorage.setItem('campus-it-readiness:role', role);
       for (const k in storage) localStorage.setItem(k, storage[k]);
     } catch (e) {}
-  }, look, storage);
+  }, role, look, storage);
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForSelector('.viewport');
   await page.evaluate(() => {
@@ -53,6 +54,15 @@ export async function open(url, { phone = false, look = 'current', storage = {} 
     if (!hit) throw new Error('No button: ' + text);
     await wait(400);
   };
+  // the mode buttons at the top; Suggestions has a number after it
+  page.nav = async (text) => { if (!await page.evaluate((t) => { const b = [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim().startsWith(t)); if (b) b.click(); return !!b; }, text)) throw new Error('No mode: ' + text); await wait(500); };
+  // where a map point (in map units) is on the screen
+  page.at = (x, y) => page.evaluate((x, y) => { const s = __app.state, d = s.data, c = camSee(s.view, __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }), r = document.querySelector('.viewport').getBoundingClientRect(); return [r.left + r.width / 2 + c.x, r.top + r.height / 2 + c.y]; }, x, y);
+  page.drag = async (a, b) => { await page.mouse.move(...a); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8); await page.mouse.up(); await wait(300); };
+  page.box = (sel) => page.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, sel);
+  // the file a button saves, as text
+  page.saved = async (go) => { await page.evaluate(() => { window.__file = null; window.__save = window.__save || saveTextFile; saveTextFile = (n, t) => { window.__file = { n, t }; }; }); await go(); await wait(300); return page.evaluate(() => window.__file); };
+  page.upload = async (sel, files) => { const el = await page.$(sel); await el.uploadFile(...files); await wait(900); };
   page.shot = async (name) => { await wait(300); await page.screenshot({ path: path.join(out, name + '.webp'), type: 'webp', quality: 82 }); };
   page.st = (fn, ...a) => page.evaluate(fn, ...a);
   page.done = () => ctx.close();
@@ -60,3 +70,6 @@ export async function open(url, { phone = false, look = 'current', storage = {} 
 }
 export const pickBuilding = (p) => p.st(() => { const b = __app.state.data.buildings.find((x) => x.steps.length); __app.setState({ sel: { t: 'b', id: b.id }, extra: [] }); return b.id; });
 export const stop = async () => { await browser.close(); server.close(); };
+export const outDir = out;
+export const put = (name, text) => { const f = path.join(out, name); fs.writeFileSync(f, text); return f; };
+export const demo = (name) => fs.readFileSync(path.join(root, 'demomap', name), 'utf8');

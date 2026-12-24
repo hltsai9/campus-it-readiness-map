@@ -20,26 +20,6 @@
               <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ pk.addGroup }}">Add group</button></div>
             </section>
             <section>
-              <h3 class="sh">Draw on the parking layer</h3>
-              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The parking layer sits on top of the map. Drawing here never moves buildings, roads or plants.</p>
-              <sc-if value="{{ pk.toolNone }}" hint-placeholder-val="{{ true }}">
-                <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                  <button type="button" class="btn" onClick="{{ pk.newPark }}">Parking zone</button>
-                  <button type="button" class="btn" onClick="{{ pk.newNone }}">No-parking zone</button>
-                  <button type="button" class="btn" onClick="{{ pk.newRoute }}">Parking route</button>
-                </div>
-              </sc-if>
-              <sc-if value="{{ pk.toolOn }}" hint-placeholder-val="{{ false }}">
-                <div class="trtip">{{ pk.toolTip }} {{ pk.draftText }}.</div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-                  <sc-if value="{{ pk.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ pk.finish }}">Finish</button></sc-if>
-                  <sc-if value="{{ pk.cantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish</button></sc-if>
-                  <button type="button" class="btn" onClick="{{ pk.undo }}">Undo point</button>
-                  <button type="button" class="btn" onClick="{{ pk.cancel }}">Cancel</button>
-                </div>
-              </sc-if>
-            </section>
-            <section>
               <h3 class="sh">Zones</h3>
               <sc-if value="{{ pk.noZonesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No parking or no-parking zones yet.</p></sc-if>
               <div class="trlist">
@@ -89,6 +69,18 @@
                 </sc-for>
               </div>
             </section>
+            <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}">
+            <section class="shbox">
+              <h3 class="sh">Share with the admin</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ fl.unsent }} The file holds only traffic and parking, never the map itself.</p>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <button type="button" class="btn primary" onClick="{{ fl.saveLayers }}">Save my changes for the admin</button>
+                <label class="btn filebtn">Open the latest map from the admin<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label>
+              </div>
+              <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
+              <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
+            </section>
+            </sc-if>
           </div>
         </sc-if>
 

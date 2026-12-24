@@ -92,7 +92,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   osmApply() {
     var plan = this._osmPlan, o = this.state.osm;
-    if (!plan || !this._osmSrc) return;
+    if (!plan || !this._osmSrc || !this.can('map')) return;
     var opt = this.osmOpts();
     var geo = { src: 'osm', lat: this._osmSrc.lat, lon: this._osmSrc.lon, wM: r1(opt.wM), dM: r1(opt.dM), north: plan.north, at: new Date().toISOString() };
     if (o.where === 'here') {

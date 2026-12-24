@@ -1,5 +1,6 @@
+            <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
             <section>
-              <h3 class="sh">Alignment</h3>
+              <h3 class="sh">Lining things up</h3>
               <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end">
                 <div class="fld"><span id="lbl-snap">Snap to grid</span>
                   <div class="dd">
@@ -23,6 +24,6 @@
                 <button type="button" class="btn" onClick="{{ topView }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"></rect><path d="M4 12h16M12 4v16"></path></svg>Plan view</button>
               </div>
               <label class="ckrow" style="margin-top: 8px"><input type="checkbox" checked="{{ smartOn }}" onChange="{{ toggleSmart }}">Snap to edges and centres of other objects</label>
-              <p class="muted" style="margin-top: 6px; font-size: 12.5px">Shift-click to select several objects, then line them up below. Arrow keys nudge the selection by one grid step; hold Shift for ten.</p>
+              <p class="muted" style="margin-top: 6px; font-size: 12.5px">Shift-click to select several objects, then line them up here in the panel. Arrow keys nudge the selection by one grid step; hold Shift for ten.</p>
             </section>
-
+            </sc-if>

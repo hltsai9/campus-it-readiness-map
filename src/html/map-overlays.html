@@ -39,11 +39,14 @@
       </div>
     </sc-if>
 
-    <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
-      <div class="card" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px; max-width: 340px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; cursor: default">
-                <p class="muted" style="color: #0E1726"><strong style="font-weight: 600">Edit mode.</strong> Drag buildings, roads and greenery to move them. Click one to edit its details in the side panel.</p>
-      </div>
-    </sc-if>
+    <div class="mapmsgs">
+      <sc-if value="{{ saveBad }}" hint-placeholder-val="{{ false }}">
+        <div class="mapmsg bad" role="alert" data-ov="1" onPointerDown="{{ stop }}"><span><b>Your changes aren’t being saved.</b> This browser has no room left or blocks saving. Save the map as a file before you close the page.</span><button type="button" class="btn sm" onClick="{{ fl.show }}">Open Files</button></div>
+      </sc-if>
+      <sc-if value="{{ fl.hasToast }}" hint-placeholder-val="{{ false }}">
+        <div class="mapmsg" role="status" data-ov="1" onPointerDown="{{ stop }}"><span>{{ fl.toast }}</span><button type="button" class="btn sm" onClick="{{ fl.closeToast }}">OK</button></div>
+      </sc-if>
+    </div>
 
     <sc-if value="{{ showAttention }}" hint-placeholder-val="{{ true }}">
       <div class="card attn" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; bottom: 16px; width: 300px; max-height: 42%; overflow-y: auto; padding: 14px 16px; cursor: default">

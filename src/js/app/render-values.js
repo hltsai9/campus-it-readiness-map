@@ -14,6 +14,20 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     for (var i = 0; i < nice.length; i++) if (nice[i] * ppm <= 140) L = nice[i];
     v.sbPx = Math.max(10, Math.round(L * ppm)); v.sbLabel = mLen(L);
     v.mapWm = toM(v.mapW); v.mapDm = toM(v.mapD); v.setMapWm = mIn(v.setMapW); v.setMapDm = mIn(v.setMapD);
+    // The map size is used when the box is left or Enter is pressed, not on every digit: "500" starts with a 5.
+    var self = this, sd = this.state.szDraft || {};
+    v.sz = { w: sd.w !== undefined ? sd.w : v.mapWm, d: sd.d !== undefined ? sd.d : v.mapDm,
+      typeW: function (e) { self.setState({ szDraft: Object.assign({}, self.state.szDraft, { w: e.target.value }) }); },
+      typeD: function (e) { self.setState({ szDraft: Object.assign({}, self.state.szDraft, { d: e.target.value }) }); },
+      key: function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } },
+      apply: function () {
+        var t = self.state.szDraft; if (!t) return;
+        var lo = 111, hi = Math.round(MAP_MAX / U_PER_M), use = function (x, cur) { var n = parseFloat(x); return x === undefined || !isFinite(n) || n === cur ? null : clamp(n, lo, hi); };
+        var w = use(t.w, v.mapWm), d = use(t.d, v.mapDm);
+        if (w !== null) self.setMap('mapW', fromM(w));
+        if (d !== null) self.setMap('mapD', fromM(d));
+        self.setState({ szDraft: null });
+      } };
     return v;
   }
   renderValsU() {
@@ -780,12 +794,13 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       : s.zc.st === 'win' ? ['Zoom window:', 'drag a box around the area, or click two opposite corners.']
       : ['Zoom object:', !zcPick ? 'click an object on the map.' : zcN ? zcN + (zcN === 1 ? ' object' : ' objects') + ' picked. Press Enter to zoom, or pick more.' : 'click objects or draw a box around them, then press Enter.'];
     var toolHint = '\nZ, Enter, W, Enter: zoom to a window you draw\nZ, Enter, O, Enter: zoom to the selected objects\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var hint = isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection'
+    var TL = this.toolVals(isEdit), FL = this.fileVals(), canMap = this.can('map'), canLayers = this.can('layers'), canTrack = this.can('track'), inLayers = isEdit && this.area() === 'layers', SQ = this.sugVals(isEdit), inSug = SQ.area;
+    var selKind = !selObj ? '' : sel.t === 'b' ? 'Building · ' + selObj.type : sel.t === 'r' ? edR.kindLabel : sel.t === 'g' ? 'Plant' : sel.t === 'k' ? 'Sky bridge' : 'Moving ' + (selObj.kind === 'person' ? 'person' : 'car');
+    var selTitle = selMulti ? selL.length + ' objects' : !selObj ? '' : sel.t === 'b' ? (selObj.name || selObj.code || 'Building') : sel.t === 'g' ? edG.kindLabel : sel.t === 'r' ? edR.kindLabel : sel.t === 'k' ? 'Sky bridge' : 'Moving ' + (selObj.kind === 'person' ? 'person' : 'car');
+    var hint = inSug ? 'Pick something on the left, then click where it is\nDrag to rotate · Right-drag to pan · Scroll to zoom to the cursor' : inLayers ? 'Pick a tool on the left, then click on the map\nClick a line on the map to change it, and drag its round points\nEnter finishes a line · Backspace takes back a point · Esc cancels\nDrag to rotate · Right-drag to pan · Scroll to zoom to the cursor' : isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection'
       : isTrack ? (focusId ? 'Click another building to jump to it\nShift-click buildings to compare them\nDrag to rotate · Scroll to zoom to the cursor · + and − zoom to the selection' : 'Click a building to zoom in and update it\nShift-click buildings to compare them\nDrag to rotate · Shift-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection')
       : 'Drag to rotate and tilt\nShift-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection';
     hint += toolHint;
-    var addG = {}; Object.keys(GREEN_SVG).forEach(function (k) { addG[k] = function () { self.addObj(k); }; });
-    var ag = {}; ADD_GROUPS.forEach(function (k) { var open = !(s.addShut || {})[k]; ag[k] = { open: open, chev: open ? 'none' : 'rotate(-90deg)', toggle: function () { self.setState(function (st) { var o = Object.assign({}, st.addShut); o[k] = !o[k]; return { addShut: o }; }); } }; });
     var isReal = this.lookNow() === 'real';
     if (isReal) {
       this._realIn = {
@@ -851,7 +866,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       canMirror1: !!selObj && sel.t !== 'k',
       mirrorHint: selMulti ? 'Flips the selected objects across the middle of the selection. Logo pictures keep reading the right way round.' : 'Flips this object where it stands. Logo pictures keep reading the right way round.',
       selMulti: selMulti, selCount: selL.length, cantDist: selL.length < 3, al: al,
-      selSingle: !!selObj && sel.t !== 'k',
       bridges: bridges, selIsK: selIsK, edK: edK,
       edBridge: {
         level: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selIsK) return; self.patchObj('k', sel.id, { level: clamp(Math.round(n), 1, edK.maxLevel) }); },
@@ -862,7 +876,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         another: function () { if (selIsK) self.addBridgeBetween(selObj.a, selObj.b, selObj); }
       },
       addBridge: function () { self.addBridge(); },
-      bridgeHint: !!s.bridgeHint && isEdit,
       canBridge: selL.length === 2 && selL[0].t === 'b' && selL[1].t === 'b',
       typeOpts: typeOpts, ddTypeOpen: ddOpen === 'type', typeBtnCls: 'ddbtn' + (ddOpen === 'type' ? ' open' : ''),
       edTypeSw: 'tysw ty-' + (TYPE_KEY[curType] || 'sup'),
@@ -874,11 +887,20 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
       setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
       mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
-      segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''), segEdit: 'seg' + (isEdit ? ' on' : ''),
+      tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), pickRole: function (e) { self.setRole(e.target.value); },
+      canMap: canMap, canLayers: canLayers, canTrack: canTrack, lookOnly: !canTrack, sq: SQ, notSug: !inSug, inMapArea: isEdit && !inLayers && !inSug, inLayerArea: inLayers,
+      segMap: 'seg' + (isEdit && !inLayers && !inSug ? ' on' : ''), segLayers: 'seg' + (inLayers ? ' on' : ''),
+      goMap: function () { self.goArea('map'); }, goLayers: function () { self.goArea('layers'); },
+      saveBad: !!s.saveBad, saveCls: 'savest' + (s.saveBad ? ' bad' : ''), saveText: s.saveBad ? 'Not saved' : s.savedAt ? 'Saved ' + new Date(s.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Updated ' + fmtStamp(d.updatedAt),
+      viewOpen: !!s.viewOpen, toggleView: function () { self.setState({ viewOpen: !self.state.viewOpen, hintOpen: false }); },
+      histEdit: isEdit && !inSug, histTrack: isTrack && canTrack,
+      hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? 'Click empty ground to let go' : selKind, hasPos: !!selObj && sel.t !== 'k',
+      canUnlock: TL.hasBar && TL.bar.canLock, canCopy: selL.some(function (o) { return o.t !== 'k'; }), clipReady: !!this.clip,
+      trackHint: canTrack ? 'Select a building on the map or in this list to update its construction progress.' : 'Select a building on the map or in this list to see its progress and budget.',
+      segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''),
       setPresent: function () { self.setMode('present'); },
       setTrack: function () { self.setMode('track'); },
-      setEdit: function () { self.setMode('edit'); },
-      nBuildings: total, isSample: !!d.sample, updatedText: fmtStamp(d.updatedAt),
+      nBuildings: total, isSample: !!d.sample,
 
       onDown: this.onDown, onMove: this.onMove, onUp: this.onUp,
       noMenu: function (e) { e.preventDefault(); },
@@ -916,7 +938,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setViewBud: function () { if (isPresent) { self.setState({ presView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'budget'); } catch (e) {} return; } self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
       showAttention: leftOn && isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
-      showPanel: !isPresent, panelLabel: isEdit ? 'Edit map' : 'Building progress',
+      showPanel: !isPresent, panelLabel: inSug ? 'Suggestions' : inLayers ? 'Traffic and routes' : isEdit ? 'Edit map' : 'Building progress',
       trackList: isTrack && !selInfo && !comparing, trackDetail: isTrack && !!selInfo,
       showSplit: selIsB && (selObj.type === 'Fab' || (selObj.parts || []).length > 1),
       isSplit: selIsB && (selObj.parts || []).length > 1,
@@ -967,18 +989,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       },
       clearSel: function () { self.backToCampus(); },
 
-      tabIsLayout: s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' && s.editTab !== 'ground', tabIsSop: s.editTab === 'sop',
+      tabIsLayout: !inSug && s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' && s.editTab !== 'ground', tabIsSop: s.editTab === 'sop',
       tabLayoutCls: 'tab' + (s.editTab !== 'sop' && s.editTab !== 'traffic' && s.editTab !== 'parking' && s.editTab !== 'ground' ? ' on' : ''), tabSopCls: 'tab' + (s.editTab === 'sop' ? ' on' : ''),
-      tabLayout: function () { self.setState({ editTab: 'layout' }); },
-      tabSop: function () { self.setState({ editTab: 'sop' }); },
-      addG: addG, ag: ag,
-      addGridCls: 'addgrid' + (s.addIco ? ' ico' : ''), addNameOn: !s.addIco,
-      addNameCls: 'pillsw' + (s.addIco ? '' : ' on'),
-      toggleAddName: function () { var ico = !self.state.addIco; self.setState({ addIco: ico }); try { window.localStorage.setItem(ADDVIEW_KEY, ico ? 'icons' : 'names'); } catch (e) {} },
-      addBuilding: function () { self.addObj('building'); },
-      addRoad: function () { self.addObj('road'); },
-      addTree: function () { self.addObj('tree'); },
-      addPlant: function () { self.addObj('plant'); },
+      tabLayout: function () { self.setState({ editTab: 'layout', trTool: null, trDraft: null }); },
+      tabSop: function () { self.setState({ editTab: 'sop', sel: null, extra: [], placing: null, fly: '', trTool: null, trDraft: null }); },
       selNone: !selObj && !selMulti, selIsB: selIsB, selIsR: selIsR, selIsG: selIsG,
       edB: edB, edR: edR, edG: edG,
       ed: { code: fieldB('code'), name: fieldB('name'), type: fieldB('type'), owner: fieldB('owner'), target: fieldB('target'), w: fieldB('w', true), d: fieldB('d', true), floors: fieldB('floors', true) },
@@ -1018,19 +1032,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         stallReset: function () { self.patchObj('r', sel.id, { stallW: undefined, stallD: undefined, lineW: undefined, stallAng: undefined }); },
         medW: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadLanes(sel.id, { medW: n }); }
       },
-      addRoundabout: function () { self.addObj('roundabout'); },
-      addLot: function () { self.addObj('lot'); },
-      addPond: function () { self.addObj('pond'); },
-      addWalk: function () { self.addObj('walk'); },
-      addFence: function () { self.addObj('fence'); },
-      addCurve: function () { self.addObj('curve'); },
-      addMedian: function () { self.addObj('median'); },
-      addSolar: function () { self.addObj('solar'); }, addYard: function () { self.addObj('yard'); },
       edGreen: { s: fieldNum('g', 's') },
-      addBarrel: function () { self.addObj('barrel'); },
-      addAgave: function () { self.addObj('agave'); },
-      addCar: function () { self.addObj('car'); },
-      addPerson: function () { self.addObj('person'); },
       movers: movers, netCars: netCars, selIsM: selIsM,
       edMv: {
         title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
@@ -1064,20 +1066,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       pickBlank: function () { if (tgtB) self.applyTemplate(tgtB.id, null); },
       stepEdit: !!s.stepEdit, notStepEdit: !s.stepEdit, stepEditLabel: s.stepEdit ? 'Done' : 'Customize steps',
       notShowTplPick: !s.showTplPick, tgtStepCount: tgtB ? (tgtB.steps || []).length : 0,
-      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab || GA.tab ? ' tr-edit' : '') + (GA.tab ? ' ga-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab || GA.tab) && s.trTool ? ' tr-tool' : '') + ((isEdit && s.pastePick) || (s.zc && s.zc.st !== 'z' && s.zc.st !== 'obj') ? ' paste-pick' : ''),
+      vpCls: 'viewport' + (isBigMap(mapW, mapD) ? ' bigmap' : '') + (this.flatOn() ? ' flatroads' : '') + ((s.tool === 'hand' || s.spaceHand) ? ' tool-hand' : ' tool-select') + (isReal ? ' look-real' + (s.light === 'dusk' ? ' light-dusk' : '') : '') + (T.tabIsTraffic || PK.tab || GA.tab ? ' tr-edit' : '') + (GA.tab ? ' ga-edit' : '') + (PK.tab ? ' pk-edit' : '') + ((T.trEditable || PK.tab || GA.tab) && s.trTool ? ' tr-tool' : '') + ((isEdit && s.pastePick) || (s.zc && s.zc.st !== 'z' && s.zc.st !== 'obj') ? ' paste-pick' : '') + (isEdit && s.placing ? ' paste-pick' : '') + (isEdit && !inLayers && !inSug && d.locks ? Object.keys(d.locks).map(function (k) { return ' lk-' + k; }).join('') : ''),
       trShow: T.trShow, trLines: T.trLines, trTags: T.trTags, trSigns: T.trSigns, trDots: T.trDots, trHnd: T.trHnd, trClAreas: T.trClAreas, trProps: T.trProps,
-      trAddCline: T.trAddCline, trAddClane: T.trAddClane, trToolCline: T.trToolCline, trToolClane: T.trToolClane, trClMsg: T.trClMsg, trHasClMsg: T.trHasClMsg,
       trNoClosuresEd: T.trNoClosuresEd, trClosuresEd: T.trClosuresEd, trClosureText: T.trClosureText, trHasClosureText: !!T.trClosureText,
       trOn: T.trOn, trSwCls: T.trSwCls, toggleTr: T.toggleTr, trCardOn: T.trCardOn,
       trViewId: T.trViewId, trCmpId: T.trCmpId, trVerOpts: T.trVerOpts, trCmpOpts: T.trCmpOpts, trHasVers: T.trHasVers, setTrView: T.setTrView, setTrCmp: T.setTrCmp,
       trComparing: T.trComparing, trNotComparing: T.trNotComparing, trDiffLines: T.trDiffLines, trNoDiff: T.trNoDiff, trCmpTitle: T.trCmpTitle,
       trRouteRows: T.trRouteRows, trNoRoutes: T.trNoRoutes, trSignCount: T.trSignCount, trSignText: T.trSignText,
       trNoRoutesNow: T.trNoRoutesNow, trHasPeriods: T.trHasPeriods, trTimeOpts: T.trTimeOpts, trTimeId: T.trTimeId, trTimeNote: T.trTimeNote, trOtherTimes: T.trOtherTimes, setTrTime: T.setTrTime,
-      trPeriodsEd: T.trPeriodsEd, trNoPeriods: T.trNoPeriods, trAddPeriod: T.trAddPeriod,
+      trPeriodsEd: T.trPeriodsEd, trAddPeriod: T.trAddPeriod,
       pk: PK, ga: GA, ovCardsOn: T.trCardOn || PK.cardOn,
       tabIsTraffic: T.tabIsTraffic, tabTrCls: T.tabTrCls, tabTraffic: T.tabTraffic, trEditable: T.trEditable, trPaused: T.trPaused, trPausedText: T.trPausedText, trBackCur: T.trBackCur,
-      trToolNone: T.trToolNone, trToolRoute: T.trToolRoute, trToolSign: T.trToolSign, trSignToolName: T.trSignToolName, trDraftText: T.trDraftText, trCanFinish: T.trCanFinish, trCantFinish: T.trCantFinish,
-      trNewRoute: T.trNewRoute, trFinish: T.trFinish, trUndo: T.trUndo, trCancelTool: T.trCancelTool, trAddClosed: T.trAddClosed, trAddDetour: T.trAddDetour,
       trRoutesEd: T.trRoutesEd, trNoRoutesEd: T.trNoRoutesEd, trMarksEd: T.trMarksEd, trNoMarksEd: T.trNoMarksEd,
       trPendText: T.trPendText, trNote: T.trNote, setTrNote: T.setTrNote, trSave: T.trSave, trVersEd: T.trVersEd, trNoVers: T.trNoVers,
       onKeyUp: this.onKeyUp, onVpBlur: function () { if (self.state.spaceHand) self.setState({ spaceHand: false }); },
@@ -1085,8 +1084,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       toolSelCls: s.tool !== 'hand' ? 'on' : '', toolHandCls: s.tool === 'hand' ? 'on' : '',
       pickSelect: function () { self.setState({ tool: 'select' }); },
       pickHand: function () { self.setState({ tool: 'hand' }); },
-      noSelection: !selL.length, clipEmpty: !this.clip,
-      histOn: !isPresent, cantUndo: !s.histU, cantRedo: !s.histR,
+      cantUndo: !s.histU, cantRedo: !s.histR,
       undoTitle: 'Undo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Cmd' : 'Ctrl') + '+Z)',
       redoTitle: 'Redo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Shift+Cmd+Z' : 'Ctrl+Y') + ')',
       doUndo: function () { self.undo(); }, doRedo: function () { self.redo(); },
@@ -1105,7 +1103,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           askDel: function () { self.setState({ setDelAsk: st.id }); }, notAsking: s.setDelAsk !== st.id, asking: s.setDelAsk === st.id,
           doDel: function () { self.deleteObjSet(st.id); }, cancelDel: function () { self.setState({ setDelAsk: '' }); } };
       }),
-      nObjSets: (d.objSets || []).length, noObjSets: !(d.objSets || []).length, hasObjSets: (d.objSets || []).length > 0,
+      noObjSets: !(d.objSets || []).length, hasObjSets: (d.objSets || []).length > 0,
       clipNote: isEdit && !!s.clipInfo, clipText: s.clipInfo,
       copySel: function () { self.copySel(); },
       pasteClip: function () { self.startPastePick(); },
@@ -1115,7 +1113,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       pasteNKey: function (e) { if (e.key === 'Enter') { e.preventDefault(); self.pasteMany(self.state.pasteN); } else if (e.key === 'Escape') self.cancelPaste(); },
       doPasteMany: function () { self.pasteMany(self.state.pasteN); },
       pasteBadN: !(Math.round(Number(s.pasteN)) >= 1),
-      dupSel: function () { self.copySel(); self.pasteClip(); },
       hasMarquee: !!s.marquee && (isEdit || !!s.zc),
       zcOn: !!s.zc, zcHead: zcMsg[0], zcText: zcMsg[1], zcCancel: function () { self.zcEnd(); }, mq: s.marquee || { cls: 'marquee', x: 0, y: 0, w: 0, h: 0 },
       lblIsCards: s.labelMode !== 'names', lblIsNames: s.labelMode === 'names',
@@ -1125,17 +1122,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
       toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
       showTplPick: !!s.showTplPick, toggleTplPick: function () { self.setState({ showTplPick: !self.state.showTplPick }); },
-      nTemplates: templates.length,
 
       notConfirming: !s.confirmReset, confirmReset: !!s.confirmReset,
       askReset: function () { self.setState({ confirmReset: true }); },
       cancelReset: function () { self.setState({ confirmReset: false }); },
-      doReset: function () { self.histPush(); self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
+      doReset: function () { if (!canMap) return; self.histPush(); self.setState({ data: sampleData(), sel: null, extra: [], confirmReset: false, modal: null }); self.queueSave(); requestAnimationFrame(function () { self.fitView(); }); },
       openExport: function () { self.setState({ modal: 'export', copied: false }); },
       openImport: function () { self.setState({ modal: 'import', importText: '', importErr: '' }); },
       openOsm: function () { self.openOsm(); }, modalOsm: s.modal === 'osm' && !!s.osm, osm: s.modal === 'osm' && s.osm ? self.osmVals() : {},
       osmAttr: !!(d.geo && d.geo.src === 'osm'),
-      closeModal: function () { self.setState({ modal: null }); },
+      closeModal: function () { self.setState({ modal: null, layIn: null, openP: null, confirmReset: false }); self.nextFile(); },
       hasModal: !!s.modal, modalExport: s.modal === 'export', modalImport: s.modal === 'import',
       exportText: s.modal === 'export' ? JSON.stringify(Object.assign(pack(d), { sample: false }), null, 2) : '',
       copyLabel: s.copied ? 'Copied' : 'Copy to clipboard',
@@ -1147,6 +1143,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       importText: s.importText, importErr: s.importErr, hasImportErr: !!s.importErr,
       setImportText: function (e) { self.setState({ importText: e.target.value, importErr: '' }); },
       applyImport: function () {
+        if (!canMap) return;
         var parsed = null;
         try { parsed = normalize(JSON.parse(self.state.importText)); } catch (e) { parsed = null; }
         if (!parsed) { self.setState({ importErr: 'That does not look like map data exported from here. Check that the whole JSON was pasted.' }); return; }

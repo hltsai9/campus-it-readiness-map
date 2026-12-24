@@ -5,73 +5,13 @@
             </sc-if>
             <sc-if value="{{ trEditable }}" hint-placeholder-val="{{ true }}">
               <section>
-                <h3 class="sh">Draw on the traffic layer</h3>
-                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The traffic layer sits on top of the map. Drawing here never moves buildings, roads or plants.</p>
-                <sc-if value="{{ trToolNone }}" hint-placeholder-val="{{ true }}">
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
-                    <button type="button" class="btn" onClick="{{ trNewRoute }}">New route</button>
-                    <button type="button" class="btn" onClick="{{ trAddClosed }}">Road closed sign</button>
-                    <button type="button" class="btn" onClick="{{ trAddDetour }}">Detour sign</button>
-                    <button type="button" class="btn" onClick="{{ trAddCline }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20l3-12h2l3 12zM13 20l3-12h2l3 12z"></path><path d="M3 20h20"></path></svg>Cone line</button>
-                    <button type="button" class="btn" onClick="{{ trAddClane }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16M21 4v16M12 4v3M12 10v3"></path><path d="M14 9h6v4h-6zM15 13v3M19 13v3"></path></svg>Close a lane</button>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ trToolCline }}" hint-placeholder-val="{{ false }}">
-                  <div class="trtip">Click on the map to add points along where the cones go. Press Enter or Finish when done, Backspace to undo a point, Esc to cancel. {{ trDraftText }}.</div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-                    <sc-if value="{{ trCanFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ trFinish }}">Finish</button></sc-if>
-                    <sc-if value="{{ trCantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish</button></sc-if>
-                    <button type="button" class="btn" onClick="{{ trUndo }}">Undo point</button>
-                    <button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ trToolClane }}" hint-placeholder-val="{{ false }}">
-                  <div class="trtip">Click on the lane to close, on a straight road. It closes 40 m of that lane with a cone taper and a barricade facing the traffic. You can change the length after.</div>
-                  <sc-if value="{{ trHasClMsg }}" hint-placeholder-val="{{ false }}"><p style="font-size: 12.5px; color: #B42318; margin: 8px 0 0">{{ trClMsg }}</p></sc-if>
-                  <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button></div>
-                </sc-if>
-                <sc-if value="{{ trToolRoute }}" hint-placeholder-val="{{ false }}">
-                  <div class="trtip">Click on the map to add points in the order people drive. Press Enter or Finish route when done, Backspace to undo a point, Esc to cancel. {{ trDraftText }}.</div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-                    <sc-if value="{{ trCanFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ trFinish }}">Finish route</button></sc-if>
-                    <sc-if value="{{ trCantFinish }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" disabled>Finish route</button></sc-if>
-                    <button type="button" class="btn" onClick="{{ trUndo }}">Undo point</button>
-                    <button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ trToolSign }}" hint-placeholder-val="{{ false }}">
-                  <div class="trtip">Click on the map where the {{ trSignToolName }} sign goes.</div>
-                  <div style="margin-top: 10px"><button type="button" class="btn" onClick="{{ trCancelTool }}">Cancel</button></div>
-                </sc-if>
-              </section>
-              <section>
-                <h3 class="sh">Times of day</h3>
-                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Give routes a time of day, for example a morning arrival route and an evening departure route. People looking at the map see the routes for their time, and can switch to other times.</p>
-                <div class="trlist">
-                  <sc-for list="{{ trPeriodsEd }}" as="pe" hint-placeholder-count="2">
-                    <div class="tritem">
-                      <div style="display: flex; align-items: center; gap: 8px">
-                        <input class="inp sm" type="text" aria-label="Time of day name" value="{{ pe.name }}" onChange="{{ pe.rename }}" style="flex: 1 1 auto; min-width: 0">
-                        <button type="button" class="btn danger" onClick="{{ pe.del }}" aria-label="Delete this time of day">Delete</button>
-                      </div>
-                      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-                        <label class="fld"><span>From</span><input class="inp sm" type="time" value="{{ pe.from }}" onChange="{{ pe.setFrom }}"></label>
-                        <label class="fld"><span>To</span><input class="inp sm" type="time" value="{{ pe.to }}" onChange="{{ pe.setTo }}"></label>
-                      </div>
-                      <p class="muted" style="font-size: 12px; margin: 0">{{ pe.span }} · used by {{ pe.used }}</p>
-                    </div>
-                  </sc-for>
-                </div>
-                <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ trAddPeriod }}">Add time of day</button></div>
-              </section>
-              <section>
                 <h3 class="sh">Routes</h3>
                 <sc-if value="{{ trHasPeriods }}" hint-placeholder-val="{{ false }}">
                   <label class="fld" style="margin-bottom: 10px"><span>Show on the map</span>
                     <select class="inp sm" aria-label="Time of day to show routes for" value="{{ trTimeId }}" onChange="{{ setTrTime }}"><sc-for list="{{ trTimeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
                   </label>
                 </sc-if>
-                <sc-if value="{{ trNoRoutesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No routes yet.</p></sc-if>
+                <sc-if value="{{ trNoRoutesEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No routes yet. Pick Route on the left, then click along the way on the map.</p></sc-if>
                 <div class="trlist">
                   <sc-for list="{{ trRoutesEd }}" as="re" hint-placeholder-count="2">
                     <div class="{{ re.cls }}">
@@ -96,7 +36,7 @@
               </section>
               <section>
                 <h3 class="sh">Cones and barricades</h3>
-                <sc-if value="{{ trNoClosuresEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No closures yet. Use Cone line or Close a lane above. Cones and barricades are drawn at their real size, so zoom in to see them; the orange line or area shows where they are from far away.</p></sc-if>
+                <sc-if value="{{ trNoClosuresEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No closures yet. Pick Cones or Close lane on the left. Cones and barricades are drawn at their real size, so zoom in to see them; the orange line or area shows where they are from far away.</p></sc-if>
                 <div class="trlist">
                   <sc-for list="{{ trClosuresEd }}" as="ce" hint-placeholder-count="2">
                     <div class="{{ ce.cls }}">
@@ -125,7 +65,7 @@
               </section>
               <section>
                 <h3 class="sh">Signs</h3>
-                <sc-if value="{{ trNoMarksEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No Road closed or Detour signs yet.</p></sc-if>
+                <sc-if value="{{ trNoMarksEd }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 0">No signs yet. Pick Closed or Detour on the left.</p></sc-if>
                 <div class="trlist">
                   <sc-for list="{{ trMarksEd }}" as="me" hint-placeholder-count="1">
                     <div class="{{ me.cls }}">
@@ -138,6 +78,26 @@
                   </sc-for>
                 </div>
                 <p class="muted" style="font-size: 12px; margin: 8px 0 0">Drag a sign's round handle on the map to move it.</p>
+              </section>
+              <section>
+                <h3 class="sh">Times of day</h3>
+                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Give routes a time of day, for example a morning arrival route and an evening departure route. People looking at the map see the routes for their time, and can switch to other times.</p>
+                <div class="trlist">
+                  <sc-for list="{{ trPeriodsEd }}" as="pe" hint-placeholder-count="2">
+                    <div class="tritem">
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <input class="inp sm" type="text" aria-label="Time of day name" value="{{ pe.name }}" onChange="{{ pe.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <button type="button" class="btn danger" onClick="{{ pe.del }}" aria-label="Delete this time of day">Delete</button>
+                      </div>
+                      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                        <label class="fld"><span>From</span><input class="inp sm" type="time" value="{{ pe.from }}" onChange="{{ pe.setFrom }}"></label>
+                        <label class="fld"><span>To</span><input class="inp sm" type="time" value="{{ pe.to }}" onChange="{{ pe.setTo }}"></label>
+                      </div>
+                      <p class="muted" style="font-size: 12px; margin: 0">{{ pe.span }} · used by {{ pe.used }}</p>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ trAddPeriod }}">Add time of day</button></div>
               </section>
             </sc-if>
             <section>
@@ -161,6 +121,18 @@
                 </sc-for>
               </div>
             </section>
+            <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}">
+            <section class="shbox">
+              <h3 class="sh">Share with the admin</h3>
+              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ fl.unsent }} The file holds only traffic, parking and your suggestions, never the map itself.</p>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <button type="button" class="btn primary" onClick="{{ fl.saveLayers }}">Save my changes for the admin</button>
+                <label class="btn filebtn">Open the latest map from the admin<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label>
+              </div>
+              <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
+              <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
+            </section>
+            </sc-if>
           </div>
         </sc-if>
 

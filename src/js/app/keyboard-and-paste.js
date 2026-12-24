@@ -10,7 +10,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (k === 'h' || k === 'H') { this.setState({ tool: 'hand' }); return; }
     }
     if (this.state.mode !== 'edit') return;
+    if (this.state.placing) {
+      if (k === 'Escape') this.setState({ placing: null, fly: '' });
+      if (k === 'Enter') { e.preventDefault(); this.placeAt(null, false); }
+      return;
+    }
     if (this.state.editTab === 'traffic' || this.state.editTab === 'parking' || this.state.editTab === 'ground') { this.trOnKey(e); return; }
+    if (this.state.editTab === 'suggest') { if (k === 'Escape') this.setState({ sugDraft: null, sugSel: null }); return; }
+    if (this.state.editTab === 'sop') return; // templates: keys must not change the map behind the panel
     if ((this.state.pastePick || this.state.pasteAt) && k === 'Escape') { this.cancelPaste(); return; }
     var list = this.selList();
     var mod = e.metaKey || e.ctrlKey, lk = String(k).toLowerCase();
@@ -81,7 +88,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var c = this.clip;
     if (!c || !offs.length) return;
     var d = this.state.data, now = new Date().toISOString();
-    var nb = [], nr = [], ng = [], nm = [], nk = [];
+    var nb = [], nr = [], ng = [], nm = [], nk = [], known = {};
+    (d.phases || []).forEach(function (p) { known[p.id] = true; }); // a copy on another map leaves the first map's budget phase behind
     offs.forEach(function (off, k) {
       var map = {};
       var place = function (it) { return { x: clamp(r1(Number(it.x) + off[0]), 0, d.mapW), y: clamp(r1(Number(it.y) + off[1]), 0, d.mapD) }; };
@@ -90,14 +98,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         var id = uid('b'); map[b.id] = id;
         nb.push(Object.assign(JSON.parse(JSON.stringify(b)), place(b), {
           id: id, code: (b.code || 'BLD') + '-COPY' + (tag === ' (copy)' ? '' : k + 1), name: (b.name || 'Building') + tag,
-          parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now,
+          parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: [] }); }), blocked: false, blockNote: '', updatedAt: now, lock: undefined, phaseId: known[b.phaseId] ? b.phaseId : '',
           budget: { tranches: [], pos: [] },
           milestones: (b.milestones || []).map(function (m) { return Object.assign({}, m, { id: uid('m'), done: false }); })
         }));
       });
-      c.r.forEach(function (r) { nr.push(Object.assign({}, r, place(r), { id: uid('r') })); });
-      c.g.forEach(function (g) { ng.push(Object.assign({}, g, place(g), { id: uid('g') })); });
-      (c.m || []).forEach(function (m) { nm.push(Object.assign({}, m, place(m), { id: uid('m') })); });
+      c.r.forEach(function (r) { nr.push(Object.assign({}, r, place(r), { id: uid('r'), lock: undefined })); });
+      c.g.forEach(function (g) { ng.push(Object.assign({}, g, place(g), { id: uid('g'), lock: undefined })); });
+      (c.m || []).forEach(function (m) { nm.push(Object.assign({}, m, place(m), { id: uid('m'), lock: undefined })); });
       c.k.forEach(function (kk) { nk.push(Object.assign({}, kk, { id: uid('k'), a: map[kk.a], b: map[kk.b] })); });
     });
     this.setData(function (dd) {
@@ -121,7 +129,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var raw = el.getAttribute('data-obj') || '', k = raw.indexOf(':');
       if (k < 1) return;
       var o = { t: raw.slice(0, k), id: raw.slice(k + 1) };
-      if (self.isInSel(hits, o.t, o.id) || !self.findObj(o)) return;
+      if (self.isInSel(hits, o.t, o.id) || !self.findObj(o) || (self.state.mode === 'edit' && self.isLocked(o))) return;
       var box = null, parts = [];
       if (o.t === 'b') { box = unite(box, el.getBoundingClientRect()); try { parts = el.querySelectorAll('.face, .roof'); } catch (err) { parts = []; } }
       else if (o.t === 'g') { try { parts = el.querySelectorAll('.bill-in'); } catch (err) { parts = []; } }

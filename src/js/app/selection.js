@@ -41,7 +41,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     });
   }
   alignSel(kind) {
-    var self = this, list = this.selList();
+    var self = this, list = this.freeSel();
     if (list.length < 2) return;
     list = list.filter(function (o) { return o.t !== 'k'; });
     var items = list.map(function (o) { var it = self.findObj(o), e = self.ext(o.t, it); return { t: o.t, id: o.id, x: Number(it.x), y: Number(it.y), hw: e.hw, hd: e.hd, w: it.w, d: it.d }; });
@@ -78,7 +78,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var self = this, f = Number(pct) / 100, upd = {}, n = 0, lim = 0, skip = 0;
     if (!isFinite(f) || f <= 0) return;
     var sc = function (v, lo, hi) { var raw = v * f, c = clamp(raw, lo, hi); if (Math.abs(c - raw) > 0.001) lim++; return c; };
-    this.selList().forEach(function (o) {
+    this.freeSel().forEach(function (o) {
       var it = self.findObj(o); if (!it) return;
       if (o.t === 'b') { upd['b:' + o.id] = { w: r1(sc(clamp(Number(it.w) || 30, 20, 1200), 20, 1200)), d: r1(sc(clamp(Number(it.d) || 30, 20, 1200), 20, 1200)) }; n++; }
       else if (o.t === 'r') {
@@ -97,7 +97,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   // Mirror the selection across its middle: 'x' flips left and right (east and west), 'y' flips top and bottom (north and south).
   mirrorSel(axis) {
-    var self = this, d = this.state.data, list = this.selList(), items = list.filter(function (o) { return o.t !== 'k'; });
+    var self = this, d = this.state.data, list = this.freeSel(), items = list.filter(function (o) { return o.t !== 'k'; });
     if (!items.length) return;
     var na = function (a) { a = ((a % 360) + 540) % 360 - 180; return Math.round(a); };
     var L = Infinity, R = -Infinity, T = Infinity, B = -Infinity;
@@ -138,7 +138,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   nudge(dx, dy) {
     var self = this, d = this.state.data, upd = {};
-    this.selList().forEach(function (o) {
+    this.freeSel().forEach(function (o) {
       if (o.t === 'k') return;
       var it = self.findObj(o);
       upd[o.t + ':' + o.id] = { x: clamp(r1(Number(it.x) + dx), 0, d.mapW), y: clamp(r1(Number(it.y) + dy), 0, d.mapD) };

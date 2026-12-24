@@ -5,14 +5,14 @@
                 <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Budget phases</h2>
                 <p class="muted" style="margin-top: 4px">Each phase holds the money tranches for a group of buildings. A tranche is due when the lead building ticks its gate step.</p>
               </div>
-              <button type="button" class="btn" onClick="{{ addPhase }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New phase</button>
+              <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ addPhase }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New phase</button></sc-if>
             </div>
             <sc-if value="{{ noPhases }}" hint-placeholder-val="{{ false }}"><p class="muted">No phases yet. Choose New phase to group buildings and set their tranches.</p></sc-if>
             <sc-for list="{{ phCards }}" as="pc" hint-placeholder-count="2">
               <div class="phcard">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
                   <h3 class="sh" style="margin: 0">{{ pc.name }}</h3>
-                  <button type="button" class="link-btn" onClick="{{ pc.toggleEdit }}">{{ pc.editLabel }}</button>
+                  <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ pc.toggleEdit }}">{{ pc.editLabel }}</button></sc-if>
                 </div>
                 <p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ pc.countText }} · lead {{ pc.leadText }}</p>
                 <p style="margin: 4px 0 0; font-size: 12.5px; color: #344054">{{ pc.membersText }}</p>
@@ -38,7 +38,7 @@
                     <tbody>
                       <sc-for list="{{ pc.rows }}" as="pr" hint-placeholder-count="5">
                         <tr>
-                          <td><input type="checkbox" aria-label="Received tranche {{ pr.label }}" checked="{{ pr.received }}" onChange="{{ pr.toggle }}"></td>
+                          <td><input type="checkbox" aria-label="Received tranche {{ pr.label }}" checked="{{ pr.received }}" onChange="{{ pr.toggle }}" disabled="{{ lookOnly }}"></td>
                           <th scope="row" class="mono" style="text-align: left">{{ pr.label }}</th>
                           <td>{{ pr.gateText }}</td>
                           <td class="mono" style="text-align: right">{{ pr.amount }}</td>
@@ -48,6 +48,7 @@
                     </tbody>
                   </table>
 
+                  <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}">
                   <p class="subh" style="margin-top: 16px">PO list</p>
                   <p class="muted" style="font-size: 12.5px; margin-top: 2px">Upload a CSV with these columns: Phase, Building, Source, PO / PR number, Owner, Description / category, Supplier, Notes, Amount, Paid. Paid can be an amount, a percent such as 40%, or yes / no. From Excel, use File, Save As, CSV. The template comes filled with this phase's current POs.</p>
                   <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
@@ -89,6 +90,7 @@
                         <button type="button" class="btn" onClick="{{ pc.poUpload.cancel }}">Cancel</button>
                       </div>
                     </div>
+                  </sc-if>
                   </sc-if>
                 </sc-if>
 

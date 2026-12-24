@@ -18,7 +18,7 @@ jobs:
       - run: cd tests && npm ci && npm test
         env: { CHROME: /usr/bin/google-chrome }
       - if: ${{ !cancelled() }}
-        run: cd tests && node mockups.mjs
+        run: cd tests && node pictures.mjs
         env: { CHROME: /usr/bin/google-chrome }
       - if: always()
         uses: actions/upload-artifact@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Save the pictures for the guides
         if: ${{ !cancelled() && contains(github.event.head_commit.message, '[pictures]') }}
         run: |
-          mkdir -p docs/pictures && cp tests/out/*.webp docs/pictures/
+          mkdir -p docs/pictures && cp tests/out/guide/*.webp docs/pictures/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/pictures

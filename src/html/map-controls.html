@@ -1,5 +1,5 @@
     <div class="brctl" data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
-      <sc-if value="{{ histOn }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ histTrack }}" hint-placeholder-val="{{ true }}">
         <div class="card vc" role="group" aria-label="Undo and redo">
           <button type="button" aria-label="Undo" title="{{ undoTitle }}" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
           <button type="button" aria-label="Redo" title="{{ redoTitle }}" disabled="{{ cantRedo }}" onClick="{{ doRedo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>

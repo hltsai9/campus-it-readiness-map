@@ -31,7 +31,8 @@ function normTraffic(t, num) {
   return {
     routes: normTrRoutes(t.routes, num), marks: normTrMarks(t.marks, num), periods: normTrPeriods(t.periods), closures: normTrClosures(t.closures, num),
     versions: (Array.isArray(t.versions) ? t.versions : []).filter(function (v) { return v && v.id; }).slice(-80).map(function (v) {
-      return { id: String(v.id), at: String(v.at || ''), note: String(v.note || ''), routes: normTrRoutes(v.routes, num), marks: normTrMarks(v.marks, num) };
+      return { id: String(v.id), at: String(v.at || ''), note: String(v.note || ''), routes: normTrRoutes(v.routes, num), marks: normTrMarks(v.marks, num),
+        closures: Array.isArray(v.closures) ? normTrClosures(v.closures, num) : undefined, periods: Array.isArray(v.periods) ? normTrPeriods(v.periods) : undefined };
     })
   };
 }

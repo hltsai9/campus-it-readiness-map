@@ -1,4 +1,11 @@
     <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="card vbtn" aria-expanded="{{ viewOpen }}" onClick="{{ toggleView }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"></path></svg>View and layers</button>
+      <button type="button" class="card" aria-label="Map controls help" aria-expanded="{{ hintOpen }}" onClick="{{ toggleHint }}" style="width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #344054">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
+      </button>
+      </div>
+      <sc-if value="{{ viewOpen }}" hint-placeholder-val="{{ false }}">
       <div class="card lblseg" role="group" aria-label="Map view">
         <span>View</span>
         <sc-if value="{{ showOvBtn }}" hint-placeholder-val="{{ true }}"><button type="button" class="{{ viewOvCls }}" aria-pressed="{{ isOv }}" onClick="{{ setViewOv }}">Overview</button></sc-if>
@@ -30,6 +37,13 @@
         <span>Parking</span>
         <button type="button" class="{{ pk.swCls }}" role="switch" aria-checked="{{ pk.on }}" aria-label="Show the parking layer" onClick="{{ pk.toggle }}" style="height: 34px; padding: 0 2px"><span class="trk"><span class="knb"></span></span></button>
       </div>
+      <sc-if value="{{ tl.canLocks }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 210px">
+          <span style="font-size: 12.5px; font-weight: 600">Lock, so it can’t be moved</span>
+          <sc-for list="{{ tl.locks }}" as="lk1" hint-placeholder-count="4"><button type="button" class="{{ lk1.cls }}" role="switch" aria-checked="{{ lk1.on }}" onClick="{{ lk1.toggle }}" style="justify-content: space-between">{{ lk1.label }}<span class="trk"><span class="knb"></span></span></button></sc-for>
+        </div>
+      </sc-if>
+      </sc-if>
       <sc-if value="{{ lookNote }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">On a phone or tablet, maps over 1 km a side open in Realistic 3D. The current look is too heavy for them there.</div>
       </sc-if>
@@ -39,9 +53,6 @@
       <sc-if value="{{ realErr }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #344054">Realistic 3D can't start in this browser, so the map stays in the current look.</div>
       </sc-if>
-      <button type="button" class="card" aria-label="Map controls help" aria-expanded="{{ hintOpen }}" onClick="{{ toggleHint }}" style="width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer; color: #344054">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
-      </button>
       <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}">
         <div class="card" style="max-width: 280px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; color: #344054; white-space: pre-line; cursor: default">{{ hint }}</div>
       </sc-if>

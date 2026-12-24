@@ -1,55 +1,164 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
-import { open, wait, pickBuilding, stop, WEB, DISK } from './lib.mjs';
+import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
 let bad = 0;
-const ok = (name, pass, note = '') => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${note ? ` (${note})` : ''}`); };
-const known = (name, stillThere) => console.log(`${stillThere ? 'bug ' : 'gone'} ${name}`);
+const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
+const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
+const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+const part = async (name, fn) => { try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
+const again = async (p) => { await wait(1000); await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
-for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) {
+for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) await part(`${where}-${look}`, async () => {
   const tag = `${where}-${look}`, p = await open(url, { look });
   ok(`${tag}: starts in the right look`, (await p.st(() => __app.lookNow())) === look);
-  for (const m of ['Presentation', 'Tracking', 'Edit']) { await p.click1(m); await p.shot(`${tag}-${m.toLowerCase()}`); }
-  const n = await p.st(() => __app.state.data.roads.length);
-  await p.click1('Road');
-  ok(`${tag}: add a road`, (await p.st(() => __app.state.data.roads.length)) === n + 1);
-  await p.click1('Undo');
-  ok(`${tag}: undo takes it away`, (await p.st(() => __app.state.data.roads.length)) === n);
+  for (const m of ['Presentation', 'Tracking', 'Traffic and routes', 'Suggestions', 'Edit map']) await p.nav(m);
+  const r0 = await n(p, 'roads');
+  await p.click1('Roads'); await p.click1('Road');
+  const at = await p.at(700, 60); await p.mouse.click(...at); await wait(500);
+  ok(`${tag}: a road goes where you click`, await p.st((r0) => { const d = __app.state.data, r = d.roads[r0]; return d.roads.length === r0 + 1 && Math.abs(r.x - 700) < 14 && Math.abs(r.y - 60) < 14; }, r0), await p.st(() => { const r = __app.state.data.roads.slice(-1)[0]; return [r.x, r.y]; }));
+  const e1 = await p.box('[data-ohnd="e:1"]'), w0 = await p.st(() => __app.state.data.roads.slice(-1)[0].w);
+  await p.drag([e1.x, e1.y], [e1.x + 90, e1.y + 10]);
+  ok(`${tag}: dragging an end makes the road longer`, (await p.st(() => __app.state.data.roads.slice(-1)[0].w)) > w0 + 20);
+  await p.click1('Undo'); ok(`${tag}: one Undo takes the drag back`, (await p.st(() => __app.state.data.roads.slice(-1)[0].w)) === w0);
+  await p.click1('Undo'); ok(`${tag}: the next takes the road away`, (await n(p, 'roads')) === r0);
   await p.click1('Redo');
-  // the page saves a moment after each edit, so wait for that before reloading
-  await p.waitForFunction((n) => { const t = localStorage.getItem('campus-it-readiness:v1'); return t && JSON.parse(t).maps.some((m) => m.roads.length === n + 1); }, { timeout: 15000 }, n);
-  await wait(1000); await p.reload({ waitUntil: 'load' }); await wait(1500); // Chrome itself needs a moment to store it
-  ok(`${tag}: the edit is still there after a reload`, await p.st((n) => { const w = document.getElementById('app').__k; const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; return walk(w).state.data.roads.length === n + 1; }, n));
-  ok(`${tag}: no page errors`, !p.errs.length, p.errs[0]);
+  await p.waitForFunction((n) => { const t = localStorage.getItem('campus-it-readiness:v1'); return t && JSON.parse(t).maps.some((m) => m.roads.length === n + 1); }, { timeout: 15000 }, r0);
+  await again(p); ok(`${tag}: the edit is still there after a reload`, (await n(p, 'roads')) === r0 + 1);
+  ok(`${tag}: no page errors`, !p.errs.length, p.errs);
   await p.done();
-}
-{ // Every Edit tab, and the bugs found in the review
-  const p = await open(WEB);
-  await p.click1('Edit');
-  for (const t of ['Traffic', 'Parking', 'Ground', 'Templates', 'Map layout']) { await p.click1(t); await p.shot('edit-' + t.toLowerCase().replace(/ /g, '-')); }
-  await pickBuilding(p); await wait(300); await p.shot('edit-building-selected');
-  known('the settings of a picked object start below the bottom of the screen', await p.st(() => [...document.querySelectorAll('.panel h3')].find((h) => h.textContent === 'Selected').getBoundingClientRect().top > innerHeight));
-  await p.click1('Templates');
-  known('Delete in the Templates tab removes a building', await p.st(async () => {
-    const n = __app.state.data.buildings.length, v = document.querySelector('.viewport');
-    v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await new Promise((r) => setTimeout(r, 200));
-    const gone = __app.state.data.buildings.length < n; if (gone) __app.undo(); return gone;
-  }));
-  known('typing a new map width squeezes the objects together', await p.st(async () => {
-    const far = () => Math.max(...__app.state.data.buildings.map((b) => b.x)), was = far();
-    __app.setMap('mapW', '18'); __app.setMap('mapW', '1800'); await new Promise((r) => setTimeout(r, 200));
-    const now = far(); __app.undo(); return now < was;
-  }));
-  ok('edit tabs: no page errors', !p.errs.length, p.errs[0]);
+});
+
+await part('editing', async () => {
+  const p = await open(WEB); await p.nav('Edit map');
+  const id = await pickBuilding(p); await wait(400);
+  ok('a picked object has its settings at the top of the panel', await p.st(() => { const h = document.querySelector('.panel h2'); return h && h.getBoundingClientRect().top < 220; }));
+  ok('and the map settings are out of the way', await p.st(() => ![...document.querySelectorAll('.panel h3')].some((h) => h.textContent === 'This map' && h.offsetParent)));
+  const b0 = await p.st((id) => __app.findObj({ t: 'b', id }), id), c = await p.box('[data-ohnd="c:1:1"]');
+  await p.drag([c.x, c.y], [c.x + 20, c.y + 50]);
+  const b1 = await p.st((id) => __app.findObj({ t: 'b', id }), id);
+  ok('dragging a corner resizes a building and keeps the other corner', (b1.w !== b0.w || b1.d !== b0.d) && Math.abs((b1.x - b1.w / 2) - (b0.x - b0.w / 2)) < 1 && Math.abs((b1.y - b1.d / 2) - (b0.y - b0.d / 2)) < 1, [b0.w, b0.d, b1.w, b1.d]);
+  await p.click1('Undo'); await pickBuilding(p); await wait(300);
+  await p.click1('Lock'); const n0 = await n(p, 'buildings');
+  await p.focus('.viewport'); await p.keyboard.press('Delete'); await wait(200);
+  ok('a locked building can’t be deleted', (await n(p, 'buildings')) === n0);
+  const bp = await p.at(b0.x, b0.y); await p.drag(bp, [bp[0] + 120, bp[1] + 60]);
+  ok('or dragged', await p.st((id, x) => __app.findObj({ t: 'b', id }).x === x, id, b0.x));
+  await p.click1('Unlock');
+  await p.click1('Templates'); await p.focus('.viewport'); await p.keyboard.press('Delete'); await wait(200);
+  ok('Delete in Templates leaves the map alone', (await n(p, 'buildings')) === n0);
+  await p.click1('Map'); await p.keyboard.press('Escape'); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(300);
+  const far = () => p.st(() => Math.max(...__app.state.data.buildings.map((b) => b.x))), f0 = await far();
+  const box = await p.evaluateHandle(() => [...document.querySelectorAll('.panel label')].find((l) => /width/i.test(l.textContent)).querySelector('input'));
+  await box.click({ clickCount: 3 }); await p.keyboard.type('500'); await p.keyboard.press('Enter'); await wait(300);
+  ok('typing a map width doesn’t squeeze the map', (await far()) === f0 && Math.abs(await p.st(() => __app.state.data.mapW) - 1800) < 2);
+  await p.nav('Tracking'); await pickBuilding(p); await wait(300); await p.nav('Traffic and routes');
+  await p.click1('Route'); for (const q of [[200, 450], [700, 450], [700, 700]]) { await p.mouse.click(...await p.at(...q)); await wait(250); }
+  const t0 = await p.st(() => __app.state.data.traffic.routes.length); await p.click1('Finish');
+  ok('a route is drawn with clicks and Finish', (await p.st(() => __app.state.data.traffic.routes.length)) === t0 + 1);
+  await p.st(() => { const d = __app.state.data; __app.setState({ trNote: 'test' }); }); await p.click1('Save version');
+  ok('a saved version holds closures and times of day', await p.st(() => { const t = __app.state.data.traffic, v = t.versions[t.versions.length - 1]; return v.closures.length === t.closures.length && v.periods.length === t.periods.length && t.closures.length > 0; }));
+  ok('editing: no page errors', !p.errs.length, p.errs);
   await p.done();
-}
-{ // Phone
-  const p = await open(WEB, { phone: true });
-  await p.shot('phone-presentation'); await p.click1('Edit'); await p.shot('phone-edit');
-  ok('phone: no page errors', !p.errs.length, p.errs[0]);
+});
+
+await part('roles', async () => {
+  const v = await open(WEB, { role: '' });
+  ok('a new visitor starts as Viewer', (await v.st(() => __app.state.role)) === 'view');
+  ok('a viewer has no edit modes', await v.st(() => ![...document.querySelectorAll('nav button')].some((b) => /Edit map|Traffic/.test(b.textContent))));
+  await v.nav('Tracking'); await v.st(() => __app.focusBuilding(__app.state.data.buildings.find((x) => x.steps.length).id)); await wait(1200);
+  ok('Tracking can’t be changed by a viewer', await v.st(() => ![...document.querySelectorAll('.panel input:not([type=search]), .panel select, .panel textarea')].some((e) => !e.disabled)));
+  await v.select('.hdrole select', 'security'); await wait(400);
+  ok('Working as switches the role', await v.st(() => [...document.querySelectorAll('nav button')].some((b) => /Traffic/.test(b.textContent)) && ![...document.querySelectorAll('nav button')].some((b) => /Edit map/.test(b.textContent))));
+  await v.done();
+  const s = await open(WEB + '?role=security', { role: 'view' });
+  ok('a link can set the role', (await s.st(() => __app.state.role)) === 'security');
+  await s.nav('Traffic and routes');
+  const b = await s.st(() => { const x = __app.state.data.buildings[0]; return { id: x.id, x: x.x, y: x.y, n: __app.state.data.buildings.length }; }), q = await s.at(b.x, b.y);
+  await s.drag(q, [q[0] + 80, q[1] + 40]); await s.focus('.viewport'); await s.keyboard.press('Delete'); await wait(200);
+  ok('security can’t move or delete a building', await s.st((b) => { const x = __app.findObj({ t: 'b', id: b.id }); return x && x.x === b.x && __app.state.data.buildings.length === b.n; }, b));
+  ok('roles: no page errors', !v.errs.length && !s.errs.length, [v.errs, s.errs]);
+  await s.done();
+});
+
+await part('files', async () => {
+  // admin -> security -> admin, with real files and the real file boxes
+  const a = await open(WEB), s = await open(DISK, { role: 'security' });
+  await a.click1('Files'); const m = await a.saved(() => a.st(() => __app.saveMapFile())); ok('the admin’s map file has a clear name', /^main-campus-map-\d{4}-\d\d-\d\d\.json$/.test(m.n), m.n);
+  await s.click1('Files'); await s.upload('.modal input[type=file]', [put('map.json', m.t)]);
+  ok('security opens it', await s.st(() => /Opened/.test(__app.state.toast) && !__app.state.modal), await s.st(() => __app.state.fileErr));
+  await s.nav('Traffic and routes');
+  await s.st(() => { const d = __app.state.data; __app.trPatchRoute ? __app.trPatchRoute(d.traffic.routes[0].id, { name: 'Morning route, new gate' }) : __app.setData((x) => ({ ...x, traffic: { ...x.traffic, routes: x.traffic.routes.map((r, i) => i ? r : { ...r, name: 'Morning route, new gate' }) } })); }); await wait(300);
+  const l = await s.saved(() => s.click1('Save my changes for the admin'));
+  ok('security’s file holds no map', !/"buildings"|"roads"|"budget"|"tranches"/.test(l.t));
+  await a.st(() => __app.setData((x) => ({ ...x, traffic: { ...x.traffic, routes: x.traffic.routes.map((r, i) => i ? r : { ...r, name: 'Renamed by the admin' }) } }))); await wait(200);
+  await a.upload('.modal input[type=file]', [put('layers.json', l.t)]);
+  ok('the admin sees the clash', await a.st(() => /You both changed/.test(document.querySelector('.modal').textContent)));
+  await a.click1('Use theirs'); await a.click1('Put in 1 change');
+  ok('and can take theirs', await a.st(() => __app.state.data.traffic.routes[0].name === 'Morning route, new gate'));
+  ok('the layer from before is a saved version', await a.st(() => { const v = __app.state.data.traffic.versions; return /Before the security/.test(v[v.length - 1].note); }));
+  await a.nav('Edit map'); await a.click1('Undo'); ok('Undo takes it back', await a.st(() => __app.state.data.traffic.routes[0].name === 'Renamed by the admin'));
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('wrong.json', '{"a":1}')]); ok('a wrong file gets a plain message', await a.st(() => /isn’t a map/.test(document.querySelector('.errmsg').textContent)));
+  ok('files: no page errors', !a.errs.length && !s.errs.length, [a.errs, s.errs]);
+  await a.done(); await s.done();
+});
+
+await part('suggestions', async () => {
+  const a = await open(WEB), v = await open(WEB, { role: 'view' }), w = await open(WEB, { role: 'view' }), files = [];
+  await v.nav('Suggestions'); await v.click1('Buildings'); await v.click1('Building'); const n0 = await n(v, 'buildings');
+  await v.mouse.click(...await v.at(700, 60)); await wait(500);
+  const d = await v.box('[data-ohnd="c:1:1"]'); await v.drag([d.x, d.y], [d.x + 10, d.y + 40]);
+  const mid = await v.st(() => { const o = __app.state.sugDraft.obj; return [o.x, o.y, o.w, o.d]; }), g = await v.at(mid[0], mid[1]); await v.drag(g, [g[0] - 60, g[1] + 20]);
+  ok('a new suggestion can be resized and moved', await v.st((m) => { const o = __app.state.sugDraft.obj; return o.d > 100 && Math.abs(o.x - m[0]) > 5; }, mid), mid);
+  await v.type('.panel .tritem.on input[type=text]', 'North guard house'); await v.click1('Add to the queue');
+  ok('it waits in the queue and isn’t on the map', (await n(v, 'buildings')) === n0 && await v.st(() => __app.state.sug.length === 1 && document.querySelectorAll('.sugm').length === 1));
+  await again(v); ok('and is still there after a reload', await v.st(() => __app.state.sug.length === 1));
+  files.push(put('s1.json', (await v.saved(() => v.st(() => __app.saveSugFile()))).t));
+  await a.nav('Suggestions'); await a.upload('.shbox input[type=file]', files);
+  const all = put('all.json', (await a.saved(() => a.click1('Save map for everyone'))).t);
+  await w.click1('Files'); await w.upload('.modal input[type=file]', [all]); await w.nav('Suggestions'); await w.click1('It’s there');
+  files.push(put('s2.json', (await w.saved(() => w.click1('Save the file to send'))).t));
+  await a.upload('.shbox input[type=file]', [...files, files[1]].filter((x, i, l) => l.indexOf(x) === i)); await a.upload('.shbox input[type=file]', files);
+  ok('votes from files add up, and the same file twice counts once', await a.st(() => { const t = sugTally(__app.state.sug[0]); return t.yes === 1 && t.no === 0; }));
+  const na = await n(a, 'buildings'); await a.click1('Accept');
+  ok('Accept puts it on the map', (await n(a, 'buildings')) === na + 1);
+  ok('suggestions: no page errors', !a.errs.length && !v.errs.length && !w.errs.length, [a.errs, v.errs, w.errs]);
+  await a.done(); await v.done(); await w.done();
+});
+
+await part('saved work', async () => {
+  // a map saved before this version: no locks, no role, versions without closures
+  const old = JSON.parse(demo('desert-roundabout.json')), one = Array.isArray(old.maps) ? old : { templates: old.templates || [], maps: [{ id: 'old1', ...old }] }, m0 = one.maps[0];
+  const p = await open(WEB, { storage: { 'campus-it-readiness:v1': JSON.stringify({ sample: false, templates: one.templates || [], activeMapId: m0.id, maps: one.maps }) } });
+  ok('a map saved by the older page opens with everything on it', await p.st((c) => { const m = pack(__app.state.data).maps.find((x) => x.id === c.id); return m && m.roads.length === c.r && m.greens.length === c.g; }, { id: String(m0.id), r: m0.roads.length, g: m0.greens.length }));
+  // two tabs, one browser
+  const q = await p.browserContext().newPage(); await q.goto(WEB, { waitUntil: 'load' }); await wait(1200);
+  await p.st(() => __app.renameMap('Renamed in the first tab')); await wait(1500);
+  ok('a second tab takes over the change', await q.evaluate(() => document.querySelector('header p').textContent.includes('Renamed in the first tab')));
+  await q.close();
+  // storage that is full
+  await p.st(() => { const o = Storage.prototype.setItem; window.__o = o; Storage.prototype.setItem = function (k, v) { if (k === 'campus-it-readiness:v1') throw new Error('full'); return o.call(this, k, v); }; __app.renameMap('X'); }); await wait(700);
+  ok('the page says so when it can’t save', await p.st(() => /aren’t being saved/.test(document.body.textContent) && /Not saved/.test(document.querySelector('header').textContent)));
+  await p.st(() => { Storage.prototype.setItem = window.__o; __app.renameMap('Last edit'); }); // reload at once, before the timed save
+  await p.reload({ waitUntil: 'load' }); await wait(700); await p.reload({ waitUntil: 'load' }); await wait(1500);
+  ok('an edit just before a reload is kept, and a quick second reload opens the same map', await p.st(() => document.querySelector('header p').textContent.includes('Last edit') && !/did not finish/.test(document.body.textContent)), await p.st(() => document.querySelector('header p').textContent));
   await p.done();
-}
+});
+
+for (const phone of [true, false]) await part(phone ? 'phone' : 'desktop', async () => {
+  const tag = phone ? 'phone' : 'desktop', p = await open(WEB, { phone });
+  for (const m of ['Presentation', 'Tracking', 'Edit map', 'Traffic and routes', 'Suggestions']) {
+    await p.nav(m); if (m === 'Edit map') await pickBuilding(p); await wait(400);
+    const names = ['.dctw-btn', '.railbox .rail', '.histbar', '.vbtn', '.edtip', '.obar', 'nav', '.hdright', '.backbtn'], bx = []; for (const q of names) bx.push([q, await p.box(q)]);
+    const over = []; bx.forEach((x, i) => bx.slice(i + 1).forEach((y) => { if (hits(x[1], y[1])) over.push(x[0] + ' and ' + y[0]); }));
+    ok(`${tag}, ${m}: nothing covers anything else`, !over.length, over);
+    ok(`${tag}, ${m}: the page isn’t wider than the screen`, await p.st(() => document.documentElement.scrollWidth <= innerWidth + 1), await p.st(() => [document.documentElement.scrollWidth, innerWidth]));
+    await p.shot(`check-${tag}-${m.toLowerCase().replace(/ /g, '-')}`);
+  }
+  ok(`${tag}: no page errors`, !p.errs.length, p.errs);
+  await p.done();
+});
 await stop();
 console.log(bad ? `${bad} failed` : 'All checks passed');
 process.exit(bad ? 1 : 0);

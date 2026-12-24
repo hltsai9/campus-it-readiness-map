@@ -1,11 +1,17 @@
       <sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ notSug }}" hint-placeholder-val="{{ true }}">
         <div style="padding: 8px 20px 0">
           <div class="tabs" role="tablist" aria-label="Edit sections">
-            <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map layout</button>
-            <button type="button" role="tab" class="{{ tabTrCls }}" aria-selected="{{ tabIsTraffic }}" onClick="{{ tabTraffic }}">Traffic</button>
-            <button type="button" role="tab" class="{{ pk.tabCls }}" aria-selected="{{ pk.tab }}" onClick="{{ pk.tabPick }}">Parking</button>
-            <button type="button" role="tab" class="{{ ga.tabCls }}" aria-selected="{{ ga.tab }}" onClick="{{ ga.tabPick }}">Ground</button>
-            <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Templates</button>
+            <sc-if value="{{ inMapArea }}" hint-placeholder-val="{{ true }}">
+              <button type="button" role="tab" class="{{ tabLayoutCls }}" aria-selected="{{ tabIsLayout }}" onClick="{{ tabLayout }}">Map</button>
+              <button type="button" role="tab" class="{{ ga.tabCls }}" aria-selected="{{ ga.tab }}" onClick="{{ ga.tabPick }}">Ground</button>
+              <button type="button" role="tab" class="{{ tabSopCls }}" aria-selected="{{ tabIsSop }}" onClick="{{ tabSop }}">Templates</button>
+            </sc-if>
+            <sc-if value="{{ inLayerArea }}" hint-placeholder-val="{{ false }}">
+              <button type="button" role="tab" class="{{ tabTrCls }}" aria-selected="{{ tabIsTraffic }}" onClick="{{ tabTraffic }}">Traffic</button>
+              <button type="button" role="tab" class="{{ pk.tabCls }}" aria-selected="{{ pk.tab }}" onClick="{{ pk.tabPick }}">Parking</button>
+            </sc-if>
           </div>
         </div>
+        </sc-if>
 

@@ -1,5 +1,6 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   addMap(dup) {
+    if (!this.can('map')) return;
     var p = pack(this.state.data), cur = null;
     p.maps.forEach(function (m) { if (m.id === p.activeMapId) cur = m; });
     var nm = dup && cur
@@ -33,6 +34,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.setData(function (d) { return Object.assign({}, d, { maps: d.maps.map(function (m) { return m.id === d.activeMapId ? Object.assign({}, m, { name: name }) : m; }) }); });
   }
   deleteMap() {
+    if (!this.can('map')) return;
     var p = pack(this.state.data);
     if (p.maps.length < 2) return;
     p.maps = p.maps.filter(function (m) { return m.id !== p.activeMapId; });
@@ -43,13 +45,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.resetMapUi();
   }
 
-  setMode(m) {
+  setMode(m, area) {
+    if (m === 'edit' && area !== 'suggest' && !this.can('layers')) return;
     this.zcEnd();
     var prev = this.state.mode, sel = this.state.sel;
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track') sel = null;
-    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null });
+    this.setState({ mode: m, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, fly: '', viewOpen: false });
     if (wasFocused && m !== 'track') {
       var self = this;
       requestAnimationFrame(function () { self.fitView(null, false, m); });

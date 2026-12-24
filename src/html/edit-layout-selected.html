@@ -1,27 +1,16 @@
+            <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
             <section>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
-                <h3 class="sh" style="margin: 0">Selected</h3>
-                <div style="display: flex; gap: 2px">
-                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ copySel }}" title="Copy (Ctrl/Cmd+C)">Copy</button>
-                  <button type="button" class="link-btn" disabled="{{ clipEmpty }}" onClick="{{ pasteClip }}" title="Paste (Ctrl/Cmd+V)">Paste</button>
-                  <button type="button" class="link-btn" disabled="{{ noSelection }}" onClick="{{ dupSel }}" title="Duplicate (Ctrl/Cmd+D)">Duplicate</button>
-                </div>
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 14px">
+                <div style="min-width: 0"><h2 class="hd" style="margin: 0; font-size: 19px; font-weight: 600; overflow-wrap: anywhere">{{ selTitle }}</h2><p class="muted" style="margin-top: 2px">{{ selSub }}</p></div>
+                <button type="button" class="link-btn" onClick="{{ tl.done }}">Done</button>
               </div>
-              <sc-if value="{{ clipNote }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ clipText }}</p></sc-if>
-              <sc-if value="{{ canSaveSet }}" hint-placeholder-val="{{ false }}">
-                <div style="margin: 0 0 12px"><button type="button" class="btn" onClick="{{ askSetName }}" title="Save the selected objects as a set you can add again from Add to map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>Save as set</button></div>
-              </sc-if>
-              <sc-if value="{{ setNaming }}" hint-placeholder-val="{{ false }}">
-                <div style="display: flex; gap: 8px; align-items: end; margin: 0 0 12px; flex-wrap: wrap">
-                  <label class="fld" style="flex: 1 1 160px; margin: 0"><span>Set name</span><input class="inp setname-inp" type="text" placeholder="e.g. Parking block" value="{{ setName }}" onChange="{{ typeSetName }}" onKeyDown="{{ setNameKey }}"></label>
-                  <button type="button" class="btn primary" onClick="{{ doSaveSet }}">Save</button>
-                  <button type="button" class="btn" onClick="{{ cancelSetName }}">Cancel</button>
+              <sc-if value="{{ tl.locked }}" hint-placeholder-val="{{ false }}">
+                <div class="trwarn">This is locked, so it can’t be moved, changed or deleted.
+                  <sc-if value="{{ tl.lockedKind }}" hint-placeholder-val="{{ false }}"><span> Its whole kind is locked under View and layers.</span></sc-if>
+                  <sc-if value="{{ canUnlock }}" hint-placeholder-val="{{ true }}"><div style="margin-top: 8px"><button type="button" class="btn" onClick="{{ tl.bar.lock }}">Unlock</button></div></sc-if>
                 </div>
               </sc-if>
-              <sc-if value="{{ setInfoOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ setInfo }}</p></sc-if>
-              <sc-if value="{{ selNone }}" hint-placeholder-val="{{ true }}">
-                <p class="muted">Click a building, road, tree or plant on the map to edit it. New items appear in the middle of the map.</p>
-              </sc-if>
+              <sc-if value="{{ tl.notLocked }}" hint-placeholder-val="{{ true }}">
               <sc-if value="{{ selMulti }}" hint-placeholder-val="{{ false }}">
                 <p style="margin: 0 0 12px; font-size: 13.5px">{{ selCount }} objects selected</p>
                 <sc-if value="{{ canBridge }}" hint-placeholder-val="{{ false }}">
@@ -60,19 +49,6 @@
                 <div style="display: flex; margin-top: 14px">
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete selected</button>
                 </div>
-              </sc-if>
-              <sc-if value="{{ selSingle }}" hint-placeholder-val="{{ false }}">
-                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px">
-                  <label class="fld"><span>Centre X, E–W (m)</span><input class="inp" type="number" step="1" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
-                  <label class="fld"><span>Centre Y, N–S (m)</span><input class="inp" type="number" step="1" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
-                </div>
-                <sc-if value="{{ canMirror1 }}" hint-placeholder-val="{{ false }}"><div style="margin: -4px 0 14px">
-                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0">
-                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
-                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
-                </div>
-                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
-                </div></sc-if>
               </sc-if>
               <sc-if value="{{ selIsB }}" hint-placeholder-val="{{ false }}">
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
@@ -119,8 +95,7 @@
                   <label class="ckrow"><input type="checkbox" checked="{{ edNonIT }}" onChange="{{ toggleNonIT }}">Not an IT building</label>
                   <p class="muted" style="font-size: 12px">Shown on the map in grey with no card. Left out of readiness, budget totals, the building list and Needs attention. Its construction and budget data are kept.</p>
                 </div>
-                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 10px">
-                  <p class="subh">Logos</p>
+                <details class="fold"><summary>Logos</summary><div class="foldin">
                   <p class="muted" style="font-size: 12px">Put one or more pictures on a wall or the roof. They show in both looks.</p>
                   <sc-for list="{{ logoRows }}" as="lg" hint-placeholder-count="1">
                     <div class="{{ lg.cls }}">
@@ -164,10 +139,9 @@
                     </sc-if>
                   </sc-if>
                   <sc-if value="{{ logoMsgOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12px; color: #B42318">{{ logoMsg }}</p></sc-if>
-                </div>
+                </div></details>
                 <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
-                  <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
-                    <p class="subh">Build-out in two parts</p>
+                  <details class="fold"><summary>Build-out in two parts</summary><div class="foldin">
                     <label class="ckrow"><input type="checkbox" checked="{{ isSplit }}" onChange="{{ toggleSplit }}">Track the first half and second half separately</label>
                     <sc-if value="{{ isSplit }}" hint-placeholder-val="{{ false }}">
                       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -184,10 +158,9 @@
                       <p class="muted" style="font-size: 12px">{{ splitHint }}</p>
                       <p class="muted" style="font-size: 12px">Each part has its own ticks against the same construction steps. The roof shows each half in its own status colour.</p>
                     </sc-if>
-                  </div>
+                  </div></details>
                 </sc-if>
-                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E4E7EC; display: flex; flex-direction: column; gap: 8px">
-                  <p class="subh">Construction template</p>
+                <details class="fold" open="{{ showTplPick }}"><summary>Construction template</summary><div class="foldin">
                   <p class="muted" style="font-size: 12.5px">{{ tgtSum.tplLabel }} · {{ tgtSum.tplNote }} · {{ tgtStepCount }} steps</p>
                   <sc-if value="{{ showTplPick }}" hint-placeholder-val="{{ false }}">
               <div class="tplpick">
@@ -202,7 +175,7 @@
                     <div><button type="button" class="btn" onClick="{{ toggleTplPick }}">Choose template</button></div>
                   </sc-if>
                   <p class="muted" style="font-size: 12px">To change individual steps, open this building in Tracking mode and choose Customize steps.</p>
-                </div>
+                </div></details>
               </sc-if>
               <sc-if value="{{ selIsR }}" hint-placeholder-val="{{ false }}">
                 <p style="margin: 0 0 12px; font-size: 13.5px; font-weight: 600">{{ edR.kindLabel }}</p>
@@ -384,5 +357,36 @@
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete sky bridge</button>
                 </div>
               </sc-if>
+              <sc-if value="{{ hasPos }}" hint-placeholder-val="{{ false }}">
+                <details class="fold"><summary>Position and mirror</summary>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px">
+                  <label class="fld"><span>Centre X, E–W (m)</span><input class="inp" type="number" step="1" value="{{ selPos.x }}" onChange="{{ setPosX }}"></label>
+                  <label class="fld"><span>Centre Y, N–S (m)</span><input class="inp" type="number" step="1" value="{{ selPos.y }}" onChange="{{ setPosY }}"></label>
+                </div>
+                <sc-if value="{{ canMirror1 }}" hint-placeholder-val="{{ false }}"><div style="margin: -4px 0 14px">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0">
+                  <button type="button" class="btn" onClick="{{ mirrorX }}" title="Flip east and west"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M9 7L4 12l5 5V7zM15 7l5 5-5 5V7z"></path></svg>Mirror left–right</button>
+                  <button type="button" class="btn" onClick="{{ mirrorY }}" title="Flip north and south"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7 9l5-5 5 5H7zM7 15l5 5 5-5H7z"></path></svg>Mirror top–bottom</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 6px">{{ mirrorHint }}</p>
+                </div></sc-if>
+                </details>
+              </sc-if>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid #E4E7EC"><sc-if value="{{ canCopy }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{ copySel }}" title="Copy (Ctrl/Cmd+C)">Copy</button></sc-if><sc-if value="{{ clipReady }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ pasteClip }}" title="Paste (Ctrl/Cmd+V)">Paste</button></sc-if></div>
+              <div style="margin-top: 12px">
+              <sc-if value="{{ clipNote }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ clipText }}</p></sc-if>
+              <sc-if value="{{ canSaveSet }}" hint-placeholder-val="{{ false }}">
+                <div style="margin: 0 0 12px"><button type="button" class="btn" onClick="{{ askSetName }}" title="Save the selected objects as a set you can add again from Add to map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>Save as set</button></div>
+              </sc-if>
+              <sc-if value="{{ setNaming }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; gap: 8px; align-items: end; margin: 0 0 12px; flex-wrap: wrap">
+                  <label class="fld" style="flex: 1 1 160px; margin: 0"><span>Set name</span><input class="inp setname-inp" type="text" placeholder="e.g. Parking block" value="{{ setName }}" onChange="{{ typeSetName }}" onKeyDown="{{ setNameKey }}"></label>
+                  <button type="button" class="btn primary" onClick="{{ doSaveSet }}">Save</button>
+                  <button type="button" class="btn" onClick="{{ cancelSetName }}">Cancel</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ setInfoOn }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: -4px 0 10px">{{ setInfo }}</p></sc-if>
+              </div>
+              </sc-if>
             </section>
-
+            </sc-if>

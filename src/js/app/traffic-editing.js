@@ -137,13 +137,13 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   trSaveVersion() {
     var note = String(this.state.trNote || '').trim(), id = uid('tv'), at = new Date().toISOString();
-    this.trSet(function (t) { return Object.assign({}, t, { versions: t.versions.concat([{ id: id, at: at, note: note, routes: trClone(t.routes), marks: trClone(t.marks) }]).slice(-80) }); });
+    this.trSet(function (t) { return Object.assign({}, t, { versions: t.versions.concat([{ id: id, at: at, note: note, routes: trClone(t.routes), marks: trClone(t.marks), closures: trClone(t.closures || []), periods: trClone(t.periods || []) }]).slice(-80) }); });
     this.setState({ trNote: '' });
   }
   trRestore(vid) {
     var v = this.trData().versions.filter(function (x) { return x.id === vid; })[0];
     if (!v) return;
-    this.trSet(function (t) { return Object.assign({}, t, { routes: trClone(v.routes), marks: trClone(v.marks) }); });
+    this.trSet(function (t) { return Object.assign({}, t, { routes: trClone(v.routes), marks: trClone(v.marks) }, v.closures ? { closures: trClone(v.closures), periods: trClone(v.periods || []) } : {}); }); // versions from before December 24, 2026 have no closures
     this.setState({ trView: 'cur', trCmp: '', trSel: null, trTool: null, trDraft: null });
   }
   trOnKey(e) {

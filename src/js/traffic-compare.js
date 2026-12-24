@@ -32,5 +32,15 @@ function trDiff(A, B) {
     else marks.push({ st: 'same', b: m });
   });
   A.marks.forEach(function (m) { if (!mb[m.id]) { marks.push({ st: 'del', a: m }); lines.push({ st: 'del', text: 'Removed sign: ' + nm(m) }); } });
+  // cones, barricades and lane closures. Older versions didn't keep them, so there is nothing to compare then.
+  if (A.closures && B.closures) {
+    var ca = {}, cb = {};
+    A.closures.forEach(function (c) { ca[c.id] = c; }); B.closures.forEach(function (c) { cb[c.id] = c; });
+    B.closures.forEach(function (c) {
+      if (!ca[c.id]) lines.push({ st: 'add', text: 'New closure: ' + c.name });
+      else if (JSON.stringify(ca[c.id]) !== JSON.stringify(c)) lines.push({ st: 'chg', text: 'Changed closure: ' + c.name });
+    });
+    A.closures.forEach(function (c) { if (!cb[c.id]) lines.push({ st: 'del', text: 'Removed closure: ' + c.name }); });
+  }
   return { routes: routes, marks: marks, lines: lines };
 }

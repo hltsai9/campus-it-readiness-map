@@ -6,14 +6,6 @@
               <div class="gapick" role="group" aria-label="Ground for the new area">
                 <sc-for list="{{ ga.picks }}" as="gp" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gp.on }}" onClick="{{ gp.pick }}"><span class="{{ gp.sw }}"></span>{{ gp.name }}</button></sc-for>
               </div>
-              <sc-if value="{{ ga.toolOn }}" hint-placeholder-val="{{ false }}">
-                <div class="trtip" style="margin-top: 10px">{{ ga.tip }}</div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
-                  <sc-if value="{{ ga.canFinish }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary" onClick="{{ ga.finish }}">Finish</button></sc-if>
-                  <sc-if value="{{ ga.hasDraft }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ ga.undo }}">Undo point</button></sc-if>
-                  <button type="button" class="btn" onClick="{{ ga.cancel }}">{{ ga.stopLabel }}</button>
-                </div>
-              </sc-if>
             </section>
             <section>
               <h3 class="sh">Rest of the map</h3>

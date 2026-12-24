@@ -9,7 +9,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var k = raw.indexOf(':');
       if (k > 0) obj = { t: raw.slice(0, k), id: raw.slice(k + 1) };
     }
-    var isEdit = this.state.mode === 'edit';
+    var isEdit = this.state.mode === 'edit' && this.state.editTab !== 'sop' && this.state.editTab !== 'suggest'; // Templates and Suggestions leave the map as it is
+    if (this.state.viewOpen) this.setState({ viewOpen: false });
+    var hEl = isEdit && e.button === 0 && e.target && e.target.closest ? e.target.closest('[data-ohnd]') : null;
+    if (isEdit && obj && this.kindLocked(obj.t)) obj = null;
     try { e.currentTarget.focus({ preventScroll: true }); } catch (err) {}
     if (this.state.zc && this.zcDown(e, obj)) return;
     var handTool = this.state.tool === 'hand' || this.state.spaceHand;
@@ -36,6 +39,19 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (this.gaTab()) this.gaDown(trd, hp ? hk : '');
       this.drag = trd;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    if (this.state.mode === 'edit' && this.state.editTab === 'suggest' && e.button === 0 && !e.altKey) { this.sugDown(e); return; }
+    if (hEl && this.selList().length === 1) {
+      var ho = this.selList()[0], hi = this.findObj(ho), hb = objBox(ho.t, hi);
+      cancelAnimationFrame(this._anim);
+      this.drag = { kind: 'handle', x0: e.clientX, y0: e.clientY, obj: ho, it0: Object.assign({}, hi), hk: hEl.getAttribute('data-ohnd'), h: hb ? hb.h : 0, moved: false, view: Object.assign({}, this.state.view) };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    if (isEdit && this.state.placing && e.button === 0 && !e.altKey) {
+      var at = this.groundAt(e.clientX, e.clientY);
+      if (at) this.placeAt(at, e.shiftKey);
       return;
     }
     if (isEdit && this.state.pastePick && e.button === 0) {
@@ -78,6 +94,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       else {
         var list = this.selList();
         if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
+        list = list.filter(function (o) { return !self.isLocked(o); });
+        if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
         dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
         var gl = Infinity, gr = -Infinity, gt = Infinity, gb = -Infinity;
         dr.group.forEach(function (g) { gl = Math.min(gl, g.ox - g.hw); gr = Math.max(gr, g.ox + g.hw); gt = Math.min(gt, g.oy - g.hd); gb = Math.max(gb, g.oy + g.hd); });
@@ -98,6 +116,18 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.drag = dr;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
   }
+  // Suggestions: place, move and resize only your own new object; a click picks a suggestion, a drag turns the map.
+  sugDown(e) {
+    var f = this.state.sugDraft, at = this.groundAt(e.clientX, e.clientY), hit = function (q) { return e.target && e.target.closest ? e.target.closest(q) : null; };
+    if (this.state.placing) { if (at) this.placeAt(at, false); return; }
+    cancelAnimationFrame(this._anim);
+    var dr = { kind: 'orbit', x0: e.clientX, y0: e.clientY, obj: null, moved: false, view: Object.assign({}, this.state.view) }, h = hit('[data-ohnd]'), m = hit('[data-sug]'), id = m ? m.getAttribute('data-sug') : null;
+    if (f && h) { var b = objBox(f.t, f.obj); Object.assign(dr, { kind: 'handle', sug: true, obj: { t: f.t }, it0: Object.assign({}, f.obj), hk: h.getAttribute('data-ohnd'), h: b ? b.h : 0 }); }
+    else if (f && id === 'draft') Object.assign(dr, { kind: 'sugmove', g0: at, ox: Number(f.obj.x), oy: Number(f.obj.y) });
+    else dr.sugClick = id === 'draft' ? null : id;
+    this.drag = dr;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  }
   onMove(e) {
     var dr = this.drag;
     if (!dr) return;
@@ -106,6 +136,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
+    if (dr.kind === 'handle') { this.dragHandle(dr, e); return; }
+    if (dr.kind === 'sugmove') {
+      var sg = dr.g0 && this.groundAt(e.clientX, e.clientY), md = this.state.data;
+      if (sg) this.sugDraftSet({ x: r1(clamp(dr.ox + sg[0] - dr.g0[0], 0, md.mapW)), y: r1(clamp(dr.oy + sg[1] - dr.g0[1], 0, md.mapD)) });
+      return;
+    }
     if (dr.kind === 'box') {
       var bx = Math.min(e.clientX, dr.x0), by = Math.min(e.clientY, dr.y0);
       dr.rect = { l: bx, t: by, r: Math.max(e.clientX, dr.x0), b: Math.max(e.clientY, dr.y0) };
@@ -171,6 +207,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
     if (dr.trh || dr.kind === 'garect') { if (this.gaTab()) { this.drag = dr; var gaDone = this.gaUp(dr, e); this.drag = null; if (gaDone) return; } }
     if (this.state.guides) this.setState({ guides: null });
+    if (dr.moved && (dr.kind === 'handle' || dr.kind === 'move')) this.setState({ sizing: false }); // draws the toolbar again
+    if (dr.kind === 'handle') return;
     if (dr.kind === 'zwin') {
       if (e.type === 'pointercancel') { this.zcEnd(); return; }
       if (!dr.moved) { dr.wait = true; this.drag = dr; return; } // clicked, not dragged: the next click is the other corner
@@ -183,6 +221,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       this.boxSelect(dr.rect, dr.base, !!dr.cross);
       return;
     }
+    if (dr.kind === 'sugmove') return;
+    if (!dr.moved && dr.sugClick !== undefined) { this.setState({ sugSel: dr.sugClick }); return; }
     if (!dr.moved && dr.trClick) { this.trClickAt(dr.trClick); return; }
     if (dr.moved || dr.hand) return;
     var m = this.state.mode;

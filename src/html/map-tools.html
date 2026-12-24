@@ -1,0 +1,67 @@
+    <sc-if value="{{ sq.area }}" hint-placeholder-val="{{ false }}">
+      <svg class="sugsvg" viewBox="{{ sq.vb }}" aria-hidden="true"><sc-for list="{{ sq.marks }}" as="sm" hint-placeholder-count="2"><path class="{{ sm.cls }}" d="{{ sm.d }}" data-sug="{{ sm.id }}"></path></sc-for></svg>
+      <sc-for list="{{ sq.tags }}" as="st1" hint-placeholder-count="2"><div class="{{ st1.cls }}" data-sug="{{ st1.id }}" style="{{ st1.st }}">{{ st1.label }}</div></sc-for>
+    </sc-if>
+    <sc-if value="{{ tl.hasHnd }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ tl.hnd }}" as="oh" hint-placeholder-count="4"><div class="{{ oh.cls }}" data-ohnd="{{ oh.k }}" title="{{ oh.title }}" style="{{ oh.st }}"></div></sc-for>
+    </sc-if>
+    <sc-if value="{{ tl.hasSize }}" hint-placeholder-val="{{ false }}"><div class="osize" style="{{ tl.sizeSt }}">{{ tl.size }}</div></sc-if>
+    <sc-if value="{{ tl.hasBar }}" hint-placeholder-val="{{ false }}">
+      <div class="card obar" role="toolbar" aria-label="Selected object" data-ov="1" onPointerDown="{{ stop }}" style="{{ tl.bar.st }}">
+        <sc-if value="{{ tl.bar.canDup }}" hint-placeholder-val="{{ true }}"><button type="button" title="Duplicate (Ctrl/Cmd+D)" onClick="{{ tl.bar.dup }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"></path></svg><span>Duplicate</span></button></sc-if>
+        <sc-if value="{{ tl.bar.turn }}" hint-placeholder-val="{{ true }}"><button type="button" title="Turn a quarter" onClick="{{ tl.bar.turnIt }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg><span>Turn</span></button></sc-if>
+        <sc-if value="{{ tl.bar.canLock }}" hint-placeholder-val="{{ true }}"><button type="button" title="{{ tl.bar.lockLabel }}" onClick="{{ tl.bar.lock }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>{{ tl.bar.lockLabel }}</span></button></sc-if>
+        <sc-if value="{{ tl.bar.edit }}" hint-placeholder-val="{{ true }}"><button type="button" class="del" title="Delete (Del)" onClick="{{ tl.bar.del }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg><span>Delete</span></button></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ tl.hasRail }}" hint-placeholder-val="{{ false }}">
+      <div class="railbox" data-ov="1" onPointerDown="{{ stop }}">
+        <div class="card rail" role="toolbar" aria-label="Tools" aria-orientation="vertical">
+          <sc-for list="{{ tl.rail }}" as="rb" hint-placeholder-count="8"><button type="button" class="{{ rb.cls }}" aria-pressed="{{ rb.on }}" onClick="{{ rb.pick }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ rb.icon }}"></path></svg>{{ rb.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ tl.fly }}" hint-placeholder-val="{{ false }}">
+          <div class="card fly" role="group" aria-label="{{ tl.flyTitle }}">
+            <div class="flyhd"><b>{{ tl.flyTitle }}</b><button type="button" class="link-btn" onClick="{{ tl.flyClose }}">Close</button></div>
+            <input class="inp sm" type="search" placeholder="Find anything to add" aria-label="Find anything to add" value="{{ tl.flyFind }}" onChange="{{ tl.setFind }}">
+            <div class="flygrid"><sc-for list="{{ tl.flyItems }}" as="fi" hint-placeholder-count="4"><button type="button" class="{{ fi.cls }}" onClick="{{ fi.pick }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ fi.icon }}"></path></svg>{{ fi.label }}</button></sc-for></div>
+            <sc-if value="{{ tl.flyNone }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px">Nothing by that name.</p></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ tl.flySets }}" hint-placeholder-val="{{ false }}">
+          <div class="card fly" role="group" aria-label="My sets">
+            <div class="flyhd"><b>My sets</b><button type="button" class="link-btn" onClick="{{ tl.flyClose }}">Close</button></div>
+                  <sc-if value="{{ noObjSets }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin: 6px 0 4px">Build something from several objects (for example a parking lot, walkways and a road median), select them, then choose Save as set in the panel. Sets can be placed on any map, and placed sets can go into bigger sets.</p></sc-if>
+                  <sc-if value="{{ hasObjSets }}" hint-placeholder-val="{{ true }}">
+                    <div class="setlist">
+                      <sc-for list="{{ objSets }}" as="os" hint-placeholder-count="2">
+                        <div class="setrow">
+                          <button type="button" class="btn" onClick="{{ os.place }}" title="Add this set to the map"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><path d="M17 14v6M14 17h6"></path></svg>Add</button>
+                          <input class="inp" type="text" aria-label="Set name" value="{{ os.name }}" onChange="{{ os.rename }}">
+                          <span class="muted setn">{{ os.count }}</span>
+                          <sc-if value="{{ os.notAsking }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ os.askDel }}" style="color: #B42318">Delete</button></sc-if>
+                          <sc-if value="{{ os.asking }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 4px"><button type="button" class="btn danger" onClick="{{ os.doDel }}">Delete</button><button type="button" class="btn" onClick="{{ os.cancelDel }}">Keep</button></span></sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ histEdit }}" hint-placeholder-val="{{ false }}">
+      <div class="card histbar" data-ov="1" role="group" aria-label="Undo and redo" onPointerDown="{{ stop }}">
+        <button type="button" aria-label="Undo" title="{{ undoTitle }}" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+        <button type="button" aria-label="Redo" title="{{ redoTitle }}" disabled="{{ cantRedo }}" onClick="{{ doRedo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ tl.hasTip }}" hint-placeholder-val="{{ false }}">
+      <div class="card edtip" data-ov="1" role="status" onPointerDown="{{ stop }}">
+        <span>{{ tl.tip }}</span>
+        <sc-if value="{{ tl.hasAct }}" hint-placeholder-val="{{ false }}"><span class="edact">
+          <sc-if value="{{ tl.act.fin }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary sm" onClick="{{ tl.act.finish }}">Finish</button></sc-if>
+          <sc-if value="{{ tl.act.undo }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn sm" onClick="{{ tl.act.undoPt }}">Undo point</button></sc-if>
+          <button type="button" class="btn sm" onClick="{{ tl.act.cancel }}">Cancel</button>
+        </span></sc-if>
+      </div>
+    </sc-if>
+

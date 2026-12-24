@@ -1,16 +1,37 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   queueSave() {
     var self = this;
+    this._dirty = true;
     clearTimeout(this._saveT);
-    this._saveT = setTimeout(function () {
-      try { window.localStorage.setItem(LS_KEY, JSON.stringify(pack(self.state.data))); } catch (e) {}
-    }, 300);
+    this._saveT = setTimeout(function () { self.saveNow(); }, 300);
+  }
+  saveNow() {
+    clearTimeout(this._saveT);
+    if (!this._dirty) return;
+    try {
+      window.localStorage.setItem(LS_KEY, JSON.stringify(pack(this.state.data)));
+      this._dirty = false;
+      this.setState({ saveBad: false, savedAt: Date.now() });
+    } catch (e) { if (!this.state.saveBad) this.setState({ saveBad: true }); } // storage is full or blocked: the page says so
+  }
+  takeOtherTab(text) {
+    if (this._dirty || this.drag) return; // this tab has the newer change, and saves it in a moment
+    var n = null, cur = this.state.data;
+    try { n = normalize(JSON.parse(text)); } catch (e) { n = null; }
+    if (!n) return;
+    var p = pack(n), mine = pack(cur), same = function (x) { return JSON.stringify([x.maps, x.templates, x.objSets]); };
+    if (same(p) === same(mine)) return;
+    if (p.maps.some(function (m) { return m.id === cur.activeMapId; })) p.activeMapId = cur.activeMapId;
+    this._undo = []; this._redo = [];
+    this.setState({ data: unpack(p), histU: 0, histR: 0, sel: null, extra: [], toast: 'Updated with the changes from your other tab.' });
   }
   setData(fn) {
     var self = this;
     this.setState(function (s) {
       var nd = fn(s.data);
       if (!nd || nd === s.data) return null;
+      nd = self.roleAllows(s.data, nd);
+      if (!nd) return null;
       var h = self.histNote(s.data);
       return Object.assign({ data: Object.assign({}, nd, { updatedAt: new Date().toISOString() }) }, h);
     });
@@ -59,13 +80,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   undo() { this.histStep(true); }
   redo() { this.histStep(false); }
   undoKey(e) {
+    if (e.key === 'Escape' && this.state.modal) { this.setState({ modal: null, layIn: null, openP: null }); this.nextFile(); return; }
     if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
     var k = String(e.key).toLowerCase();
     if (k !== 'z' && k !== 'y') return;
     var t = e.target, tag = t && t.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (tag === 'INPUT' && !/^(checkbox|radio|button|submit|range|color)$/i.test(t.type || '')) return;
-    if (this.state.mode === 'present' || this.state.modal || this.drag) return;
+    if (this.state.mode === 'present' || !this.can('layers') || (this.state.mode === 'edit' && this.area() === 'suggest') || this.state.modal || this.drag) return;
     e.preventDefault();
     if (k === 'y' || e.shiftKey) this.redo(); else this.undo();
   }

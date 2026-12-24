@@ -105,6 +105,9 @@ function dcApplyConfig(cfg) {
   if (look || light) want[LOOK_KEY] = JSON.stringify({ look: look || 'current', light: light || 'day' });
   var pv = pick(cfg.presentationView, { overview: 'overview', construction: 'sop', 'construction progress': 'sop', budget: 'budget' }, 'presentationView');
   if (pv) want['campus-it-readiness:viewP'] = pv;
+  // Who a new visitor is. A role picked on the page, or one in the link (?role=security), wins.
+  var role = pick(cfg.role, { viewer: 'view', view: 'view', security: 'security', 'security team': 'security', admin: 'admin' }, 'role');
+  if (role) want[ROLE_KEY] = role;
   var ls = window.localStorage, seeded = {};
   try { seeded = JSON.parse(ls.getItem(DC_CONFIG_SEEDED)) || {}; } catch (e) { seeded = {}; }
   Object.keys(want).forEach(function (k) {
@@ -315,9 +318,22 @@ var DC_TW_CSS = '.dctw{position:fixed;top:74px;right:16px;z-index:40;font-family
   '.dctw-note{margin:0;font-size:12px;line-height:1.45;color:#667085}' +
   '@media (max-width:900px){.dctw{position:absolute}}';
 class DcShell extends preact.Component {
-  constructor(p) { super(p); this.state = { tw: dcLoadTweaks(), open: false }; this.onDoc = this.onDoc.bind(this); }
-  componentDidMount() { document.addEventListener('pointerdown', this.onDoc); }
-  componentWillUnmount() { document.removeEventListener('pointerdown', this.onDoc); }
+  constructor(p) { super(p); this.state = { tw: dcLoadTweaks(), open: false }; this.onDoc = this.onDoc.bind(this); this.place = this.place.bind(this); }
+  componentDidMount() {
+    document.addEventListener('pointerdown', this.onDoc);
+    window.addEventListener('resize', this.place);
+    var hd = document.querySelector('.app > header');
+    if (hd && window.ResizeObserver) { this._ro = new ResizeObserver(this.place); this._ro.observe(hd); }
+    this.place();
+  }
+  componentWillUnmount() { document.removeEventListener('pointerdown', this.onDoc); window.removeEventListener('resize', this.place); if (this._ro) this._ro.disconnect(); }
+  // Keep the button at the end of the row of map tabs, however tall the header is.
+  place() {
+    var row = document.querySelector('.maptabs');
+    if (!row || !this._root) return;
+    var r = row.getBoundingClientRect();
+    if (r.height) this._root.style.top = Math.round(r.top + (window.scrollY || 0) + (r.height - 32) / 2) + 'px';
+  }
   onDoc(e) { if (this.state.open && this._root && !this._root.contains(e.target)) this.setState({ open: false }); }
   setTw(k, v) {
     var tw = Object.assign({}, this.state.tw); tw[k] = v;

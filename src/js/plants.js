@@ -32,7 +32,6 @@ var GREEN_REAL = { tree: 0.7, paloverde: 0.54, mesquite: 0.64, ironwood: 0.57, d
   ocotillo: 0.31, spoon: 0.21, ryucca: 0.14, creosote: 0.3, brittle: 0.16, barrel: 0.21, agave: 0.31, plant: 0.36, tank: 1 };
 function greenK(kind) { return GREEN_REAL[kind] || 1; }
 var GREEN_TREES = { tree: 1, paloverde: 1, mesquite: 1, ironwood: 1, dwillow: 1, palm: 1 };
-var ADD_GROUPS = ['sets', 'site', 'trees', 'cacti', 'succ', 'shrubs', 'moving'];
 
 // Screen box of the map plate (and the buildings and their cards on it) for a camera, relative to the map area's center.
 // Matches the CSS scene: perspective 2200px, translate · scale(zoom) · rotateX(tilt) · rotateZ(rot).
