@@ -126,7 +126,7 @@
               <h3 class="sh">Share with the admin</h3>
               <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ fl.unsent }} The file holds only traffic, parking and your suggestions, never the map itself.</p>
               <div style="display: flex; flex-direction: column; gap: 8px">
-                <button type="button" class="btn primary" onClick="{{ fl.saveLayers }}">Save my changes for the admin</button>
+                <button type="button" class="btn primary" onClick="{{ fl.saveTeam }}">Save my changes for the admin</button>
                 <label class="btn filebtn">Open the latest map from the admin<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label>
               </div>
               <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>

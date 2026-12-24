@@ -68,15 +68,16 @@ function sampleData() {
   ];
   var PH = { b1: 'ph1', b3: 'ph1', b4: 'ph1', b5: 'ph1', b6: 'ph1', b11: 'ph1', b2: 'ph2', b7: 'ph2', b8: 'ph2', b9: 'ph2', b10: 'ph2' };
   var P = function (ref, desc, amount, paid) { return { id: 'po-' + ref, ref: ref, desc: desc, amount: amount, paid: paid }; };
+  var Q = function (ref, desc, amount) { return Object.assign(P(ref, desc, amount, 0), { pr: true }); };
   var budgets = {
     b1: { pos: [P('PO-24117', 'Racks, cabinets and PDUs', 2.1 * MM, 2.1 * MM), P('PO-24152', 'Backbone fiber and copper cabling', 3.3 * MM, 3.3 * MM), P('PO-24190', 'Network switches and optics', 3.6 * MM, 3.6 * MM), P('PO-24233', 'Wi-Fi and tool hookup LAN', 1.9 * MM, 1.9 * MM)] },
-    b2: { pos: [P('PO-25031', 'Racks, cabinets and PDUs', 1.9 * MM, 1.9 * MM), P('PO-25064', 'Backbone fiber and copper cabling', 2.6 * MM, 1.7 * MM), P('PO-25102', 'Network switches and optics', 2.1 * MM, 0.4 * MM), P('PO-25118', 'Wi-Fi access points', 0.5 * MM, 0)] },
+    b2: { pos: [P('PO-25031', 'Racks, cabinets and PDUs', 1.9 * MM, 1.9 * MM), P('PO-25064', 'Backbone fiber and copper cabling', 2.6 * MM, 1.7 * MM), P('PO-25102', 'Network switches and optics', 2.1 * MM, 0.4 * MM), P('PO-25118', 'Wi-Fi access points', 0.5 * MM, 0), Q('PR-25140', 'Security cameras and door access', 240 * K)] },
     b3: { pos: [P('PO-23880', 'Cabling and network gear', 780 * K, 780 * K), P('PO-23911', 'Racks and UPS', 160 * K, 160 * K)] },
     b4: { pos: [P('PO-23702', 'Racks, containment and cooling', 1.6 * MM, 1.6 * MM), P('PO-23744', 'Core network and fiber', 1.9 * MM, 1.9 * MM), P('PO-23790', 'Servers and storage', 0.6 * MM, 0.6 * MM)] },
     b5: { pos: [P('PO-25210', 'Horizontal copper cabling', 350 * K, 300 * K), P('PO-25228', 'Racks and cabinets', 220 * K, 220 * K), P('PO-25260', 'Network switches', 400 * K, 0)] },
     b6: { pos: [P('PO-25301', 'Racks and cabinets', 200 * K, 120 * K)] },
     b7: { pos: [P('PO-25140', 'Racks and PDUs', 380 * K, 380 * K), P('PO-25177', 'Cable tray and cabling', 620 * K, 250 * K)] },
-    b8: { pos: [P('PO-25402', 'Racks and cabinets', 90 * K, 0)] },
+    b8: { pos: [P('PO-25402', 'Racks and cabinets', 90 * K, 0), Q('PR-25415', 'Network switches', 60 * K)] },
     b9: { pos: [] },
     b10: { pos: [] },
     b11: { pos: [P('PO-24010', 'Guard house network and CCTV uplink', 130 * K, 130 * K)] }

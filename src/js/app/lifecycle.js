@@ -121,7 +121,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     // The same page in another tab saved something: take it over, so the two tabs don't overwrite each other.
     this._onStore = function (e) { if (e.key === LS_KEY && e.newValue) self.takeOtherTab(e.newValue); if (e.key === SUG_KEY) self.setState({ sug: self.sugLoad() }); };
     window.addEventListener('storage', this._onStore);
-    if (this.state.role === 'security') setTimeout(function () { self.baseKeep(); }, 0);
+    if (this.team()) setTimeout(function () { self.baseKeep(); }, 0);
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).

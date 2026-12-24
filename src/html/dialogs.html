@@ -17,7 +17,7 @@
         <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center"><h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Files</h2><button type="button" class="btn sm" onClick="{{ closeModal }}">Close</button></div>
         <p class="muted">Your work is kept in this browser only. Files are how it gets to someone else, or to another computer.</p>
         <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}">
-          <div class="flrow"><div><b>Save my changes for the admin</b><p class="muted">Your traffic and parking work on {{ mapName }}, with your suggestions and votes. {{ fl.unsent }}</p></div><button type="button" class="btn primary" onClick="{{ fl.saveLayers }}">Save file</button></div>
+          <div class="flrow"><div><b>Save my changes for the admin</b><p class="muted">Your {{ fl.what }} on {{ mapName }}, with your suggestions and votes. {{ fl.unsent }}</p></div><button type="button" class="btn primary" onClick="{{ fl.saveTeam }}">Save file</button></div>
         </sc-if>
         <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
           <div class="flrow"><div><b>Save this map as a file</b><p class="muted">For everyone else to open, or as a backup of {{ mapName }}. It holds everything on this map, budget, purchase orders and suggestions too.</p></div><button type="button" class="btn primary" onClick="{{ fl.saveMap }}">Save file</button></div>
@@ -26,8 +26,8 @@
           <div class="flrow"><div><b>Save my suggestions and votes</b><p class="muted">For the admin to open. Make them under Suggestions.</p></div><button type="button" class="btn primary" disabled="{{ fl.noSug }}" onClick="{{ fl.saveSug }}">Save file</button></div>
         </sc-if>
         <div class="flrow"><div>
-          <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}"><b>Open files</b><p class="muted">Maps, the security team’s changes, or people’s suggestions and votes. Pick several at once if you like.</p></sc-if>
-          <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. Your own traffic and parking work stays on top of it.</p></sc-if>
+          <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}"><b>Open files</b><p class="muted">Maps, the changes each team sends you, or people’s suggestions and votes. Pick several at once if you like.</p></sc-if>
+          <sc-if value="{{ fl.sec }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. Your own work stays on top of it.</p></sc-if>
           <sc-if value="{{ fl.viewer }}" hint-placeholder-val="{{ false }}"><b>Open the latest map</b><p class="muted">A map file from the admin. It takes the place of the one you have.</p></sc-if>
         </div><label class="btn filebtn">Choose files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
         <sc-if value="{{ fl.admin }}" hint-placeholder-val="{{ true }}">
@@ -48,14 +48,14 @@
         <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{ closeModal }}">Cancel</button><button type="button" class="btn" onClick="{{ fl.openNew }}">Keep both</button><button type="button" class="btn primary" onClick="{{ fl.openReplace }}">Replace my copy</button></div>
       </sc-if>
       <sc-if value="{{ fl.isIn }}" hint-placeholder-val="{{ false }}">
-        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Changes from the security team</h2>
-        <p class="muted">For {{ fl.inMap }}, saved {{ fl.inWhen }}. Only traffic and parking change. Buildings, roads and budget stay as they are.</p>
+        <h2 id="modal-title" class="hd" style="margin: 0; font-size: 20px; font-weight: 600">Changes from the {{ fl.inTeam }}</h2>
+        <p class="muted">For {{ fl.inMap }}, saved {{ fl.inWhen }}. {{ fl.inStays }}</p>
         <sc-if value="{{ fl.inNone }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">There is nothing new in this file. Your map already has it all.</p></sc-if>
         <sc-if value="{{ fl.inNoBase }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">This file doesn’t say which map it started from, so removed items can’t be shown.</p></sc-if>
         <sc-if value="{{ fl.inClash }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">You both changed some of the same items. Yours is kept unless you pick theirs.</p></sc-if>
         <sc-if value="{{ fl.inSome }}" hint-placeholder-val="{{ true }}"><div class="lylist">
           <sc-for list="{{ fl.inRows }}" as="ir" hint-placeholder-count="3">
-            <div class="lyrow"><span class="{{ ir.cls }}">{{ ir.word }}</span><span class="lyname">{{ ir.name }}<sc-if value="{{ ir.lost }}" hint-placeholder-val="{{ false }}"><small>Its road isn’t on your map, so it won’t show.</small></sc-if></span>
+            <div class="lyrow"><span class="{{ ir.cls }}">{{ ir.word }}</span><span class="lyname">{{ ir.name }}<sc-if value="{{ ir.hasDetail }}" hint-placeholder-val="{{ true }}"><small class="lydet">{{ ir.detail }}</small></sc-if><sc-if value="{{ ir.lost }}" hint-placeholder-val="{{ false }}"><small>{{ ir.lostText }}</small></sc-if></span>
               <sc-if value="{{ ir.plain }}" hint-placeholder-val="{{ true }}"><label class="ckrow" style="min-height: 30px"><input type="checkbox" checked="{{ ir.on }}" onChange="{{ ir.toggle }}">Use</label></sc-if>
               <sc-if value="{{ ir.clash }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px"><button type="button" class="{{ ir.mineCls }}" aria-pressed="{{ ir.notOn }}" onClick="{{ ir.mine }}">Keep mine</button><button type="button" class="{{ ir.theirsCls }}" aria-pressed="{{ ir.on }}" onClick="{{ ir.theirs }}">Use theirs</button></span></sc-if>
             </div>

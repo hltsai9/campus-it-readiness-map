@@ -8,7 +8,7 @@ let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
+const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', teams: 'teams', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
 const part = async (name, fn) => { if (only && (GROUP[name] || name.split('-')[0]) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
@@ -104,6 +104,41 @@ await part('files', async () => {
   await a.click1('Files'); await a.upload('.modal input[type=file]', [put('wrong.json', '{"a":1}')]); ok('a wrong file gets a plain message', await a.st(() => /isn’t a map/.test(document.querySelector('.errmsg').textContent)));
   ok('files: no page errors', !a.errs.length && !s.errs.length, [a.errs, s.errs]);
   await a.done(); await s.done();
+});
+
+await part('teams', async () => {
+  // the budget and construction teams each send a file, and the admin goes through both
+  const a = await open(WEB), b = await open(WEB, { role: '' }), c = await open(WEB, { role: 'construction' }), o = await open(WEB, { role: 'operation' });
+  const code = (id) => a.st((id) => __app.findObj({ t: 'b', id }).code, id), focus = async (p) => { await p.nav('Tracking'); await p.st(() => __app.focusBuilding('b2')); await wait(1200); };
+  await b.select('.hdrole select', 'budget'); await wait(700);
+  ok('the budget team starts in Tracking', await b.st(() => __app.state.mode === 'track'));
+  await focus(b);
+  const used = () => b.st(() => __app.budgetInfo(__app.findObj({ t: 'b', id: 'b2' }), todayStr()).ownCommitted), u0 = await used();
+  await b.st(() => { const h = [...document.querySelectorAll('.panel h3')].find((x) => x.textContent === 'Budget'); h.parentNode.querySelector('button').click(); }); await wait(300);
+  await b.click1('Add purchase request');
+  const box = (l) => b.evaluateHandle((l) => [...[...document.querySelectorAll('.poed')].pop().querySelectorAll('label')].find((x) => x.textContent.startsWith(l)).querySelector('input,select'), l);
+  await (await box('PO / PR')).type('PR-777'); await (await box('Amount')).click({ clickCount: 3 }); await (await box('Amount')).type('50000'); await wait(300);
+  ok('a purchase request doesn’t count as used', (await used()) === u0 && await b.st(() => __app.findObj({ t: 'b', id: 'b2' }).budget.pos.some((x) => x.pr && x.amount === 50000)));
+  await (await box('Type')).select('po'); await wait(300); ok('once ordered it does', (await used()) === u0 + 50000);
+  ok('the budget team can’t tick steps', await b.st(() => [...document.querySelectorAll('.stgsteps input')].every((x) => x.disabled)));
+  ok('the strip counts what is not sent yet', await b.st(() => /1 change since/.test(document.querySelector('.shbox.trk').textContent)));
+  const bf = await b.saved(() => b.click1('Save my changes for the admin')); ok('the budget file has a clear name', /^main-campus-budget-/.test(bf.n), bf.n);
+  await focus(c);
+  await c.st(() => { const x = [...document.querySelectorAll('.stage')].find((g) => !/Complete/.test(g.textContent)); if (!x.querySelector('.stgsteps')) x.querySelector('button').click(); }); await wait(300);
+  const t0 = await c.st(() => __app.findObj({ t: 'b', id: 'b2' }).parts.reduce((s, q) => s + q.done.length, 0));
+  await c.st(() => [...document.querySelectorAll('.stgsteps input')].find((x) => !x.checked && !x.disabled).click()); await wait(300);
+  ok('the construction team ticks a step', (await c.st(() => __app.findObj({ t: 'b', id: 'b2' }).parts.reduce((s, q) => s + q.done.length, 0))) === t0 + 1);
+  ok('and can’t change money', await c.st(() => ![...document.querySelectorAll('.panel button')].some((x) => /Add purchase|Customize steps/.test(x.textContent)) && [...document.querySelectorAll('.ttable input')].every((x) => x.disabled)));
+  const cf = await c.saved(() => c.click1('Save my changes for the admin'));
+  await focus(o); ok('the operation team only looks', await o.st(() => ![...document.querySelectorAll('.panel input, .panel select, .panel textarea')].some((e) => !e.disabled) && !document.querySelector('.shbox')));
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('budget.json', bf.t), put('progress.json', cf.t)]);
+  ok('the admin sees the budget team’s file first', await a.st(() => /Changes from the budget team/.test(document.querySelector('.modal').textContent) && /PR-777 at FAB-2/.test(document.querySelector('.modal').textContent)));
+  await a.click1('Put in 1 change'); await wait(300);
+  ok('then the construction team’s', await a.st(() => /Changes from the construction team/.test(document.querySelector('.modal').textContent) && /Ticked/.test(document.querySelector('.modal').textContent)));
+  await a.click1('Put in 1 change'); await wait(300);
+  ok('both are on the admin’s map', await a.st((t) => { const x = __app.findObj({ t: 'b', id: 'b2' }); return x.budget.pos.some((q) => q.ref === 'PR-777') && x.parts.reduce((s, q) => s + q.done.length, 0) === t + 1; }, t0), await code('b2'));
+  const errs = [a, b, c, o].map((p) => p.errs); ok('teams: no page errors', errs.every((e) => !e.length), errs);
+  for (const p of [a, b, c, o]) await p.done();
 });
 
 await part('suggestions', async () => {

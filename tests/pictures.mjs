@@ -82,10 +82,30 @@ await part('review-traffic', { role: 'security', storage: TR }, async (p) => {
   await p.nav('Traffic and routes');
   await p.st(() => __app.trPatchRoute(__app.state.data.traffic.routes[0].id, { name: 'Morning arrival, new gate' })); await wait(200);
   await p.st(() => __app.trSet((t) => ({ ...t, routes: t.routes.slice(0, -1).concat([{ id: 'demo-new', name: 'Truck route', color: '#0891B2', pts: [[100, 700], [700, 700]], periods: [] }]) }))); await wait(300);
-  const l = await p.saved(() => p.st(() => __app.saveLayerFile())), a = await open(WEB);
+  const l = await p.saved(() => p.st(() => __app.saveTeamFile())), a = await open(WEB);
   await a.st(() => __app.trPatchRoute(__app.state.data.traffic.routes[0].id, { name: 'Morning arrival (east)' }));
   await a.click1('Files'); await a.upload('.modal input[type=file]', [put('layers.json', l.t)]);
   await a.shot(G + 'admin-review-traffic'); await a.done();
+});
+// The budget and construction teams, and the admin going through what they send
+const toText = (p, sel, re) => p.st((sel, src) => { const e = [...document.querySelectorAll(sel)].find((x) => new RegExp(src).test(x.textContent)); if (e) e.scrollIntoView({ block: 'start' }); return !!e; }, sel, re);
+await part('teams', { role: 'budget' }, async (p) => {
+  await p.nav('Tracking'); await p.st(() => __app.setState({ listTab: 'phases', phEdit: 'ph2' })); await wait(400); await toText(p, '.phcard', 'Phase 2'); await p.g('budget-phase');
+  await p.st(() => { __app.setState({ phEdit: null, listTab: 'buildings' }); __app.focusBuilding('b2'); }); await wait(1300); await toText(p, '.panel p.subh', 'purchase requests'); await p.g('budget-requests');
+  await p.st(() => __app.setState({ budEdit: true })); await wait(300); await toText(p, '.panel p.subh', 'purchase requests'); await p.g('budget-edit');
+  await p.st(() => { __app.editPhase('ph2', (q) => ({ ...q, tranches: q.tranches.map((t, i) => i === 4 ? { ...t, received: true } : t) })); }); await wait(100);
+  await p.st(() => __app.editBudget('b2', (g) => ({ ...g, pos: g.pos.map((o) => o.ref === 'PR-25140' ? { ...o, pr: undefined, ref: 'PO-25433' } : o).concat([{ id: 'demo-pr', pr: true, ref: 'PR-25460', desc: 'Spare switches', amount: 85000, paid: 0, source: '', owner: '', supplier: '', notes: '' }]) }))); await wait(200);
+  const f = await p.saved(() => p.st(() => __app.saveTeamFile())), a = await open(WEB);
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('budget.json', f.t)]); await a.shot(G + 'admin-review-budget'); await a.done();
+});
+await part('construction', { role: 'construction' }, async (p) => {
+  await p.nav('Tracking'); await p.st(() => __app.focusBuilding('b2')); await wait(1300); await toText(p, '.panel h3', 'Construction checklist'); await p.g('construction-steps');
+  await p.st(() => __app.setState({ msEdit: true })); await wait(300); await toText(p, '.panel h3', 'Milestones'); await p.g('construction-milestones');
+  await p.st(() => __app.toggleStep('b2', __app.state.data.buildings[1].parts[0].id, 's10')); await wait(100);
+  await p.st(() => __app.editMs('b2', (l) => l.concat([{ id: 'demo-ms', name: 'Clean room open', date: '2027-06-01', stepId: '', done: false }]))); await wait(100);
+  await p.st(() => __app.patchObj('b', 'b5', { blocked: true, blockNote: 'Waiting for the ceiling in room 2' }, true)); await wait(200);
+  const f = await p.saved(() => p.st(() => __app.saveTeamFile())), a = await open(WEB);
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('progress.json', f.t)]); await a.shot(G + 'admin-review-construction'); await a.done();
 });
 await stop();
 console.log(bad ? bad + ' failed' : 'All pictures taken');

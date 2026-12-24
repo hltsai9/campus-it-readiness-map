@@ -1,7 +1,7 @@
       <sc-if value="{{ trackDetail }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 14px 20px 28px; display: flex; flex-direction: column; gap: 18px">
           <div><button type="button" class="link-btn" onClick="{{ clearSel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>All buildings</button></div>
-          <sc-if value="{{ lookOnly }}" hint-placeholder-val="{{ false }}"><p class="lookonly">You can look at this building’s progress and budget. Only admins change them.</p></sc-if>
+          <sc-if value="{{ hasLookText }}" hint-placeholder-val="{{ false }}"><p class="lookonly">{{ lookText }}</p></sc-if>
           <div>
             <div style="display: flex; align-items: center; gap: 8px">
               <span class="mono" style="font-size: 13px; font-weight: 700; color: #475467">{{ selB.code }}</span>
@@ -36,11 +36,11 @@
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
               <h3 class="sh" style="margin: 0">Milestones</h3>
-              <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button></sc-if>
+              <sc-if value="{{ canBuild }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ ms.toggleEdit }}">{{ ms.editLabel }}</button></sc-if>
             </div>
             <sc-if value="{{ ms.summary }}" hint-placeholder-val="{{ true }}"><p class="muted" style="font-size: 12.5px; margin-top: 2px">{{ ms.summaryText }}</p></sc-if>
             <sc-if value="{{ ms.viewing }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet.<sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"> Choose Edit to add target dates, such as rooms handed over, network live or go-live.</sc-if></p></sc-if>
+              <sc-if value="{{ ms.empty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 8px">No milestones yet.<sc-if value="{{ canBuild }}" hint-placeholder-val="{{ true }}"> Choose Edit to add target dates, such as rooms handed over, network live or go-live.</sc-if></p></sc-if>
               <div style="display: flex; flex-direction: column; margin-top: 6px">
                 <sc-for list="{{ ms.rows }}" as="m" hint-placeholder-count="3">
                   <div class="ms">
@@ -85,10 +85,10 @@
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
               <h3 class="sh" style="margin: 0">Budget</h3>
-              <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button></sc-if>
+              <sc-if value="{{ canBudget }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ bud.toggleEdit }}">{{ bud.editLabel }}</button></sc-if>
             </div>
             <label class="fld" style="margin-top: 8px"><span>Budget phase</span>
-              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}" disabled="{{ lookOnly }}">
+              <select class="inp" value="{{ bud.phaseId }}" onChange="{{ bud.setPhase }}" disabled="{{ noBudget }}">
                 <option value="">Not in a phase</option>
                 <sc-for list="{{ bud.phaseOpts }}" as="po2" hint-placeholder-count="2"><option value="{{ po2.id }}">{{ po2.label }}</option></sc-for>
               </select>
@@ -127,7 +127,7 @@
                 <tbody>
                   <sc-for list="{{ bud.rows }}" as="br" hint-placeholder-count="5">
                     <tr>
-                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}" disabled="{{ lookOnly }}"></td>
+                      <td><input type="checkbox" aria-label="Received tranche {{ br.label }}" checked="{{ br.received }}" onChange="{{ br.toggle }}" disabled="{{ noBudget }}"></td>
                       <th scope="row" class="mono" style="text-align: left">{{ br.label }}</th>
                       <td>{{ br.gateText }}</td>
                       <td class="mono" style="text-align: right">{{ br.amount }}</td>
@@ -139,15 +139,15 @@
               <p class="muted" style="font-size: 12px; margin-top: 6px">Amounts and gate steps are set on the phase. Choose Open phase to change them.</p>
             </sc-if>
 
-            <p class="subh" style="margin-top: 16px">This building's purchase orders</p>
+            <p class="subh" style="margin-top: 16px">This building’s purchase requests and orders</p>
             <sc-if value="{{ bud.viewing }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase orders yet.<sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"> Choose Edit to add them, or upload a PO list on the phase.</sc-if></p></sc-if>
+              <sc-if value="{{ bud.noPos }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 4px">No purchase requests or orders yet.<sc-if value="{{ canBudget }}" hint-placeholder-val="{{ true }}"> Choose Edit to add them, or upload a PO list on the phase.</sc-if></p></sc-if>
               <table class="ptable ttable" style="margin-top: 6px">
                 <thead><tr><th scope="col" style="width: 18%">PO / PR</th><th scope="col" style="width: 34%">Description</th><th scope="col" style="width: 16%; text-align: right">Amount</th><th scope="col" style="width: 16%; text-align: right">Paid</th><th scope="col" style="width: 16%">Paid %</th></tr></thead>
                 <tbody>
                   <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="3">
                     <tr>
-                      <th scope="row" class="mono" style="text-align: left; font-weight: 600">{{ po.ref }}</th>
+                      <th scope="row" class="mono" style="text-align: left; font-weight: 600">{{ po.ref }}<sc-if value="{{ po.pr }}" hint-placeholder-val="{{ false }}"><span class="prtag">Request</span></sc-if></th>
                       <td>{{ po.desc }}<sc-if value="{{ po.hasMeta }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467">{{ po.meta }}</span></sc-if><sc-if value="{{ po.hasNotes }}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11.5px; color: #475467; font-style: italic">{{ po.notes }}</span></sc-if></td>
                       <td class="mono" style="text-align: right">{{ po.amount }}</td>
                       <td class="mono" style="text-align: right">{{ po.paid }}</td>
@@ -155,16 +155,18 @@
                     </tr>
                   </sc-for>
                 </tbody>
-                <tfoot><tr><th scope="row" style="text-align: left">Total</th><td><br></td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.poTotal }}</td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.paidTotal }}</td><td><br></td></tr></tfoot>
+                <tfoot><tr><th scope="row" style="text-align: left">Orders</th><td><br></td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.poTotal }}</td><td class="mono" style="text-align: right; font-weight: 600">{{ bud.paidTotal }}</td><td><br></td></tr></tfoot>
               </table>
+              <sc-if value="{{ bud.hasReq }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12.5px; margin-top: 6px">{{ bud.reqText }}</p></sc-if>
             </sc-if>
             <sc-if value="{{ bud.editing }}" hint-placeholder-val="{{ false }}">
               <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
                 <sc-for list="{{ bud.pos }}" as="po" hint-placeholder-count="2">
                   <div class="poed">
+                    <label class="fld"><span>Type</span><select class="inp sm" value="{{ po.type }}" onChange="{{ po.setType }}"><option value="po">Order (PO)</option><option value="pr">Request (PR)</option></select></label>
                     <label class="fld"><span>PO / PR number</span><input class="inp sm mono" type="text" value="{{ po.refRaw }}" onChange="{{ po.setRef }}"></label>
-                    <label class="fld" style="grid-column: span 2"><span>Description / category</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
-                    <button type="button" class="btn ibtn sm danger" aria-label="Remove purchase order" onClick="{{ po.remove }}" style="align-self: end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                    <label class="fld"><span>Description / category</span><input class="inp sm" type="text" value="{{ po.descRaw }}" onChange="{{ po.setDesc }}"></label>
+                    <button type="button" class="btn ibtn sm danger" aria-label="Remove {{ po.ref }}" onClick="{{ po.remove }}" style="align-self: end"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
                     <label class="fld"><span>Amount ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.amountRaw }}" onChange="{{ po.setAmount }}"></label>
                     <label class="fld"><span>Paid ($)</span><input class="inp sm mono" type="number" min="0" step="1000" value="{{ po.paidRaw }}" onChange="{{ po.setPaid }}"></label>
                     <label class="fld"><span>Supplier</span><input class="inp sm" type="text" value="{{ po.supplierRaw }}" onChange="{{ po.setSupplier }}"></label>
@@ -174,19 +176,19 @@
                     <label class="fld"><span>Notes</span><input class="inp sm" type="text" value="{{ po.notesRaw }}" onChange="{{ po.setNotes }}"></label>
                   </div>
                 </sc-for>
-                <div><button type="button" class="btn" onClick="{{ bud.addPo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase order</button></div>
+                <div><button type="button" class="btn" onClick="{{ bud.addPo }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase order</button> <button type="button" class="btn" onClick="{{ bud.addPr }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add purchase request</button></div>
               </div>
             </sc-if>
           </div>
           <div class="{{ selB.blockCls }}">
             <label style="display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; font-weight: 500; cursor: pointer">
-              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" disabled="{{ lookOnly }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
+              <input type="checkbox" checked="{{ selB.blocked }}" onChange="{{ tr.toggleBlocked }}" disabled="{{ noBuild }}" style="width: 17px; height: 17px; margin: 0; accent-color: #A4461C">
               Flag as blocked
             </label>
             <sc-if value="{{ selB.blocked }}" hint-placeholder-val="{{ false }}">
               <label class="fld" style="margin-top: 10px">
                 <span>What is blocking progress?</span>
-                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}" disabled="{{ lookOnly }}"></textarea>
+                <textarea class="inp" rows="3" value="{{ selB.blockNote }}" onChange="{{ tr.note }}" disabled="{{ noBuild }}"></textarea>
               </label>
             </sc-if>
           </div>
@@ -195,10 +197,10 @@
               <h3 class="sh" style="margin: 0">Construction checklist</h3>
               <div style="display: flex; gap: 2px">
                 <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
-                  <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
+                  <sc-if value="{{ canBuild }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ tr.all }}">Tick all</button>
                   <button type="button" class="link-btn" onClick="{{ tr.none }}">Clear</button></sc-if>
                 </sc-if>
-                <sc-if value="{{ canTrack }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button></sc-if>
+                <sc-if value="{{ canSteps }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" onClick="{{ toggleStepEdit }}">{{ stepEditLabel }}</button></sc-if>
               </div>
             </div>
             <p class="muted" style="font-size: 12.5px; margin-top: 2px">Template: <span style="color: #0E1726; font-weight: 600">{{ selB.tplLabel }}</span> · {{ selB.tplNote }}</p>
@@ -264,7 +266,7 @@
               </div>
             </sc-if>
             <sc-if value="{{ notStepEdit }}" hint-placeholder-val="{{ true }}">
-            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no construction steps yet. Choose Customize steps to start from a template or add your own.</p></sc-if>
+            <sc-if value="{{ selB.noSteps }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 10px">This building has no construction steps yet.<sc-if value="{{ canSteps }}" hint-placeholder-val="{{ true }}"> Choose Customize steps to start from a template or add your own.</sc-if></p></sc-if>
             <div style="display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid #E4E7EC">
               <sc-for list="{{ selStages }}" as="sg" hint-placeholder-count="5">
                 <div class="stage">
@@ -279,7 +281,7 @@
                     <div class="stgsteps">
                       <sc-for list="{{ sg.steps }}" as="st" hint-placeholder-count="3">
                         <label class="{{ st.cls }}">
-                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}" disabled="{{ lookOnly }}">
+                          <input type="checkbox" checked="{{ st.done }}" onChange="{{ st.toggle }}" disabled="{{ noBuild }}">
                           <span class="snum mono">{{ st.n }}</span>
                           <span class="sname">{{ st.name }}
                             <sc-if value="{{ st.hasLinks }}" hint-placeholder-val="{{ false }}">
@@ -301,5 +303,13 @@
             </sc-if>
           </div>
         </div>
+      </sc-if>
+      <sc-if value="{{ fl.inTrack }}" hint-placeholder-val="{{ false }}">
+        <section class="shbox trk" aria-label="Share with the admin">
+          <p class="muted">{{ fl.unsent }}</p>
+          <div><button type="button" class="btn primary" onClick="{{ fl.saveTeam }}">Save my changes for the admin</button><label class="btn filebtn">Open the latest map<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
+          <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
+          <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
+        </section>
       </sc-if>
 

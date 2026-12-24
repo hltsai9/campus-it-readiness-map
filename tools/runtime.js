@@ -106,7 +106,7 @@ function dcApplyConfig(cfg) {
   var pv = pick(cfg.presentationView, { overview: 'overview', construction: 'sop', 'construction progress': 'sop', budget: 'budget' }, 'presentationView');
   if (pv) want['campus-it-readiness:viewP'] = pv;
   // Who a new visitor is. A role picked on the page, or one in the link (?role=security), wins.
-  var role = pick(cfg.role, { viewer: 'view', view: 'view', security: 'security', 'security team': 'security', admin: 'admin' }, 'role');
+  var role = pick(cfg.role, { viewer: 'view', view: 'view', security: 'security', 'security team': 'security', budget: 'budget', 'budget team': 'budget', construction: 'construction', 'construction team': 'construction', operation: 'operation', 'operation team': 'operation', admin: 'admin' }, 'role');
   if (role) want[ROLE_KEY] = role;
   var ls = window.localStorage, seeded = {};
   try { seeded = JSON.parse(ls.getItem(DC_CONFIG_SEEDED)) || {}; } catch (e) { seeded = {}; }

@@ -17,13 +17,20 @@ These changes are on the `easier-editing` branch.
 - The top right shows when your work was last saved, and the page warns you when it can't save.
 
 **Who does what**
-- **Working as** at the top right picks Viewer, Security team or Admin. Your browser remembers it. If you edited here before, pick **Admin** once.
-- Viewers look at everything, Tracking included, but can't change it. The security team also edits traffic, closures, signs and parking. Admins do everything.
+- **Working as** at the top right picks Viewer, a team or Admin. Your browser remembers it. If you edited here before, pick **Admin** once.
+- Viewers look at everything, Tracking included, but can't change it. The security team also edits traffic, closures, signs and parking, and the other teams edit their own part. Admins do everything.
 - This guides people. It isn't a lock, because the page has no sign-in.
+
+**Budget, construction and operation teams**
+- **Budget team** changes phases, tranches, purchase requests and purchase orders. **Construction team** ticks steps and changes milestones and blocked flags. **Operation team** looks at everything and changes nothing yet, until buildings have an interior map.
+- Each team saves its own work as one file for the admin. The file holds only that team's part.
+- The admin sees every change before it goes in, such as an amount before and after or which steps were ticked, and picks what to use. Ticks from two people are added up.
+- **Purchase requests** are new. They have their own tag and total, and don't count as used, so the execution rate stays used ÷ received. Change a request's type to Order once it's ordered.
+- The PO list upload has a new **Type** column, PR or PO. Your older files still work, and rows without it are orders.
 
 **Files**
 - **Files** saves a map, opens one, and backs up everything.
-- The security team saves only its traffic and parking work. The admin sees what is new, changed and removed, and picks what goes in. If both changed the same item, the admin chooses.
+- The security team saves only its traffic and parking work. If the admin changed the same item, the admin chooses.
 
 **Suggest objects and vote**
 - Anyone can suggest a new object in **Suggestions**. It waits in a queue, with a dashed outline on the map, until an admin accepts or declines it.

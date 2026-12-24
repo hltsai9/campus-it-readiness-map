@@ -64,7 +64,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     });
     var ready = 0, nR = 0;
     members.forEach(function (it) {
-      ((it.b.budget || {}).pos || []).forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
+      poOrders(it.b).forEach(function (o) { committed += o.amount; paid += Math.min(o.paid, o.amount); });
       var ids = it.ord.filter(function (o) { return BUILD_STAGE.test(o.stage.id) || BUILD_STAGE.test(o.stage.name); }).map(function (o) { return o.st.id; });
       if (!ids.length) ids = it.ord.map(function (o) { return o.st.id; });
       if (!ids.length) return;
@@ -97,7 +97,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   // A building's budget: the money of its phase, plus its own purchase orders
   budgetInfo(b, today, pi) {
     var own = 0, ownPaid = 0;
-    ((b.budget || {}).pos || []).forEach(function (o) { own += o.amount; ownPaid += Math.min(o.paid, o.amount); });
+    poOrders(b).forEach(function (o) { own += o.amount; ownPaid += Math.min(o.paid, o.amount); });
     if (pi === undefined) pi = this.phaseFor(b, today);
     if (!pi) return { planned: 0, received: 0, committed: own, paid: ownPaid, tranches: [], overdue: [], early: [], recN: 0, n: 0, over: own > 0, any: own > 0, ownCommitted: own, ownPaid: ownPaid, phase: null, shared: 0, usedPct: 0, buildReady: 0 };
     return { planned: pi.planned, received: pi.received, committed: pi.committed, paid: pi.paid, tranches: pi.tranches, overdue: pi.overdue, early: pi.early,

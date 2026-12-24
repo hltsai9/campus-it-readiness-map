@@ -359,7 +359,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var ug = {};
     tracked.forEach(function (it) {
       var b = it.b, key = it.bi.phase ? it.bi.phase.ph.id : '';
-      ((b.budget || {}).pos || []).forEach(function (o) {
+      poOrders(b).forEach(function (o) {
         var due = o.amount - Math.min(o.paid, o.amount);
         if (due <= 0) return;
         if (!ug[key]) ug[key] = { name: it.bi.phase ? it.bi.phase.ph.name : 'Not in a phase', sum: 0, rows: [], ord: key ? phases.indexOf(it.bi.phase.ph) : 9999 };
@@ -394,6 +394,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         countText: p.members.length + (p.members.length === 1 ? ' building' : ' buildings'),
         planned: money(p.planned), received: money(p.received), used: money(p.committed), paid: money(p.paid),
         recSub: p.recN + ' of ' + p.n + ' tranches', usedSub: p.execPct + '% of received', paidSub: pctStr(p.paid, p.committed) + ' of POs',
+        hasReq: poRequests(p.members.map(function (it) { return it.b; })).n > 0, reqText: poRequests(p.members.map(function (it) { return it.b; })).text,
         readyText: p.buildReady + '% of build steps done · ' + p.usedPct + '% of budget on POs',
         over: p.over, overText: 'POs (' + money(p.committed) + ') are more than the money received (' + money(p.received) + ').',
         ahead: p.ahead && !p.over, aheadText: p.usedPct + '% of the budget is on POs, but only ' + p.buildReady + '% of build steps are done.',
@@ -539,6 +540,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         planned: money(bi.planned), received: money(bi.received), committed: money(bi.committed), paid: money(bi.paid),
         recSub: bi.recN + ' of ' + bi.n + ' tranches', comSub: (bi.received > 0 ? Math.round(bi.committed / bi.received * 100) + '% of received' : (bi.committed > 0 ? 'No budget received yet' : '0% of received')), paidSub: pctOf(bi.paid, bi.committed) + '% of POs',
         wRec: pctOf(bi.received, bi.planned), wCom: pctOf(bi.committed, Math.max(bi.planned, bi.committed)), wPaid: pctOf(bi.paid, Math.max(bi.planned, bi.committed)),
+        hasReq: poRequests([sb]).n > 0, reqText: poRequests([sb]).text,
         ownText: 'This building: ' + money(bi.ownCommitted) + ' on POs, ' + money(bi.ownPaid) + ' paid',
         over: !!spi && bi.over, overText: spi ? spi.ph.name + "'s POs (" + money(bi.committed) + ') are more than the money received so far (' + money(bi.received) + ') by ' + money(bi.committed - bi.received) + '.' : '',
         ahead: !!spi && spi.ahead && !spi.over, aheadText: spi ? spi.usedPct + '% of ' + spi.ph.name + "'s budget is on POs, but only " + spi.buildReady + '% of its build steps are done.' : '',
@@ -563,6 +565,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           var meta = [o.supplier, o.source, o.owner].filter(function (x) { return !!x; }).join(' · ');
           return {
             ref: o.ref || '—', desc: o.desc || '', amount: money(o.amount, true), paid: money(Math.min(o.paid, o.amount), true), pct: pp,
+            pr: !!o.pr, type: o.pr ? 'pr' : 'po', setType: function (e) { setPo(o.id, { pr: e.target.value === 'pr' ? true : undefined }); },
             meta: meta, hasMeta: !!meta, notes: o.notes || '', hasNotes: !!o.notes,
             barColor: pp >= 100 ? '#3A7F64' : '#5379AD',
             refRaw: o.ref, descRaw: o.desc, amountRaw: o.amount, paidRaw: o.paid, sourceRaw: o.source || '', ownerRaw: o.owner || '', supplierRaw: o.supplier || '', notesRaw: o.notes || '',
@@ -574,8 +577,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         }),
         noPos: !(sb.budget && sb.budget.pos && sb.budget.pos.length),
         poTotal: money(bi.ownCommitted, true), paidTotal: money(bi.ownPaid, true),
-        addPo: function () { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '' }]); return bg; }); }
+        addPo: function () { newPo(); }, addPr: function () { newPo(true); }
       };
+      function newPo(pr) { self.editBudget(bid, function (bg) { bg.pos = bg.pos.concat([{ id: uid('po'), pr: pr, ref: '', desc: '', amount: 0, paid: 0, source: '', owner: '', supplier: '', notes: '' }]); return bg; }); }
       tr = {
         toggleBlocked: function (e) { self.patchObj('b', bid, { blocked: !!e.target.checked }, true); },
         note: function (e) { self.patchObj('b', bid, { blockNote: e.target.value }, true); },
@@ -794,7 +798,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       : s.zc.st === 'win' ? ['Zoom window:', 'drag a box around the area, or click two opposite corners.']
       : ['Zoom object:', !zcPick ? 'click an object on the map.' : zcN ? zcN + (zcN === 1 ? ' object' : ' objects') + ' picked. Press Enter to zoom, or pick more.' : 'click objects or draw a box around them, then press Enter.'];
     var toolHint = '\nZ, Enter, W, Enter: zoom to a window you draw\nZ, Enter, O, Enter: zoom to the selected objects\nHand tool (H) or hold Space: drag to pan\nSelect tool (V): back to normal';
-    var TL = this.toolVals(isEdit), FL = this.fileVals(), canMap = this.can('map'), canLayers = this.can('layers'), canTrack = this.can('track'), inLayers = isEdit && this.area() === 'layers', SQ = this.sugVals(isEdit), inSug = SQ.area;
+    var TL = this.toolVals(isEdit), FL = this.fileVals(), canMap = this.can('map'), canLayers = this.can('layers'), canTrack = this.can('track'), canBudget = this.can('budget'), canBuild = this.can('build'), inLayers = isEdit && this.area() === 'layers', SQ = this.sugVals(isEdit), inSug = SQ.area;
     var selKind = !selObj ? '' : sel.t === 'b' ? 'Building · ' + selObj.type : sel.t === 'r' ? edR.kindLabel : sel.t === 'g' ? 'Plant' : sel.t === 'k' ? 'Sky bridge' : 'Moving ' + (selObj.kind === 'person' ? 'person' : 'car');
     var selTitle = selMulti ? selL.length + ' objects' : !selObj ? '' : sel.t === 'b' ? (selObj.name || selObj.code || 'Building') : sel.t === 'g' ? edG.kindLabel : sel.t === 'r' ? edR.kindLabel : sel.t === 'k' ? 'Sky bridge' : 'Moving ' + (selObj.kind === 'person' ? 'person' : 'car');
     var hint = inSug ? 'Pick something on the left, then click where it is\nDrag to rotate · Right-drag to pan · Scroll to zoom to the cursor' : inLayers ? 'Pick a tool on the left, then click on the map\nClick a line on the map to change it, and drag its round points\nEnter finishes a line · Backspace takes back a point · Esc cancels\nDrag to rotate · Right-drag to pan · Scroll to zoom to the cursor' : isEdit ? 'Drag an object to move it\nDrag right: select what is fully inside the box\nDrag left: select anything the box touches\nShift-click or Shift-drag adds to the selection\nArrow keys nudge the selection\nCtrl/Cmd + C, V, D: copy, paste (click where), duplicate\nCtrl/Cmd + Z: undo · Shift + Ctrl/Cmd + Z or Ctrl + Y: redo\nAlt-drag to rotate · Right-drag to pan\nScroll to zoom to the cursor · + and − zoom to the selection'
@@ -888,7 +892,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
       mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
       tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), pickRole: function (e) { self.setRole(e.target.value); },
-      canMap: canMap, canLayers: canLayers, canTrack: canTrack, lookOnly: !canTrack, sq: SQ, notSug: !inSug, inMapArea: isEdit && !inLayers && !inSug, inLayerArea: inLayers,
+      canMap: canMap, canLayers: canLayers, canBudget: canBudget, canBuild: canBuild, canSteps: this.can('steps'), noBudget: !canBudget, noBuild: !canBuild, hasLookText: !(canBudget && canBuild), lookText: canBudget ? 'You can change this building’s budget, requests and orders. Progress and milestones are the construction team’s work.' : canBuild ? 'You can change this building’s progress, milestones and blocked flag. The budget is the budget team’s work, and admins change the steps.' : 'You can look at this building’s progress and budget. The construction team, the budget team and admins change them.', sq: SQ, notSug: !inSug, inMapArea: isEdit && !inLayers && !inSug, inLayerArea: inLayers,
       segMap: 'seg' + (isEdit && !inLayers && !inSug ? ' on' : ''), segLayers: 'seg' + (inLayers ? ' on' : ''),
       goMap: function () { self.goArea('map'); }, goLayers: function () { self.goArea('layers'); },
       saveBad: !!s.saveBad, saveCls: 'savest' + (s.saveBad ? ' bad' : ''), saveText: s.saveBad ? 'Not saved' : s.savedAt ? 'Saved ' + new Date(s.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Updated ' + fmtStamp(d.updatedAt),
@@ -896,7 +900,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       histEdit: isEdit && !inSug, histTrack: isTrack && canTrack,
       hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? 'Click empty ground to let go' : selKind, hasPos: !!selObj && sel.t !== 'k',
       canUnlock: TL.hasBar && TL.bar.canLock, canCopy: selL.some(function (o) { return o.t !== 'k'; }), clipReady: !!this.clip,
-      trackHint: canTrack ? 'Select a building on the map or in this list to update its construction progress.' : 'Select a building on the map or in this list to see its progress and budget.',
+      trackHint: canBuild ? 'Select a building on the map or in this list to update its construction progress.' : canBudget ? 'Select a building on the map or in this list to change its purchase requests and orders. Phases and tranches are under Phases.' : 'Select a building on the map or in this list to see its progress and budget.',
       segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''),
       setPresent: function () { self.setMode('present'); },
       setTrack: function () { self.setMode('track'); },

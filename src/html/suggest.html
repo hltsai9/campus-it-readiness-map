@@ -54,7 +54,7 @@
             <section class="shbox">
               <sc-if value="{{ sq.notAdmin }}" hint-placeholder-val="{{ true }}">
                 <h3 class="sh">Send to the admin</h3>
-                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ sq.toSend }}<sc-if value="{{ sq.sec }}" hint-placeholder-val="{{ false }}"> The same file holds your traffic and parking work.</sc-if></p>
+                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ sq.toSend }}<sc-if value="{{ sq.sec }}" hint-placeholder-val="{{ false }}"> The same file holds your {{ fl.what }}.</sc-if></p>
                 <button type="button" class="btn primary" disabled="{{ sq.cantSend }}" onClick="{{ sq.save }}" style="width: 100%">Save the file to send</button>
               </sc-if>
               <sc-if value="{{ sq.admin }}" hint-placeholder-val="{{ false }}">

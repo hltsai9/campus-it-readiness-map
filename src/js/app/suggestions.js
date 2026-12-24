@@ -72,7 +72,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     return r;
   }
   sugVals(isEdit) {
-    var self = this, s = this.state, me = this.sugMe().id, admin = this.can('map'), here = this.sugHere(), area = isEdit && this.area() === 'suggest', f = s.sugDraft, out = { area: area, admin: admin, notAdmin: !admin, sec: s.role === 'security', viewer: s.role === 'view' };
+    var self = this, s = this.state, me = this.sugMe().id, admin = this.can('map'), here = this.sugHere(), area = isEdit && this.area() === 'suggest', f = s.sugDraft, out = { area: area, admin: admin, notAdmin: !admin, sec: !!this.team(), viewer: !admin && !this.team() };
     var open = here.filter(function (i) { return i.st === 'open'; }), all = s.sug.filter(function (i) { return i.st === 'open'; }), have = {};
     s.data.maps.forEach(function (m) { have[m.id] = m.name; });
     var n = all.filter(function (i) { return have[i.map]; }).length;
@@ -122,7 +122,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var mineN = s.sug.filter(function (i) { return i.st === 'open' && i.who === me; }).length, votedN = s.sug.filter(function (i) { return i.st === 'open' && i.votes[me] && i.votes[me].v; }).length;
     out.toSend = mineN || votedN ? 'You have ' + sugCountText(mineN, votedN) + ' in this browser. The admin sees them once you send this file.' : 'Nothing to send yet.';
     out.canSend = !!(mineN || votedN); out.cantSend = !out.canSend;
-    out.save = function () { if (s.role === 'security') self.saveLayerFile(); else self.saveSugFile(); };
+    out.save = function () { if (self.team()) self.saveTeamFile(); else self.saveSugFile(); };
     return out;
   }
 }

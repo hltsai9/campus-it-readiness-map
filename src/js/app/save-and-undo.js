@@ -87,7 +87,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var t = e.target, tag = t && t.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (tag === 'INPUT' && !/^(checkbox|radio|button|submit|range|color)$/i.test(t.type || '')) return;
-    if (this.state.mode === 'present' || !this.can('layers') || (this.state.mode === 'edit' && this.area() === 'suggest') || this.state.modal || this.drag) return;
+    if (this.state.mode === 'present' || !this.can(this.state.mode === 'track' ? 'track' : 'layers') || (this.state.mode === 'edit' && this.area() === 'suggest') || this.state.modal || this.drag) return;
     e.preventDefault();
     if (k === 'y' || e.shiftKey) this.redo(); else this.undo();
   }

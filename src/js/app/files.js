@@ -1,5 +1,5 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
-  // ---- files: save, open, and trade work between admins and the security team (see js/layer-exchange.js) ----
+  // ---- files: save, open, and trade each team's work with the admin (see js/team-work.js) ----
   curMapName() { var d = this.state.data, n = 'Map'; d.maps.forEach(function (m) { if (m.id === d.activeMapId) n = m.name; }); return n; }
   // The whole map in one file, with the construction templates its buildings use. demomap/ takes the same file.
   saveMapFile() {
@@ -15,22 +15,36 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     saveTextFile(name, JSON.stringify(Object.assign(pack(this.state.data), { sample: false, suggestions: this.state.sug }), null, 2) + '\n');
     this.setState({ fileMsg: 'Saved ' + name + ' to your downloads.', fileErr: '' });
   }
-  // Only the traffic and parking layers, for the admin
-  saveLayerFile() {
-    var d = this.state.data, L = layersOf(d), b = this.baseAll()[d.activeMapId];
-    L.traffic.versions = (d.traffic || {}).versions || [];
-    var name = fileSlug(this.curMapName()) + '-traffic-' + fileDate() + '.json';
-    saveTextFile(name, JSON.stringify({ kind: LAYER_FILE, v: 1, mapId: d.activeMapId, mapName: this.curMapName(), savedAt: new Date().toISOString(), base: b || null, traffic: L.traffic, parking: L.parking, suggestions: this.sugOut() }, null, 2) + '\n');
+  // Only this team's part of the map, for the admin
+  saveTeamFile() {
+    var d = this.state.data, t = this.team();
+    if (!t) return;
+    var out = { kind: TEAM_FILE, v: 1, team: t, mapId: d.activeMapId, mapName: this.curMapName(), savedAt: new Date().toISOString(), base: this.baseAll(t)[d.activeMapId] || null, work: teamSnap(t, d) };
+    if (t === 'security') out.versions = (d.traffic || {}).versions || [];
+    out.suggestions = this.sugOut();
+    var name = fileSlug(this.curMapName()) + '-' + TEAMS[t].file + '-' + fileDate() + '.json';
+    saveTextFile(name, JSON.stringify(out, null, 2) + '\n');
     this.setState({ fileMsg: 'Saved ' + name + ' to your downloads. Send it to the admin.', fileErr: '' });
   }
-  // base: the layers of each map as they were when the security team started on them
-  baseAll() { try { return JSON.parse(window.localStorage.getItem(BASE_KEY)) || {}; } catch (e) { return {}; } }
-  basePut(all) { try { window.localStorage.setItem(BASE_KEY, JSON.stringify(all)); } catch (e) { this.setState({ saveBad: true }); } }
-  // remember the starting point of every map that has none yet
-  baseKeep() {
-    var all = this.baseAll(), hit = false;
-    pack(this.state.data).maps.forEach(function (m) { if (!all[m.id]) { all[m.id] = layersOf(m); hit = true; } });
-    if (hit) this.basePut(all);
+  // base: a team's part of each map as it was when the team started on it, as { map: snapshot }
+  baseAll(team) {
+    var get = function (k) { try { return JSON.parse(window.localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, all = get(TEAM_BASE_KEY), old;
+    if (team === 'security' && !all.security) { old = get(BASE_KEY); all.security = {}; Object.keys(old).forEach(function (id) { all.security[id] = teamSnap('security', old[id]); }); }
+    return all[team] || {};
+  }
+  basePut(team, maps) {
+    var all = {};
+    try { all = JSON.parse(window.localStorage.getItem(TEAM_BASE_KEY)) || {}; } catch (e) {}
+    all[team] = maps;
+    try { window.localStorage.setItem(TEAM_BASE_KEY, JSON.stringify(all)); } catch (e) { this.setState({ saveBad: true }); }
+  }
+  // remember the starting point of every map that has none yet, or of every map (fresh)
+  baseKeep(fresh) {
+    var t = this.team(), hit = false;
+    if (!t) return;
+    var all = this.baseAll(t);
+    pack(this.state.data).maps.forEach(function (m) { if (fresh || !all[m.id]) { all[m.id] = teamSnap(t, m); hit = true; } });
+    if (hit) this.basePut(t, all);
   }
   // Several files can be opened at once: suggestions and votes are added up, the others are asked about one by one.
   openFiles(files) {
@@ -50,12 +64,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     texts.forEach(function (t) {
       var j = null;
       try { j = JSON.parse(t); } catch (e) {}
-      if (!j || (j.kind !== SUG_FILE && j.kind !== LAYER_FILE)) { self._files.push(t); return; }
+      if (!j || (j.kind !== SUG_FILE && j.kind !== LAYER_FILE && j.kind !== TEAM_FILE)) { self._files.push(t); return; }
       // setState waits for the next drawing, so add everything up first
       var add = sugList(j.suggestions);
       add.forEach(function (i) { if (!have[i.map]) lost[i.id] = true; });
       if (add.length || j.kind === SUG_FILE) { nf++; self._sugAll = sugMerge(self._sugAll || self.sugLoadNew(), add, false); news += self._sugAll.news; votes += self._sugAll.votes; self._sugAll = self._sugAll.list; }
-      if (j.kind === LAYER_FILE && (self.can('map') || !add.length)) self._files.push(t);
+      if (j.kind !== SUG_FILE && (self.can('map') || !add.length)) self._files.push(t);
     });
     if (nf) {
       this.sugPut(this._sugAll); this._sugAll = null;
@@ -69,7 +83,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var j = null, bad = function (m, s) { s.setState({ fileErr: m, fileMsg: '' }); };
     try { j = JSON.parse(text); } catch (e) { j = null; }
     if (!j || typeof j !== 'object') return bad('That isn’t a file saved from this page.', this);
-    if (j.kind === LAYER_FILE) return this.openLayerFile(j);
+    if (j.kind === LAYER_FILE || j.kind === TEAM_FILE) return this.openTeamFile(j);
     var one = Array.isArray(j.buildings) && !Array.isArray(j.maps), n = null;
     if (one && !j.id) j.id = 'map-' + fileSlug(j.name);
     try { n = one ? normalize({ templates: Array.isArray(j.templates) ? j.templates : [], maps: [j] }) : normalize(j); } catch (e) { n = null; }
@@ -77,27 +91,30 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var p = pack(n), have = {};
     p.sug = j.suggestions;
     this.state.data.maps.forEach(function (m) { have[m.id] = true; });
-    // An admin's own copy is only replaced after a question. Everyone else opens the admin's latest, and keeps their traffic work.
+    // An admin's own copy is only replaced after a question. Everyone else opens the admin's latest, and keeps their own work.
     if (this.can('map') && p.maps.some(function (m) { return have[m.id]; })) { this.setState({ modal: 'openmap', openP: p, fileErr: '', fileMsg: '' }); return; }
     this.putMaps(p, false);
   }
   putMaps(p, asNew) {
-    var self = this, admin = this.can('map'), cur = pack(this.state.data), base = this.baseAll(), kept = 0, clash = 0, first = '';
+    var self = this, admin = this.can('map'), cur = pack(this.state.data), kept = 0, clash = 0, first = '';
     var maps = cur.maps.slice();
     p.maps.forEach(function (m) {
       var at = -1; maps.forEach(function (x, i) { if (x.id === m.id) at = i; });
       if (at >= 0 && asNew) { m = Object.assign({}, m, { id: uid('m'), name: m.name + ' (from file)' }); at = -1; }
       if (!admin) {
-        var fresh = layersOf(m);
-        if (at >= 0 && self.can('layers')) {
-          var ch = layerChanges(base[m.id] || null, maps[at], m);
-          if (!base[m.id]) ch = ch.filter(function (c) { return c.st === 'add'; });
-          kept += ch.length; clash += ch.filter(function (c) { return c.clash; }).length;
-          var L = layerApply(m, ch, function () { return true; });
-          L.traffic.versions = layerVersions((m.traffic || {}).versions, (maps[at].traffic || {}).versions);
-          m = Object.assign({}, m, L);
-        }
-        base[m.id] = fresh;
+        // whatever a team did in this browser and the admin doesn't have yet goes on top of the new map
+        Object.keys(TEAMS).forEach(function (t) {
+          var base = self.baseAll(t), fresh = teamSnap(t, m);
+          if (!base[m.id] && t !== self.team()) return;
+          if (at >= 0 && base[m.id]) {
+            var ch = teamChanges(t, base[m.id], teamSnap(t, maps[at]), fresh, m).filter(function (c) { return !c.gone; });
+            kept += ch.length; clash += ch.filter(function (c) { return c.clash; }).length;
+            m = teamApply(t, m, ch, function () { return true; });
+            if (t === 'security') m.traffic = Object.assign({}, m.traffic, { versions: layerVersions((m.traffic || {}).versions, (maps[at].traffic || {}).versions) });
+          }
+          base[m.id] = fresh;
+          self.basePut(t, base);
+        });
       }
       if (at >= 0) maps[at] = m; else maps.push(m);
       if (!first) first = m.id;
@@ -105,69 +122,73 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var tp = {}; cur.templates.forEach(function (t) { tp[t.id] = true; });
     var out = Object.assign({}, cur, { sample: false, maps: maps, activeMapId: first, updatedAt: new Date().toISOString(), templates: cur.templates.concat(p.templates.filter(function (t) { return !tp[t.id]; })) });
     if (admin) this.histPush();
-    else { this._undo = []; this._redo = []; this.basePut(base); }
+    else { this._undo = []; this._redo = []; }
     if (!asNew && p.sug) this.sugTake(p.sug, true); // the queue comes along, with what the admin decided
     var note = 'Opened ' + (p.maps.length === 1 ? '“' + p.maps[0].name + '”.' : p.maps.length + ' maps.');
-    if (kept) note += ' Your own traffic and parking work is still there: ' + kept + (kept === 1 ? ' change' : ' changes') + ' on top of the new map.';
+    if (kept) note += ' Your own work is still there: ' + kept + (kept === 1 ? ' change' : ' changes') + ' on top of the new map.';
     if (clash) note += ' The admin also changed ' + clash + ' of them. Yours show here, and the admin picks when they open your file.';
     this.setState({ data: unpack(out), modal: null, openP: null, fileErr: '', fileMsg: '', toast: note, histU: admin ? this._undo.length : 0, histR: 0 });
     this._dirty = true; this.queueSave();
     this.resetMapUi();
     this.nextFile();
   }
-  openLayerFile(j) {
-    var d = this.state.data, to = null;
-    if (!this.can('map')) { this.setState({ fileErr: 'This file is traffic work for the admin to open. To get the latest map, ask the admin for a map file.', fileMsg: '' }); return; }
+  openTeamFile(raw) {
+    var d = this.state.data, to = null, j = teamFileOf(raw);
+    if (!j) { this.setState({ fileErr: 'This file is from a team that this page doesn’t know. A newer version of the page may open it.', fileMsg: '' }); return; }
+    if (!this.can('map')) { this.setState({ fileErr: 'This file is work from the ' + TEAMS[j.team].name + ' for the admin to open. To get the latest map, ask the admin for a map file.', fileMsg: '' }); return; }
     d.maps.forEach(function (m) { if (m.id === String(j.mapId)) to = m; });
     if (!to) d.maps.forEach(function (m) { if (!to && m.name === String(j.mapName)) to = m; });
     if (!to) { this.setState({ fileErr: 'This work is for the map “' + String(j.mapName || 'without a name').slice(0, 80) + '”, which isn’t in this browser. Open that map first.', fileMsg: '' }); return; }
     // Only suggestions and votes in it: those are in already, so there is nothing to ask.
-    if (sugList(j.suggestions).length && !layerChanges(j.base, j, pack(d).maps.filter(function (m) { return m.id === to.id; })[0]).length) { this.nextFile(); return; }
+    var here = pack(d).maps.filter(function (m) { return m.id === to.id; })[0];
+    if (sugList(j.suggestions).length && !teamChanges(j.team, j.base, j.work, teamSnap(j.team, here), here).length) { this.nextFile(); return; }
     if (to.id !== d.activeMapId) this.switchMap(to.id, true);
     this.setState({ modal: 'layers', layIn: j, layTake: {}, fileErr: '', fileMsg: '' });
   }
   // Worked out again on every drawing, so it always compares with the map as it is now
-  layerIn() { var s = this.state; return s.modal === 'layers' && s.layIn ? layerChanges(s.layIn.base, s.layIn, s.data) : []; }
-  layerTakes(c) { var v = this.state.layTake[c.key]; return v === undefined ? !c.clash : v; }
+  layerIn() { var s = this.state, j = s.layIn; return s.modal === 'layers' && j ? teamChanges(j.team, j.base, j.work, teamSnap(j.team, s.data), s.data) : []; }
+  layerTakes(c) { var v = this.state.layTake[c.key]; return !c.gone && (v === undefined ? !c.clash : v); }
   acceptLayers() {
-    var self = this, j = this.state.layIn, ch = this.layerIn(), n = ch.filter(function (c) { return self.layerTakes(c); }).length;
-    var at = new Date().toISOString(), theirs = normTraffic(j.traffic, layerNum).versions;
+    var self = this, j = this.state.layIn, sec = j.team === 'security', ch = this.layerIn(), n = ch.filter(function (c) { return self.layerTakes(c); }).length;
+    var at = new Date().toISOString(), theirs = sec ? normTraffic({ versions: j.versions }, layerNum).versions : [];
     this.setData(function (d) {
-      var t = d.traffic || emptyTraffic(), L = layerApply(d, ch, function (c) { return self.layerTakes(c); });
+      var t = d.traffic || emptyTraffic(), out = teamApply(j.team, d, ch, function (c) { return self.layerTakes(c); });
+      if (!sec) return out;
       var vers = layerVersions(t.versions, theirs);
       if (n) vers = vers.concat([{ id: uid('tv'), at: at, note: 'Before the security team’s changes', routes: trClone(t.routes), marks: trClone(t.marks), closures: trClone(t.closures || []), periods: trClone(t.periods || []) }]).slice(-80);
-      L.traffic.versions = vers;
-      return Object.assign({}, d, L);
+      out.traffic = Object.assign({}, out.traffic, { versions: vers });
+      return out;
     });
-    this.setTrOn(true);
-    this.setState({ modal: null, layIn: null, toast: n ? 'Put in ' + n + (n === 1 ? ' change' : ' changes') + ' from the security team. The traffic layer from before is under History in Traffic and routes.' : 'Nothing was put in.' });
+    if (sec) this.setTrOn(true);
+    this.setState({ modal: null, layIn: null, toast: n ? 'Put in ' + n + (n === 1 ? ' change' : ' changes') + ' from the ' + TEAMS[j.team].name + '. ' + (sec ? 'The traffic layer from before is under History in Traffic and routes.' : 'Undo takes ' + (n === 1 ? 'it' : 'them') + ' back.') : 'Nothing was put in.' });
     this.nextFile();
   }
   fileVals() {
-    var self = this, s = this.state, d = s.data, admin = this.can('map'), sec = s.role === 'security', out = {};
+    var self = this, s = this.state, d = s.data, admin = this.can('map'), t = this.team(), out = {};
     var pick = function (e) { self.openFiles(e.target.files); try { e.target.value = ''; } catch (x) {} };
     if (s.modal === 'layers' && s.layIn) {
       var ch = this.layerIn(), word = { add: 'New', chg: 'Changed', del: 'Removed' }, roads = {};
       d.roads.forEach(function (r) { roads[r.id] = true; });
       out.inRows = ch.map(function (c) {
-        var on = self.layerTakes(c), set = function (v) { return function () { var t = Object.assign({}, self.state.layTake); t[c.key] = v; self.setState({ layTake: t }); }; };
-        var lost = c.theirs && c.part[1] === 'closures' && c.theirs.kind === 'lane' && !roads[c.theirs.road];
-        return { name: c.kind + ': ' + c.name, word: word[c.st], cls: 'lytag ' + c.st, on: on, clash: c.clash, plain: !c.clash, toggle: function () { set(!on)(); },
-          mineCls: 'btn sm' + (on ? '' : ' primary'), theirsCls: 'btn sm' + (on ? ' primary' : ''), mine: set(false), theirs: set(true), notOn: !on, lost: !!lost };
+        var on = self.layerTakes(c), set = function (v) { return function () { var k = Object.assign({}, self.state.layTake); k[c.key] = v; self.setState({ layTake: k }); }; };
+        var lost = c.gone ? 'This building isn’t on your map any more, so this can’t go in.' : c.theirs && c.part.k === 'traffic.closures' && c.theirs.kind === 'lane' && !roads[c.theirs.road] ? 'Its road isn’t on your map, so it won’t show.' : '';
+        return { name: c.kind + ': ' + c.name, detail: c.detail, hasDetail: !!c.detail, word: word[c.st], cls: 'lytag ' + c.st, on: on, clash: c.clash && !c.gone, plain: !c.clash && !c.gone, toggle: function () { set(!on)(); },
+          mineCls: 'btn sm' + (on ? '' : ' primary'), theirsCls: 'btn sm' + (on ? ' primary' : ''), mine: set(false), theirs: set(true), notOn: !on, lost: !!lost, lostText: lost };
       });
       var n = ch.filter(function (c) { return self.layerTakes(c); }).length;
+      out.inTeam = TEAMS[s.layIn.team].name; out.inStays = TEAMS[s.layIn.team].stays;
       out.inNone = !ch.length; out.inSome = ch.length > 0; out.inMap = this.curMapName(); out.inWhen = trWhen(s.layIn.savedAt);
-      out.inClash = ch.some(function (c) { return c.clash; }); out.inNoBase = !s.layIn.base;
+      out.inClash = ch.some(function (c) { return c.clash && !c.gone; }); out.inNoBase = !s.layIn.base;
       out.inBtn = n ? 'Put in ' + n + (n === 1 ? ' change' : ' changes') : 'Close';
       out.accept = function () { if (n) self.acceptLayers(); else { self.setState({ modal: null, layIn: null }); self.nextFile(); } };
     }
     var unsent = 0;
-    if (sec && (s.mode === 'edit' || s.modal === 'files')) { var b = this.baseAll()[d.activeMapId]; unsent = b ? layerChanges(b, d, b).length : 0; }
+    if (t && (s.mode !== 'present' || s.modal === 'files')) { var b = this.baseAll(t)[d.activeMapId]; unsent = b ? teamChanges(t, b, teamSnap(t, d), b, d).length : 0; }
     return Object.assign(out, {
       open: s.modal === 'files', isIn: s.modal === 'layers' && !!s.layIn, isOpenMap: s.modal === 'openmap' && !!s.openP,
-      show: function () { self.setState({ modal: 'files', fileErr: '', fileMsg: '' }); }, admin: admin, sec: sec, viewer: !admin && !sec,
+      show: function () { self.setState({ modal: 'files', fileErr: '', fileMsg: '' }); }, admin: admin, sec: !!t, viewer: !admin && !t, what: t ? TEAMS[t].what : '', inTrack: !!t && this.can('track'),
       msg: s.fileMsg || '', hasMsg: !!s.fileMsg, err: s.fileErr || '', hasErr: !!s.fileErr,
-      saveMap: function () { self.saveMapFile(); }, saveAll: function () { self.saveAllFile(); }, saveLayers: function () { self.saveLayerFile(); }, saveSug: function () { self.saveSugFile(); }, noSug: !this.sugOut().length, pick: pick,
+      saveMap: function () { self.saveMapFile(); }, saveAll: function () { self.saveAllFile(); }, saveTeam: function () { self.saveTeamFile(); }, saveSug: function () { self.saveSugFile(); }, noSug: !this.sugOut().length, pick: pick,
       unsent: unsent === 0 ? 'No changes yet since you got this map.' : unsent === 1 ? '1 change since you got this map.' : unsent + ' changes since you got this map.',
       openName: s.openP ? s.openP.maps.map(function (m) { return '“' + m.name + '”'; }).join(', ') : '',
       openReplace: function () { self.putMaps(self.state.openP, false); }, openNew: function () { self.putMaps(self.state.openP, true); },

@@ -40,7 +40,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (!isFinite(pd) || pd < 0) { flagged.push({ line: line, text: ref + ': Paid "' + get(r, 'paid') + '" should be an amount, a percent, or yes / no.' }); return; }
       var key = ref.toLowerCase();
       if (keep[key]) flagged.push({ line: line, text: ref + ' appears more than once. The last row is used.' });
-      var po = { ref: ref, desc: get(r, 'desc'), amount: amt, paid: pd, source: get(r, 'source'), owner: get(r, 'owner'), supplier: get(r, 'supplier'), notes: get(r, 'notes') };
+      var po = { pr: col.type === undefined ? (existing[key] && existing[key].o.pr) || undefined : isRequest(get(r, 'type')) || undefined, ref: ref, desc: get(r, 'desc'), amount: amt, paid: pd, source: get(r, 'source'), owner: get(r, 'owner'), supplier: get(r, 'supplier'), notes: get(r, 'notes') };
       var ex = existing[key];
       keep[key] = { b: b, po: po, ex: ex, line: line };
     });
@@ -49,6 +49,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (!x.ex) { adds.push(x); return; }
       var o = x.ex.o, ch = [];
       if (x.ex.b.id !== x.b.id) ch.push('moves to ' + (x.b.code || x.b.name));
+      if (!!o.pr !== !!x.po.pr) ch.push(x.po.pr ? 'order → request' : 'request → order');
       if (o.amount !== x.po.amount) ch.push('amount ' + money(o.amount, true) + ' → ' + money(x.po.amount, true));
       if (o.paid !== x.po.paid) ch.push('paid ' + money(o.paid, true) + ' → ' + money(x.po.paid, true));
       ['desc', 'source', 'owner', 'supplier', 'notes'].forEach(function (f) { if (String(o[f] || '') !== x.po[f]) ch.push({ desc: 'description', source: 'source', owner: 'owner', supplier: 'supplier', notes: 'notes' }[f] + ' changed'); });
@@ -95,7 +96,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     d.buildings.forEach(function (b) {
       if (b.phaseId !== ph.id || b.nonIT) return;
       ((b.budget || {}).pos || []).forEach(function (o) {
-        lines.push([ph.name, b.code || b.name, o.source, o.ref, o.owner, o.desc, o.supplier, o.notes, o.amount, o.paid].map(csvCell).join(','));
+        lines.push([ph.name, b.code || b.name, o.source, o.pr ? 'PR' : 'PO', o.ref, o.owner, o.desc, o.supplier, o.notes, o.amount, o.paid].map(csvCell).join(','));
       });
     });
     var name = String(ph.name || 'phase').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'phase';
@@ -119,7 +120,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       toggleRemove: function (e) { self.setState({ poUp: Object.assign({}, self.state.poUp, { removeMissing: !!e.target.checked }) }); },
       apply: function () { self.applyPoPlan(ph); },
       summary: plan.adds.length + ' to add · ' + plan.updates.length + ' to update · ' + (up.removeMissing ? plan.removes.length + ' to remove' : plan.removes.length + ' not in the file (kept)') + (plan.same ? ' · ' + plan.same + ' unchanged' : ''),
-      hasAdds: plan.adds.length > 0, adds: cap(plan.adds, function (x) { return { text: x.po.ref + ' · ' + (x.b.code || x.b.name) + ' · ' + money(x.po.amount, true) + (x.po.supplier ? ' · ' + x.po.supplier : '') }; }),
+      hasAdds: plan.adds.length > 0, adds: cap(plan.adds, function (x) { return { text: x.po.ref + (x.po.pr ? ' (request)' : '') + ' · ' + (x.b.code || x.b.name) + ' · ' + money(x.po.amount, true) + (x.po.supplier ? ' · ' + x.po.supplier : '') }; }),
       hasUpdates: plan.updates.length > 0, updates: cap(plan.updates, function (x) { return { text: x.po.ref + ' · ' + (x.b.code || x.b.name) + ': ' + x.changes.join(', ') }; }),
       hasRemoves: plan.removes.length > 0 && !!up.removeMissing, removes: cap(plan.removes, function (x) { return { text: (x.o.ref || 'PO with no number') + ' · ' + (x.b.code || x.b.name) + ' · ' + money(x.o.amount, true) }; }),
       canRemove: plan.removes.length > 0, removeLabel: 'Remove the ' + plan.removes.length + (plan.removes.length === 1 ? ' PO' : ' POs') + ' in ' + ph.name + ' that are not in this file',

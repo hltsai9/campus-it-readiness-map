@@ -1,5 +1,5 @@
 // PO list upload: CSV with these columns (header names are matched loosely)
-var PO_COLS = ['Phase', 'Building', 'Source', 'PO / PR number', 'Owner', 'Description / category', 'Supplier', 'Notes', 'Amount', 'Paid'];
+var PO_COLS = ['Phase', 'Building', 'Source', 'Type', 'PO / PR number', 'Owner', 'Description / category', 'Supplier', 'Notes', 'Amount', 'Paid'];
 function parseCsv(text) {
   text = String(text || '').replace(/^﻿/, '');
   var first = text.split(/\r?\n/)[0] || '';
@@ -24,6 +24,7 @@ function poColKey(h) {
   if (/^phase/.test(k)) return 'phase';
   if (/^(building|bldg|bld)/.test(k)) return 'building';
   if (/^source/.test(k)) return 'source';
+  if (/^(type|poorpr|prorpo|popr|prpo)$/.test(k)) return 'type';
   if (/^(po|pr)(no|num|number|pr|po)?(number|no|num)?$|^purchase(order|requisition)?(number|no)?$|^ordernumber$/.test(k)) return 'ref';
   if (/^owner/.test(k)) return 'owner';
   if (/^(description|desc|category|item)/.test(k)) return 'desc';
@@ -56,6 +57,8 @@ function parsePaid(v, amt) {
   if (pm) return Math.round(amt * parseFloat(pm[1].replace(',', '.'))) / 100;
   return parseMoney(t);
 }
+// The Type column: a purchase request, or an order when it says anything else or nothing
+function isRequest(v) { return /^(pr|purchase\s*req.*|req.*)$/i.test(String(v == null ? '' : v).trim()); }
 function csvCell(v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function saveText(name, text, type) {
   try {

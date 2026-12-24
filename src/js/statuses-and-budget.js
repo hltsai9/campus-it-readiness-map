@@ -65,8 +65,11 @@ function ovStatus(it) {
   if (it.status === 'none' && !hasPo) return 'none';
   return 'ok';
 }
+// pr: a purchase request, asked for but not ordered yet. It never counts as used, so the execution rate (used ÷ received) stays about orders.
+function poOrders(b) { return ((b.budget || {}).pos || []).filter(function (o) { return !o.pr; }); }
+function poRequests(list) { var n = 0, sum = 0; list.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { if (o.pr) { n++; sum += o.amount; } }); }); return { n: n, sum: sum, text: n ? money(sum) + ' requested in ' + n + (n === 1 ? ' purchase request' : ' purchase requests') + ', not ordered yet. Not counted as used.' : '' }; }
 function normPo(o, num) {
-  return { id: String(o.id), ref: String(o.ref || ''), desc: String(o.desc || ''), amount: Math.max(0, num(o.amount, 0)), paid: Math.max(0, num(o.paid, 0)),
+  return { id: String(o.id), pr: o.pr ? true : undefined, ref: String(o.ref || ''), desc: String(o.desc || ''), amount: Math.max(0, num(o.amount, 0)), paid: Math.max(0, num(o.paid, 0)),
     source: String(o.source || ''), owner: String(o.owner || ''), supplier: String(o.supplier || ''), notes: String(o.notes || '') };
 }
 function normTranche(t, num) { return { id: String(t.id), months: clamp(num(t.months, 12), 0, 120), amount: Math.max(0, num(t.amount, 0)), received: !!t.received, gateStepId: String(t.gateStepId || '') }; }
