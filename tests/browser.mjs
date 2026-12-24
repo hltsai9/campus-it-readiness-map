@@ -57,7 +57,7 @@ async function open(url, { phone = false, look = 'current', storage = {} } = {})
     if (!hit) throw new Error('No button: ' + text);
     await wait(400);
   };
-  page.shot = async (name) => { await wait(300); await page.screenshot({ path: path.join(out, name + '.png') }); };
+  page.shot = async (name) => { await wait(300); await page.screenshot({ path: path.join(out, name + '.webp'), type: 'webp', quality: 82 }); };
   page.st = (fn, ...a) => page.evaluate(fn, ...a);
   page.done = () => ctx.close();
   return page;
