@@ -301,7 +301,7 @@ function dcLoadTweaks() {
   return out;
 }
 var DC_TW_CSS = '.dctw{position:fixed;top:74px;right:16px;z-index:40;font-family:"Hanken Grotesk",system-ui,"Segoe UI",sans-serif;color:#0E1726}' +
-  '.dctw-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#263650;box-shadow:0 0 0 6px #16273F;color:#E6EBF2;border:1px solid rgba(255,255,255,.18);font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
+  '.dctw-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#263650;box-shadow:0 0 0 4px #16273F;color:#E6EBF2;border:1px solid rgba(255,255,255,.18);font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
   '.dctw-btn:hover,.dctw-btn.on{background:#FFFFFF;color:#0F1E33}' +
   '.dctw-pop{position:absolute;right:0;top:40px;width:280px;background:#FFFFFF;border:1px solid #D5DAE1;box-shadow:0 18px 48px rgba(14,23,38,.18);padding:16px;display:flex;flex-direction:column;gap:14px}' +
   '.dctw-sec{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#667085;margin:0}' +

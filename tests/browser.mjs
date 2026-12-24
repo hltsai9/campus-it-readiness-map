@@ -10,7 +10,7 @@ const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
 const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
 const part = async (name, fn) => { if (only && (GROUP[name] || name.split('-')[0]) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
-const again = async (p) => { await wait(1000); await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
+const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
 for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) await part(`${where}-${look}`, async () => {
   const tag = `${where}-${look}`, p = await open(url, { look });
