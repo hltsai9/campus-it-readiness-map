@@ -13,6 +13,7 @@ const CSS = `.mk *{box-sizing:border-box}.mk{position:fixed;z-index:99;font:500 
 .role{color:#fff!important;background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.3)!important}.tag{background:#1B2E4B;color:#fff;padding:4px 9px;font-size:12px}.hn{width:13px;height:13px;background:#fff;border:2.5px solid #2563EB}.item{border:1px solid #E4E7EC;padding:11px 12px;display:flex;align-items:center;gap:10px}.item i{width:13px;height:13px;border-radius:3px;flex:none}.pri{background:#1B2E4B!important;color:#fff!important;justify-content:center;height:42px!important}`;
 const put = (p, html) => p.st((css, html) => {
   document.querySelectorAll('.panel, .viewport [data-ov], header nav, .dctw, header > div:last-child, .maptab.add').forEach((e) => { e.style.visibility = 'hidden'; });
+  const sub = document.querySelector('header p'); if (sub) sub.textContent = 'Main campus · 11 buildings';
   const d = document.createElement('div'); d.innerHTML = `<style>${css}</style>${html}`; document.body.appendChild(d);
 }, CSS, html);
 const rail = (items) => `<div class="mk rail" style="left:14px;top:126px">${items.map(([k, t], i) => `<div class="${i ? '' : 'on'}">${I(ic[k], 20)}${t}</div>`).join('')}</div>`;

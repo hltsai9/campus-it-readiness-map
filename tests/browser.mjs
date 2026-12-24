@@ -19,7 +19,7 @@ for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['
   await p.click1('Redo');
   // the page saves a moment after each edit, so wait for that before reloading
   await p.waitForFunction((n) => { const t = localStorage.getItem('campus-it-readiness:v1'); return t && JSON.parse(t).maps.some((m) => m.roads.length === n + 1); }, { timeout: 15000 }, n);
-  await p.reload({ waitUntil: 'load' }); await wait(900);
+  await wait(1000); await p.reload({ waitUntil: 'load' }); await wait(1500); // Chrome itself needs a moment to store it
   ok(`${tag}: the edit is still there after a reload`, await p.st((n) => { const w = document.getElementById('app').__k; const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; return walk(w).state.data.roads.length === n + 1; }, n));
   ok(`${tag}: no page errors`, !p.errs.length, p.errs[0]);
   await p.done();
