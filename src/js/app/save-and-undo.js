@@ -11,8 +11,22 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     try {
       window.localStorage.setItem(LS_KEY, JSON.stringify(pack(this.state.data)));
       this._dirty = false;
+      copySave();
       this.setState({ saveBad: false, savedAt: Date.now() });
     } catch (e) { if (!this.state.saveBad) this.setState({ saveBad: true }); } // storage is full or blocked: the page says so
+  }
+  // The page was opened from disk and localStorage had an older copy (see js/disk-copy.js)
+  takeCopy(items) {
+    var n = null, cur = this.state.data;
+    if (this._dirty) return;
+    try { n = normalize(JSON.parse(items[LS_KEY])); } catch (e) { n = null; }
+    if (n) {
+      var p = pack(n);
+      // after a start that didn't finish, stay on the small map that was opened
+      if (this._safeStart && p.maps.some(function (m) { return m.id === cur.activeMapId; })) p.activeMapId = cur.activeMapId;
+      this.setState({ data: unpack(p) });
+    }
+    this.setState({ sug: this.sugLoad() });
   }
   takeOtherTab(text) {
     if (this._dirty || this.drag) return; // this tab has the newer change, and saves it in a moment

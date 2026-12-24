@@ -72,6 +72,7 @@
   "js/closures.js",
   "js/traffic-compare.js",
   "js/team-work.js",
+  "js/disk-copy.js",
   "js/yards-lots-curves.js",
   "js/road-lanes.js",
   "js/road-network.js",

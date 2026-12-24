@@ -3,7 +3,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   sugLoad() { var a = null; try { a = JSON.parse(window.localStorage.getItem(SUG_KEY)); } catch (e) {} return sugList(a); }
   sugPut(list) {
     this.setState({ sug: list });
-    try { window.localStorage.setItem(SUG_KEY, JSON.stringify(list)); } catch (e) { this.setState({ saveBad: true }); }
+    try { window.localStorage.setItem(SUG_KEY, JSON.stringify(list)); copySave(); } catch (e) { this.setState({ saveBad: true }); }
   }
   // This browser's own id, so one browser has one vote. The name is only what someone typed, and may be empty.
   sugMe() {

@@ -3336,6 +3336,43 @@ function saveTextFile(name, text) {
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
 }
+// ---- a second copy of the saved work, only when the page is opened from a file on disk ----
+// Chrome sometimes loses the last change in localStorage when a page opened from disk is reloaded soon after saving
+// (seen in Chrome 159: in about one of six reloads the page got an older copy, or none). IndexedDB keeps it.
+// Both carry the time of the save, and a newer second copy wins when the page starts. Served from a website, nothing here runs.
+var COPY_AT_KEY = 'campus-it-readiness:saved-at', COPY_DB = 'campus-it-readiness-map';
+function copyOn() { try { return window.location.protocol === 'file:' && !!window.indexedDB; } catch (e) { return false; } }
+function copyStore(mode, fn) {
+  try {
+    var q = window.indexedDB.open(COPY_DB, 1);
+    q.onupgradeneeded = function () { q.result.createObjectStore('copy'); };
+    q.onsuccess = function () { var db = q.result; try { var t = db.transaction('copy', mode); t.oncomplete = function () { db.close(); }; fn(t.objectStore('copy')); } catch (e) { db.close(); } };
+  } catch (e) {}
+}
+// Call after the maps, the suggestions or a team’s starting point were saved
+function copySave() {
+  if (!copyOn()) return;
+  var at = Date.now(), items = {};
+  try {
+    [LS_KEY, SUG_KEY, TEAM_BASE_KEY].forEach(function (k) { items[k] = window.localStorage.getItem(k); });
+    window.localStorage.setItem(COPY_AT_KEY, String(at));
+  } catch (e) { return; }
+  copyStore('readwrite', function (s) { s.put({ at: at, items: items }, 'last'); });
+}
+// Calls fn(items) when the second copy is newer than what localStorage holds, after putting it back there
+function copyLoad(fn) {
+  if (!copyOn()) return;
+  copyStore('readonly', function (s) {
+    var g = s.get('last');
+    g.onsuccess = function () {
+      var r = g.result, at = 0;
+      try { at = Number(window.localStorage.getItem(COPY_AT_KEY)) || 0; } catch (e) {}
+      if (!r || !r.items || !(r.at > at)) return;
+      try { Object.keys(r.items).forEach(function (k) { if (typeof r.items[k] === 'string') window.localStorage.setItem(k, r.items[k]); }); window.localStorage.setItem(COPY_AT_KEY, String(r.at)); } catch (e) {}
+      fn(r.items);
+    };
+  });
+}
 // Laydown yard contents: containers, pipe and material stacks, in the yard's own frame (centre 0,0). Same in both looks.
 var YARD_COLS = ['#B0482F', '#2F6E8E', '#D7D2C4', '#8A7B5E', '#5D6B55', '#C08A2E', '#6E737A'];
 function yardItems(r) {
@@ -4739,6 +4776,7 @@ class Component extends DCLogic {
     } catch (e) {}
     this.attachWheel();
     var self = this;
+    copyLoad(function (items) { self.takeCopy(items); });
     // Save what is still waiting when the page is closed or put away, and mark the map as opened: this start did not crash.
     this._onHide = function (e) { self.saveNow(); if (e.type === 'pagehide') { try { window.localStorage.removeItem(OPENING_KEY); } catch (x) {} } };
     window.addEventListener('pagehide', this._onHide);
@@ -5141,8 +5179,22 @@ class Component extends DCLogic {
     try {
       window.localStorage.setItem(LS_KEY, JSON.stringify(pack(this.state.data)));
       this._dirty = false;
+      copySave();
       this.setState({ saveBad: false, savedAt: Date.now() });
     } catch (e) { if (!this.state.saveBad) this.setState({ saveBad: true }); } // storage is full or blocked: the page says so
+  }
+  // The page was opened from disk and localStorage had an older copy (see js/disk-copy.js)
+  takeCopy(items) {
+    var n = null, cur = this.state.data;
+    if (this._dirty) return;
+    try { n = normalize(JSON.parse(items[LS_KEY])); } catch (e) { n = null; }
+    if (n) {
+      var p = pack(n);
+      // after a start that didn't finish, stay on the small map that was opened
+      if (this._safeStart && p.maps.some(function (m) { return m.id === cur.activeMapId; })) p.activeMapId = cur.activeMapId;
+      this.setState({ data: unpack(p) });
+    }
+    this.setState({ sug: this.sugLoad() });
   }
   takeOtherTab(text) {
     if (this._dirty || this.drag) return; // this tab has the newer change, and saves it in a moment
@@ -6117,7 +6169,7 @@ class Component extends DCLogic {
     var all = {};
     try { all = JSON.parse(window.localStorage.getItem(TEAM_BASE_KEY)) || {}; } catch (e) {}
     all[team] = maps;
-    try { window.localStorage.setItem(TEAM_BASE_KEY, JSON.stringify(all)); } catch (e) { this.setState({ saveBad: true }); }
+    try { window.localStorage.setItem(TEAM_BASE_KEY, JSON.stringify(all)); copySave(); } catch (e) { this.setState({ saveBad: true }); }
   }
   // remember the starting point of every map that has none yet, or of every map (fresh)
   baseKeep(fresh) {
@@ -6280,7 +6332,7 @@ class Component extends DCLogic {
   sugLoad() { var a = null; try { a = JSON.parse(window.localStorage.getItem(SUG_KEY)); } catch (e) {} return sugList(a); }
   sugPut(list) {
     this.setState({ sug: list });
-    try { window.localStorage.setItem(SUG_KEY, JSON.stringify(list)); } catch (e) { this.setState({ saveBad: true }); }
+    try { window.localStorage.setItem(SUG_KEY, JSON.stringify(list)); copySave(); } catch (e) { this.setState({ saveBad: true }); }
   }
   // This browser's own id, so one browser has one vote. The name is only what someone typed, and may be empty.
   sugMe() {

@@ -114,6 +114,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     } catch (e) {}
     this.attachWheel();
     var self = this;
+    copyLoad(function (items) { self.takeCopy(items); });
     // Save what is still waiting when the page is closed or put away, and mark the map as opened: this start did not crash.
     this._onHide = function (e) { self.saveNow(); if (e.type === 'pagehide') { try { window.localStorage.removeItem(OPENING_KEY); } catch (x) {} } };
     window.addEventListener('pagehide', this._onHide);
