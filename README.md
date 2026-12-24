@@ -10,7 +10,7 @@ Changes you make (ticked steps, edits, new maps) are saved in your browser's loc
 
 ## Roles, files and suggestions
 
-**Working as** at the top right picks a role: **Viewer** looks, **Security team** also edits traffic and parking, **Budget team** phases, tranches, purchase requests and orders, **Construction team** progress, milestones and blocked flags, and **Admin** edits everything. **Operation team** only looks for now. A new visitor is a Viewer. A link can set the role (`index.html?role=security`, `budget`, `construction`, `operation`, `view` or `admin`), and so can `config.json`. Everyone can suggest new objects and vote on them; an admin accepts or declines.
+**Working as** at the top right picks a role: **Viewer** looks, **Security team** also edits traffic and parking, **Budget team** phases, tranches, purchase requests and orders, **Construction team** progress, milestones and blocked flags, **Operation team** the inside of buildings, and **Admin** edits everything. A new visitor is a Viewer. A link can set the role (`index.html?role=security`, `budget`, `construction`, `operation`, `view` or `admin`), and so can `config.json`. Everyone can suggest new objects and vote on them; an admin accepts or declines.
 
 **Roles are a guide, not protection.** There is no server and no sign-in, so the page can't check who someone is. That is why there is no password: it would be readable in the page. Each person changes only their own copy, and nothing reaches the admin's map until the admin takes it in.
 

@@ -32,6 +32,7 @@
 .inctl{position:absolute;right:16px;bottom:16px;z-index:5;display:flex;gap:8px;cursor:default}
 .inctl .vc{flex-direction:row}.inctl .vc button{border-top:0;border-left:1px solid #E4E7EC}.inctl .vc button:first-child{border-left:0}
 .inempty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;margin:0;padding:12px 16px;max-width:300px;font-size:13.5px;line-height:1.5;text-align:center;color:#344054;pointer-events:none}
+.inview .railbox{z-index:7} /* the list of things to add covers the buttons on top while it is open */
 .insw{display:inline-block;width:14px;height:14px;flex:none}
 .inpanel{padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
 .infields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.infields .wide{grid-column:span 2}

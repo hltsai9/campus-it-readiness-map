@@ -6,6 +6,7 @@ This covers the whole page. If you only look at the map, suggest objects or work
 - [Who can do what](#who-can-do-what)
 - [Edit the map](#edit-the-map)
 - [Traffic and parking](#traffic-and-parking)
+- [Inside buildings](#inside-buildings)
 - [Take in a team's work](#take-in-a-teams-work)
 - [The review queue](#the-review-queue)
 - [Files](#files)
@@ -25,6 +26,7 @@ Open `index.html`. The page opens for looking. Pick **Admin** under **Working as
 | **Tracking** | Progress, budget, purchase requests and orders |
 | **Edit map** | Buildings, roads, plants, ground, templates |
 | **Traffic and routes** | Routes, closures, signs, parking zones |
+| **Inside buildings** | Rooms, racks, power and cooling on each floor of a building |
 | **Suggestions** | What people say is missing. The number is how many wait for you |
 
 The top right says when your work was last saved in this browser. If it can't be saved, it says **Not saved** and a red note on the map tells you what to do.
@@ -38,7 +40,7 @@ Everyone can look at the whole map, its progress and its budget, suggest a new o
 | **Security team** | Traffic routes, closures, signs, times of day, parking |
 | **Budget team** | Budget phases, tranches, purchase requests, purchase orders, and which phase a building is in |
 | **Construction team** | Ticked steps, milestones, and what is blocked |
-| **Operation team** | Nothing yet. Its work, the inside of a building, isn't in the page |
+| **Operation team** | The inside of buildings: rooms, racks, power, cooling, cables, furniture |
 | **Admin** | Everything: also the map, construction steps, templates and target dates, and what goes in from suggestions and teams |
 
 A link can set the role: put `?role=security`, `budget`, `construction`, `operation`, `view` or `admin` at the end of the page's address, such as `?role=budget`.
@@ -125,9 +127,31 @@ Click empty ground to see the map's own settings: name, width and depth, new, du
 
 You have the same tools as the security team. The [guide for everyone](guide-for-everyone.md#security-team-traffic-routes-and-parking) shows each one.
 
+## Inside buildings
+
+Every building has an inside, floor by floor. The operation team draws it, and you can too. Everyone else can look.
+
+![The ground floor of the demo data center](pictures/inside-plan.webp)
+
+Open one with **Inside buildings** at the top and a click on the building, or with **Open the inside** in a building's settings or under Tracking. **Back to campus** or Esc takes you back. The [guide for everyone](guide-for-everyone.md#operation-team) shows how to draw.
+
+What you do on the campus map changes the inside like this:
+
+| On the campus map | Inside |
+| --- | --- |
+| Resize a building | The drawing keeps its real size. What is now outside the walls turns red, and nothing is deleted |
+| Turn or mirror a building | The drawing turns or mirrors with it |
+| Take floors away | Their drawings are kept and marked, and fit again when the floors come back |
+| Copy, paste or save as a set | The inside goes along |
+| Delete a building | The inside goes with it. Undo brings both back |
+
+**Move everyone to this version together.** The page as it was before December 24 doesn't know about insides. If someone opens your map there and saves it, the drawings are gone from that file.
+
+**Keep real layouts private.** A drawing is in your browser, in the map file and in the operation team's file. Anything you put in this repository, such as in `demomap/`, can be read by anyone if the repository or its website is public. The insides in the demo map are made up.
+
 ## Take in a team's work
 
-The security, budget and construction teams all work the same way:
+The security, budget, construction and operation teams all work the same way:
 
 1. Send them the map: **Files > Save this map as a file**.
 2. They change their own part, and send you one file. It holds that part only.
@@ -139,11 +163,14 @@ The page lists what is new, changed and removed, with the value before and after
 
 - **From the construction team,** steps that different people ticked are added up, so two files with different steps never clash.
 - **From the security team,** the traffic layer from before is also kept as a version under **History**.
+- **From the operation team,** the changes are listed floor by floor. **Use none** beside a floor leaves that whole floor out.
 - If you removed a building that a team worked on, its rows say so and can't go in.
 
 ![The construction team's changes](pictures/admin-review-construction.webp)
 
 ![The security team's changes](pictures/admin-review-traffic.webp)
+
+![The operation team's changes, floor by floor](pictures/admin-review-inside.webp)
 
 ## The review queue
 
@@ -168,7 +195,7 @@ Suggestions are for new objects only. Moving or removing something stays with yo
 
 | | What it does |
 | --- | --- |
-| **Save this map as a file** | One map with everything on it: progress, budget, purchase orders and the queue. Think about who you send it to |
+| **Save this map as a file** | One map with everything on it: progress, budget, purchase orders, the insides of buildings and the queue. Think about who you send it to |
 | **Open files** | A map, a team's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
 | **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking |
 | **Back up everything** | All maps, templates, sets and suggestions in one file |
@@ -236,4 +263,6 @@ The page also works from a web server or GitHub Pages. There it reads its defaul
 - **Each browser has its own copy.** Nothing is shared until someone sends a file.
 - **Roles don't protect anything.** A real lock needs a server with sign-in.
 - **Budget travels with the map file.** Viewers can see it, as they can on the page.
+- **The inside travels with the map file too.** Leave a layout out if not everyone who gets the map may see it.
+- **One building holds up to 1,500 objects inside.** A row of racks counts as one. A full data center floor takes about 6 KB of the 5 MB or so that a browser keeps for the page.
 - **On a phone or tablet,** maps over about 1 km a side ask before they open.

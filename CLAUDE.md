@@ -112,8 +112,13 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Team work** (`src/js/team-work.js`): `TEAMS` lists each team's parts of the map. A team's file has `kind: 'campus-team-work'`, `team`, `mapId`,
   `base` (its part as it was when the team opened the map) and `work`. Items are compared by id, base against both sides; ticks merge step by
   step. A new team needs a `TEAMS` entry, its rights in `ROLE_CAN`, and its fields in `teamOnly` and `teamApply`; saving, opening and the admin's
-  review are shared. Security's older files (`kind: 'campus-layers'`) still open. The operation team has no entry yet: it only looks until
-  buildings have an interior map.
+  review are shared. Security's older files (`kind: 'campus-layers'`) still open.
+- **Inside of buildings** (`src/js/inside.js`, `src/js/inside-3d.js`, `src/js/app/inside.js`, `html/inside.html`, `html/inside-panel.html`): `building.inside` is one
+  flat list of items `{ id, f (floor), k (kind), x, y, … }` in **metres** from the building's north-west corner, not map units. Missing = nothing drawn.
+  Kinds are in `IN_KIND`, the tools in `IN_ADD`; a new kind needs an entry in both and, for its own look, a case in `inParts` (plan) and `MAKE` (3D).
+  Every change goes through `inPatch`. `mode: 'inside'` without `inB` shows the campus with the list; with `inB` the campus view leaves the page
+  (`nt.out`), and `leaveInside` brings it back with the same view. Undo never changes the campus unseen from inside (`histStep`).
+  Turning or mirroring a building must go through `insideTurn` / `insideFlip`. Demo insides (`src/js/inside-demo.js`) are made up; never add a real layout.
 - **Purchase requests** are entries in `budget.pos` with `pr: true`. Money used always goes through `poOrders(b)`, which leaves them out: the owner's
   rule is execution rate = used ÷ received, with used = orders.
 - **Opened from disk** (`src/js/disk-copy.js`): Chrome can lose the last localStorage write on a quick reload of a `file:` page, so a copy goes to

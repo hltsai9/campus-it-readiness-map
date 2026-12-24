@@ -61,6 +61,22 @@ await part('security', { role: 'security', storage: TR }, async (p) => {
   await p.click1('Parking'); await p.st(() => { __app.setState({ trSel: null }); document.querySelector('.panel .tabs').scrollIntoView({ block: 'start' }); }); await wait(500); await p.g('security-parking');
 });
 
+// ---- operation team ----
+await part('inside', { role: 'operation' }, async (p) => {
+  const pick = async (n) => { await p.st((n) => __app.setState({ inSel: n ? [__app.inList().find((i) => i.name === n).id] : [] }), n); await wait(300); };
+  await p.st(() => __app.openInside('b4')); await wait(500); await p.g('inside-plan');
+  await pick('C'); await p.g('inside-edit'); await pick('');
+  await p.click1('Rooms'); await p.g('inside-add'); await p.keyboard.press('Escape');
+});
+await part('inside-look', { role: 'view' }, async (p) => { await p.st(() => { __app.openInside('b4'); __app.inShow3(true); }); await wait(3500); await p.g('inside-3d'); });
+await part('review-inside', { role: 'operation' }, async (p) => {
+  await p.st(() => __app.openInside('b4')); await wait(300);
+  await p.st(() => { const l = __app.inList(), by = (n) => l.find((i) => i.name === n); __app.inUpdate({ [by('L').id]: { n: 16, x: by('L').x + 1.2 }, [by('Staging').id]: { name: 'Staging and burn-in' } }); __app.inAddItems([{ id: 'demo-cab', f: 1, k: 'cabinet', name: 'Patch panel cabinet', x: 30.5, y: 6 }]); }); await wait(200);
+  await p.st(() => { __app.inFloor(2); }); await wait(200); await p.st(() => __app.inAddItems([{ id: 'demo-r', f: 2, k: 'racks', name: 'R', n: 24, x: 12.2, y: 12 }])); await wait(200);
+  const l = await p.saved(() => p.st(() => __app.saveTeamFile())), a = await open(WEB);
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('inside.json', l.t)]); await a.shot(G + 'admin-review-inside'); await a.done();
+});
+
 // ---- admin ----
 await part('admin', {}, async (p) => {
   await p.nav('Edit map'); await p.g('admin-map-settings');

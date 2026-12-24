@@ -60,6 +60,17 @@ Pick **Tracking**, then click a building on the map or in the list. You see its 
 
 ![One building in Tracking](pictures/look-tracking.webp)
 
+### Look inside a building
+
+Click a building in Tracking and pick **Open the inside**, or pick **See inside the buildings** above the list. Then:
+
+- Pick a floor on the left, and **Plan** (flat) or **3D** at the top right.
+- Drag to slide the plan, or to turn the 3D view. Scroll or pinch to zoom. The last button at the bottom right shows the whole floor again.
+- Click a room or a row of racks to read more about it.
+- **Back to campus** takes you back to where you were.
+
+![A floor in 3D](pictures/inside-3d.webp)
+
 ## Suggest something that's missing, and vote
 
 Anyone can suggest a new building, road, parking lot, plant or other object. It doesn't go on the map until an admin accepts it. If you can confirm that something is really there, your vote helps the admin decide sooner.
@@ -185,11 +196,53 @@ The steps themselves, the templates and a building's target date are the admin's
 
 ## Operation team
 
-For now you can look at everything, suggest objects and vote, like any viewer. Your own work, the inside of a building such as the data center, isn't in the page yet.
+Pick **Operation team** under **Working as** at the top right. The page opens **Inside buildings**. Click a building on the map or in the list to open it, then pick a floor.
+
+![Drawing on a floor](pictures/inside-edit.webp)
+
+### Draw
+
+You draw on the flat **Plan**, in real metres. Pick a group on the left, then what to add:
+
+| Group | What's in it |
+| --- | --- |
+| Rooms | Rooms by what they are for, and single walls |
+| Doors | Door, stairs, lift, loading dock |
+| Racks | Rack row, network cabinet, hot aisle, cold aisle |
+| Power | UPS, batteries, power panel, switchgear, generator |
+| Cooling | Cooling unit, chiller, pump, tank |
+| Cables | Cable tray, Wi-Fi point |
+| Furniture | Desk, meeting table, shelves |
+| Tools | A fab or lab tool, column |
+| Labels | Text anywhere on the floor |
+
+- **Rooms and equipment:** drag from corner to corner, or click for the usual size. Hold Shift to add several.
+- **Rack rows:** drag along the row to set its length. Each row gets the next free letter, and its racks are numbered.
+- **Doors:** click on a wall, and the door turns with it.
+- **Cable trays:** click each corner, then **Finish**, Enter or a double click.
+
+![Rooms to pick from](pictures/inside-add.webp)
+
+### Change it
+
+Click something to see its settings in the panel, with exact sizes and a note.
+
+- **Drag it** to move it. It lines up with walls and with what is around it. Hold Alt to place it freely.
+- **Drag a corner** to resize it. **Drag the end of a row** to add or remove racks.
+- **Rack rows** also have their first number, rack width and depth, and which way the fronts face. The light stripe on a row is the front.
+- **Several at once:** Shift-click, or drag a box. To drag a box over a room, make sure the room isn't picked.
+- **A room and what's in it:** pick the room, then **Pick the room and the objects in it**.
+- **Another floor or building:** Ctrl/Cmd+C, go there, Ctrl/Cmd+V. **Copy this floor to** copies all of it.
+
+Red means outside the building's walls. The outside walls and the number of floors come from the campus map, so ask an admin when they are wrong.
+
+On a phone you can look around and make small changes. Drawing a whole floor is easier on a computer.
+
+**Ask before you draw a real layout.** The drawing goes to the admin in your file, and then to everyone who gets the map.
 
 ## Trade files with the admin
 
-This is the same for the security, budget and construction teams.
+This is the same for the security, budget, construction and operation teams.
 
 1. **Open the latest map** from the admin before you start. If you have work that isn't sent yet, it stays, on top of the new map.
 2. Do your work. The bottom of the panel counts your changes.

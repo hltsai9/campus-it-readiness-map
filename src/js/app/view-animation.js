@@ -73,13 +73,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
 
   attachWheel() {
-    var el = null;
+    var el = null, self = this;
     try { el = document.querySelector('[data-viewport]'); } catch (e) { el = null; }
     if (el && el !== this._wheelEl) {
-      if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
+      if (this._wheelEl) { this._wheelEl.removeEventListener('wheel', this.onWheel); requestAnimationFrame(function () { self.forceUpdate(); }); } // back from inside a building: place the tools again
       el.addEventListener('wheel', this.onWheel, { passive: false });
       this._wheelEl = el;
-      var self = this;
       if (this._ro) this._ro.disconnect();
       if (window.ResizeObserver) {
         var last = el.clientWidth + 'x' + el.clientHeight;

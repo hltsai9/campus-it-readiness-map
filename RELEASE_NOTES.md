@@ -5,7 +5,19 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 ## December 24, 2026
 
-These changes are on the `easier-editing` branch.
+These changes are on the `easier-editing` branch. **Inside buildings** is on the `interior-maps` branch, which has all the rest too.
+
+**Inside buildings**
+- Every building can be opened, floor by floor. Pick **Inside buildings** at the top, or **Open the inside** on a building.
+- The operation team draws on a flat plan in metres: rooms, doors, rack rows, aisles, power, cooling, cable trays, Wi-Fi points, furniture, tools and labels. Admins can too. Everyone else can look.
+- **3D** shows the same floor from the side, and you can turn it.
+- A row of racks is one object. Drag its end to add racks. It names and numbers them.
+- Copy a floor to another one, or copy and paste between floors and buildings.
+- The operation team saves its work as a file, like the other teams. The admin sees the changes floor by floor and picks what goes in.
+- Resizing, turning, mirroring, copying or deleting a building on the campus map takes its inside into account.
+- The demo map has made-up insides for five buildings: Data Center, Fab 1, Central Utility Plant, Main Admin Building and Warehouse.
+- A page from before this change drops the insides when it saves a map, so everyone should move to the new page together.
+- The mode buttons at the top are a little closer together, so they still fit on one line.
 
 **Easier editing**
 - Click an object and its settings are at the top of the panel. Click empty ground for the map's own settings.

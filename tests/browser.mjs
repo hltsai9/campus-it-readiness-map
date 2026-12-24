@@ -238,7 +238,7 @@ await part('saved work', async () => {
 
 for (const phone of [true, false]) await part(phone ? 'phone' : 'desktop', async () => {
   const tag = phone ? 'phone' : 'desktop', p = await open(WEB, { phone });
-  for (const m of ['Presentation', 'Tracking', 'Edit map', 'Traffic and routes', 'Suggestions']) {
+  for (const m of ['Presentation', 'Tracking', 'Edit map', 'Traffic and routes', 'Inside buildings', 'Suggestions']) {
     await p.nav(m); if (m === 'Edit map') await pickBuilding(p); await wait(400);
     const names = ['.dctw-btn', '.railbox .rail', '.histbar', '.vbtn', '.edtip', '.obar', 'nav', '.hdright', '.backbtn'], bx = []; for (const q of names) bx.push([q, await p.box(q)]);
     const over = []; bx.forEach((x, i) => bx.slice(i + 1).forEach((y) => { if (hits(x[1], y[1])) over.push(x[0] + ' and ' + y[0]); }));

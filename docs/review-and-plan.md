@@ -120,7 +120,7 @@ What you asked for: a budget team that edits budget numbers and PR/PO, a constru
 | | Phases, their lead building, which buildings are in them, ticking a tranche as received | Proposal: the numbers hang on these |
 | **Construction team** | Ticked steps, milestones | Yours |
 | | Blocked flag and its note | Proposal: it is part of progress |
-| **Operation team** | Nothing yet, looks at everything | The inside of a building isn't in the page. It is planned on its own |
+| **Operation team** | The inside of buildings, floor by floor: rooms, racks, power, cooling, cables, furniture | Yours, with the plan you said yes to. The outside walls and number of floors stay with admins. See [Inside buildings](guide.md#inside-buildings) |
 | **Admin only** | The list of steps, templates, target dates | Proposal: steps and target dates decide when budget tranches are due, so they need one owner |
 
 - **Purchase requests are new.** The page had one list with a "PO / PR number", and counted all of it as used. Now each entry is a request or an order. A request has its own tag and total and doesn't count as used, so the execution rate stays used ÷ received, with used meaning orders. Everything already in the list stays an order.

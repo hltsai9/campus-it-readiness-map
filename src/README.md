@@ -28,6 +28,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `track-*` | Right panel in Tracking: buildings and unpaid list, budget phases, compare, one building's details |
 | `edit-*` | Right panel in Edit map (Map = `edit-layout-*`, Ground, Templates) and in Traffic and routes (Traffic, Parking) |
 | `suggest` | Right panel in Suggestions: the form, the queue, votes, the admin's buttons |
+| `inside`, `inside-panel` | Inside a building: the plan or 3D with its tools, and the panel beside it with the list of buildings |
 | `dialogs` | Files, a team's changes, Export, Import, OpenStreetMap import, and the large map question |
 
 **`js/`**: data and calculations that don't touch the page's state.
@@ -44,6 +45,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `road-network` | How moving cars find their way |
 | `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
 | `osm-import` | Turns OpenStreetMap data into map objects |
+| `inside`, `inside-3d`, `inside-demo` | The inside of buildings: what can be drawn and how, the 3D picture, and the made-up demo floors |
 | `roles` | Who may do what, and where the role comes from |
 | `team-work` | What each team may change, and how its work is compared and joined with the admin's |
 | `disk-copy` | A second copy of the saved work when the page is opened from disk |
@@ -66,6 +68,7 @@ the build puts the parts back into one class. Give each method a name no other p
 | `edit-tools` | Tools on the left, placing, handles, locks |
 | `traffic-state`, `traffic-editing`, `parking`, `ground`, `logos`, `osm-import`, `moving-cars` | One feature each |
 | `switch-map`, `maps-and-modes`, `construction-templates` | Map tabs, modes, SOP templates |
+| `inside` | Drawing inside a building: tools, dragging, floors, and what the panel shows |
 | `building-info`, `budget-editing`, `po-upload` | Progress, budget and purchase orders |
 
 **`frame/`**: the few lines around the rest: page start, fonts, and the Display settings list (`3-script-start.html`).
