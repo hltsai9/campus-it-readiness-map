@@ -4,6 +4,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this._onUndoKey) window.removeEventListener('keydown', this._onUndoKey);
     if (this._onHistDown) window.removeEventListener('pointerdown', this._onHistDown, true);
     window.removeEventListener('pagehide', this._onHide); document.removeEventListener('visibilitychange', this._onHide); window.removeEventListener('storage', this._onStore);
+    window.removeEventListener('keyup', this._onSpaceUp);
+    if (this._inRo) this._inRo.disconnect();
+    if (this._in3d) { this._in3d.dispose(); this._in3d = null; }
     clearInterval(this._clock);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
@@ -81,6 +84,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (window.ResizeObserver) {
         var last = el.clientWidth + 'x' + el.clientHeight;
         this._ro = new ResizeObserver(function () {
+          if (!el.isConnected || !el.clientWidth) return; // the inside of a building took its place
           var now = el.clientWidth + 'x' + el.clientHeight;
           if (now === last) return;
           last = now;

@@ -2,7 +2,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   resetMapUi() {
     var self = this;
     this.zcEnd();
-    this.setState({ sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {}, placing: null, fly: '', szDraft: null, sugDraft: null, sugSel: null, sugAsk: '' });
+    this.setState({ inB: null, inSel: [], inPlace: null, inDraft: null, sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {}, placing: null, fly: '', szDraft: null, sugDraft: null, sugSel: null, sugAsk: '' });
     requestAnimationFrame(function () { self.fitView(); });
   }
   switchMap(id, sure) {

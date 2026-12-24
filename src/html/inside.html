@@ -1,0 +1,84 @@
+  <sc-if value="{{ nt.view }}" hint-placeholder-val="{{ false }}">
+  <section class="{{ nt.cls }}" data-inview="1" tabIndex="0" aria-label="Inside the building" onPointerDown="{{ nt.down }}" onPointerMove="{{ nt.move }}" onPointerUp="{{ nt.up }}" onPointerCancel="{{ nt.up }}" onDblClick="{{ nt.dbl }}" onContextMenu="{{ noMenu }}">
+    <sc-if value="{{ nt.is3 }}" hint-placeholder-val="{{ false }}">
+      <canvas class="in3" aria-hidden="true"></canvas>
+      <sc-for list="{{ nt.tags }}" as="t3" hint-placeholder-count="4"><span class="{{ t3.cls }}" key="{{ t3.id }}" data-i3l="{{ t3.id }}">{{ t3.t }}</span></sc-for>
+    </sc-if>
+    <sc-if value="{{ nt.plan }}" hint-placeholder-val="{{ true }}">
+      <svg class="insvg" width="{{ nt.w }}" height="{{ nt.h }}" aria-hidden="true">
+        <g transform="{{ nt.tf }}">
+          <path class="inwall" d="{{ nt.wall }}"></path>
+          <path class="infloor" d="{{ nt.floorRect }}"></path>
+          <sc-for list="{{ nt.items }}" as="io" hint-placeholder-count="8"><g key="{{ io.id }}" class="{{ io.cls }}" data-ini="{{ io.id }}" transform="{{ io.tf }}"><sc-for list="{{ io.parts }}" as="ip" hint-placeholder-count="2"><path d="{{ ip.d }}" style="{{ ip.st }}"></path></sc-for></g></sc-for>
+          <path class="ingrid" d="{{ nt.grid }}"></path>
+          <sc-for list="{{ nt.texts }}" as="it1" hint-placeholder-count="4"><text class="intx" x="{{ it1.x }}" y="{{ it1.y }}" style="{{ it1.st }}">{{ it1.t }}</text></sc-for>
+          <sc-for list="{{ nt.frames }}" as="ifr" hint-placeholder-count="0"><path class="inframe" d="{{ ifr.d }}" transform="{{ ifr.tf }}"></path></sc-for>
+          <sc-for list="{{ nt.dots }}" as="idt" hint-placeholder-count="0"><circle class="indot" cx="{{ idt.x }}" cy="{{ idt.y }}" r="{{ idt.r }}"></circle></sc-for>
+          <path class="inguide" d="{{ nt.gx }}"></path><path class="inguide" d="{{ nt.gy }}"></path>
+        </g>
+      </svg>
+      <sc-for list="{{ nt.hnd }}" as="ih" hint-placeholder-count="0"><div class="{{ ih.cls }}" data-inh="{{ ih.k }}" title="{{ ih.title }}" style="{{ ih.st }}"></div></sc-for>
+      <sc-if value="{{ nt.hasMarq }}" hint-placeholder-val="{{ false }}"><div class="{{ nt.marqCls }}" style="{{ nt.marq }}"></div></sc-if>
+      <sc-if value="{{ nt.hasSize }}" hint-placeholder-val="{{ false }}"><div class="osize" style="{{ nt.sizeSt }}">{{ nt.size }}</div></sc-if>
+      <sc-if value="{{ nt.hasBar }}" hint-placeholder-val="{{ false }}">
+        <div class="card obar" role="toolbar" aria-label="Picked object" data-ov="1" onPointerDown="{{ stop }}" style="{{ nt.barSt }}">
+          <button type="button" title="Duplicate (Ctrl/Cmd+D)" onClick="{{ nt.dup }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"></path></svg><span>Duplicate</span></button>
+          <sc-if value="{{ nt.canTurn }}" hint-placeholder-val="{{ true }}"><button type="button" title="Turn a quarter" onClick="{{ nt.turn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg><span>Turn</span></button></sc-if>
+          <button type="button" title="{{ nt.lockLabel }}" onClick="{{ nt.lock }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>{{ nt.lockLabel }}</span></button>
+          <sc-if value="{{ nt.unlocked }}" hint-placeholder-val="{{ true }}"><button type="button" class="del" title="Delete (Del)" onClick="{{ nt.del }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg><span>Delete</span></button></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}">
+        <div class="railbox" data-ov="1" onPointerDown="{{ stop }}">
+          <div class="card rail" role="toolbar" aria-label="Tools" aria-orientation="vertical">
+            <sc-for list="{{ nt.rail }}" as="rb" hint-placeholder-count="8"><button type="button" class="{{ rb.cls }}" aria-pressed="{{ rb.on }}" onClick="{{ rb.pick }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ rb.icon }}"></path></svg>{{ rb.label }}</button></sc-for>
+          </div>
+          <sc-if value="{{ nt.fly }}" hint-placeholder-val="{{ false }}">
+            <div class="card fly" role="group" aria-label="{{ nt.flyTitle }}">
+              <div class="flyhd"><b>{{ nt.flyTitle }}</b><button type="button" class="link-btn" onClick="{{ nt.flyClose }}">Close</button></div>
+              <div class="flygrid"><sc-for list="{{ nt.flyItems }}" as="fi" hint-placeholder-count="4"><button type="button" class="{{ fi.cls }}" onClick="{{ fi.pick }}"><span class="insw" style="{{ fi.sw }}"></span>{{ fi.label }}</button></sc-for></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nt.hasTip }}" hint-placeholder-val="{{ false }}">
+        <div class="card edtip" data-ov="1" role="status" onPointerDown="{{ stop }}"><span>{{ nt.tip }}</span>
+          <sc-if value="{{ nt.placeOn }}" hint-placeholder-val="{{ false }}"><span class="edact">
+            <sc-if value="{{ nt.trayGo }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn primary sm" disabled="{{ nt.trayBad }}" onClick="{{ nt.trayEnd }}">Finish</button><button type="button" class="btn sm" onClick="{{ nt.trayBack }}">Undo point</button></sc-if>
+            <button type="button" class="btn sm" onClick="{{ nt.cancel }}">Cancel</button>
+          </span></sc-if>
+        </div>
+      </sc-if>
+      <div class="scalebar" aria-label="Scale"><div class="sbbar" style="width: {{ nt.sbPx }}px"><span></span><span></span></div><div class="sblbl"><span>0</span><span>{{ nt.sbLabel }}</span></div></div>
+    </sc-if>
+    <sc-if value="{{ nt.empty }}" hint-placeholder-val="{{ false }}"><p class="card inempty">{{ nt.emptyText }}</p></sc-if>
+    <div class="intop" data-ov="1" onPointerDown="{{ stop }}">
+      <button type="button" class="backbtn" onClick="{{ nt.back }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Back to campus</button>
+      <sc-if value="{{ nt.hist }}" hint-placeholder-val="{{ true }}"><div class="card inhist" role="group" aria-label="Undo and redo">
+        <button type="button" aria-label="Undo" title="{{ undoTitle }}" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+        <button type="button" aria-label="Redo" title="{{ redoTitle }}" disabled="{{ cantRedo }}" onClick="{{ doRedo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+      </div></sc-if>
+    </div>
+    <div class="card inseg" role="group" aria-label="Flat plan or 3D" data-ov="1" onPointerDown="{{ stop }}"><button type="button" class="{{ nt.segPlan }}" aria-pressed="{{ nt.plan }}" onClick="{{ nt.show2 }}">Plan</button><button type="button" class="{{ nt.seg3 }}" aria-pressed="{{ nt.is3 }}" onClick="{{ nt.show3 }}">3D</button></div>
+    <div class="card infl" role="group" aria-label="Floor" data-ov="1" onPointerDown="{{ stop }}"><span>Floor</span>
+      <sc-if value="{{ nt.fewFloors }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ nt.floors }}" as="fr" hint-placeholder-count="2"><button type="button" class="{{ fr.cls }}" aria-pressed="{{ fr.on }}" title="{{ fr.title }}" onClick="{{ fr.pick }}">{{ fr.n }}</button></sc-for></sc-if>
+      <sc-if value="{{ nt.manyFloors }}" hint-placeholder-val="{{ false }}"><select aria-label="Floor" value="{{ nt.floor }}" onChange="{{ nt.setFloor }}"><sc-for list="{{ nt.floors }}" as="fr" hint-placeholder-count="2"><option value="{{ fr.n }}">{{ fr.n }}</option></sc-for></select></sc-if>
+    </div>
+    <div class="mapmsgs">
+      <sc-if value="{{ saveBad }}" hint-placeholder-val="{{ false }}"><div class="mapmsg bad" role="alert" data-ov="1" onPointerDown="{{ stop }}"><span><b>Your changes aren’t being saved.</b> This browser has no room left or blocks saving. Save your work as a file before you close the page.</span><button type="button" class="btn sm" onClick="{{ fl.show }}">Open Files</button></div></sc-if>
+      <sc-if value="{{ fl.hasToast }}" hint-placeholder-val="{{ false }}"><div class="mapmsg" role="status" data-ov="1" onPointerDown="{{ stop }}"><span>{{ fl.toast }}</span><button type="button" class="btn sm" onClick="{{ fl.closeToast }}">OK</button></div></sc-if>
+    </div>
+    <div class="inctl" data-ov="1" onPointerDown="{{ stop }}">
+      <div class="card vc" role="group" aria-label="Pointer">
+        <button type="button" class="{{ nt.arrowCls }}" aria-label="Select (V)" title="Select (V)" onClick="{{ nt.setArrow }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l6.5 16 2.2-6.3L20 10.5z"></path></svg></button>
+        <button type="button" class="{{ nt.handCls }}" aria-label="Hand, slide the drawing (H, or hold Space)" title="Hand, slide the drawing (H, or hold Space)" onClick="{{ nt.setHand }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7M17 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.5-2.7L3.5 14.5a1.6 1.6 0 0 1 2.5-2L8 14.5"></path></svg></button>
+      </div>
+      <div class="card vc">
+        <button type="button" aria-label="Zoom in" onClick="{{ nt.zin }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        <button type="button" aria-label="Zoom out" onClick="{{ nt.zout }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+        <button type="button" aria-label="Show the whole floor" title="Show the whole floor" onClick="{{ nt.zfit }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+      </div>
+    </div>
+  </section>
+  </sc-if>
+

@@ -18,9 +18,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var s = this.state, can = ROLE_CAN[r], was = s.role, sug = s.editTab === 'suggest', out = s.mode === 'edit' && !can.layers && !sug;
     var self = this;
     this.setState({ role: r, histU: 0, histR: 0, sel: null, extra: [], placing: null, fly: '', modal: null, stepEdit: false, msEdit: false, budEdit: false, phEdit: null, poUp: null, showTplPick: false,
-      trTool: null, trDraft: null, trSel: null, mode: out ? 'present' : s.mode, editTab: s.mode === 'edit' && !can.map && !sug && s.editTab !== 'parking' ? 'traffic' : s.editTab }, function () {
+      inSel: [], inPlace: null, inDraft: null, inFly: '', inV: null, trTool: null, trDraft: null, trSel: null, mode: out ? 'present' : s.mode, editTab: s.mode === 'edit' && !can.map && !sug && s.editTab !== 'parking' ? 'traffic' : s.editTab }, function () {
       self.baseKeep(was === 'admin'); // what an admin did here is part of the map, not of the team's work
       if (can.track && !can.map) self.setMode('track'); // the budget and construction teams work there
+      if (can.inside && !can.map && self.state.mode !== 'inside') self.setMode('inside'); // and the operation team there
     });
   }
   // The two editing areas: the map itself, and the traffic and parking layers on top of it.

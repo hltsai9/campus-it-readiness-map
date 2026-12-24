@@ -50,6 +50,7 @@
                 </div>
               </sc-if>
               <sc-if value="{{ selIsB }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px"><button type="button" class="btn" onClick="{{ nt.open }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v9M4 13h16"></path></svg>Open the inside</button><span class="muted" style="font-size: 12.5px">{{ nt.hint }}</span></div>
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
                   <label class="fld"><span>Code</span><input class="inp mono" type="text" value="{{ edB.code }}" onChange="{{ ed.code }}"></label>
                   <label class="fld"><span>Floors</span><input class="inp" type="number" min="1" max="40" value="{{ edB.floors }}" onChange="{{ ed.floors }}"></label>

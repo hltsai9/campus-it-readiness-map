@@ -167,12 +167,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var self = this, s = this.state, d = s.data, admin = this.can('map'), t = this.team(), out = {};
     var pick = function (e) { self.openFiles(e.target.files); try { e.target.value = ''; } catch (x) {} };
     if (s.modal === 'layers' && s.layIn) {
-      var ch = this.layerIn(), word = { add: 'New', chg: 'Changed', del: 'Removed' }, roads = {};
+      var ch = this.layerIn(), word = { add: 'New', chg: 'Changed', del: 'Removed' }, roads = {}, last = '';
       d.roads.forEach(function (r) { roads[r.id] = true; });
       out.inRows = ch.map(function (c) {
         var on = self.layerTakes(c), set = function (v) { return function () { var k = Object.assign({}, self.state.layTake); k[c.key] = v; self.setState({ layTake: k }); }; };
         var lost = c.gone ? 'This building isn’t on your map any more, so this can’t go in.' : c.theirs && c.part.k === 'traffic.closures' && c.theirs.kind === 'lane' && !roads[c.theirs.road] ? 'Its road isn’t on your map, so it won’t show.' : '';
-        return { name: c.kind + ': ' + c.name, detail: c.detail, hasDetail: !!c.detail, word: word[c.st], cls: 'lytag ' + c.st, on: on, clash: c.clash && !c.gone, plain: !c.clash && !c.gone, toggle: function () { set(!on)(); },
+        var head = c.group && c.group !== last, all = head ? ch.filter(function (x) { return x.group === c.group && !x.gone; }) : [], allOn = all.length > 0 && all.every(function (x) { return self.layerTakes(x); });
+        last = c.group;
+        return { head: !!head && all.length > 0, group: c.group, allText: allOn ? 'Use none' : 'Use all', allPick: function () { var k = Object.assign({}, self.state.layTake); all.forEach(function (x) { k[x.key] = !allOn; }); self.setState({ layTake: k }); }, name: c.kind + ': ' + c.name, detail: c.detail, hasDetail: !!c.detail, word: word[c.st], cls: 'lytag ' + c.st, on: on, clash: c.clash && !c.gone, plain: !c.clash && !c.gone, toggle: function () { set(!on)(); },
           mineCls: 'btn sm' + (on ? '' : ' primary'), theirsCls: 'btn sm' + (on ? ' primary' : ''), mine: set(false), theirs: set(true), notOn: !on, lost: !!lost, lostText: lost };
       });
       var n = ch.filter(function (c) { return self.layerTakes(c); }).length;
@@ -183,10 +185,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       out.accept = function () { if (n) self.acceptLayers(); else { self.setState({ modal: null, layIn: null }); self.nextFile(); } };
     }
     var unsent = 0;
-    if (t && (s.mode !== 'present' || s.modal === 'files')) { var b = this.baseAll(t)[d.activeMapId]; unsent = b ? teamChanges(t, b, teamSnap(t, d), b, d).length : 0; }
+    // While something is dragged the last count stays, so a drawing with hundreds of objects moves smoothly
+    if (t && this.drag && this.drag.moved && this._unsent) unsent = this._unsent;
+    else if (t && (s.mode !== 'present' || s.modal === 'files')) { var b = this.baseAll(t)[d.activeMapId]; unsent = b ? teamChanges(t, b, teamSnap(t, d), b, d).length : 0; this._unsent = unsent; }
     return Object.assign(out, {
       open: s.modal === 'files', isIn: s.modal === 'layers' && !!s.layIn, isOpenMap: s.modal === 'openmap' && !!s.openP,
-      show: function () { self.setState({ modal: 'files', fileErr: '', fileMsg: '' }); }, admin: admin, sec: !!t, viewer: !admin && !t, what: t ? TEAMS[t].what : '', inTrack: !!t && this.can('track'),
+      show: function () { self.setState({ modal: 'files', fileErr: '', fileMsg: '' }); }, admin: admin, sec: !!t, viewer: !admin && !t, what: t ? TEAMS[t].what : '', inTrack: !!t && this.can('track') && s.mode !== 'inside', inInside: t === 'operation' && s.mode === 'inside',
       msg: s.fileMsg || '', hasMsg: !!s.fileMsg, err: s.fileErr || '', hasErr: !!s.fileErr,
       saveMap: function () { self.saveMapFile(); }, saveAll: function () { self.saveAllFile(); }, saveTeam: function () { self.saveTeamFile(); }, saveSug: function () { self.saveSugFile(); }, noSug: !this.sugOut().length, pick: pick,
       unsent: unsent === 0 ? 'No changes yet since you got this map.' : unsent === 1 ? '1 change since you got this map.' : unsent + ' changes since you got this map.',

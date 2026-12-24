@@ -5,11 +5,11 @@ var ROLE_KEY = 'campus-it-readiness:role';
 var ROLE_LIST = [['view', 'Viewer'], ['security', 'Security team'], ['budget', 'Budget team'], ['construction', 'Construction team'], ['operation', 'Operation team'], ['admin', 'Admin']];
 // layers: traffic and parking. track: changes something under Tracking, which is budget (phases, tranches, requests, orders) or
 // build (progress, milestones, blocked). steps: construction steps and templates. map: everything else.
-// The operation team only looks for now. It gets its own right when buildings have an interior map.
+// inside: the inside of the buildings (js/inside.js).
 var ROLE_CAN = {
-  view: {}, operation: {},
+  view: {}, operation: { inside: true },
   security: { layers: true }, budget: { track: true, budget: true }, construction: { track: true, build: true },
-  admin: { layers: true, map: true, track: true, budget: true, build: true, steps: true }
+  admin: { layers: true, map: true, inside: true, track: true, budget: true, build: true, steps: true }
 };
 function roleFrom(v) {
   v = String(v == null ? '' : v).trim().toLowerCase().replace(/ team$/, '');

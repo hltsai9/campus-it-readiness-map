@@ -1,0 +1,71 @@
+      <sc-if value="{{ nt.list }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+          <div><h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Inside buildings</h2><p class="muted" style="margin-top: 4px">{{ nt.listHint }}</p></div>
+          <input class="inp" type="search" placeholder="Find a building" aria-label="Find a building" value="{{ nt.find }}" onChange="{{ nt.setFind }}">
+          <div style="margin: 0 -20px; border-top: 1px solid #E4E7EC">
+            <sc-for list="{{ nt.rows }}" as="br" hint-placeholder-count="5"><button type="button" class="brow" onClick="{{ br.pick }}"><span style="display: flex; align-items: baseline; gap: 8px"><span class="mono" style="font-weight: 700; font-size: 13px">{{ br.code }}</span><span style="font-size: 13px; color: #344054">{{ br.name }}</span></span><span style="display: block; margin-top: 5px; font-size: 12.5px; color: #475467">{{ br.sub }}</span></button></sc-for>
+          </div>
+          <sc-if value="{{ nt.none }}" hint-placeholder-val="{{ false }}"><p class="muted">No building by that name.</p></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nt.view }}" hint-placeholder-val="{{ false }}">
+        <div class="inpanel">
+          <p class="muted" style="font-size: 12.5px"><button type="button" class="link-btn" style="padding: 0; min-height: 24px; font-size: 12.5px" onClick="{{ nt.all }}">All buildings</button> › {{ nt.name }} › {{ nt.floorText }}</p>
+          <sc-if value="{{ nt.noSel }}" hint-placeholder-val="{{ true }}">
+            <div><h2 class="hd" style="margin: 0; font-size: 22px; font-weight: 600">{{ nt.name }}</h2><p class="muted" style="margin-top: 3px">{{ nt.sub }}</p></div>
+            <sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><p class="lookonly">You can look around inside. The operation team and admins change it.</p></sc-if>
+          </sc-if>
+          <sc-if value="{{ nt.tooHigh }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">{{ nt.tooHighText }}</p></sc-if>
+          <sc-if value="{{ nt.lostOn }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">{{ nt.lostText }}</p></sc-if>
+          <sc-if value="{{ nt.one }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><div style="min-width: 0"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere">{{ nt.title }}</h2><p class="muted" style="margin-top: 3px">{{ nt.kind }}</p></div><button type="button" class="link-btn" onClick="{{ nt.done }}">Done</button></div>
+            <sc-if value="{{ nt.canUnlock }}" hint-placeholder-val="{{ false }}"><div class="trwarn">This is locked, so it can’t be moved, changed or deleted.<div style="margin-top: 8px"><button type="button" class="btn sm" onClick="{{ nt.unlock }}">Unlock</button></div></div></sc-if>
+            <div class="infields">
+              <label class="fld wide"><span>{{ nt.nmLabel }}</span><input class="inp" type="text" maxlength="120" disabled="{{ nt.ro }}" value="{{ nt.nm }}" onChange="{{ nt.setNm }}"></label>
+              <sc-if value="{{ nt.isRoom }}" hint-placeholder-val="{{ false }}"><label class="fld wide"><span>Used for</span><select class="inp" disabled="{{ nt.ro }}" value="{{ nt.use }}" onChange="{{ nt.setUse }}"><sc-for list="{{ nt.uses }}" as="us" hint-placeholder-count="4"><option value="{{ us.id }}">{{ us.label }}</option></sc-for></select></label></sc-if>
+              <sc-if value="{{ nt.isRow }}" hint-placeholder-val="{{ false }}">
+                <label class="fld"><span>Racks</span><input class="inp" type="number" min="1" max="200" step="1" disabled="{{ nt.ro }}" value="{{ nt.n }}" onChange="{{ nt.setN }}"></label>
+                <label class="fld"><span>First number</span><input class="inp" type="number" min="0" step="1" disabled="{{ nt.ro }}" value="{{ nt.first }}" onChange="{{ nt.setFirst }}"></label>
+                <p class="muted wide" style="font-size: 12.5px">{{ nt.firstTag }} to {{ nt.lastTag }}. <sc-if value="{{ nt.rw }}" hint-placeholder-val="{{ true }}"><button type="button" class="link-btn" style="font-size: 12.5px" onClick="{{ nt.flip }}">Count from the other end</button></sc-if></p>
+                <label class="fld"><span>Rack width (mm)</span><input class="inp" type="number" min="300" max="2000" step="50" disabled="{{ nt.ro }}" value="{{ nt.rwm }}" onChange="{{ nt.setRw }}"></label>
+                <label class="fld"><span>Rack depth (mm)</span><input class="inp" type="number" min="300" max="2000" step="50" disabled="{{ nt.ro }}" value="{{ nt.rdm }}" onChange="{{ nt.setRd }}"></label>
+                <div class="fld wide"><span>Rack fronts face</span><div class="infaces"><sc-for list="{{ nt.faces }}" as="fc" hint-placeholder-count="4"><button type="button" class="{{ fc.cls }}" aria-pressed="{{ fc.on }}" disabled="{{ nt.ro }}" onClick="{{ fc.pick }}">{{ fc.label }}</button></sc-for></div></div>
+              </sc-if>
+              <sc-if value="{{ nt.isBox }}" hint-placeholder-val="{{ false }}">
+                <label class="fld"><span>{{ nt.wLabel }}</span><input class="inp" type="number" min="0.1" step="0.1" disabled="{{ nt.ro }}" value="{{ nt.iw }}" onChange="{{ nt.setW }}"></label>
+                <label class="fld"><span>{{ nt.dLabel }}</span><input class="inp" type="number" min="0.05" step="0.1" disabled="{{ nt.ro }}" value="{{ nt.idp }}" onChange="{{ nt.setD }}"></label>
+              </sc-if>
+              <sc-if value="{{ nt.isTray }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Tray width (m)</span><input class="inp" type="number" min="0.05" max="3" step="0.05" disabled="{{ nt.ro }}" value="{{ nt.iw }}" onChange="{{ nt.setW }}"></label></sc-if>
+              <sc-if value="{{ nt.hasPos }}" hint-placeholder-val="{{ true }}">
+                <label class="fld"><span>Middle, from west (m)</span><input class="inp" type="number" step="0.1" disabled="{{ nt.ro }}" value="{{ nt.px }}" onChange="{{ nt.setPx }}"></label>
+                <label class="fld"><span>Middle, from north (m)</span><input class="inp" type="number" step="0.1" disabled="{{ nt.ro }}" value="{{ nt.py }}" onChange="{{ nt.setPy }}"></label>
+              </sc-if>
+              <sc-if value="{{ nt.hasAng }}" hint-placeholder-val="{{ false }}"><label class="fld"><span>Turned (degrees)</span><input class="inp" type="number" step="15" disabled="{{ nt.ro }}" value="{{ nt.ang }}" onChange="{{ nt.setAng }}"></label></sc-if>
+              <sc-if value="{{ nt.hasNote }}" hint-placeholder-val="{{ true }}"><label class="fld wide"><span>Note</span><textarea class="inp" rows="2" maxlength="1000" disabled="{{ nt.ro }}" value="{{ nt.note }}" onChange="{{ nt.setNote }}"></textarea></label></sc-if>
+            </div>
+            <sc-if value="{{ nt.hasInn }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ nt.pickInn }}">{{ nt.innText }}</button></sc-if>
+            <sc-if value="{{ nt.isRoom }}" hint-placeholder-val="{{ false }}"><div><sc-for list="{{ nt.roomSum }}" as="sm" hint-placeholder-count="2"><div class="insum"><span>{{ sm.l }}</span><b>{{ sm.n }}</b></div></sc-for></div></sc-if>
+          </sc-if>
+          <sc-if value="{{ nt.many }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">{{ nt.manyText }}</h2><button type="button" class="link-btn" onClick="{{ nt.done }}">Done</button></div>
+            <p class="muted" style="font-size: 12.5px">Drag one to move them together. Copy (Ctrl/Cmd+C) and paste (Ctrl/Cmd+V) also work on another floor or in another building.</p>
+            <sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{ nt.dupAll }}">Duplicate</button><button type="button" class="btn danger" onClick="{{ nt.delAll }}">Delete</button></div></sc-if>
+          </sc-if>
+          <sc-if value="{{ nt.noSel }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ nt.hasRooms }}" hint-placeholder-val="{{ true }}"><div><h3 class="sh" style="margin: 0 0 4px">Rooms on floor {{ nt.floor }}</h3><sc-for list="{{ nt.rooms }}" as="rm" hint-placeholder-count="5"><button type="button" class="inroom" onClick="{{ rm.pick }}"><span class="insw" style="{{ rm.sw }}"></span><b>{{ rm.name }}</b><span>{{ rm.t }}</span></button></sc-for></div></sc-if>
+            <sc-if value="{{ nt.hasSum }}" hint-placeholder-val="{{ true }}"><div><h3 class="sh" style="margin: 0 0 4px">On this floor</h3><sc-for list="{{ nt.sum }}" as="sm" hint-placeholder-count="4"><div class="insum"><span>{{ sm.l }}</span><b>{{ sm.n }}</b></div></sc-for></div></sc-if>
+            <sc-if value="{{ nt.copyOn }}" hint-placeholder-val="{{ false }}"><div><h3 class="sh" style="margin: 0 0 8px">Copy this floor to</h3>
+              <div style="display: flex; gap: 8px"><select class="inp" aria-label="Copy this floor to" value="{{ nt.copyTo }}" onChange="{{ nt.setCopy }}"><option value="">Pick a floor</option><sc-for list="{{ nt.copyOpts }}" as="co" hint-placeholder-count="2"><option value="{{ co.id }}">{{ co.label }}</option></sc-for></select><button type="button" class="{{ nt.copyCls }}" style="flex: none" disabled="{{ nt.noCopy }}" onClick="{{ nt.doCopy }}">{{ nt.copyLabel }}</button></div>
+              <sc-if value="{{ nt.copyAsk }}" hint-placeholder-val="{{ false }}"><p class="errmsg" style="margin-top: 6px">{{ nt.copyAskText }}</p></sc-if></div></sc-if>
+            <sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}"><p class="lookonly">The outside walls and the number of floors come from the campus map, so an admin changes those there.</p></sc-if>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ fl.inInside }}" hint-placeholder-val="{{ false }}">
+        <section class="shbox trk" aria-label="Share with the admin">
+          <p class="muted">{{ fl.unsent }}</p>
+          <div><button type="button" class="btn primary" onClick="{{ fl.saveTeam }}">Save my changes for the admin</button><label class="btn filebtn">Open the latest map<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
+          <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
+          <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
+        </section>
+      </sc-if>

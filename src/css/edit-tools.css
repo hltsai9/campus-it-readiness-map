@@ -4,6 +4,7 @@
 .hdbtn:hover,.hdrole select:hover{background:rgba(255,255,255,.16)}
 .hdrole{display:inline-flex;align-items:center;gap:7px}
 .hdrole select option{color:#0E1726;background:#FFFFFF}
+@media (min-width:901px) and (max-width:1600px){ header{gap:10px !important}.seg{padding:0 9px}.savest{max-width:100px;line-height:1.35} }
 .savest.bad{color:#FFB4A8;font-weight:600}
 .maptabs{padding-right:130px}
 /* tools on the left of the map */

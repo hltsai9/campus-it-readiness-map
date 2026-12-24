@@ -16,6 +16,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       editTab: 'layout', gaSurf: 'gravel', gaRect: null,
       panelW: (function () { try { var v = JSON.parse(window.localStorage.getItem('campus-it-readiness:panelW')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),
       gripOn: false,
+      inB: null, inF: 1, inSel: [], inV: null, inCam: null, inSz: null, inPlace: null, inDraft: null, inFly: '', inHand: false, inMarq: null, inGuide: null, inCopy: '', inAsk: false, inFind: '',
+      in3: (function () { try { return window.localStorage.getItem('campus-it-readiness:inside3d') === '1'; } catch (e) { return false; } })(),
       modal: null,
       importText: '',
       importErr: '',
@@ -126,8 +128,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).
-    this._onUndoKey = function (e) { self.undoKey(e); self.zcKey(e); };
+    this._onUndoKey = function (e) { self.undoKey(e); self.zcKey(e); self.inKey(e); };
     window.addEventListener('keydown', this._onUndoKey);
+    this._onSpaceUp = function (e) { if (self.state.mode === 'inside') self.onKeyUp(e); };
+    window.addEventListener('keyup', this._onSpaceUp);
     // A new click starts a new undo step (so typing then clicking a chip are two steps).
     this._onHistDown = function () { self._hTok = null; };
     window.addEventListener('pointerdown', this._onHistDown, true);
@@ -144,7 +148,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }, 20000);
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal(); this.syncFlat(); this.netSync();
+    this.attachWheel(); this.syncReal(); this.syncFlat(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {

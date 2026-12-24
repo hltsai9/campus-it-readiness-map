@@ -112,6 +112,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (o.t === 'g') { if (axis === 'x') u.fx = !it.fx; else u.fz = !it.fz; }
       if (o.t === 'b') {
         bIds[o.id] = true;
+        if (it.inside) { var iw = inWalls(it); u.inside = insideFlip(it.inside, iw[0], iw[1], axis); }
         if ((it.logos || []).length) u.logos = it.logos.map(function (lg) {
           var n = Object.assign({}, lg), roof = lg.face === 'roof';
           if (axis === 'x') { if (lg.face === 'east') n.face = 'west'; else if (lg.face === 'west') n.face = 'east'; }

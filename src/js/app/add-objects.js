@@ -150,7 +150,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var sel = this.state.sel, o = this.findObj(sel);
     if (!o || this.isLocked(sel) || sel.t === 'g' || sel.t === 'k' || (sel.t === 'r' && o.shape === 'round')) return;
     if (sel.t === 'r' && o.shape === 'curve') { var na2 = (((Number(o.ang) || 0) + 90) % 360 + 540) % 360 - 180; this.patchObj('r', sel.id, { ang: Math.round(na2) }); return; }
-    this.patchObj(sel.t, sel.id, { w: o.d, d: o.w });
+    var W = inWalls(o);
+    this.patchObj(sel.t, sel.id, o.inside ? { w: o.d, d: o.w, inside: insideTurn(o.inside, W[0], W[1]) } : { w: o.d, d: o.w });
   }
   setMap(field, val) {
     var n = parseFloat(val);

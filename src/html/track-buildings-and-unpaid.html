@@ -12,6 +12,7 @@
         <div style="padding: 16px 20px 8px">
           <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
           <p class="muted" style="margin-top: 4px">{{ trackHint }} Shift-click several to compare them. Stuck items are listed first.</p>
+          <sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><button type="button" class="link-btn" style="margin: 4px 0 0 -6px" onClick="{{ nt.go }}">See inside the buildings</button></sc-if>
         </div>
         <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
           <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">

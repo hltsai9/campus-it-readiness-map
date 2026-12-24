@@ -8,7 +8,7 @@ let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', teams: 'teams', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
+const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
 const part = async (name, fn) => { if (only && (GROUP[name] || name.split('-')[0]) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
@@ -140,6 +140,57 @@ await part('teams', async () => {
   ok('both are on the admin’s map', await a.st((t) => { const x = __app.findObj({ t: 'b', id: 'b2' }); return x.budget.pos.some((q) => q.ref === 'PR-777') && x.parts.reduce((s, q) => s + q.done.length, 0) === t + 1; }, t0), await code('b2'));
   const errs = [a, b, c, o].map((p) => p.errs); ok('teams: no page errors', errs.every((e) => !e.length), errs);
   for (const p of [a, b, c, o]) await p.done();
+});
+
+await part('inside', async () => {
+  // the operation team draws, sends a file, and the admin takes it
+  const o = await open(WEB, { role: '' }), a = await open(DISK), v = await open(WEB, { role: 'view' });
+  const at = (p, x, y) => p.st((x, y) => { const v = __app.inView(), s = __app.inWH(), r = document.querySelector('[data-inview]').getBoundingClientRect(); return [r.left + s[0] / 2 + (x - v.cx) * v.z, r.top + s[1] / 2 + (y - v.cy) * v.z]; }, x, y);
+  const list = (p) => p.st(() => __app.inList()), one = (p, name) => p.st((n) => __app.inList().find((i) => i.name === n), name), pull = async (p, f, t) => p.drag(await at(p, ...f), await at(p, ...t));
+  await o.select('.hdrole select', 'operation'); await wait(500);
+  ok('the operation team starts in Inside buildings', await o.st(() => /Pick a building/.test(document.querySelector('.panel').textContent)));
+  const dc = await o.st(() => { const b = __app.state.data.buildings.find((x) => x.code === 'DC'); return [b.x, b.y]; }); await o.mouse.click(...await o.at(...dc)); await wait(500);
+  ok('a click on a building opens it', await o.st(() => __app.inB() && __app.inB().code === 'DC' && document.querySelectorAll('.ini').length > 50));
+  await o.click1('2'); ok('floor 2 has its own drawing', await o.st(() => __app.state.inF === 2 && __app.inList().every((i) => i.f === 2) && __app.inList().length > 5));
+  await o.st(() => __app.openInside('b2')); await wait(400); ok('a building with nothing inside says so', await o.st(() => /Nothing is drawn on floor 1/.test(document.querySelector('.inempty').textContent)));
+  await o.click1('Rooms'); await o.click1('Data hall'); await pull(o, [10, 10], [40, 35]);
+  let l = await list(o); ok('a room is drawn from corner to corner', l.length === 1 && l[0].k === 'room' && l[0].use === 'it' && Math.abs(l[0].w - 30) < 0.3 && Math.abs(l[0].d - 25) < 0.3, l);
+  await o.keyboard.press('Escape'); await o.click1('Racks'); await o.click1('Rack row'); await pull(o, [15, 15], [27, 15.2]);
+  let r = (await list(o)).find((i) => i.k === 'racks'); ok('a row of racks is as long as the drag', r && r.n === 20 && r.name === 'A' && r.ang === 0, r);
+  await wait(200); const e1 = await o.box('[data-inh="e:1"]'), z = await o.st(() => __app.inView().z); await o.drag([e1.x, e1.y], [e1.x + 3 * z, e1.y]);
+  const r2 = (await list(o)).find((i) => i.k === 'racks'); ok('dragging an end adds racks and keeps the other end', r2.n === 25 && Math.abs((r2.x - r2.n * 0.3) - (r.x - r.n * 0.3)) < 0.05, r2);
+  await o.click1('Undo'); ok('one Undo takes that back', (await list(o)).find((i) => i.k === 'racks').n === 20);
+  await o.st((id) => __app.setState({ inSel: [id] }), r.id); await wait(200); await o.click1('Duplicate'); ok('a copy gets the next name', (await list(o)).filter((i) => i.k === 'racks').map((i) => i.name).join() === 'A,B');
+  const b0 = await one(o, 'B'); await pull(o, [b0.x, b0.y], [b0.x + 0.03, b0.y + 5]); const b1 = await one(o, 'B'); ok('a row can be dragged, and lines up with the one above', Math.abs(b1.y - b0.y - 5) < 0.4 && Math.abs(b1.x - b0.x) < 0.01, [b0, b1]);
+  await o.keyboard.press('Escape'); await o.click1('Doors'); await o.click1('Door'); await o.mouse.click(...await at(o, 25, 10.3)); await wait(300);
+  const d = (await list(o)).find((i) => i.k === 'door'); ok('a door goes into the wall', d && Math.abs(d.y - 10) < 0.01 && d.ang === 0, d);
+  await o.click1('Cables'); await o.click1('Cable tray'); for (const q of [[12, 14], [30, 14], [30, 30]]) { await o.mouse.click(...await at(o, ...q)); await wait(120); } await o.keyboard.press('Enter'); await wait(300);
+  ok('a cable tray is drawn with clicks and Enter', (await list(o)).some((i) => i.k === 'tray' && i.pts.length === 3));
+  await o.keyboard.press('Escape'); await o.keyboard.down('Control'); await o.keyboard.press('a'); await o.keyboard.press('c'); await o.keyboard.up('Control'); await wait(200); await o.st(() => __app.inFloor(3)); await wait(200);
+  await o.keyboard.down('Control'); await o.keyboard.press('v'); await o.keyboard.up('Control'); await wait(300); const n1 = await o.st(() => [__app.inList(1).length, __app.inList(3).length]); ok('copy and paste works between floors', n1[0] > 4 && n1[0] === n1[1], n1);
+  await o.click1('3D'); await wait(1500); ok('3D shows the floor', await o.st(() => { const c = document.querySelector('canvas.in3'), t = document.createElement('canvas'); t.width = 60; t.height = 40; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 60, 40); return __app.state.in3 && g.getImageData(0, 0, 60, 40).data.filter((x, i) => i % 4 === 3 && x > 200).length > 300; }));
+  await o.click1('Plan'); await o.click1('Back to campus'); ok('Back shows the campus', await o.st(() => !!document.querySelector('.viewport') && !document.querySelector('.inview')));
+  await o.nav('Tracking'); await o.st(() => __app.focusBuilding('b2')); await wait(1200); const v0 = await o.st(() => JSON.stringify(__app.state.view)); await o.click1('Open the inside'); await o.click1('Back to campus');
+  ok('from a building’s panel, Back returns to it and to the same view', (await o.st(() => JSON.stringify(__app.state.view))) === v0 && await o.st(() => __app.state.mode === 'track' && __app.state.sel.id === 'b2'));
+  await o.nav('Inside buildings'); await o.waitForFunction(() => /inside/.test(localStorage.getItem('campus-it-readiness:v1') || ''), { timeout: 15000 });
+  const f = await o.saved(() => o.click1('Save my changes for the admin')); ok('the file has a clear name and only the insides', /^main-campus-inside-/.test(f.n) && !/"roads"|"budget"|"floors"/.test(f.t), f.n);
+  await again(o); ok('the drawing is still there after a reload', await o.st(() => __app.findObj({ t: 'b', id: 'b2' }).inside.length > 8));
+  await a.click1('Files'); await a.upload('.modal input[type=file]', [put('inside.json', f.t)]);
+  ok('the admin sees it floor by floor', await a.st(() => /Changes from the operation team/.test(document.querySelector('.modal').textContent) && [...document.querySelectorAll('.lygrp')].map((x) => x.firstChild.textContent).join() === 'FAB-2, floor 1,FAB-2, floor 3'));
+  await a.st(() => [...document.querySelectorAll('.lygrp')][1].querySelector('button').click()); await wait(200); await a.st(() => [...document.querySelectorAll('.modal button.primary')].pop().click()); await wait(400);
+  ok('and can leave a floor out', await a.st((n) => { const l = __app.findObj({ t: 'b', id: 'b2' }).inside; return l.length === n && l.every((i) => i.f === 1); }, n1[0]));
+  // what the campus map does to an inside
+  await a.nav('Edit map'); const t0 = await a.st(() => { __app.setState({ sel: { t: 'b', id: 'b2' }, extra: [] }); return __app.findObj({ t: 'b', id: 'b2' }); }); await wait(300); await a.click1('Turn');
+  ok('turning a building turns its inside', await a.st((t0) => { const b = __app.findObj({ t: 'b', id: 'b2' }), W = inWalls(b), was = t0.inside.find((i) => i.k === 'racks'), now = b.inside.find((i) => i.id === was.id); return b.w === t0.d && now.ang === 90 && Math.abs(now.x - (W[0] - was.y)) < 0.02 && Math.abs(now.y - was.x) < 0.02 && b.inside.every((i) => !inIsOut(i, W[0], W[1])); }, t0));
+  await a.click1('Undo'); await a.st(() => __app.patchObj('b', 'b2', { w: 80 })); await a.click1('Open the inside'); await wait(300);
+  ok('a smaller building keeps everything and marks what is outside', await a.st((n) => __app.inB().inside.length === n && /outside the building’s walls/.test(document.querySelector('.inpanel').textContent), n1[0]));
+  await a.click1('Undo'); ok('Undo doesn’t change the campus unseen', await a.st(() => __app.inB().w === 80 && /on the campus map/.test(__app.state.toast)));
+  // a viewer looks, and an older map opens
+  await v.nav('Tracking'); await v.click1('See inside the buildings'); await v.st(() => __app.openInside('b4')); await wait(400); const c = await at(v, 9.4, 15.2), n0 = await v.st(() => JSON.stringify(__app.state.data.buildings.find((b) => b.id === 'b4').inside));
+  await v.mouse.click(...c); await wait(300); ok('a viewer can look something up', await v.st(() => /Row A/.test(document.querySelector('.panel h2').textContent) && [...document.querySelectorAll('.panel input, .panel textarea')].every((x) => x.disabled)));
+  await v.drag(c, [c[0] + 60, c[1] + 40]); await v.keyboard.press('Delete'); await wait(200); ok('but not change it', (await v.st(() => JSON.stringify(__app.state.data.buildings.find((b) => b.id === 'b4').inside))) === n0 && await v.st(() => !document.querySelector('.inview .rail')));
+  const errs = [o, a, v].map((p) => p.errs); ok('inside: no page errors', errs.every((e) => !e.length), errs);
+  for (const p of [o, a, v]) await p.done();
 });
 
 await part('suggestions', async () => {

@@ -227,6 +227,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (dr.moved || dr.hand) return;
     var m = this.state.mode;
     if (m === 'track' && dr.obj && dr.obj.t === 'b' && !(this.findObj(dr.obj) || {}).nonIT) this.focusBuilding(dr.obj.id);
+    else if (m === 'inside' && dr.obj && dr.obj.t === 'b') this.openInside(dr.obj.id);
     else if (m === 'edit' && dr.pickK) this.setState({ sel: dr.obj, extra: [] });
     else if (m === 'edit' && !dr.obj) this.setState({ sel: null, extra: [] });
   }

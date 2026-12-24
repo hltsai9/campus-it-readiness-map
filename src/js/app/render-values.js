@@ -891,7 +891,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
       setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
       mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
-      tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), pickRole: function (e) { self.setRole(e.target.value); },
+      nt: this.inVals(), tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), pickRole: function (e) { self.setRole(e.target.value); },
       canMap: canMap, canLayers: canLayers, canBudget: canBudget, canBuild: canBuild, canSteps: this.can('steps'), noBudget: !canBudget, noBuild: !canBuild, hasLookText: !(canBudget && canBuild), lookText: canBudget ? 'You can change this building’s budget, requests and orders. Progress and milestones are the construction team’s work.' : canBuild ? 'You can change this building’s progress, milestones and blocked flag. The budget is the budget team’s work, and admins change the steps.' : 'You can look at this building’s progress and budget. The construction team, the budget team and admins change them.', sq: SQ, notSug: !inSug, inMapArea: isEdit && !inLayers && !inSug, inLayerArea: inLayers,
       segMap: 'seg' + (isEdit && !inLayers && !inSug ? ' on' : ''), segLayers: 'seg' + (inLayers ? ' on' : ''),
       goMap: function () { self.goArea('map'); }, goLayers: function () { self.goArea('layers'); },
@@ -942,7 +942,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setViewBud: function () { if (isPresent) { self.setState({ presView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:viewP', 'budget'); } catch (e) {} return; } self.setState({ mapView: 'budget', filter: null }); try { window.localStorage.setItem('campus-it-readiness:view', 'budget'); } catch (e) {} },
       showAttention: leftOn && isPresent && attention.length > 0, attention: attention, attnCount: attention.length,
 
-      showPanel: !isPresent, panelLabel: inSug ? 'Suggestions' : inLayers ? 'Traffic and routes' : isEdit ? 'Edit map' : 'Building progress',
+      showPanel: !isPresent, panelLabel: mode === 'inside' ? 'Inside buildings' : inSug ? 'Suggestions' : inLayers ? 'Traffic and routes' : isEdit ? 'Edit map' : 'Building progress',
       trackList: isTrack && !selInfo && !comparing, trackDetail: isTrack && !!selInfo,
       showSplit: selIsB && (selObj.type === 'Fab' || (selObj.parts || []).length > 1),
       isSplit: selIsB && (selObj.parts || []).length > 1,

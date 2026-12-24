@@ -2,7 +2,7 @@
 // The admin's map file holds the whole map. A team's file holds only that team's part of it, plus "base": the same part as it was
 // when the team opened the admin's map. Comparing base, theirs and ours item by item shows what each side changed, so one
 // side's work never wipes out the other's.
-// A new team needs an entry in TEAMS here, its rights in js/roles.js, and nothing else: saving, opening and reviewing are shared.
+// A new team needs an entry in TEAMS here, its rights in js/roles.js, and its fields in teamOnly and teamApply: saving, opening and reviewing are shared.
 var TEAM_BASE_KEY = 'campus-it-readiness:team-base', BASE_KEY = 'campus-it-readiness:layer-base'; // the second is from before there were other teams
 var TEAM_FILE = 'campus-team-work', LAYER_FILE = 'campus-layers', MAP_FILE = 'campus-map'; // campus-layers: security's older files
 function layerNum(v, def) { var n = Number(v); return isFinite(n) ? n : def; }
@@ -86,6 +86,17 @@ var TEAMS = {
         clean: function (i) { return { id: String(i.id), b: String(i.id), on: !!i.on, note: String(i.note || '') }; }, name: function (it, x) { return bName(x.b[it.b]); },
         detail: function (a, b) { return b.on ? 'Blocked' + (b.note ? ': ' + (b.note.length > 90 ? b.note.slice(0, 89) + '…' : b.note) : '') : a && a.on ? 'No longer blocked' : 'Note changed'; } }
     ]
+  },
+  operation: {
+    name: 'operation team', file: 'inside', what: 'drawings of the inside of buildings', stays: 'Only the inside of buildings changes. The map, their outside walls, progress, budget and traffic stay as they are.',
+    parts: [
+      // group: the admin's list puts a heading over each floor, where all of it can be taken or left at once
+      { k: 'inside', kind: 'Object', kindOf: function (i) { return inKindName(i.it); }, list: function (m) { return twEach(m, function (b, out) { twList(b.inside).forEach(function (o) { out.push({ id: b.id + '/' + o.id, b: b.id, it: o }); }); }); },
+        clean: function (i) { var o = normInsideItem(i.it); return o ? { id: String(i.b) + '/' + o.id, b: String(i.b), it: o } : null; },
+        name: function (i) { return i.it.k === 'racks' ? (i.it.name ? 'Row ' + i.it.name : 'No name') : i.it.name || 'No name'; },
+        group: function (i, x) { return bName(x.b[i.b]) + ', floor ' + i.it.f; },
+        detail: function (a, b) { return inChange(a && a.it, b.it); } }
+    ]
   }
 };
 // A team's part of a map: { part: [items] }, cleaned up the same way every time so two copies can be compared as text
@@ -119,7 +130,7 @@ function teamChanges(team, B, T, O, data) {
     var by = function (L) { var m = {}; ((L && L[part.k]) || []).forEach(function (i) { m[i.id] = i; }); return m; };
     var b = by(B), t = by(T), o = by(O);
     var put = function (st, id, clash, more) {
-      var it = t[id] || o[id], c = Object.assign({ key: part.k + ':' + id, part: part, id: id, st: st, clash: !!clash, kind: part.kindOf ? part.kindOf(it) : part.kind, name: part.name(it, x), detail: '', theirs: t[id] || null, ours: o[id] || null, gone: !!it.b && !x.b[it.b] }, more);
+      var it = t[id] || o[id], c = Object.assign({ key: part.k + ':' + id, part: part, id: id, st: st, clash: !!clash, kind: part.kindOf ? part.kindOf(it) : part.kind, name: part.name(it, x), detail: '', theirs: t[id] || null, ours: o[id] || null, gone: !!it.b && !x.b[it.b], group: part.group ? part.group(it, x) : '' }, more);
       if (part.detail && st !== 'del') c.detail = part.detail(o[id] || null, t[id], x).replace(/^./, function (ch) { return ch.toUpperCase(); });
       out.push(c);
     };
@@ -144,6 +155,11 @@ function teamChanges(team, B, T, O, data) {
       put('del', it.id, js(it) !== js(b[it.id]));
     });
   });
+  if (out.some(function (c) { return c.group; })) { // keep each floor together, in the order they first come
+    var seen = [], rank = function (c) { var i = seen.indexOf(c.group); return i < 0 ? seen.push(c.group) - 1 : i; };
+    out.forEach(rank);
+    out = out.map(function (c, i) { return [rank(c), i, c]; }).sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; }).map(function (r) { return r[2]; });
+  }
   return out;
 }
 // Our map with the picked changes put in. take(change) says whether to use their side.
@@ -170,7 +186,8 @@ function teamApply(team, data, changes, take) {
   var out = Object.assign({}, data, { buildings: data.buildings.map(function (b) {
     var c = at[b.id];
     if (!c) return b;
-    var n = Object.assign({}, b, { updatedAt: now });
+    var n = Object.assign({}, b, c.inside ? {} : { updatedAt: now }); // a drawing says nothing about progress
+    if (c.inside) n.inside = normInside(join(b.inside, c.inside, function (i) { return i.it; }));
     if (c.pos) n.budget = { tranches: [], pos: join((b.budget || {}).pos, c.pos, function (i) { return i.po; }) };
     if (c.inPhase) n.phaseId = c.inPhase[0].theirs.ph;
     if (c.milestones) n.milestones = join(b.milestones, c.milestones, function (i) { return i.ms; });
@@ -194,7 +211,7 @@ function teamApply(team, data, changes, take) {
 // What of a change to the map a team may make: "next" with everything outside its part put back. Null when nothing of it is left.
 function teamOnly(team, prev, next) {
   if (team === 'security') return next.traffic === prev.traffic && next.parking === prev.parking ? null : Object.assign({}, prev, { traffic: next.traffic, parking: next.parking });
-  var by = {}, hit = false, keys = team === 'budget' ? ['budget', 'phaseId'] : ['milestones', 'blocked', 'blockNote'];
+  var by = {}, hit = false, keys = team === 'budget' ? ['budget', 'phaseId'] : team === 'operation' ? ['inside'] : ['milestones', 'blocked', 'blockNote'];
   next.buildings.forEach(function (b) { by[b.id] = b; });
   var list = prev.buildings.map(function (b) {
     var n = by[b.id], p = {}, any = false;

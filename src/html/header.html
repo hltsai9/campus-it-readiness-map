@@ -31,6 +31,12 @@
       Traffic and routes
     </button>
     </sc-if>
+    <sc-if value="{{ nt.nav }}" hint-placeholder-val="{{ true }}">
+    <button type="button" class="{{ nt.seg }}" aria-pressed="{{ nt.on }}" onClick="{{ nt.go }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v9M4 13h16"></path></svg>
+      Inside buildings
+    </button>
+    </sc-if>
     <button type="button" class="{{ sq.seg }}" aria-pressed="{{ sq.area }}" onClick="{{ sq.go }}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM12 8v5M9.5 10.5h5"></path></svg>
       Suggestions<sc-if value="{{ sq.hasN }}" hint-placeholder-val="{{ false }}"><span class="segn">{{ sq.n }}</span></sc-if>

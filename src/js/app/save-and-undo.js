@@ -78,7 +78,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   histStep(back) {
     var from = back ? this._undo : this._redo, to = back ? this._redo : this._undo;
     if (!from.length) return;
-    var cur = this.state.data, nd = from.pop();
+    var cur = this.state.data, nd = from[from.length - 1];
+    // A step on the campus isn't seen from inside a building, and the other way round: say so
+    var inB = this.state.mode === 'inside' ? this.state.inB : null, by = {}, where = null, jump = {};
+    if (nd.activeMapId === cur.activeMapId && nd.buildings !== cur.buildings) { cur.buildings.forEach(function (b) { by[b.id] = b; }); nd.buildings.forEach(function (b) { if (by[b.id] && by[b.id].inside !== b.inside) where = [b, by[b.id]]; }); }
+    if (inB && !(where && where[0].id === inB)) { this.setState({ toast: 'The next step to ' + (back ? 'undo' : 'redo') + ' is ' + (where ? 'inside ' + bName(where[0]) : 'on the campus map') + '. Go there first.' }); return; }
+    if (inB) {
+      var js = function (l) { var o = {}; (l || []).forEach(function (i) { o[i.id] = i; }); return o; }, p = js(where[0].inside), q = js(where[1].inside), fl = [];
+      Object.keys(p).concat(Object.keys(q)).forEach(function (id) { if (p[id] !== q[id]) fl.push((p[id] || q[id]).f); });
+      if (fl.length && fl.indexOf(this.state.inF) < 0) jump = { inF: fl[0], inSel: [] };
+    } else if (where && !(this.state.mode === 'inside')) jump = { toast: (back ? 'Undid' : 'Redid') + ' a change inside ' + bName(where[0]) + '.' };
+    from.pop();
     to.push(cur);
     this._hTok = null;
     var self = this, mapChanged = nd.activeMapId !== cur.activeMapId;
@@ -87,7 +97,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       for (var i = 0; i < arr.length; i++) if (arr[i].id === o.id) return true;
       return false;
     });
-    this.setState({ data: nd, histU: this._undo.length, histR: this._redo.length, sel: mapChanged ? null : keep[0] || null, extra: mapChanged ? [] : keep.slice(1), guides: null, setDelAsk: '', confirmDelMap: false, confirmReset: false });
+    this.setState(Object.assign({ data: nd, histU: this._undo.length, histR: this._redo.length, sel: mapChanged ? null : keep[0] || null, extra: mapChanged ? [] : keep.slice(1), guides: null, setDelAsk: '', confirmDelMap: false, confirmReset: false }, jump));
     this.queueSave();
     if (mapChanged) this.resetMapUi();
   }
@@ -101,7 +111,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var t = e.target, tag = t && t.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     if (tag === 'INPUT' && !/^(checkbox|radio|button|submit|range|color)$/i.test(t.type || '')) return;
-    if (this.state.mode === 'present' || !this.can(this.state.mode === 'track' ? 'track' : 'layers') || (this.state.mode === 'edit' && this.area() === 'suggest') || this.state.modal || this.drag) return;
+    if (this.state.mode === 'present' || !this.can(this.state.mode === 'track' ? 'track' : this.state.mode === 'inside' ? 'inside' : 'layers') || (this.state.mode === 'edit' && this.area() === 'suggest') || this.state.modal || this.drag) return;
     e.preventDefault();
     if (k === 'y' || e.shiftKey) this.redo(); else this.undo();
   }
