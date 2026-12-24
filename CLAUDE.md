@@ -150,6 +150,12 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 user-facing change. Their pictures come from `tests/pictures.mjs`, demo maps and made-up names only. On GitHub, a commit message with
 `[pictures]` takes them again. `tests/browser.mjs` checks the page in Chrome.
 
+## Website
+
+`.github/workflows/website.yml` must be the same file in every branch. A push asks the default branch to rebuild the whole site; only main's copy
+builds and publishes. In each folder the browser storage prefix `campus-it-readiness:` is changed to `campus-it-readiness@<folder>:`, so every
+storage key must start with that prefix.
+
 ## Release notes
 
 `RELEASE_NOTES.md` lists what changed each day, newest first, in plain words for the owner (dates in

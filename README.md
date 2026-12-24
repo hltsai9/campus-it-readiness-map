@@ -24,6 +24,16 @@ Work travels as small files:
 
 A map file also works in `demomap/`. The suggestions in it are left out there.
 
+## Website
+
+GitHub Pages shows one version of the map for each branch, with a front page that lists them, newest first. A push to any branch updates the site, and a deleted branch disappears from it.
+
+- **To turn it on:** in the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**. Until then the site is built but not published.
+- **Addresses:** each branch has a folder with its own name, such as `/easier-editing/`. A `/` or other sign in a branch name becomes a `-`.
+- **Saved maps stay apart:** each branch's version keeps its own copy in the browser. Use **Files** to take a map from one to another.
+- **New branches** get `.github/workflows/website.yml` from the branch they start from. A branch without that file shows on the site too, but a push to it doesn't start an update.
+- Anyone who has the address can open the site.
+
 ## Display settings
 
 The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from `config.json` (below), then the design.
@@ -129,7 +139,6 @@ Notes:
 
 - `index.html`: the standalone map page. It is built from `src/`, so don't edit it by hand
 - `config.json`: default look, labels and Display settings
-- `.nojekyll`: makes GitHub Pages serve these files as they are, without building them first
 - `src/`: the source files that `index.html` is built from: styles, page layout and code, one file per part (see [`src/README.md`](src/README.md))
 - `canvas.json`: canvas layout metadata
 - `demomap/index.json`: list of map files to load as tabs
@@ -137,6 +146,7 @@ Notes:
 - `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
 - `demologo/index.json` and `demologo/*`: logo pictures that Edit mode can put on buildings
 - `docs/`: the guides, their pictures, and the review and plan behind them
+- `.github/workflows/website.yml`: updates the website when any branch gets a push (see [Website](#website))
 - `tests/`: checks of the page in Chrome, and the script that takes the guides' pictures (run on GitHub by `.github/workflows/page-check.yml`)
 - `CLAUDE.md`: how Claude syncs the design into this repo
 - `tools/`: scripts that build `index.html` from `src/` (`cd tools && npm install && npm run build`) and bring changes from the design canvas into `src/`

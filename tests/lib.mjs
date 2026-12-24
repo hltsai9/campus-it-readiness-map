@@ -25,7 +25,9 @@ const browser = await puppeteer.launch({
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function open(url, { role = 'admin', phone = false, look = 'current', storage = {} } = {}) {
-  const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
+  // Chrome's private windows can drop what a page opened from disk has saved, so those pages use a normal one, emptied first.
+  const disk = url.startsWith('file:'), ctx = disk ? null : await browser.createBrowserContext(), page = await (ctx || browser).newPage();
+  if (disk) { await page.goto(url, { waitUntil: 'load' }); await page.evaluate(() => { localStorage.clear(); }); await page.goto('about:blank'); }
   page.errs = [];
   page.on('pageerror', (e) => page.errs.push(String(e.message || e)));
   await page.setViewport(phone ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
@@ -65,7 +67,7 @@ export async function open(url, { role = 'admin', phone = false, look = 'current
   page.upload = async (sel, files) => { const el = await page.$(sel); await el.uploadFile(...files); await wait(900); };
   page.shot = async (name) => { await wait(300); await page.screenshot({ path: path.join(out, name + '.webp'), type: 'webp', quality: 82 }); };
   page.st = (fn, ...a) => page.evaluate(fn, ...a);
-  page.done = () => ctx.close();
+  page.done = () => (ctx || page).close();
   return page;
 }
 export const pickBuilding = (p) => p.st(() => { const b = __app.state.data.buildings.find((x) => x.steps.length); __app.setState({ sel: { t: 'b', id: b.id }, extra: [] }); return b.id; });

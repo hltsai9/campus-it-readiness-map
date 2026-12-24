@@ -40,6 +40,10 @@ These changes are on the `easier-editing` branch.
 - A building copied to another map no longer keeps the first map's budget phase.
 - With the page open in two tabs, a change in one shows in the other.
 
+**Website**
+- GitHub Pages can now show every branch, each at its own address, with a front page that lists the newest first. A push to any branch updates it.
+- Each version keeps its own saved maps in your browser, so trying one never changes another.
+
 **Guides**
 - [Every feature, for admins](docs/guide.md) and [for everyone else](docs/guide-for-everyone.md), with pictures.
 
