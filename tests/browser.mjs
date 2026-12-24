@@ -27,7 +27,7 @@ for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['
   await p.click1('Undo'); ok(`${tag}: the next takes the road away`, (await n(p, 'roads')) === r0);
   await p.click1('Redo');
   await p.waitForFunction((n) => { const t = localStorage.getItem('campus-it-readiness:v1'); return t && JSON.parse(t).maps.some((m) => m.roads.length === n + 1); }, { timeout: 15000 }, r0);
-  await again(p); ok(`${tag}: the edit is still there after a reload`, (await n(p, 'roads')) === r0 + 1);
+  await again(p); ok(`${tag}: the edit is still there after a reload`, (await n(p, 'roads')) === r0 + 1, await p.st((r0) => ({ was: r0, now: __app.state.data.roads.length, map: __app.state.data.activeMapId, note: __app.state.openNote || '', stored: JSON.parse(localStorage.getItem('campus-it-readiness:v1') || '{"maps":[]}').maps.map((m) => m.id + ' ' + m.roads.length) }), r0));
   ok(`${tag}: no page errors`, !p.errs.length, p.errs);
   await p.done();
 });

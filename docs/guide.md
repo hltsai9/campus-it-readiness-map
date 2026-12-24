@@ -69,20 +69,20 @@ Pick a group on the left, then the object, then click the map where it goes. Hol
 | Group | What's in it |
 | --- | --- |
 | Buildings | Building, sky bridge (Shift-click two buildings first) |
-| Roads | Road, curved road, roundabout, road median |
+| Roads | Road, curved road, roundabout, road median, walkway |
 | Parking | Parking lot, solar parking |
 | Plants | Trees, cacti, succulents, shrubs and flowers |
-| Site | Walkway, metal fence, pond, laydown yard, storage tank |
+| Site | Laydown yard, storage tank, pond, metal fence |
 | Moving | Cars and walking people |
 
 What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
 - **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch join into one network that the cars follow.
-- **Parking lot:** stall width and depth, line width, line angle, one or two rows.
+- **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
 - **Laydown yard:** gravel or not.
-- **Sky bridge:** floor, width and where along the wall. Two buildings can have several.
+- **Sky bridge:** floor level and where along the wall. Two buildings can have several.
 
 ![A road and its lanes](pictures/admin-road.webp)
 
@@ -185,7 +185,7 @@ A phase is a group of buildings with one budget. Each phase has its tranches (pl
 
 ![Budget phases](pictures/admin-phases.webp)
 
-**Upload** in a phase takes in a list of purchase orders. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
+Under **PO list** in a phase you can upload a list of purchase orders as a CSV file. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
 
 ## What people see
 
