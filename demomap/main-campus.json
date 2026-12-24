@@ -484,6 +484,14 @@
             "desc": "Wi-Fi access points",
             "amount": 500000,
             "paid": 0
+          },
+          {
+            "id": "po-PR-25140",
+            "ref": "PR-25140",
+            "desc": "Security cameras and door access",
+            "amount": 240000,
+            "paid": 0,
+            "pr": true
           }
         ]
       },
@@ -1667,6 +1675,14 @@
             "desc": "Racks and cabinets",
             "amount": 90000,
             "paid": 0
+          },
+          {
+            "id": "po-PR-25415",
+            "ref": "PR-25415",
+            "desc": "Network switches",
+            "amount": 60000,
+            "paid": 0,
+            "pr": true
           }
         ]
       },

@@ -92,7 +92,7 @@ const toText = (p, sel, re) => p.st((sel, src) => { const e = [...document.query
 await part('teams', { role: 'budget' }, async (p) => {
   await p.nav('Tracking'); await p.st(() => __app.setState({ listTab: 'phases', phEdit: 'ph2' })); await wait(400); await toText(p, '.phcard', 'Phase 2'); await p.g('budget-phase');
   await p.st(() => { __app.setState({ phEdit: null, listTab: 'buildings' }); __app.focusBuilding('b2'); }); await wait(1300); await toText(p, '.panel p.subh', 'purchase requests'); await p.g('budget-requests');
-  await p.st(() => __app.setState({ budEdit: true })); await wait(300); await toText(p, '.panel p.subh', 'purchase requests'); await p.g('budget-edit');
+  await p.st(() => __app.setState({ budEdit: true })); await wait(300); await p.st(() => [...document.querySelectorAll('.poed')].slice(-2)[0].scrollIntoView({ block: 'start' })); await p.g('budget-edit');
   await p.st(() => { __app.editPhase('ph2', (q) => ({ ...q, tranches: q.tranches.map((t, i) => i === 4 ? { ...t, received: true } : t) })); }); await wait(100);
   await p.st(() => __app.editBudget('b2', (g) => ({ ...g, pos: g.pos.map((o) => o.ref === 'PR-25140' ? { ...o, pr: undefined, ref: 'PO-25433' } : o).concat([{ id: 'demo-pr', pr: true, ref: 'PR-25460', desc: 'Spare switches', amount: 85000, paid: 0, source: '', owner: '', supplier: '', notes: '' }]) }))); await wait(200);
   const f = await p.saved(() => p.st(() => __app.saveTeamFile())), a = await open(WEB);
