@@ -28,7 +28,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `track-*` | Right panel in Tracking: buildings and unpaid list, budget phases, compare, one building's details |
 | `edit-*` | Right panel in Edit map (Map = `edit-layout-*`, Ground, Templates) and in Traffic and routes (Traffic, Parking) |
 | `suggest` | Right panel in Suggestions: the form, the queue, votes, the admin's buttons |
-| `dialogs` | Files, the security team's changes, Export, Import, OpenStreetMap import, and the large map question |
+| `dialogs` | Files, a team's changes, Export, Import, OpenStreetMap import, and the large map question |
 
 **`js/`**: data and calculations that don't touch the page's state.
 
@@ -45,7 +45,8 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
 | `osm-import` | Turns OpenStreetMap data into map objects |
 | `roles` | Who may do what, and where the role comes from |
-| `layer-exchange` | Compares and joins traffic and parking work from two browsers |
+| `team-work` | What each team may change, and how its work is compared and joined with the admin's |
+| `disk-copy` | A second copy of the saved work when the page is opened from disk |
 | `suggestions` | The queue of suggested objects: cleaning, adding up files and votes, outlines |
 | `handles`, `add-list` | Resizing and turning by dragging, and the list of what can be added |
 

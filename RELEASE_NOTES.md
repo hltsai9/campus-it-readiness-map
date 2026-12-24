@@ -38,6 +38,7 @@ These changes are on the `easier-editing` branch.
 - Suggestions and votes travel as files. The admin can open many at once: votes add up, and the same file twice counts once.
 
 **Fixed**
+- With the page opened from a file on disk, Chrome sometimes lost the last change when the page was reloaded soon after. The page now keeps a second copy.
 - Pressing Delete in Templates no longer removes a building from the map.
 - Typing a new map size no longer squeezes the objects together. It is used when you press Enter or leave the box.
 - An edit made just before you close the page is saved.

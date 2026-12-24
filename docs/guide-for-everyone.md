@@ -1,11 +1,15 @@
 # Using the campus map
 
-For everyone who isn't an admin. The first two parts are for all of you, the third is for the security team.
+For everyone who isn't an admin. The first two parts are for all of you, and each team has its own part after that.
 Admins have their own guide: [every feature, for admins](guide.md). The pictures show the demo maps, with made-up names.
 
 - [Look at the map](#look-at-the-map)
 - [Suggest something that's missing, and vote](#suggest-something-thats-missing-and-vote)
 - [Security team: traffic, routes and parking](#security-team-traffic-routes-and-parking)
+- [Budget team](#budget-team)
+- [Construction team](#construction-team)
+- [Operation team](#operation-team)
+- [Trade files with the admin](#trade-files-with-the-admin)
 - [Good to know](#good-to-know)
 
 ## Look at the map
@@ -52,7 +56,7 @@ The bar in the corner shows how long something is in metres. If there is more th
 
 ### See how a building is doing
 
-Pick **Tracking**, then click a building on the map or in the list. You see its steps, its milestones, what is blocking it and its budget. You can look at all of it, but only an admin can change it.
+Pick **Tracking**, then click a building on the map or in the list. You see its steps, its milestones, what is blocking it and its budget. You can look at all of it. The construction team changes the progress, and the budget team the money.
 
 ![One building in Tracking](pictures/look-tracking.webp)
 
@@ -92,7 +96,7 @@ To vote on what other people suggested, open the latest map from the admin first
 
 ## Security team: traffic, routes and parking
 
-Pick **Security team** under **Working as** at the top right. Your browser remembers it. You can also bookmark the page with `?role=security` at the end of its address.
+Pick **Security team** under **Working as** at the top right. Your browser remembers it. You can also bookmark the page with `?role=security` at the end of its address. The other teams have their own: `?role=budget`, `?role=construction` and `?role=operation`.
 
 **Traffic and routes** now shows at the top. You draw on top of the map. The map itself is locked, so you can't move a building by accident.
 
@@ -140,18 +144,63 @@ Before a big change, write what is changing under **History** and pick **Save ve
 
 ![Saved versions](pictures/security-history.webp)
 
-### Trade files with the admin
+## Budget team
 
-1. **Open the latest map from the admin** before you start. If you have work that isn't sent yet, it stays, on top of the new map.
-2. Draw.
-3. **Save my changes for the admin**, and send the file. It holds your traffic and parking work, and your suggestions and votes. It never holds the map or its budget.
+Pick **Budget team** under **Working as** at the top right. The page opens **Tracking**.
 
-The admin sees what is new, changed and removed, and decides what goes in. If you both changed the same route, the admin picks one.
+### Phases and tranches
+
+Pick **Phases** at the top of the panel. Tick **Got it** when a tranche arrives. **Edit** on a phase changes its name, the buildings in it, its lead building, and the amount and gate of each tranche. **New phase** adds one.
+
+![A budget phase being edited](pictures/budget-phase.webp)
+
+### Purchase requests and orders
+
+1. Pick **Buildings**, then a building, and scroll to **Budget**.
+2. Choose **Edit**, then **Add purchase request** or **Add purchase order**.
+3. Fill in its number, amount and what it is for. For an order, also fill in what is paid.
+4. When a request is ordered, change its **Type** to Order and its number to the order's.
+
+![Editing requests and orders](pictures/budget-edit.webp)
+
+A request has a **Request** tag and doesn't count as used. Only orders do, so the execution rate (used ÷ received) changes when something is ordered.
+
+![Requests and orders of one building](pictures/budget-requests.webp)
+
+For many at once, use **Upload PO list** in a phase. **Download template** gives you a CSV file with that phase's current list. Its **Type** column says PR or PO. You see what will change before anything is saved.
+
+## Construction team
+
+Pick **Construction team** under **Working as** at the top right. The page opens **Tracking**. Click a building on the map or in the list.
+
+- **Steps:** open a stage under **Construction checklist** and tick what is done. A building with two halves has a tab for each.
+- **Milestones:** choose **Edit** to add one, name it and set its date. Link it to a step, and it is reached when that step is ticked.
+- **Blocked:** tick **Flag as blocked** and say what is in the way. It shows on the map and under Needs attention.
+
+![Ticking construction steps](pictures/construction-steps.webp)
+
+![Milestones being edited](pictures/construction-milestones.webp)
+
+The steps themselves, the templates and a building's target date are the admin's. Ask them when a step is missing.
+
+## Operation team
+
+For now you can look at everything, suggest objects and vote, like any viewer. Your own work, the inside of a building such as the data center, isn't in the page yet.
+
+## Trade files with the admin
+
+This is the same for the security, budget and construction teams.
+
+1. **Open the latest map** from the admin before you start. If you have work that isn't sent yet, it stays, on top of the new map.
+2. Do your work. The bottom of the panel counts your changes.
+3. Pick **Save my changes for the admin**, and send the file. It holds your team's part, and your suggestions and votes. It never holds the rest of the map.
+
+The admin sees what is new, changed and removed, and decides what goes in. If you both changed the same thing, the admin picks one. Steps that different people ticked are added up.
 
 ## Good to know
 
 - **Your work stays in your browser.** The top right shows when it was last saved. If it says **Not saved**, save a file before you close the page.
-- **Undo** is Ctrl+Z, or Cmd+Z on a Mac. It covers traffic and parking, not suggestions and votes.
+- **Undo** is Ctrl+Z, or Cmd+Z on a Mac. It covers your team's work, not suggestions and votes.
 - **Working as is not a lock.** It shows you the tools you need. Anyone can pick another role, but whatever you change is only in your own copy until the admin takes it in.
 - **A vote is one browser, not one checked person.** Someone could vote twice from two browsers, and the page can't tell. The admin decides, not the count.
 - **Your name goes in the file.** If you type it on a suggestion, everyone who gets the map can read it.

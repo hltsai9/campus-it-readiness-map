@@ -10,6 +10,7 @@ To use the page, see the guides: [every feature, for admins](guide.md) and [for 
 - [Plan: easier editing for admins](#plan-easier-editing-for-admins)
 - [Plan: who can do what](#plan-who-can-do-what)
 - [Suggested objects and votes](#suggested-objects-and-votes)
+- [Budget, construction and operation teams](#budget-construction-and-operation-teams)
 - [How work gets from security to the admin and back](#how-work-gets-from-security-to-the-admin-and-back)
 - [What the roles don't do](#what-the-roles-dont-do)
 - [The guides](#the-guides)
@@ -19,6 +20,7 @@ To use the page, see the guides: [every feature, for admins](guide.md) and [for 
 
 ## What changed from the plan
 
+- **Three more teams.** You added a budget team, a construction team and an operation team after the plan. See [Budget, construction and operation teams](#budget-construction-and-operation-teams). This replaces the plan's line that keeps construction steps and budget with admins only.
 - **Everyone can see Tracking, and only admins can change it.** The plan's table said so, but the security mock-up had no Tracking button. The page, the guides and this plan now agree.
 - **Everyone can suggest new objects and vote.** This was added after the plan. See [Suggested objects and votes](#suggested-objects-and-votes).
 - **One map file for everyone.** There is no separate file for security. The admin saves the map once, and viewers and security open the same file.
@@ -89,7 +91,7 @@ Everything there is today stays: both looks, the shortcuts, the zoom commands, s
 | Traffic routes, times of day, versions | Yes | Yes | No |
 | Road closed and Detour signs, cones, lane closures | Yes | Yes | No |
 | Parking zones and parking routes | Yes | Yes | No |
-| Construction steps, budget, purchase orders, templates | Yes | No | No |
+| Construction steps, budget, purchase orders, templates | Yes | No | No. Later given to the budget and construction teams |
 
 What you asked for: map editing for admins, traffic and routes for security, and guides for people who aren't admins. The rest, which you agreed to with the plan:
 
@@ -108,7 +110,26 @@ Anyone can add a new object as a suggestion. It waits in the admin's review queu
 - **By files, with no server.** People save one file with their suggestions and votes. The admin opens as many files at once as they like. Votes from different people add up, and the same file twice counts once. The admin's map file carries the queue, the votes so far and the decisions back to everyone.
 - **One vote per browser, not per person.** Without a server or sign-in, the page can't stop someone from voting twice from two browsers, or check the name they type.
 
+## Budget, construction and operation teams
+
+What you asked for: a budget team that edits budget numbers and PR/PO, a construction team that edits milestones and progress, and an operation team that edits the inside of a building.
+
+| | Changes | Your words, or my proposal |
+| --- | --- | --- |
+| **Budget team** | Tranche amounts, purchase requests, purchase orders | Yours |
+| | Phases, their lead building, which buildings are in them, ticking a tranche as received | Proposal: the numbers hang on these |
+| **Construction team** | Ticked steps, milestones | Yours |
+| | Blocked flag and its note | Proposal: it is part of progress |
+| **Operation team** | Nothing yet, looks at everything | The inside of a building isn't in the page. It is planned on its own |
+| **Admin only** | The list of steps, templates, target dates | Proposal: steps and target dates decide when budget tranches are due, so they need one owner |
+
+- **Purchase requests are new.** The page had one list with a "PO / PR number", and counted all of it as used. Now each entry is a request or an order. A request has its own tag and total and doesn't count as used, so the execution rate stays used ÷ received, with used meaning orders. Everything already in the list stays an order.
+- **One kind of file, one review.** Every team saves one file with only its own part. The admin sees each change with its value before and after, and picks what goes in. It works like security's file, described next.
+- **Ticks add up.** Two people can tick different steps of the same building, and both count.
+
 ## How work gets from security to the admin and back
+
+The budget and construction teams work the same way, each with its own part of the map.
 
 Each browser keeps its own copy, so the work travels as small files, by email, chat or a shared folder.
 
@@ -144,6 +165,7 @@ The pictures come from a script, so they can be made again after a change. They 
 - adding, dragging, locking, undo and reload
 - what each role can and can't do
 - the security team's file, with a clash
+- the budget and construction teams' files, one after the other, and that each team can change only its own part
 - suggestions and votes from several files, with the same file twice
 - maps saved by the page on `main`, full storage, and two open tabs
 - at phone and desktop size, that no button covers another

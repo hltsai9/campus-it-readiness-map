@@ -106,11 +106,18 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   `depthScale: true` for them.
 - **Locks:** an object may carry `lock: true`, and a map `locks` (`{ b, r, g, m }`, each true = that kind can't be moved here).
 - **Traffic versions** also hold `closures` and `periods`. Older versions without them are still read.
-- **Roles** (`src/js/roles.js`): Viewer, Security team, Admin. `roleAllows` in `src/js/app/roles.js` is checked in `setData`, so every
-  edit goes through it; a change that skips `setData` needs its own `can('map')`. Roles guide people and are not protection.
-  Never add a password to the page.
-- **Trading layers** (`src/js/layer-exchange.js`): the security team's file has `kind: 'campus-layers'`, `mapId`, `base` (the layers as
-  they were when security opened the map), `traffic`, `parking`. Items are compared by id, base against both sides.
+- **Roles** (`src/js/roles.js`): Viewer, Security, Budget, Construction and Operation team, Admin. `roleAllows` in `src/js/app/roles.js` is
+  checked in `setData`, so every edit goes through it; a change that skips `setData` needs its own `can(...)`. Roles guide people and are not
+  protection. Never add a password to the page.
+- **Team work** (`src/js/team-work.js`): `TEAMS` lists each team's parts of the map. A team's file has `kind: 'campus-team-work'`, `team`, `mapId`,
+  `base` (its part as it was when the team opened the map) and `work`. Items are compared by id, base against both sides; ticks merge step by
+  step. A new team needs a `TEAMS` entry, its rights in `ROLE_CAN`, and its fields in `teamOnly` and `teamApply`; saving, opening and the admin's
+  review are shared. Security's older files (`kind: 'campus-layers'`) still open. The operation team has no entry yet: it only looks until
+  buildings have an interior map.
+- **Purchase requests** are entries in `budget.pos` with `pr: true`. Money used always goes through `poOrders(b)`, which leaves them out: the owner's
+  rule is execution rate = used ÷ received, with used = orders.
+- **Opened from disk** (`src/js/disk-copy.js`): Chrome can lose the last localStorage write on a quick reload of a `file:` page, so a copy goes to
+  IndexedDB there. Call `copySave()` after saving anything new that matters.
 - **Suggestions** (`src/js/suggestions.js`): kept beside the maps in `campus-it-readiness:suggestions`, not in the map data, so Undo leaves them
   alone. Files only, by the owner's choice: no server. Items and votes merge by id, one vote per browser, newest wins. Accepted / declined
   marks are taken only from an admin's map file. Votes never approve anything.

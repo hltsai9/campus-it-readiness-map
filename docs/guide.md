@@ -1,11 +1,12 @@
 # Every feature, for admins
 
-This covers the whole page. If you only look at the map, suggest objects or work on the security team, [the shorter guide](guide-for-everyone.md) has what you need. The pictures show the demo maps, with made-up names.
+This covers the whole page. If you only look at the map, suggest objects or work on one of the teams, [the shorter guide](guide-for-everyone.md) has what you need. The pictures show the demo maps, with made-up names.
 
 - [Start](#start)
 - [Who can do what](#who-can-do-what)
 - [Edit the map](#edit-the-map)
 - [Traffic and parking](#traffic-and-parking)
+- [Take in a team's work](#take-in-a-teams-work)
 - [The review queue](#the-review-queue)
 - [Files](#files)
 - [Progress and budget](#progress-and-budget)
@@ -21,7 +22,7 @@ Open `index.html`. The page opens for looking. Pick **Admin** under **Working as
 | Mode | For |
 | --- | --- |
 | **Presentation** | Showing the map |
-| **Tracking** | Progress, budget and purchase orders |
+| **Tracking** | Progress, budget, purchase requests and orders |
 | **Edit map** | Buildings, roads, plants, ground, templates |
 | **Traffic and routes** | Routes, closures, signs, parking zones |
 | **Suggestions** | What people say is missing. The number is how many wait for you |
@@ -30,16 +31,17 @@ The top right says when your work was last saved in this browser. If it can't be
 
 ## Who can do what
 
-| | Admin | Security team | Viewer |
-| --- | --- | --- | --- |
-| Look at the map, layers, progress and budget | Yes | Yes | Yes |
-| Suggest a new object, and vote | Yes | Yes | Yes |
-| Traffic routes, closures, signs, times of day, parking | Yes | Yes | No |
-| Change the map | Yes | No | No |
-| Change steps, budget, purchase orders, templates | Yes | No | No |
-| Accept or decline suggestions and security's changes | Yes | No | No |
+Everyone can look at the whole map, its progress and its budget, suggest a new object, and vote. On top of that:
 
-A link can set the role: put `?role=security` or `?role=view` at the end of the page's address.
+| | Can also change |
+| --- | --- |
+| **Security team** | Traffic routes, closures, signs, times of day, parking |
+| **Budget team** | Budget phases, tranches, purchase requests, purchase orders, and which phase a building is in |
+| **Construction team** | Ticked steps, milestones, and what is blocked |
+| **Operation team** | Nothing yet. Its work, the inside of a building, isn't in the page |
+| **Admin** | Everything: also the map, construction steps, templates and target dates, and what goes in from suggestions and teams |
+
+A link can set the role: put `?role=security`, `budget`, `construction`, `operation`, `view` or `admin` at the end of the page's address, such as `?role=budget`.
 
 **This is a guide, not a lock.** The page has no server and no sign-in, so it can't check who someone is, and anyone can pick Admin. What protects your map is that everyone changes only their own copy. Nothing reaches yours until you open their file and accept it.
 
@@ -123,15 +125,25 @@ Click empty ground to see the map's own settings: name, width and depth, new, du
 
 You have the same tools as the security team. The [guide for everyone](guide-for-everyone.md#security-team-traffic-routes-and-parking) shows each one.
 
-### Take in the security team's work
+## Take in a team's work
+
+The security, budget and construction teams all work the same way:
 
 1. Send them the map: **Files > Save this map as a file**.
-2. They draw, and send you their file.
-3. Pick **Files > Open files** and choose it.
+2. They change their own part, and send you one file. It holds that part only.
+3. Pick **Files > Open files** and choose it. You can choose several files at once, and they come up one after the other.
 
-![The security team's changes, before they go in](pictures/admin-review-traffic.webp)
+![The budget team's changes, before they go in](pictures/admin-review-budget.webp)
 
-The page lists what is new, changed and removed. Untick what you don't want. If you both changed the same item, yours stays unless you pick theirs. Only traffic and parking change. The traffic layer from before is kept as a version under **History**, and Undo works.
+The page lists what is new, changed and removed, with the value before and after. Untick what you don't want. If you both changed the same item, yours stays unless you pick theirs. Nothing outside that team's part can change, and Undo takes it all back.
+
+- **From the construction team,** steps that different people ticked are added up, so two files with different steps never clash.
+- **From the security team,** the traffic layer from before is also kept as a version under **History**.
+- If you removed a building that a team worked on, its rows say so and can't go in.
+
+![The construction team's changes](pictures/admin-review-construction.webp)
+
+![The security team's changes](pictures/admin-review-traffic.webp)
 
 ## The review queue
 
@@ -157,7 +169,7 @@ Suggestions are for new objects only. Moving or removing something stays with yo
 | | What it does |
 | --- | --- |
 | **Save this map as a file** | One map with everything on it: progress, budget, purchase orders and the queue. Think about who you send it to |
-| **Open files** | A map, security's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
+| **Open files** | A map, a team's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
 | **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking |
 | **Back up everything** | All maps, templates, sets and suggestions in one file |
 | **As text** | Copy the data out or paste it in |
@@ -179,13 +191,17 @@ Click a building. Tick its steps, set its target date and milestones, mark it as
 
 ![One building](pictures/admin-building.webp)
 
-### Phases, budget and purchase orders
+### Phases, budget, purchase requests and orders
 
-A phase is a group of buildings with one budget. Each phase has its tranches (planned and received), its purchase orders and what is paid. The execution rate is what is used divided by what has been received.
+A phase is a group of buildings with one budget. Each phase has its tranches (planned and received), its purchase orders and what is paid. The budget team can change all of this too. The execution rate is what is used divided by what has been received.
 
 ![Budget phases](pictures/admin-phases.webp)
 
-Under **PO list** in a phase you can upload a list of purchase orders as a CSV file. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
+**Purchase requests** are what was asked for and isn't ordered yet. They have a **Request** tag and their own total, and don't count as used, so they don't change the execution rate. When one is ordered, choose **Edit** and change its type to Order.
+
+![Purchase requests and orders of one building](pictures/budget-requests.webp)
+
+Under **PO list** in a phase you can upload a list of requests and orders as a CSV file. The **Type** column says PR or PO. A row without a type is an order, or keeps the type it already has on the map. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
 
 ## What people see
 

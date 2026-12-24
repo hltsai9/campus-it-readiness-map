@@ -2,7 +2,7 @@
 
 Interactive 3D map of campus buildings showing IT readiness status (IT ready, In progress, Blocked, Not started), with an SOP checklist, milestones and an editor for each building.
 
-**Guides, with pictures:** [every feature, for admins](docs/guide.md) and [for everyone else, including the security team](docs/guide-for-everyone.md).
+**Guides, with pictures:** [every feature, for admins](docs/guide.md) and [for everyone else, including each team](docs/guide-for-everyone.md).
 
 **Open `index.html` in any browser.** It is a single self-contained page (fonts load from Google Fonts), and it also works as a GitHub Pages site.
 
@@ -10,7 +10,7 @@ Changes you make (ticked steps, edits, new maps) are saved in your browser's loc
 
 ## Roles, files and suggestions
 
-**Working as** at the top right picks a role: **Viewer** looks, **Security team** also edits traffic and parking, **Admin** edits everything. A new visitor is a Viewer. A link can set the role (`index.html?role=security`, `view` or `admin`), and so can `config.json`. Everyone can suggest new objects and vote on them; an admin accepts or declines.
+**Working as** at the top right picks a role: **Viewer** looks, **Security team** also edits traffic and parking, **Budget team** phases, tranches, purchase requests and orders, **Construction team** progress, milestones and blocked flags, and **Admin** edits everything. **Operation team** only looks for now. A new visitor is a Viewer. A link can set the role (`index.html?role=security`, `budget`, `construction`, `operation`, `view` or `admin`), and so can `config.json`. Everyone can suggest new objects and vote on them; an admin accepts or declines.
 
 **Roles are a guide, not protection.** There is no server and no sign-in, so the page can't check who someone is. That is why there is no password: it would be readable in the page. Each person changes only their own copy, and nothing reaches the admin's map until the admin takes it in.
 
@@ -19,7 +19,7 @@ Work travels as small files:
 | File | Made by | Holds |
 | --- | --- | --- |
 | Map file | Admin, **Save this map as a file** | One map with everything on it, budget and purchase orders too, and its queue of suggestions |
-| Changes file | Security team, **Save my changes for the admin** | Traffic and parking layers, suggestions and votes |
+| Changes file | A team, **Save my changes for the admin** | That team's part only, suggestions and votes |
 | Suggestions file | Viewer, **Save the file to send** | Suggestions and votes |
 
 A map file also works in `demomap/`. The suggestions in it are left out there.
@@ -67,7 +67,7 @@ The **Display** button at the top right (in the map tab bar) holds the design's 
 | `labelScale` | `0.6` to `1.6` | Label size |
 | `typeface` | `"Claude-like"`, `"Source Sans + Serif"`, `"IBM Plex Sans"`, `"Inter"`, `"System UI"` | Typeface |
 | `animation` | `true` or `false` | Cars, people, cranes and camera moves |
-| `role` | `"viewer"`, `"security"` or `"admin"` | The role a new visitor starts with |
+| `role` | `"viewer"`, `"security"`, `"budget"`, `"construction"`, `"operation"` or `"admin"` | The role a new visitor starts with |
 
 Leave a key out to use the design's default. Notes:
 - What someone picks on the page is remembered in their browser and wins over the file. Anything they never changed follows the file, also after you edit it. **Reset** in the Display panel puts the Display settings back to the file's values.
