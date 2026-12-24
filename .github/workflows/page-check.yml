@@ -1,0 +1,21 @@
+# Opens the page in Chrome, checks that it works, and keeps the pictures for a week.
+name: Page check
+on:
+  push:
+    branches: [easier-editing]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd tools && npm ci && npm run check
+      - run: cd tests && npm ci && npm test
+        env: { CHROME: /usr/bin/google-chrome }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pictures, path: tests/out, retention-days: 7 }

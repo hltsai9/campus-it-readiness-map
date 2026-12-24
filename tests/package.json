@@ -1,0 +1,7 @@
+{
+  "name": "campus-it-readiness-map-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node browser.mjs" },
+  "dependencies": { "puppeteer-core": "^24" }
+}
