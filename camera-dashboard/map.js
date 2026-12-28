@@ -1,4 +1,6 @@
 // The map view: draws the drawing tool on the page, adds the camera part to its panel, and keeps the map in this browser.
+// The page starts with the map in maps/room-map.js, if that file is there. Changes made on the page are kept in this browser
+// until the file itself changes: then the file's map opens, and Undo brings the changes back.
 var MAP_KEY = 'camera-map-1';
 function h(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function icon(d, n) { return '<svg width="' + (n || 18) + '" height="' + (n || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg>'; }
@@ -15,6 +17,12 @@ function morph(a, b) {
   if (a.nodeName === 'SELECT') a.value = b.getAttribute('data-v');
 }
 function morphKids(a, b) { var x = Array.prototype.slice.call(a.childNodes), y = Array.prototype.slice.call(b.childNodes), i; for (i = 0; i < y.length; i++) { if (x[i]) morph(x[i], y[i]); else a.appendChild(y[i]); } for (; i < x.length; i++) x[i].remove(); }
+var MAP_FILE = 'maps/room-map.js';
+// The text of a map file. It is a script, because a page opened from a folder may load scripts but not read other files.
+function mapText(b) { var o = { name: b.name, w: b.w, d: b.d, floors: b.floors }; return 'window.CAMERA_MAP = ' + JSON.stringify(o).slice(0, -1) + ',"inside":[\n' + b.inside.map(function (i) { return JSON.stringify(i); }).join(',\n') + '\n]};\n'; }
+// A map from such text. Reads only the data and never runs it. Plain text of a map copied earlier works too.
+function readMap(t) { t = String(t); try { return normMap(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))); } catch (e) { return null; } }
+function mapMark(b) { var t = mapText(b), n = 5381, i; for (i = 0; i < t.length; i++) n = (n * 33 ^ t.charCodeAt(i)) >>> 0; return n.toString(36) + '-' + t.length; }
 function setHtml(el, html) { var t = document.createElement('template'); t.innerHTML = html; morphKids(el, t.content); }
 
 function sampleMap() {
@@ -31,7 +39,15 @@ class CamMap extends Drawer {
   constructor(root) {
     super(); this.root = root; this.on = false; this.listeners = []; var m = null, self = this;
     try { m = normMap(JSON.parse(localStorage.getItem(MAP_KEY))); } catch (e) {}
-    this.state.data = { buildings: [m || sampleMap()] }; this.isSample = !m;
+    var f = window.CAMERA_MAP ? normMap(window.CAMERA_MAP) : null, base = '';
+    try { base = localStorage.getItem(MAP_KEY + '-file') || ''; } catch (e) {}
+    this.fileMap = f; this.mark = f ? mapMark(f) : ''; this.edited = !!m;
+    if ((window.CAMERA_MAP && !f) || window.cameraMapError) this.fileError = this.state.toast = 'The file ' + MAP_FILE + ' could not be read, so it was left out. Its text has to be the whole text of a saved map, starting with window.CAMERA_MAP.';
+    if (f && !(m && base === this.mark)) { // the folder's map is new here
+      if (m && mapMark(m) !== this.mark) { this._undo.push({ buildings: [m] }); this.state.toast = 'The map from the maps folder is open. Undo brings back the one you had in this browser.'; }
+      m = f; this.edited = false;
+    }
+    this.state.data = { buildings: [m || sampleMap()] }; this.isSample = !m || !this.edited;
     root.innerHTML = '<section class="inview" data-inview="1" tabindex="0" aria-label="The map of the data center"></section><div class="panel"></div>';
     this.view = root.firstChild; this.panel = root.lastChild; this.acts = [];
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { self.view.addEventListener(n, function (e) { if (n === 'pointerdown' && e.target.closest('[data-ov]')) return; self[n === 'pointerdown' ? 'inDown' : n === 'pointermove' ? 'inMove' : 'inUp'](e); }); });
@@ -48,12 +64,20 @@ class CamMap extends Drawer {
   // ---- cameras of a floor, worked out once per drawing ----
   floor(f) { var b = this.b, k = this._fk; if (!k || k.b !== b) this._fk = k = { b: b, f: {} }; if (!k.f[f]) { var W = inWalls(b); k.f[f] = camFloor(b.inside.filter(function (i) { return i.f === f; }), W[0], W[1]); } return k.f[f]; }
   // ---- saving ----
-  queueSave() { var self = this; this.isSample = false; clearTimeout(this._st); this._st = setTimeout(function () { self.saveNow(); }, 400); this.listeners.forEach(function (f) { f(); }); }
-  saveNow() { if (this.isSample) return; clearTimeout(this._st); try { localStorage.setItem(MAP_KEY, JSON.stringify(this.b)); if (this.state.saveBad) this.setState({ saveBad: false }); } catch (e) { if (!this.state.saveBad) this.setState({ saveBad: true }); } }
+  queueSave() { var self = this; this.isSample = false; this.edited = true; clearTimeout(this._st); this._st = setTimeout(function () { self.saveNow(); }, 400); this.listeners.forEach(function (f) { f(); }); }
+  saveNow() { if (this.isSample) return; clearTimeout(this._st); try { localStorage.setItem(MAP_KEY, JSON.stringify(this.b)); localStorage.setItem(MAP_KEY + '-file', this.mark); if (this.state.saveBad) this.setState({ saveBad: false }); } catch (e) { if (!this.state.saveBad) this.setState({ saveBad: true }); } }
   // ---- changes to the building itself ----
   setB(up) { this.setData(function (d) { return Object.assign({}, d, { buildings: [Object.assign({}, d.buildings[0], up)] }); }); }
   replace(m, msg) { this._hTick = false; this._hTok = null; this.setData(function (d) { return Object.assign({}, d, { buildings: [m] }); }); this.setState({ inSel: [], inF: 1, inV: null, inCam: null, inDraft: null, inPlace: null, box: '', toast: msg }); }
   inPatch(fn) { this.setData(function (d) { var b = d.buildings[0], now = fn(b.inside); return !now || now === b.inside ? d : Object.assign({}, d, { buildings: [Object.assign({}, b, { inside: now.slice(0, IN_MAX) })] }); }); }
+  // Saving and opening a map file. Inside claude.ai a page can't save files, so there the text is copied instead.
+  canSave() { return window.top === window.self; }
+  saveFile() {
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob([mapText(this.b)], { type: 'text/javascript' })); a.href = u; a.download = 'room-map.js'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    this.setState({ toast: 'Saved as room-map.js in your downloads. Move it into the maps folder, in place of the one there, and reload the page.' });
+  }
+  useFile() { this.replace(this.fileMap, 'The map from the maps folder is back. Undo brings your changes back.'); this.edited = false; this.isSample = true; clearTimeout(this._st); try { localStorage.removeItem(MAP_KEY); } catch (e) {} this.queueDraw(); }
+  openFile(f) { var self = this; if (!f) return; f.text().then(function (t) { var m = readMap(t); if (m) self.replace(m, 'The map is open. Undo brings the earlier one back.'); else self.setState({ toast: 'This file isn’t a map saved from this page.' }); }, function () { self.setState({ toast: 'The file could not be opened.' }); }); }
   suggest() { var l = suggested(this.b, this.state.inF); if (!l.length) { this.setState({ toast: 'Nothing to add here. Draw a room first, or the cameras already see what is drawn.' }); return; } this.inAddItems(l); this.setState({ inSel: [], showCones: true, toast: l.length + (l.length === 1 ? ' camera' : ' cameras') + ' added on floor ' + this.state.inF + '. Undo takes them back.' }); }
   leaveInside() { location.hash = 'cameras'; }
   keys(e) {
@@ -121,8 +145,8 @@ class CamMap extends Drawer {
   }
   boxHtml(s, C) {
     var self = this, copy = s.box === 'copy', close = function () { self.setState({ box: '', boxMsg: '' }); };
-    return '<div class="modal" data-ov="1" data-key="' + s.box + '"><div class="card mbox" role="dialog" aria-modal="true" aria-label="' + (copy ? 'Copy the map' : 'Open a copied map') + '"><h2 class="hd">' + (copy ? 'Copy the map as text' : 'Open a copied map') + '</h2><p class="muted">' + (copy ? 'Keep this text somewhere safe. It brings the map back in another browser, or if this browser clears its data.' : 'Paste the text of a map you copied earlier. It takes the place of the map you have now, and Undo brings yours back.') + '</p><textarea class="inp" id="maptext" rows="8" spellcheck="false" aria-label="The map as text"' + (copy ? ' readonly' : '') + '>' + (copy ? h(JSON.stringify(this.b)) : '') + '</textarea>'
-      + (s.boxMsg ? '<p class="' + (s.boxBad ? 'errmsg' : 'okmsg') + '" role="status">' + h(s.boxMsg) + '</p>' : '') + '<div class="mrow"><button type="button" class="btn primary"' + C(copy ? function () { var bad = function () { var t = document.getElementById('maptext'); t.focus(); t.select(); self.setState({ boxBad: true, boxMsg: 'Copying was blocked. The text is selected, so press Ctrl/Cmd+C.' }); }; try { navigator.clipboard.writeText(JSON.stringify(self.b)).then(function () { self.setState({ boxBad: false, boxMsg: 'Copied.' }); }, bad); } catch (e) { bad(); } } : function () { var m = null; try { m = normMap(JSON.parse(document.getElementById('maptext').value)); } catch (e) {} if (!m) { self.setState({ boxBad: true, boxMsg: 'This isn’t the text of a map. Copy all of it, from the first bracket to the last.' }); return; } self.replace(m, 'The map is open. Undo brings the earlier one back.'); }) + '>' + (copy ? 'Copy' : 'Open this map') + '</button><button type="button" class="btn"' + C(close) + '>' + (copy ? 'Done' : 'Cancel') + '</button></div></div></div>';
+    return '<div class="modal" data-ov="1" data-key="' + s.box + '"><div class="card mbox" role="dialog" aria-modal="true" aria-label="' + (copy ? 'Copy the map' : 'Open a copied map') + '"><h2 class="hd">' + (copy ? 'Copy the map as text' : 'Open a copied map') + '</h2><p class="muted">' + (copy ? 'Save this text as room-map.js in the maps folder beside the page, and the page opens with this map. Open a copied map takes it too.' : 'Paste the text of a map you copied earlier. It takes the place of the map you have now, and Undo brings yours back.') + '</p><textarea class="inp" id="maptext" rows="8" spellcheck="false" aria-label="The map as text"' + (copy ? ' readonly' : '') + '>' + (copy ? h(mapText(this.b)) : '') + '</textarea>'
+      + (s.boxMsg ? '<p class="' + (s.boxBad ? 'errmsg' : 'okmsg') + '" role="status">' + h(s.boxMsg) + '</p>' : '') + '<div class="mrow"><button type="button" class="btn primary"' + C(copy ? function () { var bad = function () { var t = document.getElementById('maptext'); t.focus(); t.select(); self.setState({ boxBad: true, boxMsg: 'Copying was blocked. The text is selected, so press Ctrl/Cmd+C.' }); }; try { navigator.clipboard.writeText(mapText(self.b)).then(function () { self.setState({ boxBad: false, boxMsg: 'Copied.' }); }, bad); } catch (e) { bad(); } } : function () { var m = readMap(document.getElementById('maptext').value); if (!m) { self.setState({ boxBad: true, boxMsg: 'This isn’t the text of a map. Copy all of it, from the first bracket to the last.' }); return; } self.replace(m, 'The map is open. Undo brings the earlier one back.'); }) + '>' + (copy ? 'Copy' : 'Open this map') + '</button><button type="button" class="btn"' + C(close) + '>' + (copy ? 'Done' : 'Cancel') + '</button></div></div></div>';
   }
   panelHtml(o, s) {
     var self = this, C = function (f) { return ' data-c="' + self.act(f) + '"'; }, H = function (f) { return ' data-h="' + self.act(f) + '"'; }, F = this.floor(s.inF), b = this.b, x = '', ro = o.ro ? ' disabled' : '';
@@ -156,7 +180,7 @@ class CamMap extends Drawer {
       x += '<div><h3 class="sh">Cameras on floor ' + s.inF + '</h3>' + sum([{ l: 'Cameras', n: F.cams.length }].concat(F.racks ? [{ l: 'Rack fronts seen', n: F.nFront + ' of ' + F.racks }, { l: 'Rack backs seen', n: F.nBack + ' of ' + F.racks }] : [])) + '<label class="chk"><input type="checkbox"' + (s.showCones ? ' checked' : '') + H(function (e) { self.setState({ showCones: e.target.checked }); }) + '> Show what the cameras see</label>' + (s.showCones && F.cams.length && F.nFront < F.racks ? '<p class="muted"><i class="key"></i> An orange edge means no camera sees that rack’s front.</p>' : '') + '<button type="button" class="btn full"' + C(function () { self.suggest(); }) + '>Suggest cameras for this floor</button></div>';
       if (o.hasRooms) x += '<div><h3 class="sh">Rooms on floor ' + s.inF + '</h3>' + o.rooms.map(function (r) { return '<button type="button" class="inroom"' + C(r.pick) + '><span class="insw" style="' + r.sw + '"></span><b>' + h(r.name) + '</b><span>' + r.t + '</span></button>'; }).join('') + '</div>';
       if (o.copyOn) x += '<div><h3 class="sh">Copy this floor to</h3><div class="mrow"><select class="inp" aria-label="Copy this floor to" data-v="' + o.copyTo + '"' + H(o.setCopy) + '><option value="">Pick a floor</option>' + o.copyOpts.map(function (c) { return '<option value="' + c.id + '">' + c.label + '</option>'; }).join('') + '</select><button type="button" class="' + o.copyCls + '"' + (o.noCopy ? ' disabled' : '') + C(o.doCopy) + '>' + o.copyLabel + '</button></div>' + (o.copyAsk ? '<p class="errmsg">' + o.copyAskText + '</p>' : '') + '</div>';
-      x += '<div><h3 class="sh">This map</h3><p class="muted">It is saved in this browser only, and nobody else sees it. The sample is made up.</p><div class="mrow wrap"><button type="button" class="btn"' + C(function () { self.replace({ id: 'dc', name: 'My data center', w: 40, d: 30, floors: 1, inside: [] }, 'The map is empty now. Set the size in the panel, then start with the rooms. Undo brings the earlier map back.'); }) + '>Start empty</button><button type="button" class="btn"' + C(function () { self.replace(sampleMap(), 'The sample is back. Undo brings your map back.'); }) + '>Back to the sample</button><button type="button" class="btn"' + C(function () { self.setState({ box: 'copy', boxMsg: '' }); }) + '>Copy as text</button><button type="button" class="btn"' + C(function () { self.setState({ box: 'open', boxMsg: '' }); }) + '>Open a copied map</button></div></div>';
+      x += '<div><h3 class="sh">This map</h3><p class="muted">' + (this.fileMap ? (this.edited ? 'You changed the map from the maps folder. The changes are in this browser only, until you put a new file in the folder.' : 'This is the map from the maps folder.') : 'It is saved in this browser only, and nobody else sees it. The sample is made up.' + (this.canSave() ? ' To keep yours as a file, save it and put it in the maps folder beside the page.' : '')) + '</p><div class="mrow wrap">' + (this.canSave() ? '<button type="button" class="btn primary"' + C(function () { self.saveFile(); }) + '>Save as a file</button><label class="btn fbtn">Open a file<input type="file" accept=".js,.json,.txt"' + H(function (e) { self.openFile(e.target.files && e.target.files[0]); e.target.value = ''; }) + '></label>' : '') + (this.fileMap && this.edited ? '<button type="button" class="btn"' + C(function () { self.useFile(); }) + '>Back to the folder’s map</button>' : '') + '<button type="button" class="btn"' + C(function () { self.replace({ id: 'dc', name: 'My data center', w: 40, d: 30, floors: 1, inside: [] }, 'The map is empty now. Set the size in the panel, then start with the rooms. Undo brings the earlier map back.'); }) + '>Start empty</button><button type="button" class="btn"' + C(function () { self.replace(sampleMap(), 'The sample is back. Undo brings your map back.'); }) + '>Back to the sample</button><button type="button" class="btn"' + C(function () { self.setState({ box: 'copy', boxMsg: '' }); }) + '>Copy as text</button><button type="button" class="btn"' + C(function () { self.setState({ box: 'open', boxMsg: '' }); }) + '>Open a copied map</button></div></div>';
     }
     return '<div class="inpanel" data-key="' + h(o.one ? this.state.inSel[0] : o.many ? 'many' : 'map') + '">' + x + '</div>';
   }

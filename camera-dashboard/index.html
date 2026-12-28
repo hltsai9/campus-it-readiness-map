@@ -16,5 +16,6 @@
 <main><div id="focus" hidden></div><div id="stat"><p id="msg"></p><button id="miss" hidden></button><button id="prev" aria-label="Previous cameras">Back</button><button id="pause" aria-pressed="false">Pause</button><button id="next" aria-label="Next cameras">Next</button></div><div id="bar"><i></i></div><div id="wall"></div></main></div>
 <div id="map"></div>
 <div id="say" class="vh" aria-live="polite"></div>
+<!-- your own map, if there is one: see maps/README.md --><script src="maps/room-map.js" onload="self.cameraMapError=!self.CAMERA_MAP"></script>
 <script src="drawing.js"></script><script src="cameras.js"></script><script src="view3d.js"></script><script src="map.js"></script><script src="wall.js"></script>
 </body></html>

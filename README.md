@@ -9,15 +9,17 @@ nothing is connected to a real system.
 1. On this branch, press **Code**, then **Download ZIP**, and unzip it.
 2. Open `camera-dashboard/index.html` in a browser. It needs no installation and no server.
 
-## Draw your room and copy it
+## Use your own room map
 
 1. Open **Map** at the top, then press **Start empty** in the panel. Set the width, depth and number of floors.
 2. Draw the rooms first, then racks and doors, then place the cameras. **Suggest cameras for this floor** places a first set.
-3. Press **Copy as text** and keep the text. **Open a copied map** brings the map back in another browser.
+3. Press **Save as a file**. The browser saves `room-map.js` in your downloads.
+4. Move it into `camera-dashboard/maps/` and reload the page. From then on, `index.html` opens with your map.
 
-The map is saved only in the browser you draw it in.
+More in [camera-dashboard/maps](camera-dashboard/maps/README.md).
 
-**This repository is public.** Keep the text of a real map, real camera positions and real names out of it.
+**This repository is public.** Git ignores `maps/room-map.js`, so your real map isn't committed by accident. That doesn't
+stop an upload through GitHub's website, so please keep real rooms, camera positions and names out of it there too.
 
 ## Files, in `camera-dashboard/`
 
@@ -25,7 +27,8 @@ The map is saved only in the browser you draw it in.
 | --- | --- |
 | `index.html`, `page.css` | The page and its look |
 | `wall.js` | The camera wall, sample alerts and sample badge records |
-| `map.js` | The map view: its panel, saving, and copying the map as text |
+| `maps/` | The folder for your own map, `room-map.js`, with a made-up sample beside it |
+| `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
 | `drawing.js`, `tool.css`, `view3d.js` | The drawing tool, copied from the inside view of the campus map (branch `easier-editing`) |
 | `three.min.js`, `RoomEnvironment.js`, `three-LICENSE` | three.js (MIT), for the 3D view |

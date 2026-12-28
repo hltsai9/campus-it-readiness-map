@@ -203,6 +203,7 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(pages>1&&!paused){left--;if(left<=0){left=+$('sec').value;page++;dirty=true}}
  const s=+$('sec').value;document.querySelector('#bar i').style.width=pages>1&&!paused?`${(1-left/s)*100}%`:'0';
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
+if(map.fileError){const p=document.createElement('p');p.className='gap';p.textContent=map.fileError;$('focus').before(p)}
 build();alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
 route();$('clock').textContent=hms(now());setInterval(tick,1000);
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.body.classList.contains('mapping'))drawWall()},60)});ro.observe(document.querySelector('main'));
