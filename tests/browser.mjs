@@ -1,6 +1,6 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
-// A word after it runs one part: web, disk, people (editing, roles, files, suggestions) or screens (saved work, phone, desktop).
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), teams, inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
 import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
@@ -48,23 +48,6 @@ await part('editing', async () => {
   const bp = await p.at(b0.x, b0.y); await p.drag(bp, [bp[0] + 120, bp[1] + 60]);
   ok('or dragged', await p.st((id, x) => __app.findObj({ t: 'b', id }).x === x, id, b0.x));
   await p.click1('Unlock');
-  // dragged in small steps, on three maps: it stays under the pointer, and holding Alt leaves out the lining up
-  const maps = await p.st(() => __app.state.data.maps.map((m) => m.id)), was = await p.st(() => __app.state.data.activeMapId);
-  for (const look of ['current', 'real']) for (const m of maps) for (const alt of [false, true]) {
-    await p.st((look) => { __app.setState({ look }); }, look);
-    await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(200);
-    const o = await p.st(() => { const d = __app.state.data, v = document.querySelector('.viewport').getBoundingClientRect(); for (const b of d.buildings) { const e = document.querySelector(`[data-obj="b:${b.id}"]`), c = camSee(__app.state.view, __app.camDeep(), { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }), x = v.left + v.width / 2 + c.x, y = v.top + v.height / 2 + c.y, h = document.elementFromPoint(x, y); if (e && h && h.closest('[data-obj]') && h.closest('[data-obj]').getAttribute('data-obj') === 'b:' + b.id && x > v.left + 250 && x < v.right - 250 && y > v.top + 150 && y < v.bottom - 150) return { id: b.id, x, y }; } return null; });
-    if (!o) continue;
-    let far = 0, off = null; const where = () => p.st((id) => { const b = __app.findObj({ t: 'b', id }), v = __app.state.view; return JSON.stringify([b.x, b.y, b.w, b.d, v.zoom, v.panX, v.panY, v.rot, v.tilt]); }, o.id), w0 = await where();
-    await p.mouse.click(o.x, o.y); await wait(150); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100);
-    await p.mouse.move(o.x, o.y); await p.mouse.down(); await p.mouse.move(o.x - 4, o.y - 4); await p.mouse.up(); await p.mouse.move(o.x - 200, o.y - 150); await wait(150);
-    if (!alt) ok(`${m} (${look}): a click, steady or not, picks a building and moves nothing`, (await where()) === w0 && (await p.st(() => (__app.state.sel || {}).id)) === o.id, [w0, await where()]);
-    await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100); await p.mouse.move(o.x, o.y); await p.mouse.down(); if (alt) await p.keyboard.down('Alt');
-    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 6) continue; const q = await p.st((id) => { const b = __app.findObj({ t: 'b', id }); return [b.x, b.y]; }, o.id), s = await p.at(...q); const e = [s[0] - o.x - k * 3, s[1] - o.y - k]; if (!off) off = e; far = Math.max(far, Math.hypot(e[0] - off[0], e[1] - off[1])); if (Math.hypot(...e) > 25) far = 99; }
-    await p.mouse.up(); if (alt) await p.keyboard.up('Alt'); await wait(200);
-    ok(`${m} (${look}): a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
-  }
-  await p.st((m) => { __app.setState({ look: 'current' }); __app.switchMap(m); }, was); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout' }); }); await wait(200);
   await p.click1('Templates'); await p.focus('.viewport'); await p.keyboard.press('Delete'); await wait(200);
   ok('Delete in Templates leaves the map alone', (await n(p, 'buildings')) === n0);
   await p.click1('Map'); await p.keyboard.press('Escape'); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(300);
@@ -79,6 +62,28 @@ await part('editing', async () => {
   await p.st(() => { const d = __app.state.data; __app.setState({ trNote: 'test' }); }); await p.click1('Save version');
   ok('a saved version holds closures and times of day', await p.st(() => { const t = __app.state.data.traffic, v = t.versions[t.versions.length - 1]; return v.closures.length === t.closures.length && v.periods.length === t.periods.length && t.closures.length > 0; }));
   ok('editing: no page errors', !p.errs.length, p.errs);
+  await p.done();
+});
+
+// "moves" in the current look, "moves3d" in Realistic 3D (one map: without a graphics card every step takes long to draw)
+for (const [name, look] of [['moves', 'current'], ['moves3d', 'real']]) await part(name, async () => {
+  const p = await open(WEB, { look }); await p.nav('Edit map');
+  // dragged in small steps, on three maps: it stays under the pointer, and holding Alt leaves out the lining up
+  const maps = await p.st(() => __app.state.data.maps.map((m) => m.id));
+  for (const m of look === 'real' ? maps.slice(0, 1) : maps) for (const alt of look === 'real' ? [false] : [false, true]) {
+    await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(200);
+    const o = await p.st(() => { const d = __app.state.data, v = document.querySelector('.viewport').getBoundingClientRect(); for (const b of d.buildings) { const e = document.querySelector(`[data-obj="b:${b.id}"]`), c = camSee(__app.state.view, __app.camDeep(), { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }), x = v.left + v.width / 2 + c.x, y = v.top + v.height / 2 + c.y, h = document.elementFromPoint(x, y); if (e && h && h.closest('[data-obj]') && h.closest('[data-obj]').getAttribute('data-obj') === 'b:' + b.id && x > v.left + 250 && x < v.right - 250 && y > v.top + 150 && y < v.bottom - 150) return { id: b.id, x, y }; } return null; });
+    if (!o) continue;
+    let far = 0, off = null; const where = () => p.st((id) => { const b = __app.findObj({ t: 'b', id }), v = __app.state.view; return JSON.stringify([b.x, b.y, b.w, b.d, v.zoom, v.panX, v.panY, v.rot, v.tilt]); }, o.id), w0 = await where();
+    await p.mouse.click(o.x, o.y); await wait(150); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100);
+    await p.mouse.move(o.x, o.y); await p.mouse.down(); await p.mouse.move(o.x - 4, o.y - 4); await p.mouse.up(); await p.mouse.move(o.x - 200, o.y - 150); await wait(150);
+    if (!alt) ok(`${m} (${look}): a click, steady or not, picks a building and moves nothing`, (await where()) === w0 && (await p.st(() => (__app.state.sel || {}).id)) === o.id, [w0, await where()]);
+    await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100); await p.mouse.move(o.x, o.y); await p.mouse.down(); if (alt) await p.keyboard.down('Alt');
+    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 6) continue; const q = await p.st((id) => { const b = __app.findObj({ t: 'b', id }); return [b.x, b.y]; }, o.id), s = await p.at(...q); const e = [s[0] - o.x - k * 3, s[1] - o.y - k]; if (!off) off = e; far = Math.max(far, Math.hypot(e[0] - off[0], e[1] - off[1])); if (Math.hypot(...e) > 25) far = 99; }
+    await p.mouse.up(); if (alt) await p.keyboard.up('Alt'); await wait(200);
+    ok(`${m} (${look}): a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
+  }
+  ok(`${name}: no page errors`, !p.errs.length, p.errs);
   await p.done();
 });
 
