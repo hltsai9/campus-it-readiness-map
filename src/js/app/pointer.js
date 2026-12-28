@@ -100,16 +100,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         var gl = Infinity, gr = -Infinity, gt = Infinity, gb = -Infinity;
         dr.group.forEach(function (g) { gl = Math.min(gl, g.ox - g.hw); gr = Math.max(gr, g.ox + g.hw); gt = Math.min(gt, g.oy - g.hd); gb = Math.max(gb, g.oy + g.hd); });
         dr.gb = { l: gl, r: gr, t: gt, b: gb };
-        var d0 = this.state.data, xs = [0, d0.mapW / 2, d0.mapW], ys = [0, d0.mapD / 2, d0.mapD];
-        [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['movers', 'm']].forEach(function (kv) {
+        var d0 = this.state.data, solid = list.some(function (o) { return o.t === 'b' || o.t === 'r'; }), W0 = Number(d0.mapW), D0 = Number(d0.mapD);
+        // What it can line up with: buildings and roads with each other and the map's edges, plants with plants. Cars and people with nothing.
+        dr.lines = solid ? [{ l: 0, r: W0, t: 0, b: D0, only: 'edge' }] : [];
+        (solid ? [['buildings', 'b'], ['roads', 'r']] : list.some(function (o) { return o.t === 'g'; }) ? [['greens', 'g']] : []).forEach(function (kv) {
           d0[kv[0]].forEach(function (it) {
-            if (self.isInSel(list, kv[1], it.id)) return;
+            if (self.isInSel(list, kv[1], it.id) || (Number(it.ang) || 0) % 90 !== 0) return; // a turned road has no straight edge to line up with
             var ex = self.ext(kv[1], it), x = Number(it.x), y = Number(it.y);
-            if (kv[1] === 'g') { xs.push(x); ys.push(y); return; }
-            xs.push(x - ex.hw, x, x + ex.hw); ys.push(y - ex.hd, y, y + ex.hd);
+            dr.lines.push({ l: x - ex.hw, r: x + ex.hw, t: y - ex.hd, b: y + ex.hd, only: solid ? '' : 'mid' });
           });
         });
-        dr.snapXs = xs; dr.snapYs = ys;
       }
     }
     cancelAnimationFrame(this._anim);
@@ -155,7 +155,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       this.gaPatch(gi[0], function (g) { var gp = g.pts.slice(); gp.splice(gi[1] + 1, 0, [dr.ox, dr.oy]); return { pts: gp }; });
     }
     if (dr.kind === 'trh') {
-      var gm = this.screenToMap(dx, dy), grd = this.state.snap || 0;
+      var to2 = this.dragTo(dr.ox, dr.oy, dr, e), gm = to2 ? [to2[0] - dr.ox, to2[1] - dr.oy] : this.screenToMap(dx, dy), grd = e.altKey ? 0 : this.state.snap || 0;
       var gq = dr.gp0 && this.groundAt(e.clientX, e.clientY); // ground areas: stay right under the pointer, however far it moves
       if (gq) gm = [gq[0] - dr.gp0[0], gq[1] - dr.gp0[1]];
       var nx = dr.ox + gm[0], ny = dr.oy + gm[1];
@@ -174,30 +174,19 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx / pk, panY: v.panY + dy / pk, panZ: (v.panZ || 0) + dy / pk * Math.tan(v.tilt * Math.PI / 180) }) });
       }
     } else if (dr.kind === 'move') {
-      var cur = this.state.view, d = this.state.data;
-      var t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
-      var sx = dx / cur.zoom, sy = dy / (cur.zoom * Math.max(0.25, Math.cos(t)));
-      var gx = sx * Math.cos(r) + sy * Math.sin(r);
-      var gy = -sx * Math.sin(r) + sy * Math.cos(r);
-      var grid = this.state.snap || 0, thr = 8 / Math.max(cur.zoom, 0.2);
-      var best = function (moving, cands) {
-        var bd = null, bc = null;
-        moving.forEach(function (m) { cands.forEach(function (c) { var df = c - m; if (Math.abs(df) <= thr && (bd === null || Math.abs(df) < Math.abs(bd))) { bd = df; bc = c; } }); });
-        return bd === null ? null : { d: bd, c: bc };
-      };
-      var gb = dr.gb, p0 = dr.group[0], guideX = null, guideY = null;
-      var sxr = this.state.smart ? best([gb.l + gx, (gb.l + gb.r) / 2 + gx, gb.r + gx], dr.snapXs) : null;
-      if (sxr) { gx += sxr.d; guideX = sxr.c; }
-      else if (grid > 0) gx = Math.round((p0.ox + gx) / grid) * grid - p0.ox;
-      else gx = Math.round(gx);
-      var syr = this.state.smart ? best([gb.t + gy, (gb.t + gb.b) / 2 + gy, gb.b + gy], dr.snapYs) : null;
-      if (syr) { gy += syr.d; guideY = syr.c; }
-      else if (grid > 0) gy = Math.round((p0.oy + gy) / grid) * grid - p0.oy;
-      else gy = Math.round(gy);
+      // The object stays under the pointer: it goes as far on the ground as the pointer went on the screen.
+      var d = this.state.data, lead = dr.group.filter(function (g) { return g.t === dr.obj.t && g.id === dr.obj.id; })[0] || dr.group[0];
+      var to = this.dragTo(lead.ox, lead.oy, dr, e);
+      if (!to) return; // over the sky
+      var px = Math.max(0.05, this.state.view.zoom * camSee(this.state.view, this.camDeep(), { x: to[0] - d.mapW / 2, y: to[1] - d.mapD / 2, h: 0 }).k); // screen pixels to one map unit, there
+      var gx = to[0] - lead.ox, gy = to[1] - lead.oy, grid = e.altKey ? 0 : this.state.snap || 0, b = dr.gb;
+      var hit = this.state.smart && !e.altKey ? lineUp({ l: b.l + gx, r: b.r + gx, t: b.t + gy, b: b.b + gy }, dr.lines, 90 / px, 3 / px) : { x: null, y: null };
+      if (hit.x) gx += hit.x.d; else if (grid > 0) gx = Math.round((lead.ox + gx) / grid) * grid - lead.ox;
+      if (hit.y) gy += hit.y.d; else if (grid > 0) gy = Math.round((lead.oy + gy) / grid) * grid - lead.oy;
       var upd = {};
       dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: clamp(r1(g.ox + gx), 0, d.mapW), y: clamp(r1(g.oy + gy), 0, d.mapD) }; });
       this.applyUpdates(upd);
-      this.setState({ guides: { x: guideX, y: guideY } });
+      this.setState({ guides: { x: hit.x ? hit.x.at : null, y: hit.y ? hit.y.at : null } });
     }
   }
   onUp(e) {

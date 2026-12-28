@@ -134,17 +134,11 @@ function insideFlip(list, W, D, axis) {
     return n;
   });
 }
-// Lines that things line up with on a floor: the outside walls, and the edges and middles of what is there
+// What things line up with on a floor (see lineUp in handles.js): the outside walls, and what is drawn there
 function inLines(list, skip, W, D) {
-  var xs = [0, W / 2, W], ys = [0, D / 2, D];
-  list.forEach(function (it) { if (skip[it.id] || it.k === 'label') return; var b = inBox(it); xs.push(b.l, b.r); ys.push(b.t, b.b); if (it.k !== 'room') { xs.push((b.l + b.r) / 2); ys.push((b.t + b.b) / 2); } });
-  return { xs: xs, ys: ys };
-}
-// The closest of those lines to any of our own (within "near" metres), as { d: how far to move, at: the line }
-function inBest(mine, lines, near) {
-  var hit = null;
-  mine.forEach(function (m) { lines.forEach(function (c) { var d = c - m; if (Math.abs(d) <= near && (!hit || Math.abs(d) < Math.abs(hit.d) - 1e-6)) hit = { d: d, at: c }; }); });
-  return hit;
+  var out = [{ l: 0, r: W, t: 0, b: D, only: 'edge' }];
+  list.forEach(function (it) { if (skip[it.id] || it.k === 'label') return; var b = inBox(it); out.push({ l: b.l, r: b.r, t: b.t, b: b.b, only: it.k === 'room' ? 'edge' : '' }); });
+  return out;
 }
 // A door goes into the nearest wall: of the building, a room or a drawn wall. Null when there is none close by.
 function inDoorSpot(list, W, D, x, y, near) {

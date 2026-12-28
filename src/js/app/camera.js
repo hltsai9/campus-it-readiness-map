@@ -82,6 +82,13 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     });
     return l > r ? null : { x: (l + r) / 2 - (Number(d.mapW) || 1400) / 2, y: (t + b) / 2 - (Number(d.mapD) || 900) / 2, h: h };
   }
+  // Where map point (x, y) goes when the pointer has moved from where drag dr began to where it is now. Null over the sky.
+  dragTo(x, y, dr, e) {
+    var d = this.state.data, W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, v = this.state.view, deep = this.camDeep();
+    var a = this.screenPt(dr.x0, dr.y0), b = this.screenPt(e.clientX, e.clientY), c = camSee(v, deep, { x: x - W / 2, y: y - D / 2, h: 0 });
+    var g = a && b && camAt(v, deep, c.x + b[0] - a[0], c.y + b[1] - a[1], 0);
+    return g ? [g.x + W / 2, g.y + D / 2] : null;
+  }
   screenToMap(dx, dy) {
     var cur = this.state.view, t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
     var sx = dx / cur.zoom, sy = dy / (cur.zoom * Math.max(0.25, Math.cos(t)));

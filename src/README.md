@@ -50,7 +50,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `team-work` | What each team may change, and how its work is compared and joined with the admin's |
 | `disk-copy` | A second copy of the saved work when the page is opened from disk |
 | `suggestions` | The queue of suggested objects: cleaning, adding up files and votes, outlines |
-| `handles`, `add-list` | Resizing and turning by dragging, and the list of what can be added |
+| `handles`, `add-list` | Resizing and turning by dragging, what a dragged object lines up with, and the list of what can be added |
 
 **`js/app/`**: the app itself, one class split by feature. It holds the page's state and reacts to clicks and keys.
 Each file starts with `class Component extends DCLogic {` and ends with `}`, so editors can read it on its own;

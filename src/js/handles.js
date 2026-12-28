@@ -60,3 +60,25 @@ function handleDrag(t, it, k, px, py, grid) {
   var W = r1(clamp(u, lo, hi)), D = r1(clamp(v, lo, hi)), c = { x: op[0], y: op[1], ang: b.ang }, m2 = boxPt(c, sx * W / 2, sy * D / 2);
   return { w: W, d: D, x: r1(m2[0]), y: r1(m2[1]) };
 }
+// Lining up while something is dragged. box and others are { l, r, t, b }; an "only: 'mid'" box lines up by its middle alone.
+// Only what is close by counts (within "reach"), and of that the three closest, so a busy map doesn't pull from all sides.
+// What the box sits inside (a room, a yard) counts as well. Edges go with edges and middles with middles.
+// Returns { x, y }, each { d: how far to move, at: the line } or null when nothing is within "near".
+function lineUp(box, others, reach, near) {
+  var around = [], close = [], hit = { x: null, y: null };
+  others.forEach(function (o) {
+    if (o.l <= box.l && o.r >= box.r && o.t <= box.t && o.b >= box.b) { around.push(o); return; }
+    var g = Math.hypot(Math.max(0, o.l - box.r, box.l - o.r), Math.max(0, o.t - box.b, box.t - o.b));
+    if (g <= reach) close.push({ g: g, o: o });
+  });
+  close.sort(function (a, b) { return a.g - b.g; });
+  var pull = function (k, mine, line) { var d = line - mine; if (Math.abs(d) <= near && (!hit[k] || Math.abs(d) < Math.abs(hit[k].d) - 1e-6)) hit[k] = { d: d, at: line }; };
+  around.concat(close.slice(0, 3).map(function (c) { return c.o; })).forEach(function (o) {
+    [['x', 'l', 'r'], ['y', 't', 'b']].forEach(function (a) {
+      var k = a[0], p = a[1], q = a[2];
+      if (o.only !== 'edge') pull(k, (box[p] + box[q]) / 2, (o[p] + o[q]) / 2);
+      if (o.only !== 'mid' && box.only !== 'mid') { pull(k, box[p], o[p]); pull(k, box[p], o[q]); pull(k, box[q], o[p]); pull(k, box[q], o[q]); }
+    });
+  });
+  return hit;
+}

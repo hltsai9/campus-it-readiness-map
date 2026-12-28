@@ -3,6 +3,17 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 28, 2026
+
+These changes are on the `easier-editing` branch.
+
+- **Objects are easier to move.** A dragged object now stays under the pointer. Before, it could run ahead of it, most of all when the map was tilted or you were close up.
+- It lines up only with what is right beside it, and only when it is very close. Before, it lined up with everything on the map, trees, cars and people included.
+- It moves in steps of 0.5 m instead of 5 m. Arrow keys use the same steps, and Shift still makes them ten times as far. You can change the step under **Lining things up**: click empty ground to see it.
+- Hold **Alt** (**Option** on a Mac) while you drag or resize to place something freely.
+- Your browser remembers the step, and whether lining up is on.
+- Inside buildings, things also line up only with what is close by.
+
 ## December 24, 2026
 
 These changes are on the `easier-editing` branch.

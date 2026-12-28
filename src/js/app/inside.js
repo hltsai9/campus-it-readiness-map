@@ -137,7 +137,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   inSnap(p, free, skip) { // a point: to the lines on the floor, else to every 10 cm
     if (free) return [r2(p[0]), r2(p[1])];
-    var b = this.inB(), q = inWalls(b), L = inLines(this.inList(), skip || {}, q[0], q[1]), near = 8 / this.inView().z, hx = inBest([p[0]], L.xs, near), hy = inBest([p[1]], L.ys, near);
+    var b = this.inB(), q = inWalls(b), L = inLines(this.inList(), skip || {}, q[0], q[1]), z = this.inView().z, hit = lineUp({ l: p[0], r: p[0], t: p[1], b: p[1] }, L, 90 / z, 5 / z), hx = hit.x, hy = hit.y;
     return [hx ? r2(hx.at) : Math.round(p[0] * 10) / 10, hy ? r2(hy.at) : Math.round(p[1] * 10) / 10, hx ? hx.at : null, hy ? hy.at : null];
   }
   inTrayEnd() {
@@ -214,7 +214,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var mx = p[0] - dr.at[0], my = p[1] - dr.at[1], k = dr.box, near = 8 / this.inView().z, gd = {}, one = dr.list[0], w = inWalls(this.inB());
       if (dr.list.length === 1 && one.k === 'door' && !e.altKey) { var sp = inDoorSpot(this.inList(), w[0], w[1], one.x + mx, one.y + my, Math.max(0.8, near * 2)); if (sp) { up[one.id] = { x: sp.x, y: sp.y, ang: sp.ang }; this.inUpdate(up); this.setState({ inGuide: null }); return; } }
       if (!e.altKey) {
-        var hx = inBest([k.l + mx, (k.l + k.r) / 2 + mx, k.r + mx], dr.lines.xs, near), hy = inBest([k.t + my, (k.t + k.b) / 2 + my, k.b + my], dr.lines.ys, near);
+        var hit = lineUp({ l: k.l + mx, r: k.r + mx, t: k.t + my, b: k.b + my }, dr.lines, near * 11, near / 2), hx = hit.x, hy = hit.y;
         if (hx) { mx += hx.d; gd.x = hx.at; } else mx = Math.round((k.l + mx) * 10) / 10 - k.l;
         if (hy) { my += hy.d; gd.y = hy.at; } else my = Math.round((k.t + my) * 10) / 10 - k.t;
       }

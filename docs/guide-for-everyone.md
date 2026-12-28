@@ -227,7 +227,7 @@ You draw on the flat **Plan**, in real metres. Pick a group on the left, then wh
 
 Click something to see its settings in the panel, with exact sizes and a note.
 
-- **Drag it** to move it. It lines up with walls and with what is around it. Hold Alt to place it freely.
+- **Drag it** to move it. It lines up with walls and with what is right beside it, once it is very close. Hold Alt to place it freely.
 - **Drag a corner** to resize it. **Drag the end of a row** to add or remove racks.
 - **Rack rows** also have their first number, rack width and depth, and which way the fronts face. The light stripe on a row is the front.
 - **Several at once:** Shift-click, or drag a box. To drag a box over a room, make sure the room isn't picked.

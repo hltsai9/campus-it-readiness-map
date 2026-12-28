@@ -55,7 +55,7 @@ Click an object. Its settings show at the top of the panel, and only its setting
 
 ![A picked building, with handles and a toolbar](pictures/admin-picked.webp)
 
-- **Drag it** to move it. It lines up with the grid and with other objects.
+- **Drag it** to move it. It stays under the pointer and moves in steps of 0.5 m. When an edge or a middle comes very close to that of something right beside it, it lines up, and a line shows where. Hold **Alt** (**Option** on a Mac) while you drag to place it freely.
 - **Drag a corner** to resize it. The size in metres shows beside it.
 - **Drag an end** of a road, walkway or fence to make it longer and turn it.
 - **Drag the round blue handle** to turn a parking lot, solar parking, pond, yard or curved road.
@@ -113,7 +113,7 @@ Shift-click objects, or drag a box over empty ground. From left to right picks w
 
 ### The map itself
 
-Click empty ground to see the map's own settings: name, width and depth, new, duplicate and delete, and how things snap. Press Enter after you type a size.
+Click empty ground to see the map's own settings: name, width and depth, new, duplicate and delete. **Lining things up** is there too: the size of the steps, and a tick to turn the lining up off. Your browser remembers both. Press Enter after you type a size.
 
 ![The settings of the map](pictures/admin-map-settings.webp)
 
@@ -248,7 +248,8 @@ Under **PO list** in a phase you can upload a list of requests and orders as a C
 | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z | Undo, redo |
 | Ctrl/Cmd+C, V, D | Copy, paste, duplicate |
 | Delete | Delete what is picked, unless it's locked |
-| Arrow keys | Nudge. With Shift, ten times as far |
+| Arrow keys | Nudge by one step, 0.5 m unless you change it. With Shift, ten times as far |
+| Alt while dragging | Place it freely, without lining up |
 | Shift-click | Pick one more |
 | V, H, or hold Space | Pick, hand, hand for now |
 | Z Enter, then W, O or E and Enter | Zoom to a window, to objects, or to everything |
