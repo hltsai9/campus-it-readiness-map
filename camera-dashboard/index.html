@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data center camera dashboard</title>
+<meta name="claude:search" content="Interactive prototype of a data center camera wall for first-line support, with a floor plan editor. People draw rooms, racks and cameras on a map, and the wall shows every camera at once or in turn. A sample alert brings the cameras that see that rack or room to the front. White page, navy bar, dark drawn camera pictures. Similar to a CCTV video wall, NOC monitor or floor planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<link rel="stylesheet" href="tool.css"><link rel="stylesheet" href="page.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<header class="w"><h1>Data center cameras</h1><nav aria-label="Views"><a id="tcam" href="#cameras">Camera wall</a><a id="tmap" href="#map">Map</a></nav><span id="clock"></span><span class="sp"></span>
+<label for="per" class="wo">On screen<select id="per"><option value="auto">All if they fit, or rotate</option><option value="all">Always all, however small</option><option value="4">4 at a time</option><option value="9">9 at a time</option><option value="16">16 at a time</option><option value="25">25 at a time</option></select></label>
+<label for="sec" class="wo">Change every<select id="sec"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+<button id="hold" class="wo" aria-pressed="false">Hold this view</button><button id="wm" class="wo" aria-pressed="false">Wall screen</button></header>
+<div id="band" class="w"><p><b>Try it: send a sample alert.</b> The pictures and alerts are made up.</p>
+<label class="vh" for="kind">Sample alert</label><select id="kind"></select><button id="send">Send alert</button></div>
+<div id="body" class="w"><aside><section id="asec"><div class="row"><h2>Alerts</h2><span class="sm" id="acount"></span></div><div class="chips" id="src"></div><div id="alerts"></div></section>
+<section id="rsec"><div class="row"><h2>Map</h2><span class="sm">Blue = on screen now</span><span id="fl"></span></div><div id="mini"></div><div id="rooms"></div></section></aside>
+<main><div id="focus" hidden></div><div id="stat"><p id="msg"></p><button id="miss" hidden></button><button id="prev" aria-label="Previous cameras">Back</button><button id="pause" aria-pressed="false">Pause</button><button id="next" aria-label="Next cameras">Next</button></div><div id="bar"><i></i></div><div id="wall"></div></main></div>
+<div id="map"></div>
+<div id="say" class="vh" aria-live="polite"></div>
+<script src="drawing.js"></script><script src="cameras.js"></script><script src="view3d.js"></script><script src="map.js"></script><script src="wall.js"></script>
+</body></html>
