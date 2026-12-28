@@ -26,6 +26,7 @@ stop an upload through GitHub's website, so please keep real rooms, camera posit
 | File | What it holds |
 | --- | --- |
 | `index.html`, `page.css` | The page and its look |
+| `dom.js` | Puts everything on the page as plain elements and text, so no markup from a map or a name can run |
 | `wall.js` | The camera wall, sample alerts and sample badge records |
 | `maps/` | The folder for your own map, `room-map.js`, with a made-up sample beside it |
 | `map.js` | The map view: its panel, reading and saving the map |

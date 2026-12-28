@@ -23,7 +23,7 @@ function mapText(b) { var o = { name: b.name, w: b.w, d: b.d, floors: b.floors }
 // A map from such text. Reads only the data and never runs it. Plain text of a map copied earlier works too.
 function readMap(t) { t = String(t); try { return normMap(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1))); } catch (e) { return null; } }
 function mapMark(b) { var t = mapText(b), n = 5381, i; for (i = 0; i < t.length; i++) n = (n * 33 ^ t.charCodeAt(i)) >>> 0; return n.toString(36) + '-' + t.length; }
-function setHtml(el, html) { var t = document.createElement('template'); t.innerHTML = html; morphKids(el, t.content); }
+function setHtml(el, html) { morphKids(el, domFrom(html)); }
 
 function sampleMap() {
   var b = { id: 'dc', name: 'Sample data center', w: 41.67, d: 33.33, floors: 2, inside: demoInsides().b4 };
@@ -48,7 +48,7 @@ class CamMap extends Drawer {
       m = f; this.edited = false;
     }
     this.state.data = { buildings: [m || sampleMap()] }; this.isSample = !m || !this.edited;
-    root.innerHTML = '<section class="inview" data-inview="1" tabindex="0" aria-label="The map of the data center"></section><div class="panel"></div>';
+    fill(root, '<section class="inview" data-inview="1" tabindex="0" aria-label="The map of the data center"></section><div class="panel"></div>');
     this.view = root.firstChild; this.panel = root.lastChild; this.acts = [];
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { self.view.addEventListener(n, function (e) { if (n === 'pointerdown' && e.target.closest('[data-ov]')) return; self[n === 'pointerdown' ? 'inDown' : n === 'pointermove' ? 'inMove' : 'inUp'](e); }); });
     this.view.addEventListener('dblclick', function (e) { if (!e.target.closest('[data-ov]') && self.state.inPlace === 'tray') self.inTrayEnd(); });
