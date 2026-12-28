@@ -1,6 +1,6 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   onDown(e) {
-    this._hTok = null;
+    this._hTok = null; this._fitSoon = false;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
     var obj = null;
@@ -93,7 +93,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (!this.findObj(obj)) dr.kind = 'orbit';
       else {
         var list = this.selList();
-        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
+        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; dr.fresh = true; this.setState({ sel: obj, extra: [] }); }
         list = list.filter(function (o) { return !self.isLocked(o); });
         if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
         dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
@@ -132,7 +132,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var dr = this.drag;
     if (!dr) return;
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
-    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
+    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < (dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6)) return;
+    if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.moved = true; dr.x0 = e.clientX; dr.y0 = e.clientY; return; } // starts from here, so it doesn't jump
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }

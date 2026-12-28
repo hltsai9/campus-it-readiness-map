@@ -5563,7 +5563,7 @@ class Component extends DCLogic {
     window.removeEventListener('keyup', this._onSpaceUp);
     if (this._inRo) this._inRo.disconnect();
     if (this._in3d) { this._in3d.dispose(); this._in3d = null; }
-    clearInterval(this._clock);
+    clearInterval(this._clock); clearTimeout(this._fitT);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
@@ -5644,6 +5644,7 @@ class Component extends DCLogic {
           if (now === last) return;
           last = now;
           if (self.atFit()) self.fitView(self._fitAngles, true);
+          else if (self._fitSoon) { clearTimeout(self._fitT); self._fitT = setTimeout(function () { if (self._fitSoon && self.state.mode === 'edit') self.fitView(self._fitAngles, false, 'edit'); self._fitSoon = false; }, 80); }
         });
         this._ro.observe(el);
       }
@@ -6093,6 +6094,11 @@ class Component extends DCLogic {
     var s = this.screenPt(e.clientX, e.clientY), d = this.state.data, it = dr.sug ? (this.state.sugDraft || {}).obj : this.findObj(dr.obj);
     var g = s && it && camAt(this.state.view, this.camDeep(), s[0], s[1], dr.h);
     if (!g) return;
+    if (!dr.off) { // where on the handle it was taken, so the corner doesn't jump to the pointer
+      var s0 = this.screenPt(dr.x0, dr.y0), g0 = s0 && camAt(this.state.view, this.camDeep(), s0[0], s0[1], dr.h), h0 = dr.hk === 't' ? null : handlesFor(dr.obj.t, dr.it0, 0).filter(function (h) { return h.k === dr.hk; })[0];
+      dr.off = g0 && h0 ? [h0.x - (Number(d.mapW) || 1400) / 2 - g0.x, h0.y - (Number(d.mapD) || 900) / 2 - g0.y] : [0, 0];
+    }
+    g = { x: g.x + dr.off[0], y: g.y + dr.off[1] };
     var W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, p = handleDrag(dr.obj.t, dr.it0, dr.hk, clamp(g.x + W / 2, 0, W), clamp(g.y + D / 2, 0, D), e.altKey ? 0 : this.state.snap || 0);
     if (!p) return;
     if (dr.sug) this.sugDraftSet(p); else this.patchObj(dr.obj.t, dr.obj.id, p, dr.obj.t === 'b');
@@ -6144,6 +6150,10 @@ class Component extends DCLogic {
         return { k: h.k, st: 'left: calc(50% + ' + r1(p[0] - hs / 2) + 'px); top: calc(50% + ' + r1(p[1] - hs / 2) + 'px); width: ' + hs + 'px; height: ' + hs + 'px', cls: 'ohnd' + (h.k === 't' ? ' turn' : h.k[0] === 'c' ? '' : ' end'),
           title: h.k === 't' ? 'Drag to turn' : h.k[0] === 'e' ? 'Drag this end' : 'Drag to resize' };
       });
+      // On something this small the corners would cover it all, and a press meant to move it would resize it
+      var cs = handlesFor(single.t, one, 0).filter(function (h) { return h.k[0] !== 't'; }).map(function (h) { return scr(h.x, h.y, h.h); }), wide = 0;
+      cs.forEach(function (a) { cs.forEach(function (b) { wide = Math.max(wide, Math.hypot(a[0] - b[0], a[1] - b[1])); }); });
+      if (cs.length > 1 && wide < hs * 3 && !(this.drag && this.drag.kind === 'handle')) out.hnd = [];
       var bx = objBox(single.t, one);
       if (bx) {
         var lo = scr(bx.x, bx.y, 0);
@@ -7181,6 +7191,7 @@ class Component extends DCLogic {
     if (m === 'track' || m === 'inside') sel = null;
     this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, fly: '', viewOpen: false });
     // The tools and the panel take room: show the whole map again beside them, unless you had moved the view.
+    this._fitSoon = m === 'edit' && (whole || !!wasFocused); // the panel is still changing its width: fit once more when it is done, unless you click first
     if (whole) requestAnimationFrame(function () { self.fitView(self._fitAngles, false, 'edit'); });
     else if ((wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB)) {
       requestAnimationFrame(function () { self.fitView(null, false, m); });
@@ -8403,7 +8414,7 @@ class Component extends DCLogic {
   }
 
   onDown(e) {
-    this._hTok = null;
+    this._hTok = null; this._fitSoon = false;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
     var obj = null;
@@ -8496,7 +8507,7 @@ class Component extends DCLogic {
       if (!this.findObj(obj)) dr.kind = 'orbit';
       else {
         var list = this.selList();
-        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
+        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; dr.fresh = true; this.setState({ sel: obj, extra: [] }); }
         list = list.filter(function (o) { return !self.isLocked(o); });
         if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
         dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
@@ -8535,7 +8546,9 @@ class Component extends DCLogic {
     var dr = this.drag;
     if (!dr) return;
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
-    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
+    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < (dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6)) return;
+    if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.moved = true; dr.x0 = e.clientX; dr.y0 = e.clientY; return; } // starts from here, so it doesn't jump
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }

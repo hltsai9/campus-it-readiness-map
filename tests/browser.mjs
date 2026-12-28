@@ -50,16 +50,21 @@ await part('editing', async () => {
   await p.click1('Unlock');
   // dragged in small steps, on three maps: it stays under the pointer, and holding Alt leaves out the lining up
   const maps = await p.st(() => __app.state.data.maps.map((m) => m.id)), was = await p.st(() => __app.state.data.activeMapId);
-  for (const m of maps) for (const alt of [false, true]) {
+  for (const look of ['current', 'real']) for (const m of maps) for (const alt of [false, true]) {
+    await p.st((look) => { __app.setState({ look }); }, look);
     await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(200);
     const o = await p.st(() => { const d = __app.state.data, v = document.querySelector('.viewport').getBoundingClientRect(); for (const b of d.buildings) { const e = document.querySelector(`[data-obj="b:${b.id}"]`), c = camSee(__app.state.view, __app.camDeep(), { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }), x = v.left + v.width / 2 + c.x, y = v.top + v.height / 2 + c.y, h = document.elementFromPoint(x, y); if (e && h && h.closest('[data-obj]') && h.closest('[data-obj]').getAttribute('data-obj') === 'b:' + b.id && x > v.left + 250 && x < v.right - 250 && y > v.top + 150 && y < v.bottom - 150) return { id: b.id, x, y }; } return null; });
     if (!o) continue;
-    let far = 0; await p.mouse.move(o.x, o.y); await p.mouse.down(); if (alt) await p.keyboard.down('Alt');
-    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 3) continue; const q = await p.st((id) => { const b = __app.findObj({ t: 'b', id }); return [b.x, b.y]; }, o.id), s = await p.at(...q); far = Math.max(far, Math.hypot(s[0] - o.x - k * 3, s[1] - o.y - k)); }
+    let far = 0, off = null; const where = () => p.st((id) => { const b = __app.findObj({ t: 'b', id }), v = __app.state.view; return JSON.stringify([b.x, b.y, b.w, b.d, v.zoom, v.panX, v.panY, v.rot, v.tilt]); }, o.id), w0 = await where();
+    await p.mouse.click(o.x, o.y); await wait(150); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100);
+    await p.mouse.move(o.x, o.y); await p.mouse.down(); await p.mouse.move(o.x - 4, o.y - 4); await p.mouse.up(); await p.mouse.move(o.x - 200, o.y - 150); await wait(150);
+    if (!alt) ok(`${m} (${look}): a click, steady or not, picks a building and moves nothing`, (await where()) === w0 && (await p.st(() => (__app.state.sel || {}).id)) === o.id, [w0, await where()]);
+    await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100); await p.mouse.move(o.x, o.y); await p.mouse.down(); if (alt) await p.keyboard.down('Alt');
+    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 6) continue; const q = await p.st((id) => { const b = __app.findObj({ t: 'b', id }); return [b.x, b.y]; }, o.id), s = await p.at(...q); const e = [s[0] - o.x - k * 3, s[1] - o.y - k]; if (!off) off = e; far = Math.max(far, Math.hypot(e[0] - off[0], e[1] - off[1])); if (Math.hypot(...e) > 25) far = 99; }
     await p.mouse.up(); if (alt) await p.keyboard.up('Alt'); await wait(200);
-    ok(`${m}: a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
+    ok(`${m} (${look}): a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
   }
-  await p.st((m) => { __app.switchMap(m); }, was); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout' }); }); await wait(200);
+  await p.st((m) => { __app.setState({ look: 'current' }); __app.switchMap(m); }, was); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout' }); }); await wait(200);
   await p.click1('Templates'); await p.focus('.viewport'); await p.keyboard.press('Delete'); await wait(200);
   ok('Delete in Templates leaves the map alone', (await n(p, 'buildings')) === n0);
   await p.click1('Map'); await p.keyboard.press('Escape'); await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(300);

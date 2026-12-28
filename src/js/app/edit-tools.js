@@ -38,6 +38,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var s = this.screenPt(e.clientX, e.clientY), d = this.state.data, it = dr.sug ? (this.state.sugDraft || {}).obj : this.findObj(dr.obj);
     var g = s && it && camAt(this.state.view, this.camDeep(), s[0], s[1], dr.h);
     if (!g) return;
+    if (!dr.off) { // where on the handle it was taken, so the corner doesn't jump to the pointer
+      var s0 = this.screenPt(dr.x0, dr.y0), g0 = s0 && camAt(this.state.view, this.camDeep(), s0[0], s0[1], dr.h), h0 = dr.hk === 't' ? null : handlesFor(dr.obj.t, dr.it0, 0).filter(function (h) { return h.k === dr.hk; })[0];
+      dr.off = g0 && h0 ? [h0.x - (Number(d.mapW) || 1400) / 2 - g0.x, h0.y - (Number(d.mapD) || 900) / 2 - g0.y] : [0, 0];
+    }
+    g = { x: g.x + dr.off[0], y: g.y + dr.off[1] };
     var W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, p = handleDrag(dr.obj.t, dr.it0, dr.hk, clamp(g.x + W / 2, 0, W), clamp(g.y + D / 2, 0, D), e.altKey ? 0 : this.state.snap || 0);
     if (!p) return;
     if (dr.sug) this.sugDraftSet(p); else this.patchObj(dr.obj.t, dr.obj.id, p, dr.obj.t === 'b');
@@ -89,6 +94,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         return { k: h.k, st: 'left: calc(50% + ' + r1(p[0] - hs / 2) + 'px); top: calc(50% + ' + r1(p[1] - hs / 2) + 'px); width: ' + hs + 'px; height: ' + hs + 'px', cls: 'ohnd' + (h.k === 't' ? ' turn' : h.k[0] === 'c' ? '' : ' end'),
           title: h.k === 't' ? 'Drag to turn' : h.k[0] === 'e' ? 'Drag this end' : 'Drag to resize' };
       });
+      // On something this small the corners would cover it all, and a press meant to move it would resize it
+      var cs = handlesFor(single.t, one, 0).filter(function (h) { return h.k[0] !== 't'; }).map(function (h) { return scr(h.x, h.y, h.h); }), wide = 0;
+      cs.forEach(function (a) { cs.forEach(function (b) { wide = Math.max(wide, Math.hypot(a[0] - b[0], a[1] - b[1])); }); });
+      if (cs.length > 1 && wide < hs * 3 && !(this.drag && this.drag.kind === 'handle')) out.hnd = [];
       var bx = objBox(single.t, one);
       if (bx) {
         var lo = scr(bx.x, bx.y, 0);

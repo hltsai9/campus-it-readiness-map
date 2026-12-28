@@ -54,6 +54,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (m === 'track' || m === 'inside') sel = null;
     this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, fly: '', viewOpen: false });
     // The tools and the panel take room: show the whole map again beside them, unless you had moved the view.
+    this._fitSoon = m === 'edit' && (whole || !!wasFocused); // the panel is still changing its width: fit once more when it is done, unless you click first
     if (whole) requestAnimationFrame(function () { self.fitView(self._fitAngles, false, 'edit'); });
     else if ((wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB)) {
       requestAnimationFrame(function () { self.fitView(null, false, m); });

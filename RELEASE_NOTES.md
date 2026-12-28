@@ -13,6 +13,9 @@ These changes are on the `easier-editing` branch.
 - Hold **Alt** (**Option** on a Mac) while you drag or resize to place something freely.
 - Your browser remembers the step, and whether lining up is on.
 - Inside buildings, things also line up only with what is close by.
+- **A click never moves an object.** Before, a click with a slightly moving mouse could nudge the building you clicked. Now it moves only once you drag it a little further.
+- A corner no longer jumps to the pointer when you start to resize. Very small objects show no corners, so you can move them. Zoom in to resize them.
+- Going from Tracking to Edit map shows the whole map at the right size again.
 
 ## December 24, 2026
 

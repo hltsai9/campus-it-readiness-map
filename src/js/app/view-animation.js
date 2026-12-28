@@ -7,7 +7,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     window.removeEventListener('keyup', this._onSpaceUp);
     if (this._inRo) this._inRo.disconnect();
     if (this._in3d) { this._in3d.dispose(); this._in3d = null; }
-    clearInterval(this._clock);
+    clearInterval(this._clock); clearTimeout(this._fitT);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
@@ -88,6 +88,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           if (now === last) return;
           last = now;
           if (self.atFit()) self.fitView(self._fitAngles, true);
+          else if (self._fitSoon) { clearTimeout(self._fitT); self._fitT = setTimeout(function () { if (self._fitSoon && self.state.mode === 'edit') self.fitView(self._fitAngles, false, 'edit'); self._fitSoon = false; }, 80); }
         });
         this._ro.observe(el);
       }
