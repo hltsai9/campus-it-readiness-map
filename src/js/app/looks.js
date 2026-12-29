@@ -31,18 +31,27 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._flatKey = d.roads; this._flatGa = d.ground; this._flatCv = cv;
     try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || [], d.ground, this.roadPaintFor(d)); } catch (e) {}
   }
-  // While the camera moves, the roads' drawing is moved as a finished picture, and redrawn sharp once it stops: drawing all
-  // roads again for every frame would make the movement stutter on a big map.
-  steadyRoads() {
-    var v = this.state.view, el = null, self = this;
-    if (this._rdView === v) return;
-    this._rdView = v;
-    if (this._rdEl && this._rdEl.isConnected) el = this._rdEl;
-    else try { el = this._rdEl = document.querySelector('.rdsvg'); } catch (e) { el = null; }
-    if (!el) return;
-    if (el.style.willChange !== 'transform') el.style.willChange = 'transform';
-    clearTimeout(this._rdT);
-    this._rdT = setTimeout(function () { if (self._rdEl) self._rdEl.style.willChange = ''; }, 180);
+  // The roads and the ground areas are two drawings as big as the map. The browser keeps such a drawing as a picture at its
+  // own size, whatever the zoom, and a map of 2 km would need more memory than it has: parts would stay empty. So the
+  // drawings are made at the size they are seen at (in steps, once the camera rests), and stretched over the map.
+  sizeArt() {
+    var self = this, d = this.state.data, v = this.state.view, els = [];
+    try { els = Array.prototype.slice.call(document.querySelectorAll('.mapart')); } catch (e) {}
+    if (!els.length || !d) return;
+    var dpr = 1; try { dpr = Math.min(window.devicePixelRatio || 1, 3); } catch (e) {}
+    var want = clamp(Math.pow(2, Math.ceil(Math.log(v.zoom * dpr * 1.1) / Math.log(2) * 2) / 2), 0.1, 3);
+    var put = function (k) {
+      els.forEach(function (el) {
+        var key = [d.mapW, d.mapD, k].join('|'); if (el._size === key) return;
+        el._size = key; el.style.width = d.mapW * k + 'px'; el.style.height = d.mapD * k + 'px';
+        el.style.transform = 'translateZ(' + (el.classList.contains('rdsvg') ? 0.6 : 0.2) + 'px) scale(' + 1 / k + ')';
+      });
+      self._artK = k;
+    };
+    clearTimeout(this._artT);
+    // on the way: only when it would look far too coarse, or be needlessly fine; a new map or drawing at once
+    if (!this._artK || want / this._artK > 3 || want / this._artK < 0.2) put(want);
+    else { put(this._artK); if (want !== this._artK) this._artT = setTimeout(function () { put(want); }, 160); }
   }
   markOpening(id) {
     var self = this;

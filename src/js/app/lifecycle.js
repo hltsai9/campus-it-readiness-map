@@ -136,7 +136,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._onHistDown = function () { self._hTok = null; };
     window.addEventListener('pointerdown', this._onHistDown, true);
     this._leftOn = (this.props.leftCards ?? true) !== false;
-    this.fitView(null, true);
+    this.fitView(null, true); this.sizeArt();
     requestAnimationFrame(function () { self.fitView(null, true); });
     this.netSync();
     // "Now" routes follow the clock: redraw when the time of day changes
@@ -148,7 +148,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }, 20000);
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal(); this.syncFlat(); this.steadyRoads(); this.netSync(); this.syncInside();
+    this.attachWheel(); this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {

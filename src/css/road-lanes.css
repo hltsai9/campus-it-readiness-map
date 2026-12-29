@@ -1,6 +1,7 @@
 .road{position:absolute}
 /* roads, curves and roundabouts are drawn together in one picture (roadPaint), so they join without seams; their own boxes only take clicks */
-.rdsvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;transform:translateZ(.6px)}
+.rdsvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
+.mapart{transform-origin:0 0} /* sized by sizeArt */
 .lnwk{position:absolute;background-color:#D9D3C5;box-shadow:inset 0 0 0 .8px #B8AE98}
 .lnwk.h{left:0;right:0;top:24%;bottom:24%;background-image:repeating-linear-gradient(90deg,rgba(110,98,78,.3) 0 1px,transparent 1px 7px)}
 .lnwk.v{top:0;bottom:0;left:24%;right:24%;background-image:repeating-linear-gradient(180deg,rgba(110,98,78,.3) 0 1px,transparent 1px 7px)}

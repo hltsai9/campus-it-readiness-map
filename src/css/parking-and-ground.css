@@ -8,7 +8,7 @@
 .pktag.rt{border-radius:999px;padding:2px 9px 2px 4px;font-size:11.5px}
 .pktag.rt .pki{border-radius:50%;width:15px;height:15px;font-size:10px}
 .pkswn{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #D92D20;background:repeating-linear-gradient(135deg,#D92D20 0 2.5px,#FDE3E1 2.5px 5px)}
-.gasvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;transform:translateZ(.2px)}
+.gasvg{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
 .gasel path{fill:none;stroke-linejoin:round}
 .ga-edit:not(.tr-tool) .viewport,.viewport.ga-edit:not(.tr-tool){cursor:default}
 .ga-edit .trsvg .trhit,.ga-edit .pksvg *{pointer-events:none !important}

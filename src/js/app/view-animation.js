@@ -7,7 +7,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     window.removeEventListener('keyup', this._onSpaceUp);
     if (this._inRo) this._inRo.disconnect();
     if (this._in3d) { this._in3d.dispose(); this._in3d = null; }
-    clearInterval(this._clock); clearTimeout(this._fitT); clearTimeout(this._rdT);
+    clearInterval(this._clock); clearTimeout(this._fitT); clearTimeout(this._artT);
     clearTimeout(this._realT);
     if (this._real) { this._real.dispose(); this._real = null; }
     if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this.onWheel);
