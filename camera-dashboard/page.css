@@ -1,5 +1,5 @@
 /* The page and the camera wall. Quiet on purpose: neutral tones and thin lines, and color only where an alert is. */
-:root{color-scheme:light dark;--bg:light-dark(#d3d7da,#050607);--pan:light-dark(#fbfbfc,#101214);--ink:light-dark(#15181b,#e7eaec);--mut:light-dark(#596168,#8f979e);--line:light-dark(#dcdfe2,#25292d);--soft:light-dark(#eff1f2,#1a1d20);--red:light-dark(#b3261e,#f2766c);--org:light-dark(#8a5300,#e0a44a);--amb:light-dark(#b97700,#e8a93a);--alarm:light-dark(#c4362c,#e5534a);
+:root{--version:'2026-12-29.1131';color-scheme:light dark;--bg:light-dark(#d3d7da,#050607);--pan:light-dark(#fbfbfc,#101214);--ink:light-dark(#15181b,#e7eaec);--mut:light-dark(#596168,#8f979e);--line:light-dark(#dcdfe2,#25292d);--soft:light-dark(#eff1f2,#1a1d20);--red:light-dark(#b3261e,#f2766c);--org:light-dark(#8a5300,#e0a44a);--amb:light-dark(#b97700,#e8a93a);--alarm:light-dark(#c4362c,#e5534a);
 /* the simple pictures, for a browser that can't draw the realistic ones */
 --h-wall:#a9adae;--h-wall2:#999d9f;--h-seam:#94989a;--h-foot:#5b5f61;--h-ceil:#b6b9ba;--h-floor:#8b8f90;--h-tile:#7b7f81;--h-rack:#cdd0d0;--h-side:#b2b6b7;--h-top:#d9dbdb;--h-edge:#6f7476;--h-glass:#1d2022;--h-gear:#3a3f42;--h-vent:#a4a8aa;--h-unit:#c6c9ca;--h-led:#7fc9a0;--h-led2:#a9bfd8;--h-door:#878d90}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -46,7 +46,7 @@ main{display:flex;flex-direction:column;min-height:0}
 .cam>svg{filter:grayscale(1)}.cam .none{position:absolute;inset:0;display:grid;place-items:center;background:#15181a;color:#9aa1a6;font-weight:400}.cam .note{left:0;right:0;top:44%;text-align:center;color:#15181b}
 .cam:has(.shot:not([data-on]))::before{content:"";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#7d858b;background:#15181a}
 .cam .none .i{width:26px;height:26px}.w .cam:hover{outline:2px solid rgb(255 255 255/.75);outline-offset:-2px}.w .cam:focus-visible{outline:2px solid #7fa9f5;outline-offset:-2px}
-#fmsg{padding:7px 16px;background:var(--pan);border-bottom:1px solid var(--line);font-size:13px;flex:none}#fmsg.bad{color:var(--red)}.w#fmsg button{min-height:26px;padding:0 9px;margin-left:8px;font-size:12.5px}
+#note,#fmsg{padding:7px 16px;background:var(--pan);border-bottom:1px solid var(--line);font-size:13px;flex:none}#fmsg.bad{color:var(--red)}.w:is(#note,#fmsg) button{min-height:26px;padding:0 9px;margin-left:8px;font-size:12.5px}
 aside section{padding:10px;overflow:auto}#asec{flex:1 1 46%}#rsec{flex:0 1 auto;max-height:54%;border-top:1px solid var(--line)}body.bigmap #rsec{display:none}
 .row{display:flex;gap:4px;align-items:center;justify-content:space-between}.chips{display:flex;gap:2px}
 .try{display:flex;gap:4px;margin-top:8px}#kind{flex:1}
@@ -66,9 +66,9 @@ aside section{padding:10px;overflow:auto}#asec{flex:1 1 46%}#rsec{flex:0 1 auto;
 .w .rm{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 2px;font-weight:400;min-height:32px}.w .rm[aria-pressed=true]{border-color:var(--ink)}.rm b{font-weight:500}.rm.hit b{color:var(--red)}.rm:disabled{cursor:default}.rm:disabled b{font-weight:400;color:var(--mut)}
 .ask{border-left:2px solid var(--alarm);padding:2px 0 2px 12px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:13px}.ask b{flex:1 1 100%}.w .ask button{min-height:28px;font-size:12px;padding:0 9px}.gap{border-left:2px solid var(--amb);padding:2px 0 2px 12px;font-size:13px}body>.gap{background:var(--pan);padding:8px 16px}
 .walk{animation:w 7s ease-in-out infinite alternate}@keyframes w{from{transform:translateX(-12px)}to{transform:translateX(14px)}}
-body.wallmode header,body.wallmode aside,body.wallmode #fmsg{display:none}body.wallmode.sided #body{grid-template-columns:minmax(0,1fr)}
+body.wallmode header,body.wallmode aside,body.wallmode :is(#note,#fmsg){display:none}body.wallmode.sided #body{grid-template-columns:minmax(0,1fr)}
 #map{display:none;color-scheme:light;color:#0e1726;background:#fff;font-family:Inter,'Segoe UI',system-ui,sans-serif}
-body.mapping #map{display:flex;flex:1;min-height:0}body.mapping :is(#body,#find,#fmsg,.wo){display:none}
+body.mapping #map{display:flex;flex:1;min-height:0}body.mapping :is(#body,#find,#note,#fmsg,.wo){display:none}
 #map .inview:focus-visible{outline:0}#map .panel{flex:0 0 350px;overflow-y:auto;border-left:1px solid #d5dae1;background:#fff}
 #map .hd{font-weight:600;font-size:17px;line-height:1.2;margin:0;overflow-wrap:anywhere}#map .muted{font-size:13.5px}#map .ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #map .sh{margin:0 0 4px}#map .sees{font-size:14px;margin:4px 0;line-height:1.45}

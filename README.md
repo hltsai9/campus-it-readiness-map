@@ -41,6 +41,16 @@ text, looks up its room and rack, and shows the cameras that see the rack, the w
 Until you connect your own device website, the answers come from a made-up list with two devices in every rack of the map,
 such as `sample-switch-c07` and `sample-server-c07`. [camera-dashboard/maps](camera-dashboard/maps/README.md) says how to connect yours.
 
+## If you still see an old look
+
+The map file holds only the rooms, racks, doors and cameras, so an old map can't bring back an old look. Usually it's one of these:
+
+- **The browser or the platform kept old files.** Reload with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+- **Old and new files are mixed.** Replace the whole `camera-dashboard` folder and keep only your own files in `maps/`.
+- **The browser can't draw the realistic pictures.** The page then says so and shows simple drawings.
+
+The settings (the sliders at the top right) show the version of the page.
+
 ## Keep real data out of here
 
 **This repository is public.** Git ignores `maps/room-map.js` and `maps/device-lookup.js`, so your real map and your device
