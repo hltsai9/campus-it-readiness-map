@@ -1,15 +1,13 @@
         <sc-if value="{{ ga.tab }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 26px">
             <section>
-              <h3 class="sh">Add a ground area</h3>
-              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Pick what the ground is made of, then draw where. Ground always lies under roads, buildings, plants and everything else, and drawing here never moves them.</p>
+              <div class="hrow"><h3 class="sh">Add a ground area</h3><button type="button" class="ib why" data-read="1" data-tip="Pick what the ground is made of, then draw where. Ground always lies under roads, buildings, plants and everything else, and drawing here never moves them."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Pick what the ground is made of, then draw where. Ground always lies under roads, buildings, plants and everything else, and drawing here never moves them.</span></button></div>
               <div class="gapick" role="group" aria-label="Ground for the new area">
                 <sc-for list="{{ ga.picks }}" as="gp" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gp.on }}" onClick="{{ gp.pick }}"><span class="{{ gp.sw }}"></span>{{ gp.name }}</button></sc-for>
               </div>
             </section>
             <section>
-              <h3 class="sh">Rest of the map</h3>
-              <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">The ground everywhere you have not drawn an area. Default keeps the normal background of each look.</p>
+              <div class="hrow"><h3 class="sh">Rest of the map</h3><button type="button" class="ib why" data-read="1" data-tip="The ground everywhere you have not drawn an area. Default keeps the normal background of each look."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">The ground everywhere you have not drawn an area. Default keeps the normal background of each look.</span></button></div>
               <div class="gapick four" role="group" aria-label="Ground for the rest of the map">
                 <sc-for list="{{ ga.bases }}" as="gb" hint-placeholder-count="4"><button type="button" class="btn" aria-pressed="{{ gb.on }}" onClick="{{ gb.pick }}"><span class="{{ gb.sw }}"></span>{{ gb.name }}</button></sc-for>
               </div>
@@ -24,7 +22,7 @@
                     <div style="display: flex; align-items: center; gap: 8px">
                       <span class="{{ ge.sw }}"></span>
                       <span style="font-weight: 600; font-size: 12.5px; flex: 1 1 auto">{{ ge.title }} <span class="muted" style="font-weight: 500">{{ ge.size }}</span></span>
-                      <button type="button" class="btn" onClick="{{ ge.pick }}">{{ ge.pickLabel }}</button>
+                      <button type="button" class="ib" data-tip="{{ ge.pickLabel }}" aria-pressed="{{ ge.on }}" onClick="{{ ge.pick }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"></path></svg><span class="wd">{{ ge.pickLabel }}</span></button>
                     </div>
                     <sc-if value="{{ ge.on }}" hint-placeholder-val="{{ false }}">
                       <div class="gapick" role="group" aria-label="Ground for this area"><sc-for list="{{ ge.surfs }}" as="gs" hint-placeholder-count="3"><button type="button" class="btn" aria-pressed="{{ gs.on }}" onClick="{{ gs.pick }}"><span class="{{ gs.sw }}"></span>{{ gs.name }}</button></sc-for></div>

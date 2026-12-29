@@ -118,7 +118,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         pts.forEach(function (q) { var p = scr(q[0], q[1], q[2]); top = Math.min(top, p[1]); l = Math.min(l, p[0]); r = Math.max(r, p[0]); });
       });
       if (isFinite(top)) {
-        var small = vw < 620, half = small ? 96 : 190, left0 = small ? 74 : 104, x = clamp((l + r) / 2 + vw / 2, left0 + half, Math.max(left0 + half, vw - half - 12)), y = clamp(top + vh / 2 - 62, 62, vh - 110);
+        var small = vw < 620, half = small ? 96 : 84, left0 = small ? 60 : 64, x = clamp((l + r) / 2 + vw / 2, left0 + half, Math.max(left0 + half, vw - half - 12)), y = clamp(top + vh / 2 - 62, 62, vh - 110);
         var rot = !!one && (single.t === 'b' || (single.t === 'r' && one.shape !== 'round')) && !locked;
         out.bar = { st: 'left: ' + Math.round(x) + 'px; top: ' + Math.round(y) + 'px', turn: rot, edit: !locked, lockLabel: list.every(function (o) { var it = self.findObj(o); return !!(it && it.lock); }) ? 'Unlock' : 'Lock', canLock: !all,
           dup: function () { self.copySel(); self.pasteClip(); }, turnIt: function () { self.rotateSel(); }, lock: function () { self.toggleLock(); }, del: function () { self.deleteSel(); }, canDup: !!list.filter(function (o) { return o.t !== 'k'; }).length };
@@ -140,7 +140,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     else if (sug) text = 'Pick something on the left to suggest it, or click a dashed outline to see who suggested it.';
     else if (layers && this.trEditable() && !s.trSel) text = this.can('map') ? 'Pick a tool on the left, or click a line on the map to change it.' : 'The map is locked. You draw on top of it.';
     if (draw || ((map || sug) && s.placing) || tool) b = { fin: draw && nPts >= need, undo: draw && nPts > 0, finish: function () { self.trFinishRoute(); }, undoPt: function () { self.trUndoPt(); }, cancel: function () { if (self.state.placing) self.setState({ placing: null, fly: '' }); else self.trCancel(); } };
-    out.tip = text; out.hasTip = isEdit && !!text && !s.zc && !s.pastePick && !s.pasteAt; out.act = b || {}; out.hasAct = !!b;
+    out.tip = text; out.hasTip = isEdit && !!text && (!!b || !!s.placing || !!s.bridgeHint) && !s.zc && !s.pastePick && !s.pasteAt; out.act = b || {}; out.hasAct = !!b;
     var LK = [['b', 'Buildings'], ['r', 'Roads and lots'], ['g', 'Plants'], ['m', 'Cars and people']];
     out.locks = LK.map(function (k) { var on = self.kindLocked(k[0]); return { label: k[1], on: on, cls: 'pillsw' + (on ? ' on' : ''), toggle: function () { self.toggleKindLock(k[0]); } }; });
     out.canLocks = map;

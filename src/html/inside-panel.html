@@ -1,6 +1,6 @@
       <sc-if value="{{ nt.list }}" hint-placeholder-val="{{ false }}">
         <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
-          <div><h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Inside buildings</h2><p class="muted" style="margin-top: 4px">{{ nt.listHint }}</p></div>
+          <div class="hrow"><h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Inside buildings</h2><button type="button" class="ib why" data-read="1" data-tip="{{ nt.listHint }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">{{ nt.listHint }}</span></button></div>
           <input class="inp" type="search" placeholder="Find a building" aria-label="Find a building" value="{{ nt.find }}" onChange="{{ nt.setFind }}">
           <div style="margin: 0 -20px; border-top: 1px solid #E4E7EC">
             <sc-for list="{{ nt.rows }}" as="br" hint-placeholder-count="5"><button type="button" class="brow" onClick="{{ br.pick }}"><span style="display: flex; align-items: baseline; gap: 8px"><span class="mono" style="font-weight: 700; font-size: 13px">{{ br.code }}</span><span style="font-size: 13px; color: #344054">{{ br.name }}</span></span><span style="display: block; margin-top: 5px; font-size: 12.5px; color: #475467">{{ br.sub }}</span></button></sc-for>
@@ -10,15 +10,14 @@
       </sc-if>
       <sc-if value="{{ nt.view }}" hint-placeholder-val="{{ false }}">
         <div class="inpanel">
-          <p class="muted" style="font-size: 12.5px"><button type="button" class="link-btn" style="padding: 0; min-height: 24px; font-size: 12.5px" onClick="{{ nt.all }}">All buildings</button> › {{ nt.name }} › {{ nt.floorText }}</p>
+          <div class="hrow lead"><button type="button" class="ib" data-tip="All buildings" onClick="{{ nt.all }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span class="wd">All buildings</span></button><span class="muted" style="font-size: 12.5px">{{ nt.name }} › {{ nt.floorText }}</span><span class="acts"><sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib why" data-read="1" data-tip="You can look around inside. The operation team and admins change it."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"></path></svg><span class="wd">You can look around inside. The operation team and admins change it.</span></button></sc-if><sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}"><button type="button" class="ib why" data-read="1" data-tip="The outside walls and the number of floors come from the campus map, so an admin changes those there."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">The outside walls and the number of floors come from the campus map, so an admin changes those there.</span></button></sc-if></span></div>
           <sc-if value="{{ nt.noSel }}" hint-placeholder-val="{{ true }}">
             <div><h2 class="hd" style="margin: 0; font-size: 22px; font-weight: 600">{{ nt.name }}</h2><p class="muted" style="margin-top: 3px">{{ nt.sub }}</p></div>
-            <sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><p class="lookonly">You can look around inside. The operation team and admins change it.</p></sc-if>
           </sc-if>
           <sc-if value="{{ nt.tooHigh }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">{{ nt.tooHighText }}</p></sc-if>
           <sc-if value="{{ nt.lostOn }}" hint-placeholder-val="{{ false }}"><p class="trwarn" style="margin: 0">{{ nt.lostText }}</p></sc-if>
           <sc-if value="{{ nt.one }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><div style="min-width: 0"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere">{{ nt.title }}</h2><p class="muted" style="margin-top: 3px">{{ nt.kind }}</p></div><button type="button" class="link-btn" onClick="{{ nt.done }}">Done</button></div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px"><div style="min-width: 0"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600; overflow-wrap: anywhere">{{ nt.title }}</h2><p class="muted" style="margin-top: 3px">{{ nt.kind }}</p></div><button type="button" class="ib" data-tip="Done" onClick="{{ nt.done }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Done</span></button></div>
             <sc-if value="{{ nt.canUnlock }}" hint-placeholder-val="{{ false }}"><div class="trwarn">This is locked, so it can’t be moved, changed or deleted.<div style="margin-top: 8px"><button type="button" class="btn sm" onClick="{{ nt.unlock }}">Unlock</button></div></div></sc-if>
             <div class="infields">
               <label class="fld wide"><span>{{ nt.nmLabel }}</span><input class="inp" type="text" maxlength="120" disabled="{{ nt.ro }}" value="{{ nt.nm }}" onChange="{{ nt.setNm }}"></label>
@@ -47,7 +46,7 @@
             <sc-if value="{{ nt.isRoom }}" hint-placeholder-val="{{ false }}"><div><sc-for list="{{ nt.roomSum }}" as="sm" hint-placeholder-count="2"><div class="insum"><span>{{ sm.l }}</span><b>{{ sm.n }}</b></div></sc-for></div></sc-if>
           </sc-if>
           <sc-if value="{{ nt.many }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">{{ nt.manyText }}</h2><button type="button" class="link-btn" onClick="{{ nt.done }}">Done</button></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="hd" style="margin: 0; font-size: 20px; font-weight: 600">{{ nt.manyText }}</h2><button type="button" class="ib" data-tip="Done" onClick="{{ nt.done }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Done</span></button></div>
             <p class="muted" style="font-size: 12.5px">Drag one to move them together. Copy (Ctrl/Cmd+C) and paste (Ctrl/Cmd+V) also work on another floor or in another building.</p>
             <sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px"><button type="button" class="btn" onClick="{{ nt.dupAll }}">Duplicate</button><button type="button" class="btn danger" onClick="{{ nt.delAll }}">Delete</button></div></sc-if>
           </sc-if>
@@ -57,14 +56,12 @@
             <sc-if value="{{ nt.copyOn }}" hint-placeholder-val="{{ false }}"><div><h3 class="sh" style="margin: 0 0 8px">Copy this floor to</h3>
               <div style="display: flex; gap: 8px"><select class="inp" aria-label="Copy this floor to" value="{{ nt.copyTo }}" onChange="{{ nt.setCopy }}"><option value="">Pick a floor</option><sc-for list="{{ nt.copyOpts }}" as="co" hint-placeholder-count="2"><option value="{{ co.id }}">{{ co.label }}</option></sc-for></select><button type="button" class="{{ nt.copyCls }}" style="flex: none" disabled="{{ nt.noCopy }}" onClick="{{ nt.doCopy }}">{{ nt.copyLabel }}</button></div>
               <sc-if value="{{ nt.copyAsk }}" hint-placeholder-val="{{ false }}"><p class="errmsg" style="margin-top: 6px">{{ nt.copyAskText }}</p></sc-if></div></sc-if>
-            <sc-if value="{{ nt.can }}" hint-placeholder-val="{{ true }}"><p class="lookonly">The outside walls and the number of floors come from the campus map, so an admin changes those there.</p></sc-if>
           </sc-if>
         </div>
       </sc-if>
-      <sc-if value="{{ fl.inInside }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ fl.footIn }}" hint-placeholder-val="{{ false }}">
         <section class="shbox trk" aria-label="Share with the admin">
-          <p class="muted">{{ fl.unsent }}</p>
-          <div><button type="button" class="btn primary" onClick="{{ fl.saveTeam }}">Save my changes for the admin</button><label class="btn filebtn">Open the latest map<input type="file" accept=".json,application/json" onChange="{{ fl.pick }}"></label></div>
+          <div class="hrow"><span class="muted">{{ fl.unsentN }}</span><button type="button" class="btn primary sm" onClick="{{ fl.saveTeam }}">Save my changes for the admin</button></div>
           <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
           <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
         </section>

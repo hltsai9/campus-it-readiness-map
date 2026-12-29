@@ -1,0 +1,27 @@
+# Takes before and after pictures for the cleaner interface and saves them in docs/pictures/cleaner/. Only for this branch: goes away with it.
+name: Cleaner interface pictures
+on:
+  push:
+    branches: [cleaner-interface]
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git fetch --depth=1 origin 05ca3a3697ec043144fcec86f88582f6da1dbe1e 2>/dev/null || git fetch --depth=1 origin easier-editing
+          mkdir -p before && git archive FETCH_HEAD index.html config.json demomap demosop demologo | tar -x -C before
+          cd tests && npm ci && node cleaner.mjs
+        env: { CHROME: /usr/bin/google-chrome }
+      - if: ${{ !cancelled() }}
+        run: |
+          mkdir -p docs/pictures/cleaner && rm -f docs/pictures/cleaner/* && cp tests/out/guide/*.webp docs/pictures/cleaner/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/pictures/cleaner
+          git diff --cached --quiet || (git commit -m "Before and after pictures" && git pull --rebase origin "$GITHUB_REF_NAME" && git push)

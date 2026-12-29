@@ -3,20 +3,16 @@
     <aside class="{{ panelCls }}" style="{{ panelStyle }}" aria-label="{{ panelLabel }}">
 
       <sc-if value="{{ trackList }}" hint-placeholder-val="{{ true }}">
-        <div class="tabs" role="tablist" aria-label="Tracking lists" style="padding: 0 12px">
+        <div class="tabs" role="tablist" aria-label="Tracking lists">
           <sc-for list="{{ listTabs }}" as="lt" hint-placeholder-count="3">
             <button type="button" role="tab" class="{{ lt.cls }}" aria-selected="{{ lt.on }}" onClick="{{ lt.pick }}">{{ lt.label }}</button>
           </sc-for>
+          <span class="tabend"><sc-if value="{{ tabBuildings }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" data-tip="See inside the buildings" onClick="{{ nt.go }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM12 4v9M4 13h16"></path></svg><span class="wd">See inside the buildings</span></button></sc-if><button type="button" class="ib why" data-read="1" data-tip="{{ trackHint }} Shift-click several to compare them. Stuck items are listed first."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">{{ trackHint }} Shift-click several to compare them. Stuck items are listed first.</span></button></sc-if><sc-if value="{{ tabUnpaid }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib why" data-read="1" data-tip="Every PO with money still to pay. Select a row to open its building."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Every PO with money still to pay. Select a row to open its building.</span></button></sc-if><sc-if value="{{ tabPhases }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ canBudget }}" hint-placeholder-val="{{ true }}"><button type="button" class="ib" data-tip="New phase" onClick="{{ addPhase }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span class="wd">New phase</span></button></sc-if><button type="button" class="ib why" data-read="1" data-tip="Each phase holds the money tranches for a group of buildings. A tranche is due when the lead building ticks its gate step."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Each phase holds the money tranches for a group of buildings. A tranche is due when the lead building ticks its gate step.</span></button></sc-if></span>
         </div>
         <sc-if value="{{ tabBuildings }}" hint-placeholder-val="{{ true }}">
-        <div style="padding: 16px 20px 8px">
-          <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Buildings</h2>
-          <p class="muted" style="margin-top: 4px">{{ trackHint }} Shift-click several to compare them. Stuck items are listed first.</p>
-          <sc-if value="{{ nt.notCan }}" hint-placeholder-val="{{ false }}"><button type="button" class="link-btn" style="margin: 4px 0 0 -6px" onClick="{{ nt.go }}">See inside the buildings</button></sc-if>
-        </div>
-        <div style="display: flex; flex-direction: column; padding: 8px 0 24px; border-top: 1px solid #E4E7EC; margin-top: 8px">
+        <div style="display: flex; flex-direction: column; padding: 4px 0 24px">
           <sc-for list="{{ listRows }}" as="row" hint-placeholder-count="6">
-            <button type="button" class="brow" onClick="{{ row.pick }}">
+            <button type="button" class="brow" data-tip="{{ row.msTip }}" onClick="{{ row.pick }}">
               <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
                 <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
                   <span class="mono" style="font-weight: 700; font-size: 13px">{{ row.code }}</span>
@@ -28,7 +24,7 @@
                 <span class="bar"><span class="bar-fill" style="width: {{ row.pct }}%; background: {{ row.roof }}"></span></span>
                 <span class="mono" style="font-size: 12px; font-weight: 600; color: #344054; width: 38px; text-align: right">{{ row.pct }}%</span>
               </span>
-              <sc-if value="{{ row.hasMs }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; color: {{ row.msColor }}">{{ row.msText }}</span></sc-if>
+              <sc-if value="{{ row.msLate }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; color: {{ row.msColor }}">{{ row.msText }}</span></sc-if>
               <sc-if value="{{ row.hasNote }}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 7px; font-size: 12px; line-height: 1.4; color: #A4461C">{{ row.note }}</span></sc-if>
             </button>
           </sc-for>
@@ -37,10 +33,6 @@
 
         <sc-if value="{{ tabUnpaid }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 14px">
-            <div>
-              <h2 class="hd" style="margin: 0; font-size: 18px; font-weight: 600">Waiting to be paid</h2>
-              <p class="muted" style="margin-top: 4px">Every PO with money still to pay. Select a row to open its building.</p>
-            </div>
             <sc-if value="{{ unpaid.any }}" hint-placeholder-val="{{ true }}">
               <div class="bstat" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
                 <div><span class="k">Still to pay</span><span class="v">{{ unpaid.totalText }}</span><span class="s">{{ unpaid.countText }}</span></div>

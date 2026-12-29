@@ -214,6 +214,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       show: function () { self.setState({ modal: 'files', fileErr: '', fileMsg: '' }); }, admin: admin, sec: !!t, viewer: !admin && !t, what: t ? TEAMS[t].what : '', inTrack: !!t && this.can('track') && s.mode !== 'inside', inInside: t === 'operation' && s.mode === 'inside',
       msg: s.fileMsg || '', hasMsg: !!s.fileMsg, err: s.fileErr || '', hasErr: !!s.fileErr,
       saveMap: function () { self.saveMapFile(); }, saveAll: function () { self.saveAllFile(); }, saveTeam: function () { self.saveTeamFile(); }, saveSug: function () { self.saveSugFile(); }, noSug: !this.sugOut().length, pick: pick,
+      unsentN: unsent === 0 ? '' : unsent === 1 ? '1 change' : unsent + ' changes',
+      foot: !!t && (unsent > 0 || !!s.fileMsg || !!s.fileErr), footTr: !!t && this.can('track') && s.mode !== 'inside' && (unsent > 0 || !!s.fileMsg || !!s.fileErr), footIn: t === 'operation' && s.mode === 'inside' && (unsent > 0 || !!s.fileMsg || !!s.fileErr),
       unsent: unsent === 0 ? 'No changes yet since you got this map.' : unsent === 1 ? '1 change since you got this map.' : unsent + ' changes since you got this map.',
       openName: s.openP ? s.openP.maps.map(function (m) { return '“' + m.name + '”'; }).join(', ') : '',
       openReplace: function () { self.putMaps(self.state.openP, false); }, openNew: function () { self.putMaps(self.state.openP, true); },
