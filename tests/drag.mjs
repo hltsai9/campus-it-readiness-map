@@ -97,6 +97,8 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   console.log(`     time for one step, [building, steps, middle, slowest 5%] in ms: ${JSON.stringify(res.slow)} ${JSON.stringify(ev)}`);
   await paint(p, ''); console.log('     ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
+// From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
+await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
 for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const out = [], stray = [];
@@ -105,7 +107,7 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
     await p.evaluate((id) => { const el = document.querySelector(`[data-obj="${id}"] .roof`), log = window.__path = []; window.__go = true; const t0 = performance.now(), tick = () => { if (!window.__go) return; const v = document.querySelector('.viewport').getBoundingClientRect(), r = (el.isConnected ? el : document.querySelector(`[data-obj="${id}"] .roof`)).getBoundingClientRect(); log.push([performance.now() - t0, v.width, r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top].map(Math.round)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, id);
     await p.mouse.click(...q); await wait(300); await calm(p); await wait(300);
     const path = await p.evaluate(() => { window.__go = false; return window.__path; }), a = path[0], z = path[path.length - 1]; let off = 0, pic = []; // how far it strays from the straight way there
-    for (const c of path) { const lx = z[2] - a[2], ly = z[3] - a[3], l = Math.hypot(lx, ly) || 1, u = Math.max(0, Math.min(1, ((c[2] - a[2]) * lx + (c[3] - a[3]) * ly) / l / l)); off = Math.max(off, Math.hypot(c[2] - a[2] - lx * u, c[3] - a[3] - ly * u)); if (!pic.length || c[0] - pic[pic.length - 1][0] > 110) pic.push(c); }
+    for (const c of path) { const lx = z[2] - a[2], ly = z[3] - a[3], l = Math.hypot(lx, ly) || 1, u = Math.max(0, Math.min(1, ((c[2] - a[2]) * lx + (c[3] - a[3]) * ly) / l / l)); off = Math.max(off, Math.hypot(c[2] - a[2] - lx * u, c[3] - a[3] - ly * u)); if (!pic.length || c[0] - pic[pic.length - 1][0] > 70) pic.push(c); }
     stray.push([label, size, Math.round(off)]);
     console.log(`     ${label} (${size}) strays ${Math.round(off)} px; [ms, map area's width, x, y]: ${JSON.stringify(pic.slice(0, 16))}`);
     out.push([label, size, await p.evaluate((id) => { const v = document.querySelector('.viewport').getBoundingClientRect(), r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - v.left - v.width / 2), Math.round(r.top + r.height / 2 - v.top - v.height / 2), Math.round(r.width / v.width * 100), Math.round(r.height / v.height * 100)]; }, id)]);
