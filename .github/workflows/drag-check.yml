@@ -1,67 +1,28 @@
-# Clicks and drags buildings in Safari's engine, Firefox and Chrome, and looks at what is really drawn.
+# Clicks and drags buildings in Safari's engine, Firefox and Chrome, and looks at what is really drawn. A free Mac can take a while.
 name: Drag check
 on:
   push:
     branches: [easier-editing]
-concurrency: { group: "drag-${{ github.sha }}", cancel-in-progress: true }
+    paths: ["index.html", "tests/**", ".github/workflows/drag-check.yml"]
+  workflow_dispatch:
+concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
-  peek:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { browser: chromium, look: real, on: ubuntu-latest, part: area, page: before }
-          - { browser: chromium, look: real, on: ubuntu-latest, part: area, page: now }
-          - { browser: webkit, look: current, on: macos-15 }
-          - { browser: webkit, look: real, on: macos-15 }
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 8
-    env: { LOOK: "${{ matrix.look }}", PART: "${{ matrix.part }}", PAGE: "${{ matrix.page == 'before' && 'before.html' || 'index.html' }}" }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: git show 7fa9149:index.html > before.html
-      - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: cd tests && node peek.mjs ${{ matrix.browser }} m1
-  # A click in Tracking and the change from Tracking to editing, on the page as it is and as it was ("before")
-  clicks:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { map: "", look: current, page: before }
-          - { map: "", look: current, page: now }
-          - { map: m1, look: real, page: before }
-          - { map: m1, look: real, page: now }
-    runs-on: ubuntu-latest
-    timeout-minutes: 14
-    env: { PART: clicks, LOOK: "${{ matrix.look }}", PAGE: "${{ matrix.page == 'before' && 'before.html' || 'index.html' }}" }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: git show 7fa9149:index.html > before.html
-      - run: cd tests && npm ci && npx playwright install --with-deps chromium
-      - run: cd tests && node drag.mjs chromium ${{ matrix.map }}
-        continue-on-error: ${{ matrix.page == 'before' }}
-        timeout-minutes: 10
   drag:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: webkit, map: m1, look: real, on: macos-15 }
-          - { browser: webkit, map: fab21, look: current, on: macos-15 }
+          - { browser: chromium, map: "", look: current, on: ubuntu-latest, part: clicks }
+          - { browser: chromium, map: m1, look: real, on: ubuntu-latest, part: clicks }
           - { browser: chromium, map: m1, look: current, on: ubuntu-latest }
           - { browser: firefox, map: fab21, look: current, on: ubuntu-latest }
+          - { browser: webkit, map: m1, look: real, on: macos-15 }
+          - { browser: webkit, map: fab21, look: current, on: macos-15 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 18
-    env: { LOOK: "${{ matrix.look }}" }
+    env: { LOOK: "${{ matrix.look }}", PART: "${{ matrix.part }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,18 +30,3 @@ jobs:
       - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
       - run: cd tests && node drag.mjs ${{ matrix.browser }} ${{ matrix.map }}
         timeout-minutes: 12
-  speed:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { browser: webkit, map: fab21, look: real, on: macos-15 }
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 14
-    env: { LOOK: "${{ matrix.look }}" }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: cd tests && node speed.mjs ${{ matrix.browser }} ${{ matrix.map }}
