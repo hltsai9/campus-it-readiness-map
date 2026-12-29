@@ -264,8 +264,10 @@ for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
     await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car); await wait(400);
     // Follow: the car comes to the middle of the map area and stays there while it drives
     await p.click1('Follow'); await wait(slow ? 9000 : 2500); for (let k = 0; k < 10; k++) { const m = await middle(); if (m && Math.hypot(...m) < 40) break; await wait(500); }
-    const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); let x2 = x1; for (let k = 0; k < 8 && x2 === x1; k++) { await wait(1500); x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); } const m2 = await middle();
+    const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); let x2 = x1; for (let k = 0; k < 8 && x2 === x1; k++) { await wait(1500); x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); } let m2 = await middle();
     const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
+    // a car that drives off the edge of the map comes in again somewhere else: the view then needs a moment to get there
+    if (Math.abs(x2 - x1) > 400) for (let k = 0; k < 8 && !(m2 && Math.hypot(...m2) < lag); k++) { await wait(500); m2 = await middle(); }
     ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);
     if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-follow-${id}-${look}`);
     await p.click1('Hand tool to pan (H)'); const mid = await p.box('.viewport'); await p.drag([mid.x, mid.y + 60], [mid.x - 120, mid.y]); await p.click1('Hand tool to pan (H)');
