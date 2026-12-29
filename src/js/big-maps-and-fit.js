@@ -35,7 +35,7 @@ var OPENING_KEY = 'campus-it-readiness:opening';
 // Big maps on phones and tablets, Current look: roads, walkways, lots and yards are painted on one picture (drawFlatRoads)
 // instead of one graphics layer each. The road elements stay, unpainted, so clicking and selecting still work.
 var FLAT_PX = 3072; // keeps the canvas well under iOS's 16.7 million pixel limit
-function drawFlatRoads(cv, mapW, mapD, roads, ground) {
+function drawFlatRoads(cv, mapW, mapD, roads, ground, paint) {
   var k = Math.min(1, FLAT_PX / Math.max(mapW, mapD, 1));
   cv.width = Math.max(1, Math.round(mapW * k)); cv.height = Math.max(1, Math.round(mapD * k));
   var c = cv.getContext('2d'); if (!c) return;
@@ -49,26 +49,24 @@ function drawFlatRoads(cv, mapW, mapD, roads, ground) {
   var Z = { yard: 0.45, lot: 0.5, solar: 0.52, road: 0.6, curve: 0.6, walk: 0.65, fence: 0.66, pond: 0.7, round: 0.9, median: 1.4 };
   var list = roads.slice().sort(function (a, b) { return (Z[a.shape || 'road'] || 0.6) - (Z[b.shape || 'road'] || 0.6); });
   var px = 1 / k;
+  // roads and roundabouts, joined into one drawing (roadPaint)
+  var roadsNow = function () {
+    (paint || []).forEach(function (o) {
+      var p = new Path2D(o.d);
+      if (o.fill !== 'none') { c.fillStyle = o.fill; c.fill(p); }
+      if (o.stroke !== 'none') { c.strokeStyle = o.stroke; c.lineWidth = Math.max(o.w, px * 0.6); c.setLineDash(o.dash === 'none' ? [] : o.dash.split(' ').map(Number)); c.stroke(p); c.setLineDash([]); }
+    });
+    paint = null;
+  };
   list.forEach(function (r) {
     var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0;
+    if (sh === 'road' || sh === 'curve') return;
+    if (Z[sh] > 0.6) roadsNow();
     c.save(); c.translate(x, y);
-    if (sh === 'curve') {
-      var g = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
-      c.rotate(a0); c.lineCap = 'butt';
-      c.beginPath(); c.arc(0, 0, g.rad, 0, g.sweep * Math.PI / 180);
-      c.strokeStyle = '#4A515C'; c.lineWidth = g.cw + 2; c.stroke();
-      c.strokeStyle = '#5B6370'; c.lineWidth = Math.max(g.cw - 2, 1); c.stroke();
-      var cl = roadLanes(r);
-      if (!cl.plain) {
-        var cArc = function (cc, lw, col, dash) { c.beginPath(); c.arc(0, 0, g.rad + g.cw / 2 - cc, 0, g.sweep * Math.PI / 180); c.strokeStyle = col; c.lineWidth = Math.max(lw, px * 0.6); c.setLineDash(dash ? [9, 9] : []); c.stroke(); c.setLineDash([]); };
-        flatLanes(cl, cArc);
-      }
-      c.restore(); return;
-    }
     var w = clamp(Number(r.w) || 30, 2, 4000), d = clamp(Number(r.d) || 30, 2, 4000);
     if (sh === 'round') d = w;
     if (sh !== 'round') c.rotate((Number(r.ang) || 0) * Math.PI / 180);
-    var fill = '#5B6370', edge = '#6C7480', ew = 2;
+    var fill = null, edge = null, ew = 2;
     if (sh === 'lot') { fill = '#7A828E'; edge = '#D7DCE2'; }
     else if (sh === 'walk') { fill = '#D9D3C5'; edge = '#B8AE98'; ew = 1; }
     else if (sh === 'yard') { fill = '#C9A67A'; edge = null; }
@@ -77,40 +75,19 @@ function drawFlatRoads(cv, mapW, mapD, roads, ground) {
     else if (sh === 'fence') { fill = 'rgba(14,23,38,.22)'; edge = null; }
     else if (sh === 'pond') { fill = '#8DB9D6'; edge = '#B9A47A'; }
     if (sh === 'round' || sh === 'pond') {
-      c.beginPath(); c.ellipse(0, 0, w / 2, d / 2, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
-      if (sh === 'round') { var ri = rbInner(r) / 2; c.beginPath(); c.arc(0, 0, ri, 0, Math.PI * 2); c.fillStyle = '#7FA65A'; c.fill(); }
+      c.beginPath(); if (sh === 'round') { c.arc(0, 0, rbInner(r) / 2, 0, Math.PI * 2); fill = '#7FA65A'; } else c.ellipse(0, 0, w / 2, d / 2, 0, 0, Math.PI * 2);
+      c.fillStyle = fill; c.fill();
       c.restore(); return;
     }
     c.fillStyle = fill; c.fillRect(-w / 2, -d / 2, w, d);
     if (edge && Math.min(w, d) * k > 3) { c.strokeStyle = edge; c.lineWidth = Math.max(ew, px * 0.6); c.strokeRect(-w / 2 + ew / 2, -d / 2 + ew / 2, w - ew, d - ew); }
     if (sh === 'yard') yardItems({ id: r.id, w: w, d: d }).forEach(function (it) { c.fillStyle = it.c; c.fillRect(it.x - it.w / 2, it.y - it.d / 2, it.w, it.d); });
     if (sh === 'median' && r.walk && Math.min(w, d) >= 4) { var mws = walkWidth(Math.min(w, d), r.walkW), mwo = walkOff(Math.min(w, d), mws, r.walkPos); c.fillStyle = '#D9D3C5'; if (w >= d) c.fillRect(-w / 2, mwo - mws / 2, w, mws); else c.fillRect(-mwo - mws / 2, -d / 2, mws, d); }
-    var sl = sh === 'road' ? roadLanes(r) : null;
-    if (sl && !sl.plain) {
-      var hz2 = w >= d, L2 = Math.max(w, d);
-      var sLine = function (cc, lw, col, dash) {
-        var p = hz2 ? cc - sl.W / 2 : sl.W / 2 - cc; // side A is the top of an east–west road and the right of a north–south one
-        c.beginPath(); if (hz2) { c.moveTo(-L2 / 2 + 4, p); c.lineTo(L2 / 2 - 4, p); } else { c.moveTo(p, -L2 / 2 + 4); c.lineTo(p, L2 / 2 - 4); }
-        c.strokeStyle = col; c.lineWidth = Math.max(lw, px * 0.6); c.setLineDash(dash ? [10, 10] : []); c.stroke(); c.setLineDash([]);
-      };
-      flatLanes(sl, sLine);
-    } else if (sh === 'road' && Math.min(w, d) >= 18) {
-      var L = Math.max(w, d), hz = w >= d;
-      c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(2, px * 0.8); c.setLineDash([14, 14]);
-      c.beginPath(); if (hz) { c.moveTo(-L / 2 + 8, 0); c.lineTo(L / 2 - 8, 0); } else { c.moveTo(0, -L / 2 + 8); c.lineTo(0, L / 2 - 8); } c.stroke(); c.setLineDash([]);
-    }
     c.restore();
   });
+  roadsNow();
 }
 
-// lane lines, centre line and median for the flat road canvas; line(c, width, colour, dashed) draws one line c in from side A
-function flatLanes(ln, line) {
-  var j;
-  for (j = 1; j < ln.nA; j++) line(j * ln.lw, 1.4, 'rgba(255,255,255,.8)', true);
-  for (j = 1; j < ln.nB; j++) line(ln.nA * ln.lw + ln.med + j * ln.lw, 1.4, 'rgba(255,255,255,.8)', true);
-  if (ln.med > 0) { var mc = ln.nA * ln.lw + ln.med / 2; line(mc, ln.med, '#D8D4CA'); line(mc, Math.max(0.5, ln.med - 2), '#7FA65A'); if (ln.walk) line(mc + ln.wo, ln.ww, '#D9D3C5'); }
-  else if (ln.nA > 0 && ln.nB > 0) { line(ln.nA * ln.lw - 1.1, 1.1, '#E9B949'); line(ln.nA * ln.lw + 1.1, 1.1, '#E9B949'); }
-}
 function cssDepth(mapW, mapD) { return Math.min(1, 3600 / Math.max(Number(mapW) || 1400, Number(mapD) || 900, 1)); }
 function fitBox(mapW, mapD, rot, tilt, zoom, panX, panY, depthScale) {
   var P = 2200, r = rot * Math.PI / 180, t = tilt * Math.PI / 180, hw = mapW / 2, hd = mapD / 2;

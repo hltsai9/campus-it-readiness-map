@@ -7,6 +7,16 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**Roads and cars**
+- **Roads join smoothly.** Corners are rounded, bends flow from one piece into the next, and lanes that end narrow gradually. Where roads meet there are no more seams, gaps or edges across the road. This goes for every map, in both looks.
+- **Cars drive all the way through.** They follow the bend of the road, slow down for sharp turns, and never stop, jump sideways or go against a one-way road. At a dead end they turn around.
+- **Fab 21 has its real directions and lanes.** The 303, both frontage roads, 43rd and 51st Avenue, Dove Valley Road and the gates were compared with Google Maps and OpenStreetMap. One-way roads have arrows on them, and the roundabout by the main building is a real one.
+- **Bridges.** On Fab 21 and the Satellite campus the highway passes over the streets, and cars go under it.
+- Fab 21 now has 15 cars on it.
+- Your own saved copy gets the new roads too. Roads you changed, added or removed stay the way you left them.
+- Realistic 3D has less to work out while cars drive on a big map.
+
+**Moving objects**
 - **Objects are easier to move.** A dragged object stays exactly under the pointer and moves smoothly, however big it is. Before, it could run ahead of the pointer, or go in jumps.
 - **Objects no longer pull into line with each other.** To have that, click empty ground and tick **Pull objects into line with what is close by** under **Lining things up**. Even then they look only at what is right beside them.
 - They move in steps of 0.1 m instead of 5 m. You can change the step in the same place. Arrow keys move the picked object by 0.5 m, or 5 m with Shift.

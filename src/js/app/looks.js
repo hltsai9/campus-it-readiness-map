@@ -29,7 +29,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var d = this.state.data;
     if (!cv || (this._flatKey === d.roads && this._flatGa === d.ground && this._flatCv === cv)) return;
     this._flatKey = d.roads; this._flatGa = d.ground; this._flatCv = cv;
-    try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || [], d.ground); } catch (e) {}
+    try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || [], d.ground, this.roadPaintFor(d)); } catch (e) {}
   }
   markOpening(id) {
     var self = this;

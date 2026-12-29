@@ -7,6 +7,7 @@ function makeRealMap(THREE, canvas) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // shadows are worked out again only when something on the map changes (shade)
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(30, 1, 10, 10000);
   camera.matrixAutoUpdate = false;
@@ -124,7 +125,6 @@ function makeRealMap(THREE, canvas) {
     g.fillStyle = '#e8e6df'; for (var i = 0; i <= 8; i++) { g.fillRect(i * w / 8 - 1, 0, 3, h * 0.4); g.fillRect(i * w / 8 - 1, h * 0.6, 3, h * 0.4); }
     g.fillRect(0, h * 0.4 - 1, w, 2); g.fillRect(0, h * 0.6 - 1, w, 2);
   }), [8 * 2.6 * K, 1]);
-  T.dash = tex(cv(64, 8, function (g, w, h) { g.clearRect(0, 0, w, h); g.fillStyle = '#f2f0e8'; g.fillRect(0, 0, w / 2, h); }), [28, 1]);
 
   function mat(t, o) {
     o = o || {};
@@ -153,8 +153,10 @@ function makeRealMap(THREE, canvas) {
     crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }),
     tankW: mat(null, { color: 0xe8ebed, r: 0.32, m: 0.3, env: 1 }), panel: mat(null, { color: 0x1d2f52, r: 0.22, m: 0.55, env: 1.1 }), dirt: mat(null, { color: 0xb8956a, r: 1 }), rock: mat(T.rock, { r: 1 }), gravel: mat(null, { color: 0x8e8a82, r: 1 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
-    dash: new THREE.MeshBasicMaterial({ map: T.dash, transparent: true, depthWrite: false })
+    kerb: mat(null, { color: 0x8d9095, r: 0.95 }), white: new THREE.MeshBasicMaterial({ color: 0xe9e9e4, transparent: true, depthWrite: false }), yellow: new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false })
   };
+  ['concrete', 'rock', 'pave'].forEach(function (k) { var m = M[k + 'D'] = M[k].clone(); m.side = THREE.DoubleSide; }); // both sides, for medians
+
   ['gravel', 'asphalt', 'grass'].forEach(function (k) {
     var t = T['g' + k.charAt(0).toUpperCase() + k.slice(1)];
     M['gt_' + k] = mat(t, { r: 1 });
@@ -164,7 +166,6 @@ function makeRealMap(THREE, canvas) {
   M.bridge.userData.tile = [16, 10];
   M.glass.emissiveMap = T.glassLit; M.glass.emissive = new THREE.Color(0x000000);
   M.ribbon.emissiveMap = T.ribbonLit; M.ribbon.emissive = new THREE.Color(0x000000);
-  M.dash.userData.tile = T.dash.size;
   M.ghost.userData.ghost = true;
   [M.asphalt, M.stalls, M.pave, M.shore, M.pond, M.edge].forEach(function (m) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; });
 
@@ -213,8 +214,8 @@ function makeRealMap(THREE, canvas) {
   function put(parent, o, x, y, z) { o.position.set(x, y, z); parent.add(o); return o; }
 
   var root = new THREE.Group(); scene.add(root);
-  var ground = { sig: '', obj: null }, areas = { of: null, sig: '', obj: null };
-  var cache = { b: {}, r: {}, g: {}, k: {} };
+  var ground = { sig: '', obj: null }, areas = { of: null, sig: '', obj: null }, roadsG = { of: null, obj: null };
+  var cache = { b: {}, r: {}, m: {}, g: {}, k: {} };
   var texCache = {}, logoMats = [];
   var api = { canvas: canvas, frameReq: 0, dead: false };
 
@@ -341,11 +342,7 @@ function makeRealMap(THREE, canvas) {
   function makeRoad(r) {
     var g = new THREE.Group(), w = r.w, d = r.d;
     if (r.isRound) {
-      var R0 = w / 2, ri = (r.inner || w * 0.36) / 2;
-      var rg = new THREE.Mesh(new THREE.RingGeometry(ri, R0, 64, 1), M.asphalt); rg.rotation.x = -Math.PI / 2; rg.receiveShadow = true;
-      var uv = rg.geometry.attributes.uv, pos = rg.geometry.attributes.position;
-      for (var i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / M.asphalt.userData.tile[0], pos.getY(i) / M.asphalt.userData.tile[1]);
-      put(g, rg, 0, 0.8, 0);
+      var ri = (r.inner || w * 0.36) / 2; // the island; the road around it is drawn with the other roads (makeRoads)
       var curb = cyl(ri, 2.4, M.concrete, 48); put(g, curb, 0, 1.2, 0);
       var isl = new THREE.Mesh(new THREE.CircleGeometry(ri - 1.5, 48), M.grass); isl.rotation.x = -Math.PI / 2; isl.receiveShadow = true; put(g, isl, 0, 2.45, 0);
     } else if (r.isPond) {
@@ -359,50 +356,6 @@ function makeRealMap(THREE, canvas) {
         var rock = new THREE.Mesh(crownG, M.rock); rock.scale.set(rs * 1.3, rs * 0.7, rs);
         rock.rotation.y = pr() * 3; rock.castShadow = true; rock.receiveShadow = true;
         put(g, rock, Math.cos(aa) * (w / 2 - ins * 0.6), 1, Math.sin(aa) * (d / 2 - ins * 0.6));
-      }
-    } else if (r.isCurve) {
-      // a curved road: an asphalt arc with a dashed centre line
-      var cR = r.rad, cW = r.cw, sw = r.sweep * Math.PI / 180;
-      var arc = new THREE.Mesh(new THREE.RingGeometry(cR - cW / 2, cR + cW / 2, Math.max(16, Math.round(r.sweep / 3)), 1, -sw, sw), M.asphalt);
-      arc.rotation.x = -Math.PI / 2; arc.receiveShadow = true;
-      var auv = arc.geometry.attributes.uv, apos = arc.geometry.attributes.position;
-      for (var ai = 0; ai < auv.count; ai++) auv.setXY(ai, apos.getX(ai) / M.asphalt.userData.tile[0], apos.getY(ai) / M.asphalt.userData.tile[1]);
-      put(g, arc, 0, 0.6, 0);
-      if (!M.cline) M.cline = new THREE.MeshBasicMaterial({ color: 0xf1f1ec });
-      var dashAt = function (R, y) {
-        var nd = Math.floor(R * sw / 18);
-        for (var di = 0; di < nd; di++) {
-          var t0 = -sw + (di * 18 + 4) / R, seg = new THREE.Mesh(new THREE.RingGeometry(R - 0.7, R + 0.7, 4, 1, t0, 9 / R), M.cline);
-          seg.rotation.x = -Math.PI / 2; seg.renderOrder = 1; put(g, seg, 0, y, 0);
-        }
-      };
-      var cln = r.ln;
-      if (!cln || cln.plain) dashAt(cR, 0.9);
-      else {
-        // lanes on a bend: c is measured in from the outside edge
-        var cRad = function (c) { return cR + cW / 2 - c; };
-        var ring = function (r0, r1, m, y, ro) {
-          var rm = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.1, r0), r1, Math.max(16, Math.round(r.sweep / 3)), 1, -sw, sw), m);
-          rm.rotation.x = -Math.PI / 2; rm.receiveShadow = true; if (ro) rm.renderOrder = 1; put(g, rm, 0, y, 0); return rm;
-        };
-        for (var ca = 1; ca < cln.nA; ca++) dashAt(cRad(ca * cln.lw), 0.9);
-        for (var cb = 1; cb < cln.nB; cb++) dashAt(cRad(cln.nA * cln.lw + cln.med + cb * cln.lw), 0.9);
-        if (cln.med > 0) {
-          var mo = cRad(cln.nA * cln.lw), mi = cRad(cln.nA * cln.lw + cln.med), mm = (mo + mi) / 2;
-          if (!M.curbD) { M.curbD = M.concrete.clone(); M.curbD.side = THREE.DoubleSide; }
-          ring(mi, mo, M.concrete, 1.6);
-          [mi, mo].forEach(function (wr) {
-            var wall = new THREE.Mesh(new THREE.CylinderGeometry(wr, wr, 1.6, Math.max(16, Math.round(r.sweep / 3)), 1, true, Math.PI / 2 - sw, sw), M.curbD);
-            wall.castShadow = true; wall.receiveShadow = true; put(g, wall, 0, 0.8, 0);
-          });
-          if (cln.med > 3) ring(mi + 0.8, mo - 0.8, M.rock, 1.62);
-          medianPlants(g, r.id, mm * sw - 2, cln.med - 1.6, cln.walk ? cln.ww : 0, 1.62, function (u, v) { var t = (u / (mm * sw) + 0.5) * sw, R2 = mm + v; return [R2 * Math.cos(t), R2 * Math.sin(t)]; }, -cln.wo);
-          if (cln.walk) { var hw2 = clamp(cln.ww / 2, 0.5, Math.max(0.5, cln.med / 2 - 0.4)); ring(mm - cln.wo - hw2, mm - cln.wo + hw2, M.pave, 1.68, true); }
-        } else if (cln.nA > 0 && cln.nB > 0) {
-          if (!M.yline) M.yline = new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false });
-          var cc = cRad(cln.nA * cln.lw);
-          ring(cc + 0.7, cc + 1.5, M.yline, 0.92, true); ring(cc - 1.5, cc - 0.7, M.yline, 0.92, true);
-        }
       }
     } else if (r.isSolar) {
       // solar parking: paved lot with rows of tilted panel canopies on posts
@@ -488,37 +441,66 @@ function makeRealMap(THREE, canvas) {
         ib.castShadow = it.castShadow = true;
         g.add(ib); g.add(it);
       }
-    } else if (r.ln && !r.ln.plain) {
-      // a road with its own lane count: lane lines, a double yellow centre line or a raised median (with or without a walkway)
-      var rd2 = plane(w, d, M.asphalt); put(g, rd2, 0, 0.6, 0);
-      var lh = w >= d, ll = lh ? w : d, ln = r.ln, LW = ln.W, lg = new THREE.Group();
-      if (!M.yline) M.yline = new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false });
-      var strip = function (c, t, m, y, inset) { var sp = plane(Math.max(1, ll - inset * 2), t, m); sp.renderOrder = 1; put(lg, sp, 0, y, c - LW / 2); };
-      for (var la = 1; la < ln.nA; la++) strip(la * ln.lw, 1.2, M.dash, 0.9, 8);
-      for (var lb = 1; lb < ln.nB; lb++) strip(ln.nA * ln.lw + ln.med + lb * ln.lw, 1.2, M.dash, 0.9, 8);
-      if (ln.med > 0) {
-        var mz = ln.nA * ln.lw + ln.med / 2 - LW / 2;
-        var mcb = new THREE.Mesh(new THREE.BoxGeometry(ll, 1.6, ln.med), M.concrete); mcb.castShadow = true; mcb.receiveShadow = true; put(lg, mcb, 0, 0.8, mz);
-        if (ln.med > 3) { var mgr = plane(ll - 1, ln.med - 1.6, M.rock); put(lg, mgr, 0, 1.62, mz); }
-        medianPlants(lg, r.id, ll - 2, ln.med - 1.6, ln.walk ? ln.ww : 0, 1.62, function (u, v) { return [u, mz + v]; }, ln.wo);
-        if (ln.walk) { var mwk = plane(ll - 1, clamp(ln.ww, 1, Math.max(1, ln.med - 0.8)), M.pave); mwk.renderOrder = 1; put(lg, mwk, 0, 1.68, mz + ln.wo); }
-      } else if (ln.nA > 0 && ln.nB > 0) {
-        strip(ln.nA * ln.lw - 1.1, 0.8, M.yline, 0.92, 4); strip(ln.nA * ln.lw + 1.1, 0.8, M.yline, 0.92, 4);
-      }
-      if (!lh) lg.rotation.y = -Math.PI / 2; // side A sits on the right of a north–south road
-      g.add(lg);
-    } else {
-      var rd = plane(w, d, M.asphalt); put(g, rd, 0, 0.6, 0);
-      var horiz = w >= d, len = horiz ? w : d;
-      if (len > 40) {
-        var dash = plane(len - 16, 2, M.dash); if (!horiz) dash.rotation.z = Math.PI / 2;
-        dash.renderOrder = 1; put(g, dash, 0, 0.9, 0);
-      }
     }
     g.position.set(r.left + w / 2, 0, r.top + d / 2);
     g.rotation.y = -(Number(r.ang) || 0) * Math.PI / 180;
     return g;
   }
+  // All roads together, from the shared road shapes (roadArt): asphalt, kerbs and painted lines, each as one mesh.
+  // Bridges lie a little higher, with a pale edge.
+  function lift(lvl) { return lvl ? 2.6 : 0; }
+  function makeRoads(art) {
+    var g = new THREE.Group(), B = {};
+    var tri = function (k, a, b, c, y) {
+      var b2 = B[k] || (B[k] = []), up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0; // face up
+      [a, up ? b : c, up ? c : b].forEach(function (p) { b2.push(p[0], y, p[1]); });
+    };
+    var band = function (k, l, r, y) { for (var i = 1; i < l.length; i++) { tri(k, l[i - 1], r[i - 1], l[i], y); tri(k, r[i - 1], r[i], l[i], y); } };
+    var fan = function (k, m, p, y) { for (var i = 0; i < p.length; i++) tri(k, m, p[i], p[(i + 1) % p.length], y); };
+    var stroke = function (k, p, w, y) { if (p.length > 1) band(k, plOff(p, -w / 2), plOff(p, w / 2), y); };
+    art.forEach(function (a) {
+      var h = lift(a.lvl), kb = a.lvl ? 'edge' : 'kerb', kw = a.lvl ? 5 : 2.6, y = h + 0.6;
+      if (a.k === 'road') {
+        if (a.strip) band('road', a.strip[0], a.strip[1], y); else fan('road', a.mid, a.pts, y);
+        if (!a.open) { if (a.strip) { stroke(kb, a.strip[0], kw, h + 0.4); stroke(kb, a.strip[1], kw, h + 0.4); } else stroke(kb, a.pts.concat([a.pts[0]]), kw, h + 0.4); }
+      } else if (a.k === 'disc') {
+        var o = [], q = []; for (var i = 0; i <= 64; i++) { var t = i / 32 * Math.PI, c = Math.cos(t), s = Math.sin(t); o.push([a.x + a.ro * c, a.y + a.ro * s]); q.push([a.x + (a.ri - 1) * c, a.y + (a.ri - 1) * s]); }
+        band('road', o, q, y); stroke(kb, o, kw, h + 0.4);
+      } else if (a.k === 'arrow') { tri('white', a.pts[0], a.pts[1], a.pts[6], h + 0.9); band('white', [a.pts[2], a.pts[3]], [a.pts[5], a.pts[4]], h + 0.9); }
+      else if (a.k === 'line') (a.dash ? dashPieces(a.pts, a.dash[0], a.dash[1]) : [a.pts]).forEach(function (p) { stroke(a.c === 'white' ? 'white' : 'yellow', p, a.w * 0.9, h + 0.9); });
+    });
+    var mats = { road: M.asphalt, kerb: M.kerb, edge: M.concrete, white: M.white, yellow: M.yellow };
+    Object.keys(B).forEach(function (k) {
+      var m = mats[k], n = B[k].length / 3, geo = new THREE.BufferGeometry(), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), t = m.userData.tile || [36, 36];
+      for (var i = 0; i < n; i++) { nor[i * 3 + 1] = 1; uv[i * 2] = B[k][i * 3] / t[0]; uv[i * 2 + 1] = -B[k][i * 3 + 2] / t[1]; }
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(B[k]), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      var o = new THREE.Mesh(geo, m); o.receiveShadow = true; if (k === 'white' || k === 'yellow') o.renderOrder = 1;
+      g.add(o);
+    });
+    return g;
+  }
+  // A raised median along a road: concrete kerb, gravel with small desert plants, and its walkway
+  function makeMedian(a) {
+    var g = new THREE.Group(), h = lift(a.lvl), up = function (l, r, y, m) {
+      var P = [], k = l.length; for (var i = 0; i < k; i++) P.push(l[i][0], y, l[i][1], r[i][0], y, r[i][1]);
+      return mesh(P, k, m);
+    };
+    var mesh = function (P, k, m) {
+      var I = [], U = [], t = m.userData.tile || [36, 36]; for (var i = 0; i < k * 2; i++) U.push(P[i * 3] / t[0], -P[i * 3 + 2] / t[1]);
+      for (i = 1; i < k; i++) { var q = 2 * i; I.push(q - 2, q - 1, q, q - 1, q + 1, q); }
+      var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals();
+      var o = new THREE.Mesh(geo, m); o.receiveShadow = true; g.add(o); return o;
+    };
+    var p = a.pts, l = plOff(p, -a.w / 2), r = plOff(p, a.w / 2), wall = [];
+    up(l, r, h + 1.6, M.concreteD);
+    [l.concat(r.slice().reverse(), [l[0]])].forEach(function (c) { c.forEach(function (q) { wall.push(q[0], h, q[1], q[0], h + 1.6, q[1]); }); mesh(wall, c.length, M.concreteD).castShadow = true; });
+    if (a.w > 3) up(plOff(p, -a.w / 2 + 0.8), plOff(p, a.w / 2 - 0.8), h + 1.62, M.rockD);
+    var L = plLen(p);
+    medianPlants(g, a.rid, L - 2, a.w - 1.6, a.walk ? a.walk.w : 0, h + 1.62, function (u, v) { var s = clamp(u + L / 2, 0.5, L - 0.5), q = plOff(plCut(p, s - 0.4, s + 0.4), v); return q[0]; }, a.walk ? a.walk.off : 0);
+    if (a.walk) { var hw = clamp(a.walk.w / 2, 0.5, Math.max(0.5, a.w / 2 - 0.4)), wk = up(plOff(p, a.walk.off - hw), plOff(p, a.walk.off + hw), h + 1.68, M.paveD); wk.renderOrder = 1; }
+    return g;
+  }
+  function mSig(a) { return [a.w, a.lvl, a.walk ? a.walk.w + '/' + a.walk.off : 0, a.rid].concat(a.pts.map(function (q) { return r1(q[0]) + ',' + r1(q[1]); })).join('|'); }
   function rSig(r) { return [r.left, r.top, r.w, r.d, r.ang, r.isRound ? 1 : 0, r.isLot ? 1 : 0, r.isPond ? 1 : 0, r.isWalk ? 1 : 0, r.isFence ? 1 : 0, r.inner || 0, r.isCurve ? 1 : 0, r.isMedian ? (r.mWalk ? 'w' + r.mWalkW + '/' + r.mWalkO : 1) : 0, r.stSig || '', r.isSolar ? 's' + r.sol.pD + '/' + r.sol.gap : 0, r.isYard ? (r.gravel ? 2 : 1) : 0, r.rad || 0, r.cw || 0, r.sweep || 0, r.lnSig || '', r.id].join('|'); }
 
   // ---- greens ----
@@ -735,15 +717,17 @@ function makeRealMap(THREE, canvas) {
   }
   function kSig(k) { return [k.x, k.y, k.z, k.ang, k.len, k.w, k.t, k.id].join('|'); }
 
+  function shade() { renderer.shadowMap.needsUpdate = true; }
   function syncList(kind, list, sigF, makeF) {
     var old = cache[kind], next = {};
     list.forEach(function (it) {
       var sig = sigF(it), c = old[it.id];
       if (c && c.sig === sig) { next[it.id] = c; delete old[it.id]; return; }
+      shade();
       if (c) { root.remove(c.obj); freeObj(c.obj); delete old[it.id]; }
       var o = makeF(it); root.add(o); next[it.id] = { sig: sig, obj: o };
     });
-    Object.keys(old).forEach(function (id) { root.remove(old[id].obj); freeObj(old[id].obj); });
+    Object.keys(old).forEach(function (id) { shade(); root.remove(old[id].obj); freeObj(old[id].obj); });
     cache[kind] = next;
   }
 
@@ -759,6 +743,7 @@ function makeRealMap(THREE, canvas) {
   }
   var allMats = Object.keys(M).map(function (k) { return M[k]; });
   function placeSun() {
+    shade();
     var cx = mapBox.w / 2, cz = mapBox.d / 2, ext = Math.hypot(mapBox.w, mapBox.d) * 0.62 + 80;
     var dir = light === 'dusk' ? new THREE.Vector3(-0.93, 0.26, 0.2) : new THREE.Vector3(0.68, 0.66, 0.31);
     dir.normalize();
@@ -817,7 +802,12 @@ function makeRealMap(THREE, canvas) {
     }
     Object.keys(texCache).forEach(function (k) { texCache[k].used = false; });
     syncList('b', sd.blds, bSig, makeBuilding);
-    syncList('r', sd.roads, rSig, makeRoad);
+    syncList('r', sd.roads.filter(function (r) { return !r.isCurve && (!r.ln || r.isRound); }), rSig, makeRoad);
+    if (roadsG.of !== sd.art) {
+      if (roadsG.obj) { root.remove(roadsG.obj); freeObj(roadsG.obj); }
+      roadsG = { of: sd.art, obj: makeRoads(sd.art || []) }; root.add(roadsG.obj); shade();
+      syncList('m', (sd.art || []).filter(function (a) { return a.k === 'med'; }).map(function (a, i) { return { id: 'm' + i, rid: a.id, pts: a.pts, w: a.w, lvl: a.lvl, walk: a.walk }; }), mSig, makeMedian);
+    }
     var raised = sd.roads.filter(function (r) { return r.isRound || r.isMedian || (r.ln && r.ln.med > 0); });
     sd.greens.forEach(function (g) { g.base = raisedAt(g.x, g.y, raised); });
     syncList('g', sd.greens, gSig, makeGreen);
@@ -866,11 +856,13 @@ function makeRealMap(THREE, canvas) {
     }
     list.forEach(function (c, i) {
       cQ.setFromAxisAngle(cUp, Math.PI / 2 - c.a);
-      cMtx.compose(cPos.set(c.x, 0.55 * K + 0.7, c.y), cQ, cOne); carG.body.setMatrixAt(i, cMtx);
+      cMtx.compose(cPos.set(c.x, 0.55 * K + 0.7 + lift(c.up), c.y), cQ, cOne); carG.body.setMatrixAt(i, cMtx);
       var bx = -Math.cos(c.a) * 0.2 * K, bz = -Math.sin(c.a) * 0.2 * K;
-      cMtx.compose(cPos.set(c.x + bx, 1.25 * K + 0.7, c.y + bz), cQ, cOne); carG.top.setMatrixAt(i, cMtx);
+      cMtx.compose(cPos.set(c.x + bx, 1.25 * K + 0.7 + lift(c.up), c.y + bz), cQ, cOne); carG.top.setMatrixAt(i, cMtx);
       carG.body.setColorAt(i, cCol.set(c.color || '#2F5D9C').convertSRGBToLinear());
     });
+    // on a big map a car's shadow is too small to see, and working all shadows out again for it would slow the page
+    var big = Math.max(mapBox.w, mapBox.d) > BIG_MAP; carG.body.castShadow = carG.top.castShadow = !big; if (!big) shade();
     carG.body.count = carG.top.count = list.length;
     carG.body.instanceMatrix.needsUpdate = carG.top.instanceMatrix.needsUpdate = true;
     if (carG.body.instanceColor) carG.body.instanceColor.needsUpdate = true;
@@ -883,9 +875,10 @@ function makeRealMap(THREE, canvas) {
   };
   api.dispose = function () {
     api.dead = true; cancelAnimationFrame(api.frameReq);
-    ['b', 'r', 'g', 'k'].forEach(function (k) { Object.keys(cache[k]).forEach(function (id) { freeObj(cache[k][id].obj); }); });
+    ['b', 'r', 'm', 'g', 'k'].forEach(function (k) { Object.keys(cache[k]).forEach(function (id) { freeObj(cache[k][id].obj); }); });
     if (ground.obj) freeObj(ground.obj);
     if (areas.obj) freeObj(areas.obj);
+    if (roadsG.obj) freeObj(roadsG.obj);
     Object.keys(texCache).forEach(function (k) { texCache[k].tex.dispose(); texCache[k].mat.dispose(); });
     Object.keys(T).forEach(function (k) { T[k].dispose(); });
     allMats.forEach(function (m) { m.dispose(); });

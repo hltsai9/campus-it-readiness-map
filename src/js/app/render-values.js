@@ -225,20 +225,20 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (isRound) dd = w;
       if (isCurve) { w = cv.box; dd = cv.box; }
       var sol = isSolar ? solarRows({ w: w, d: dd, panD: r.panD, panGap: r.panGap }) : null;
-      var ln = shape === 'road' || isCurve ? roadLanes(r) : null, lnOn = !!ln && !ln.plain;
+      var ln = shape === 'road' || isCurve ? roadLanes(r) : null;
       return {
-        ln: ln, lnEls: lnOn && !isCurve ? laneEls(ln, w >= dd) : [], arcLn: lnOn && isCurve ? curveLaneEls(cv, ln) : [], lnSig: ln ? [ln.nA, ln.nB, r1(ln.med), ln.walk ? ln.ww + '/' + ln.wo : 0].join(',') : '',
+        ln: ln, lnSig: ln ? [ln.nA, ln.nB, r1(ln.med), ln.walk ? ln.ww + '/' + ln.wo : 0].join(',') : '',
         id: r.id, left: r1(r.x - w / 2), top: r1(r.y - dd / 2), w: w, d: dd, ang: isRound ? 0 : r1(Number(r.ang) || 0),
         z: isRound ? 0.9 : isLot ? 0.5 : isPond ? 0.7 : isWalk ? 0.65 : isFence ? 0.66 : isMedian ? 1.4 : isSolar ? 0.52 : isYard ? 0.45 : 0.6,
-        cls: 'road' + (isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
+        cls: 'road' + (shape === 'road' ? ' plain' : isRound ? ' round' : isLot ? ' lot' + (dd > w ? ' tall' : '') : isPond ? ' pond' : isWalk ? ' walk' + (dd > w ? ' tall' : '') : isFence ? ' fence' : isCurve ? ' curve' : isMedian ? ' median' : isSolar ? ' solar' + (dd > w ? ' tall' : '') : isYard ? ' yard' + (r.gravel ? ' gravel' : '') : ''),
         isSolar: isSolar, sol: sol, solSt: sol ? solarSt(sol) : '', solShSt: sol ? solarSt(sol, true) : '', isYard: isYard, gravel: !!r.gravel, mWalk: isMedian && !!r.walk && Math.min(w, dd) >= 4, mWalkCls: 'lnwk ' + (w >= dd ? 'h' : 'v'), mWalkW: isMedian ? walkWidth(Math.min(w, dd), r.walkW) : 0, mWalkO: isMedian ? walkOff(Math.min(w, dd), walkWidth(Math.min(w, dd), r.walkW), r.walkPos) : 0,
         mWalkSt: isMedian ? medWalkSt(w, dd, r) : '',
         lotSt: isLot ? lotRowSt(r, w, dd) : '', lotStB: isLot ? lotRowSt(r, w, dd, true) : '', stSig: isLot ? [r.stallW || 0, r.stallD || 0, r.lineW || 0, r.stallAng || 0, r.rows || 2, r.rowSide || ''].join(',') : '', stall: isLot ? lotStalls(r) : null,
         items: isYard ? yardItems({ id: r.id, w: w, d: dd }) : null,
         yItems: isYard ? yardItems({ id: r.id, w: w, d: dd }).map(function (it) { return { st: 'left:' + r1(w / 2 + it.x - it.w / 2) + 'px;top:' + r1(dd / 2 + it.y - it.d / 2) + 'px;width:' + it.w + 'px;height:' + it.d + 'px;background:' + it.c }; }) : [],
         isCurve: isCurve, isMedian: isMedian, rad: cv ? cv.rad : 0, cw: cv ? cv.cw : 0, sweep: cv ? cv.sweep : 0,
-        arcD: cv ? cv.path : '', arcW: cv ? cv.sw : 0, arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0, arcDashW: cv && !lnOn ? 100 / cv.box * 1.6 : 0, arcDash: cv ? (100 / cv.box * 9).toFixed(2) + ' ' + (100 / cv.box * 9).toFixed(2) : '',
-        horiz: shape === 'road' && !lnOn && w >= dd, vert: shape === 'road' && !lnOn && w < dd, isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '', ringSt: isRound ? 'inset:' + (25 - rbInner({ w: w, inner: r.inner }) / w * 25).toFixed(2) + '%' : '',
+        arcD: cv ? cv.path : '', arcEdge: cv ? cv.sw + 100 / cv.box * 2 : 0,
+        isRound: isRound, isLot: isLot, isPond: isPond, isWalk: isWalk, isFence: isFence, fenceCls: 'fence-p' + (dd > w ? ' v' : ''), inner: isRound ? rbInner({ w: w, inner: r.inner }) : 0, islSt: isRound ? 'inset:' + (50 - rbInner({ w: w, inner: r.inner }) / w * 50).toFixed(2) + '%' : '',
         sel: isEdit && inSel('r', r.id),
         showArr: !!ln && isEdit && inSel('r', r.id), arrVB: isCurve ? '0 0 100 100' : '0 0 ' + w + ' ' + dd, arrows: ln && isEdit && inSel('r', r.id) ? laneArrows(ln, isCurve ? cv : null, w, dd) : []
       };
@@ -812,7 +812,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         scene: {
           mapW: mapW, mapD: mapD, ground: d.ground,
           blds: blds.map(function (b) { return { id: b.id, left: b.left, top: b.top, w: b.w, d: b.d, h: b.h, tk: b.tk, fl: b.fl, bst: b.bst, ring: b.roof, dim: b.op < 1, logos: b.rawLogos }; }),
-          roads: roads, greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }), bridges: bridges
+          roads: roads, art: this.roadArtFor(d), greens: d.greens.map(function (g) { return { id: g.id, x: g.x, y: g.y, kind: g.kind || 'tree', s: clamp(Number(g.s) || 1, 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }), bridges: bridges
         }
       };
     } else this._realIn = null;
@@ -845,7 +845,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setLightDusk: function () { self.setLook({ light: 'dusk' }); },
       realErr: !!s.realErr,
       bigAsk: s.bigAsk ? { text: '"' + s.bigAsk.name + '" is a large map (' + s.bigAsk.w + ' × ' + s.bigAsk.d + ' m, about ' + s.bigAsk.n + ' objects). It may be slow on this device.', open: function () { self.switchMap(s.bigAsk.id, true); }, cancel: function () { self.setState({ bigAsk: null }); } } : null,
-      lookNote: false, flatRoads: this.flatOn(), openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
+      lookNote: false, flatRoads: this.flatOn(), rdShow: !isReal && !this.flatOn(), rdPaint: isReal || this.flatOn() ? [] : this.roadPaintFor(d), openNote: s.openNote || '', closeOpenNote: function () { self.setState({ openNote: '' }); },
       logoRows: logoRows, canAddLogo: !!lgB && lgList.length < 8,
       demoLogoOn: !!lgB && (s.demoLogos || []).length > 0, lgPickShow: !!lgB && !!s.lgPickOpen && (s.demoLogos || []).length > 0, lgPickOpen: !!s.lgPickOpen,
       toggleLgPick: function () { self.setState({ lgPickOpen: !s.lgPickOpen }); },

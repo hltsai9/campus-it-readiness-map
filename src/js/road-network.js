@@ -1,18 +1,23 @@
 // ---- Road network: cars drive from road to road ----
 // Straight roads, curved roads and roundabouts whose ends touch, cross or meet are joined into one
 // network. Cars keep to the right (US traffic) and go counterclockwise around roundabouts.
+// A road may carry `lvl` (0 = on the ground, 1 = a bridge over it): roads on different levels cross without joining.
+//
+// net.nodes: { x, y, edges, gate, ends: [arms] }
+// net.edges: { t: 'line' | 'arc', a, b (nodes), L, w, ln (lanes), offF / offR (lane positions along / back), noF / noR
+//   (no lanes that way), ta / tb (how far before each end a car starts its turn), lvl, id (the road it came from) }
 function roadNet(roads, mapW, mapD) {
   var pieces = [], rings = [];
   (roads || []).forEach(function (r) {
-    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0;
+    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0, lvl = Number(r.lvl) > 0 ? 1 : 0;
     if (sh === 'road') {
       var w = Math.max(1, Number(r.w) || 100), d = Math.max(1, Number(r.d) || 30);
       var a = (Number(r.ang) || 0) * Math.PI / 180, along = w >= d ? a : a + Math.PI / 2, L = Math.max(w, d), W = Math.min(w, d);
       var ux = Math.cos(along), uy = Math.sin(along);
-      pieces.push({ t: 'line', x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W, ln: roadLanes(r) });
+      pieces.push({ t: 'line', id: r.id, lvl: lvl, x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W, ln: roadLanes(r) });
     } else if (sh === 'curve') {
       var cv = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
-      pieces.push({ t: 'arc', cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw, ln: roadLanes(r) });
+      pieces.push({ t: 'arc', id: r.id, lvl: lvl, cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw, ln: roadLanes(r) });
     } else if (sh === 'round') {
       var ow = clamp(Number(r.w) || 30, 10, 4000), inn = rbInner(r);
       rings.push({ cx: x, cy: y, ro: ow / 2, R: (ow / 2 + inn / 2) / 2, w: (ow - inn) / 2, stops: [] });
@@ -35,7 +40,7 @@ function roadNet(roads, mapW, mapD) {
       });
       segs = out;
     });
-    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, ln: p.ln, j0: s.j0, j1: s.j1 }); });
+    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', id: p.id, lvl: p.lvl, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, ln: p.ln, j0: s.j0, j1: s.j1 }); });
   });
   var arcs = pieces.filter(function (p) { return p.t === 'arc'; });
   var all = lines.concat(arcs);
@@ -43,20 +48,29 @@ function roadNet(roads, mapW, mapD) {
     p.i = i;
     if (p.t === 'line') { p.L = Math.hypot(p.x1 - p.x0, p.y1 - p.y0); p.ux = (p.x1 - p.x0) / p.L; p.uy = (p.y1 - p.y0) / p.L; }
     else p.L = p.R * (p.a1 - p.a0);
-    p.stops = [];
+    p.stops = []; p.under = [];
+    var m0 = p.w / 2 + 34; // its box, with room for the joining distances below
+    p.bx = p.t === 'line' ? [Math.min(p.x0, p.x1) - m0, Math.min(p.y0, p.y1) - m0, Math.max(p.x0, p.x1) + m0, Math.max(p.y0, p.y1) + m0] : [p.cx - p.R - m0, p.cy - p.R - m0, p.cx + p.R + m0, p.cy + p.R + m0];
   });
+  var apart = function (p, q) { return p.bx[2] < q.bx[0] || q.bx[2] < p.bx[0] || p.bx[3] < q.bx[1] || q.bx[3] < p.bx[1]; };
   var at = function (p, s) {
-    if (p.t === 'line') return { x: p.x0 + p.ux * s, y: p.y0 + p.uy * s };
-    var a = p.a0 + s / p.R; return { x: p.cx + p.R * Math.cos(a), y: p.cy + p.R * Math.sin(a) };
+    if (p.t === 'line') return { x: p.x0 + p.ux * s, y: p.y0 + p.uy * s, hx: p.ux, hy: p.uy };
+    var a = p.a0 + s / p.R; return { x: p.cx + p.R * Math.cos(a), y: p.cy + p.R * Math.sin(a), hx: -Math.sin(a), hy: Math.cos(a) };
   };
-  // anchors joined by union-find become nodes
+  // the closest point of a piece to a map point: how far along it is and how far off
+  var near = function (p, q) {
+    if (p.t === 'line') { var dx = q.x - p.x0, dy = q.y - p.y0; return { s: dx * p.ux + dy * p.uy, off: Math.abs(-dx * p.uy + dy * p.ux) }; }
+    var rel = Math.atan2(q.y - p.cy, q.x - p.cx) - p.a0; while (rel < 0) rel += Math.PI * 2; while (rel >= Math.PI * 2) rel -= Math.PI * 2;
+    return { s: rel * p.R, off: Math.abs(Math.hypot(q.x - p.cx, q.y - p.cy) - p.R) };
+  };
+  // Anchors joined by union-find become nodes. rank says whose position wins: a roundabout, then a curve or
+  // road that runs on through the junction, then the end of a curve, then plain road ends.
   var anc = [], par = [];
   var mk = function (o) { anc.push(o); par.push(anc.length - 1); return anc.length - 1; };
   var find = function (k) { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; };
   var join = function (a, b) { a = find(a); b = find(b); if (a !== b) par[a] = b; };
-  var stop = function (p, s, fixed) { var q = at(p, s), k = mk({ x: q.x, y: q.y, fixed: fixed || p.t === 'arc' }); p.stops.push({ s: s, k: k }); return k; };
-  // every piece's two ends
-  all.forEach(function (p) { p.e0 = stop(p, 0); p.e1 = stop(p, p.L); });
+  var stop = function (p, s, end) { var q = at(p, s), k = mk({ x: q.x, y: q.y, rank: end ? (p.t === 'arc' ? 1 : 0) : p.t === 'arc' ? 3 : 2 }); p.stops.push({ s: s, k: k }); return k; };
+  all.forEach(function (p) { p.e0 = stop(p, 0, true); p.e1 = stop(p, p.L, true); });
   // ends that meet a roundabout (cut ends, or a road or curve that ends at its edge)
   all.forEach(function (p) {
     [[p.e0, 0, p.j0], [p.e1, p.L, p.j1]].forEach(function (e) {
@@ -67,7 +81,7 @@ function roadNet(roads, mapW, mapD) {
       }
       if (gi == null) return;
       var g = rings[gi], q2 = at(p, e[1]), th = Math.atan2(q2.y - g.cy, q2.x - g.cx);
-      var k = mk({ x: g.cx + g.R * Math.cos(th), y: g.cy + g.R * Math.sin(th), fixed: true, ring: true });
+      var k = mk({ x: g.cx + g.R * Math.cos(th), y: g.cy + g.R * Math.sin(th), rank: 4 });
       g.stops.push({ th: th, k: k }); join(e[0], k);
     });
   });
@@ -77,82 +91,111 @@ function roadNet(roads, mapW, mapD) {
   for (var i = 0; i < ends.length; i++) for (var j = i + 1; j < ends.length; j++) {
     var A = ends[i], B = ends[j]; if (A.p === B.p) continue;
     var ka = anc[A.k], kb = anc[B.k];
-    if (Math.hypot(ka.x - kb.x, ka.y - kb.y) <= (A.p.w + B.p.w) / 2 * 0.7 + 4) join(A.k, B.k);
+    if (Math.abs(ka.x - kb.x) + Math.abs(ka.y - kb.y) > A.p.w + B.p.w + 16) continue;
+    var dx0 = kb.x - ka.x, dy0 = kb.y - ka.y, tol = (A.p.w + B.p.w) / 2, ha = at(A.p, A.s), hb = at(B.p, B.s);
+    // roads that run on in line may overlap a little further than roads that meet at an angle
+    var inLine = Math.abs(ha.hx * hb.hx + ha.hy * hb.hy) > 0.95 && Math.abs(dy0 * ha.hx - dx0 * ha.hy) < tol * 0.5 && Math.abs(dx0 * ha.hx + dy0 * ha.hy) <= tol + 6 && A.p.L > tol * 2 && B.p.L > tol * 2;
+    if (inLine || Math.hypot(dx0, dy0) <= tol * 0.7 + 4) join(A.k, B.k);
   }
+  // the stop of a piece at s: one of its ends when s is close to it
+  var hit = function (p, s, tol) { return s <= tol ? p.e0 : s >= p.L - tol ? p.e1 : stop(p, s); };
+  // Two pieces that cross at a point: joined on the same level, else the lower one runs under the other.
+  // A road that ends at another one always meets it, such as a slip road that climbs to a bridge.
+  var cross = function (P, sp, Q, sq) {
+    var hp = at(P, clamp(sp, 0, P.L)), hq = at(Q, clamp(sq, 0, Q.L)), sin = Math.abs(hp.hx * hq.hy - hp.hy * hq.hx);
+    if (sin < 0.17) return; // about 10 degrees: nearly parallel roads don't cross here
+    var tp = Q.w / 2 + 6, tq = P.w / 2 + 6;
+    if (sp < -tp || sp > P.L + tp || sq < -tq || sq > Q.L + tq) return;
+    if (P.lvl !== Q.lvl && sp > tp && sp < P.L - tp && sq > tq && sq < Q.L - tq) {
+      var lo = P.lvl < Q.lvl, half = (lo ? Q : P).w / 2 / sin;
+      (lo ? P : Q).under.push([(lo ? sp : sq) - half, (lo ? sp : sq) + half]);
+      return;
+    }
+    var kp = hit(P, sp, tp), kq = hit(Q, sq, tq);
+    if (find(kp) !== find(kq)) join(kp, kq);
+  };
   // straight roads that cross or meet (T, X or corner)
   for (i = 0; i < lines.length; i++) for (j = i + 1; j < lines.length; j++) {
-    var P = lines[i], Q = lines[j];
-    var den = P.ux * Q.uy - P.uy * Q.ux;
-    if (Math.abs(den) < 0.17) continue; // about 10 degrees: nearly parallel roads don't cross here
+    var P = lines[i], Q = lines[j], den = P.ux * Q.uy - P.uy * Q.ux;
+    if (apart(P, Q)) continue;
+    if (Math.abs(den) < 0.17) continue;
     var wx = Q.x0 - P.x0, wy = Q.y0 - P.y0;
-    var sp = (wx * Q.uy - wy * Q.ux) / den, sq = (wx * P.uy - wy * P.ux) / den;
-    var tp = Q.w / 2 + 6, tq = P.w / 2 + 6;
-    if (sp < -tp || sp > P.L + tp || sq < -tq || sq > Q.L + tq) continue;
-    var hit = function (p, s, tol) {
-      if (s <= tol) return p.e0;
-      if (s >= p.L - tol) return p.e1;
-      return stop(p, s);
-    };
-    var kp = hit(P, sp, tp), kq = hit(Q, sq, tq);
-    if (find(kp) === find(kq)) continue;
-    join(kp, kq);
+    cross(P, (wx * Q.uy - wy * Q.ux) / den, Q, (wx * P.uy - wy * P.ux) / den);
   }
-  // curve ends that land on the middle of a straight road, and straight ends on the middle of a curve
-  arcs.forEach(function (A) {
-    [[A.e0, 0], [A.e1, A.L]].forEach(function (e) {
-      var q = anc[e[0]];
-      lines.forEach(function (P) {
-        var s = (q.x - P.x0) * P.ux + (q.y - P.y0) * P.uy, off = Math.abs(-(q.x - P.x0) * P.uy + (q.y - P.y0) * P.ux);
-        if (s > P.w && s < P.L - P.w && off <= (P.w + A.w) / 2 * 0.7 + 4) join(e[0], stop(P, s));
+  // curves that cross a straight road or another curve
+  var onArc = function (A, x, y) { var n = near(A, { x: x, y: y }); return n.s <= A.L + 1 ? n.s : n.s - Math.PI * 2 * A.R > -A.w ? n.s - Math.PI * 2 * A.R : null; };
+  arcs.forEach(function (A, ai) {
+    lines.forEach(function (P) {
+      var fx = P.x0 - A.cx, fy = P.y0 - A.cy, b = fx * P.ux + fy * P.uy, disc = b * b - (fx * fx + fy * fy - A.R * A.R);
+      if (disc <= 0) return;
+      [-b - Math.sqrt(disc), -b + Math.sqrt(disc)].forEach(function (s) {
+        if (s < -A.w || s > P.L + A.w) return;
+        var sa = onArc(A, P.x0 + P.ux * s, P.y0 + P.uy * s);
+        if (sa != null) cross(P, s, A, sa);
+      });
+    });
+    for (var bi = ai + 1; bi < arcs.length; bi++) {
+      var B2 = arcs[bi], dx = B2.cx - A.cx, dy = B2.cy - A.cy, D = Math.hypot(dx, dy);
+      if (D < 1e-6 || D > A.R + B2.R || D < Math.abs(A.R - B2.R)) continue;
+      var m = (D * D + A.R * A.R - B2.R * B2.R) / (2 * D), h = Math.sqrt(Math.max(0, A.R * A.R - m * m));
+      [-1, 1].forEach(function (sg) {
+        var x = A.cx + (dx * m - sg * dy * h) / D, y = A.cy + (dy * m + sg * dx * h) / D, s1 = onArc(A, x, y), s2 = onArc(B2, x, y);
+        if (s1 != null && s2 != null) cross(A, s1, B2, s2);
+      });
+    }
+  });
+  // ends that land on the middle of a road or curve without crossing it (also at a flat angle, such as a slip road)
+  all.forEach(function (p) {
+    [p.e0, p.e1].forEach(function (k) {
+      var q = anc[k];
+      all.forEach(function (o) {
+        if (o === p || q.x < o.bx[0] - p.w || q.x > o.bx[2] + p.w || q.y < o.bx[1] - p.w || q.y > o.bx[3] + p.w) return;
+        var n = near(o, q);
+        if (n.s <= o.w || n.s >= o.L - o.w || n.off > (p.w + o.w) / 2 * 0.7 + 4) return;
+        // a slip road that runs beside this one: it joins where it reaches it, not where it is only close
+        var h1 = at(p, k === p.e0 ? 0 : p.L), h2 = at(o, n.s), flat = Math.abs(h1.hx * h2.hy - h1.hy * h2.hx) < 0.25;
+        if (!flat || n.off <= (p.w + o.w) / 2 * 0.35 + 2) {
+          // already joined to this road close by: don't add a second junction
+          if (o.stops.some(function (st) { return find(st.k) === find(k); })) return;
+          join(k, stop(o, n.s));
+        }
       });
     });
   });
-  lines.forEach(function (P) {
-    [[P.e0, 0], [P.e1, P.L]].forEach(function (e) {
-      var q = anc[e[0]];
-      lines.forEach(function (Q) {
-        if (Q === P) return;
-        var s = (q.x - Q.x0) * Q.ux + (q.y - Q.y0) * Q.uy, off = Math.abs(-(q.x - Q.x0) * Q.uy + (q.y - Q.y0) * Q.ux);
-        if (s > Q.w && s < Q.L - Q.w && off <= (P.w + Q.w) / 2 * 0.7 + 4) join(e[0], stop(Q, s));
-      });
-      arcs.forEach(function (A) {
-        var dd = Math.hypot(q.x - A.cx, q.y - A.cy), th = Math.atan2(q.y - A.cy, q.x - A.cx);
-        if (Math.abs(dd - A.R) > (P.w + A.w) / 2 * 0.7 + 4) return;
-        var rel = th - A.a0; while (rel < 0) rel += Math.PI * 2; while (rel >= Math.PI * 2) rel -= Math.PI * 2;
-        var s = rel * A.R;
-        if (s > A.w && s < A.L - A.w) join(e[0], stop(A, s));
-      });
-    });
+  // junctions almost on top of each other on one road become one
+  all.forEach(function (p) {
+    p.stops.sort(function (a, b) { return a.s - b.s; });
+    for (var m = 0; m + 1 < p.stops.length; m++) if (p.stops[m + 1].s - p.stops[m].s < Math.max(3, p.w * 0.3)) join(p.stops[m].k, p.stops[m + 1].k);
   });
-  // nodes: a fixed point (on a curve or a ring) wins, otherwise the average
   var nodeOf = {}, nodes = [];
   anc.forEach(function (o, k) {
     var r = find(k), n = nodeOf[r];
-    if (n == null) { n = nodeOf[r] = nodes.length; nodes.push({ x: 0, y: 0, c: 0, fx: null, edges: [] }); }
+    if (n == null) { n = nodeOf[r] = nodes.length; nodes.push({ x: 0, y: 0, c: 0, rank: -1, edges: [] }); }
     var N = nodes[n];
-    if (o.fixed) { if (!N.fx || o.ring) N.fx = o; }
-    N.x += o.x; N.y += o.y; N.c++;
+    if (o.rank > N.rank) { N.rank = o.rank; N.x = N.y = N.c = 0; }
+    if (o.rank === N.rank) { N.x += o.x; N.y += o.y; N.c++; }
   });
-  nodes.forEach(function (N) { if (N.fx) { N.x = N.fx.x; N.y = N.fx.y; } else { N.x /= N.c; N.y /= N.c; } delete N.fx; delete N.c; });
+  nodes.forEach(function (N) { N.x /= N.c; N.y /= N.c; delete N.c; delete N.rank; });
   var nk = function (k) { return nodeOf[find(k)]; };
   var edges = [];
-  var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
+  var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; e.ta = e.tb = 0; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
   all.forEach(function (p) {
-    var st = p.stops.slice().sort(function (a, b) { return a.s - b.s; });
+    var st = p.stops, lo = laneOffs(p.ln);
     for (var m = 0; m + 1 < st.length; m++) {
-      var na = nk(st[m].k), nb = nk(st[m + 1].k);
-      if (na === nb || st[m + 1].s - st[m].s < 0.5) continue;
+      var na = nk(st[m].k), nb = nk(st[m + 1].k), s0 = st[m].s, s1 = st[m + 1].s;
+      if (na === nb || s1 - s0 < 0.5) continue;
+      var e = { t: p.t, id: p.id, lvl: p.lvl, a: na, b: nb, L: s1 - s0, w: p.w, ln: p.ln, offF: lo.f, offR: lo.b, noF: !lo.f.length, noR: !lo.b.length };
       if (p.t === 'line') {
-        var A0 = nodes[na], B0 = nodes[nb], L0 = Math.hypot(B0.x - A0.x, B0.y - A0.y);
-        if (L0 < 0.5) continue;
-        var lo = laneOffs(p.ln);
-        addE({ t: 'line', a: na, b: nb, L: L0, w: p.w, lane: p.w / 4, offF: lo ? lo.f : null, offR: lo ? lo.b : null, noF: !!lo && !lo.f.length, noR: !!lo && !lo.b.length });
-      } else {
-        var lo2 = laneOffs(p.ln);
-        addE({ t: 'arc', a: na, b: nb, cx: p.cx, cy: p.cy, R: p.R, t0: p.a0 + st[m].s / p.R, t1: p.a0 + st[m + 1].s / p.R, L: st[m + 1].s - st[m].s, w: p.w, lane: p.w / 4, offF: lo2 ? lo2.f : null, offR: lo2 ? lo2.b : null, noF: !!lo2 && !lo2.f.length, noR: !!lo2 && !lo2.b.length });
-      }
+        e.L = Math.hypot(nodes[nb].x - nodes[na].x, nodes[nb].y - nodes[na].y);
+        if (e.L < 0.5) continue;
+      } else { e.cx = p.cx; e.cy = p.cy; e.R = p.R; e.t0 = p.a0 + s0 / p.R; e.t1 = p.a0 + s1 / p.R; }
+      e.under = p.under.filter(function (u) { return u[1] > s0 && u[0] < s1; }).map(function (u) { return [u[0] - s0, u[1] - s0]; });
+      addE(e);
     }
   });
+  // roads so short that they lie inside one junction: nothing to drive along, but still drawn
+  var driven = {}, bits = []; edges.forEach(function (e) { driven[e.id] = 1; });
+  all.forEach(function (p) { if (!driven[p.id]) bits.push({ id: p.id, lvl: p.lvl, w: p.w, pts: [0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = at(p, p.L * t); return [q.x, q.y]; }) }); });
   // roundabouts: one-way ring, counterclockwise on the map (the angle goes down)
   rings.forEach(function (g) {
     var st = g.stops.map(function (o) { return { th: o.th, n: nk(o.k) }; });
@@ -162,95 +205,154 @@ function roadNet(roads, mapW, mapD) {
     for (var m = 0; m < st.length; m++) {
       var A1 = st[m], B1 = st[(m + 1) % st.length], t1 = B1.th;
       while (t1 >= A1.th) t1 -= Math.PI * 2;
-      addE({ t: 'arc', a: A1.n, b: B1.n, cx: g.cx, cy: g.cy, R: g.R, t0: A1.th, t1: t1, L: g.R * (A1.th - t1), w: g.w, lane: 0, one: true, loop: st.length === 1 });
+      nodes[A1.n].ring = g;
+      addE({ t: 'arc', a: A1.n, b: B1.n, cx: g.cx, cy: g.cy, R: g.R, t0: A1.th, t1: t1, L: g.R * (A1.th - t1), w: g.w, lvl: 0, ln: null, offF: [0], offR: [], noF: false, noR: true, one: true, under: [], loop: st.length === 1 });
     }
   });
   // free ends at the edge of the map: cars leave there and come back in at another one
   var mw = Number(mapW) || 1400, md = Number(mapD) || 900;
+  var net = { nodes: nodes, edges: edges, rings: rings, bits: bits };
   nodes.forEach(function (N) { N.gate = N.edges.length === 1 && (N.x < 30 || N.y < 30 || N.x > mw - 30 || N.y > md - 30); });
-  return { nodes: nodes, edges: edges };
-}
-// Where a car is: u = distance from the edge's start node, dir 1 = from a to b, -1 = from b to a
-function netAt(net, e, u, dir, ln) {
-  var x, y, hx, hy;
-  if (e.t === 'line') {
-    var A = net.nodes[e.a], B = net.nodes[e.b], k = u / e.L;
-    x = A.x + (B.x - A.x) * k; y = A.y + (B.y - A.y) * k; hx = (B.x - A.x) / e.L; hy = (B.y - A.y) / e.L;
-  } else {
-    var t = e.t0 + (e.t1 - e.t0) * u / e.L, sg = e.t1 > e.t0 ? 1 : -1;
-    x = e.cx + e.R * Math.cos(t); y = e.cy + e.R * Math.sin(t); hx = -Math.sin(t) * sg; hy = Math.cos(t) * sg;
+  roadJoints(net);
+  // roads that lead only to a dead end: cars seldom turn into them
+  var deg = nodes.map(function (N) { return N.edges.length; }), q3 = [];
+  nodes.forEach(function (N, n) { if (deg[n] === 1 && !N.gate) q3.push(n); });
+  while (q3.length) {
+    var n3 = q3.pop(); nodes[n3].blind = true;
+    nodes[n3].edges.forEach(function (ei) { var e3 = edges[ei]; if (e3.blind) return; e3.blind = true; var o3 = e3.a === n3 ? e3.b : e3.a; if (--deg[o3] === 1 && !nodes[o3].gate) q3.push(o3); });
   }
-  if (dir < 0) { hx = -hx; hy = -hy; }
-  // keep right: the right-hand side on a north-up map (y down) is (-hy, hx). On a road with lanes, use the car's own lane.
-  var off = e.lane, la = e.offF ? (dir > 0 ? e.offF : e.offR) : null;
-  if (la && la.length) off = la[(ln || 0) % la.length];
-  return { x: x - hy * off, y: y + hx * off, hx: hx, hy: hy };
+  // where a car can come (back) onto the map: map edges first, else the free start of any road
+  var starts = function (gate) {
+    var out = [];
+    nodes.forEach(function (N, n) { if (N.edges.length !== 1 || (gate && !N.gate)) return; var e = edges[N.edges[0]], dir = e.a === n ? 1 : -1; if (netOk(e, dir)) out.push({ n: n, e: e.i, dir: dir }); });
+    return out;
+  };
+  net.entries = starts(true);
+  if (!net.entries.length) net.entries = starts(false);
+  return net;
 }
-// Pick the road a car takes at a node: no U-turns unless it is a dead end, straight on is likelier
+// The point u along a road (from its start), and the way the road runs there
+function netPt(net, e, u) {
+  if (e.t === 'line') {
+    var A = net.nodes[e.a], B = net.nodes[e.b], hx = (B.x - A.x) / e.L, hy = (B.y - A.y) / e.L;
+    return { x: A.x + hx * u, y: A.y + hy * u, hx: hx, hy: hy };
+  }
+  var t = e.t0 + (e.t1 - e.t0) * u / e.L, sg = e.t1 > e.t0 ? 1 : -1;
+  return { x: e.cx + e.R * Math.cos(t), y: e.cy + e.R * Math.sin(t), hx: -Math.sin(t) * sg, hy: Math.cos(t) * sg };
+}
+// A car's place in its lane: u = distance from the road's start, dir 1 = along it, -1 = back, ln = its lane number
+function netAt(net, e, u, dir, ln) {
+  var p = netPt(net, e, u), la = dir > 0 ? e.offF : e.offR, off = la.length ? la[(ln || 0) % la.length] : 0;
+  if (dir < 0) { p.hx = -p.hx; p.hy = -p.hy; }
+  // keep right: the right-hand side on a north-up map (y down) is (-hy, hx)
+  p.x -= p.hy * off; p.y += p.hx * off;
+  p.lvl = e.lvl; p.hid = e.under.some(function (s) { return u > s[0] - 4 && u < s[1] + 4; });
+  return p;
+}
+// Where a car is right now, on a road or in the middle of a turn
+function netPos(net, c) {
+  if (!c.turn) return netAt(net, net.edges[c.e], c.u, c.dir, c.ln);
+  var b = c.turn.b, n = c.turn.s.length - 1, k = 0;
+  while (k < n - 1 && c.turn.s[k + 1] < c.tu) k++;
+  var a = c.turn.s[k], z = c.turn.s[k + 1], t = (k + (z > a ? clamp((c.tu - a) / (z - a), 0, 1) : 0)) / n;
+  var q = bezAt(b, t), e = net.edges[c.e]; q.lvl = e.lvl; q.hid = false; return q;
+}
+function bezAt(b, t) {
+  var m = 1 - t, a0 = m * m * m, a1 = 3 * m * m * t, a2 = 3 * m * t * t, a3 = t * t * t;
+  var x = a0 * b[0] + a1 * b[2] + a2 * b[4] + a3 * b[6], y = a0 * b[1] + a1 * b[3] + a2 * b[5] + a3 * b[7];
+  var hx = m * m * (b[2] - b[0]) + 2 * m * t * (b[4] - b[2]) + t * t * (b[6] - b[4]), hy = m * m * (b[3] - b[1]) + 2 * m * t * (b[5] - b[3]) + t * t * (b[7] - b[5]), L = Math.hypot(hx, hy) || 1;
+  return { x: x, y: y, hx: hx / L, hy: hy / L };
+}
+// The smooth path from one lane into the next: starts and ends in the lanes' own directions
+function netTurn(p, q) {
+  var D = Math.hypot(q.x - p.x, q.y - p.y);
+  if (D < 0.05) return null;
+  var th = Math.acos(clamp(p.hx * q.hx + p.hy * q.hy, -1, 1)), k = th < 0.05 ? D / 3 : D * 2 / 3 * Math.tan(th / 4) / Math.sin(th / 2);
+  var b = [p.x, p.y, p.x + p.hx * k, p.y + p.hy * k, q.x - q.hx * k, q.y - q.hy * k, q.x, q.y], s = [0], o = p, n = 12;
+  for (var i = 1; i <= n; i++) { var c = bezAt(b, i / n); s.push(s[i - 1] + Math.hypot(c.x - o.x, c.y - o.y)); o = c; }
+  return { b: b, s: s, L: s[n], sharp: th > 0.6 };
+}
+// Pick the road a car takes at the end of its road: straight on is likelier, back the way it came only at a dead end.
+// jump = it leaves the map here (or its one-way road ends) and comes back in somewhere else.
 function netNext(net, car, rnd) {
   var e = net.edges[car.e], n = car.dir > 0 ? e.b : e.a, N = net.nodes[n];
-  var here = netAt(net, e, car.dir > 0 ? e.L : 0, car.dir);
-  if (N.gate) {
-    // come back in at another edge gate whose road lets cars drive in from there
-    var gates = net.nodes.map(function (g, i) { return i; }).filter(function (i) { if (i === n || !net.nodes[i].gate) return false; var ge0 = net.edges[net.nodes[i].edges[0]]; return netOk(ge0, ge0.a === i ? 1 : -1); });
-    if (gates.length) {
-      var gn = gates[Math.floor(rnd() * gates.length)], ge = net.edges[net.nodes[gn].edges[0]];
-      return { e: ge.i, dir: ge.a === gn ? 1 : -1, u: 0, jump: true };
-    }
-  }
-  var opts = [];
+  var here = netPt(net, e, car.dir > 0 ? e.L : 0), hx = here.hx * car.dir, hy = here.hy * car.dir;
+  var enter = function () {
+    var g = net.entries.filter(function (o) { return o.n !== n; });
+    if (!g.length) return null;
+    var o = g[Math.floor(rnd() * g.length)]; return { e: o.e, dir: o.dir, jump: true };
+  };
+  if (N.gate) { var g1 = enter(); if (g1) return g1; }
+  var opts = [], sharp = null;
   N.edges.forEach(function (ei) {
     var x = net.edges[ei];
     [[x.a === n, 1], [x.b === n, -1]].forEach(function (o) {
       if (!o[0] || !netOk(x, o[1])) return;
       if (ei === car.e && o[1] === -car.dir) return;
-      var h = netAt(net, x, o[1] > 0 ? 0 : x.L, o[1]), dot = h.hx * here.hx + h.hy * here.hy;
-      if (dot < -0.85) return; // too sharp: a U-turn by another road
-      opts.push({ e: ei, dir: o[1], wt: dot > 0.7 ? 3 : 1 });
+      var h = netPt(net, x, o[1] > 0 ? 0 : x.L), dot = (h.hx * hx + h.hy * hy) * o[1];
+      if (dot < -0.85) { if (!sharp || dot > sharp.dot) sharp = { e: ei, dir: o[1], dot: dot }; return; } // a U-turn by another road: only if nothing else goes on
+      opts.push({ e: ei, dir: o[1], wt: (dot > 0.7 ? 3 : 1) * (x.blind && !e.blind ? 0.06 : 1) });
     });
   });
-  if (!opts.length) return netOk(e, -car.dir) ? { e: e.i, dir: -car.dir, u: 0 } : null;
+  if (!opts.length) {
+    if (sharp) return sharp;
+    if (netOk(e, -car.dir)) return { e: e.i, dir: -car.dir };
+    // the end of a one-way road that leads nowhere: go on from another place, never stand still
+    return enter() || { e: e.i, dir: car.dir, jump: true };
+  }
   var sum = 0; opts.forEach(function (o) { sum += o.wt; });
   var r = rnd() * sum;
-  for (var i = 0; i < opts.length; i++) { r -= opts[i].wt; if (r <= 0) return { e: opts[i].e, dir: opts[i].dir, u: 0 }; }
-  return { e: opts[0].e, dir: opts[0].dir, u: 0 };
+  for (var i = 0; i < opts.length; i++) { r -= opts[i].wt; if (r <= 0) return opts[i]; }
+  return opts[0];
 }
 // Put a car on the road nearest its start point, facing its set direction
 function netPlace(net, x, y, ang, rev) {
   var tx = Math.cos(ang * Math.PI / 180) * (rev ? -1 : 1), ty = Math.sin(ang * Math.PI / 180) * (rev ? -1 : 1);
   var best = null, bd = Infinity;
   net.edges.forEach(function (e) {
-    var u, dist, hx, hy;
+    var u;
     if (e.t === 'line') {
-      var A = net.nodes[e.a], B = net.nodes[e.b], ux = (B.x - A.x) / e.L, uy = (B.y - A.y) / e.L;
-      u = clamp((x - A.x) * ux + (y - A.y) * uy, 0, e.L);
-      dist = Math.hypot(A.x + ux * u - x, A.y + uy * u - y); hx = ux; hy = uy;
+      var A = net.nodes[e.a], B = net.nodes[e.b];
+      u = clamp(((x - A.x) * (B.x - A.x) + (y - A.y) * (B.y - A.y)) / e.L, 0, e.L);
     } else {
       var th = Math.atan2(y - e.cy, x - e.cx), lo = Math.min(e.t0, e.t1), hi = Math.max(e.t0, e.t1);
       while (th < lo) th += Math.PI * 2; while (th > lo + Math.PI * 2) th -= Math.PI * 2;
       if (th > hi) th = (th - hi < lo + Math.PI * 2 - th) ? hi : lo;
       u = (th - e.t0) / (e.t1 - e.t0) * e.L;
-      var px = e.cx + e.R * Math.cos(th), py = e.cy + e.R * Math.sin(th);
-      dist = Math.hypot(px - x, py - y); var sg = e.t1 > e.t0 ? 1 : -1; hx = -Math.sin(th) * sg; hy = Math.cos(th) * sg;
     }
-    if (dist > e.w / 2 + 40 || dist >= bd) return;
-    var want = e.one || hx * tx + hy * ty >= 0 ? 1 : -1;
+    var p = netPt(net, e, u), dist = Math.hypot(p.x - x, p.y - y), cos = p.hx * tx + p.hy * ty;
+    if (dist > e.w / 2 + 40) return;
+    var want = cos >= 0 ? 1 : -1;
     if (!netOk(e, want)) want = -want; // a one-way road: the car goes the way the road allows
-    if (!netOk(e, want)) return;
-    bd = dist; best = { e: e.i, u: u, dir: want };
+    // where roads cross, take the one that runs the car's way
+    var score = dist + (1 - Math.abs(cos)) * e.w / 2 + (want * cos < -0.3 ? e.w / 2 : 0);
+    if (score >= bd) return;
+    bd = score; best = { e: e.i, u: clamp(u, Math.min(e.ta, e.L / 2), Math.max(e.L - e.tb, e.L / 2)), dir: want };
   });
   return best;
 }
-// Move a car d pixels along the network
+// Move a car d map units along the network. It never stops: every road end leads on, turns back or leaves the map.
 function netStep(net, car, d, rnd) {
-  var guard = 0;
-  while (d > 0 && guard++ < 50) {
-    var e = net.edges[car.e], left = car.dir > 0 ? e.L - car.u : car.u;
+  for (var guard = 0; d > 0 && guard < 60; guard++) {
+    if (car.turn) {
+      if (car.tu + d < car.turn.L) { car.tu += d; return; }
+      d -= car.turn.L - car.tu; car.turn = null;
+    }
+    var e = net.edges[car.e], left = car.dir > 0 ? e.L - e.tb - car.u : car.u - e.ta;
     if (d < left) { car.u += car.dir * d; return; }
-    d -= left;
-    var nx = netNext(net, car, rnd);
-    if (!nx) { car.u = car.dir > 0 ? e.L : 0; return; }
-    car.e = nx.e; car.dir = nx.dir; car.u = nx.dir > 0 ? 0 : net.edges[nx.e].L;
-    if (nx.jump) { car.jump = true; }
+    d -= Math.max(0, left);
+    var from = netAt(net, e, car.dir > 0 ? e.L - e.tb : e.ta, car.dir, car.ln), nx = netNext(net, car, rnd), x = net.edges[nx.e];
+    car.e = nx.e; car.dir = nx.dir;
+    if (nx.jump) { car.u = nx.dir > 0 ? 0 : x.L; continue; }
+    car.u = nx.dir > 0 ? x.ta : x.L - x.tb;
+    car.turn = netTurn(from, netAt(net, x, car.u, car.dir, car.ln)); car.tu = 0;
   }
 }
+// How fast a car goes just now: slower into and through a sharp turn
+function netPace(net, car) {
+  if (car.turn) return car.turn.sharp ? 0.55 : 1;
+  var e = net.edges[car.e], left = car.dir > 0 ? e.L - e.tb - car.u : car.u - e.ta, N = net.nodes[car.dir > 0 ? e.b : e.a];
+  return N.slow && !N.gate && left < 40 ? 0.6 + 0.4 * Math.max(0, left) / 40 : 1;
+}
+// May a car drive along this road (dir 1) or back along it (dir -1)?
+function netOk(e, dir) { return dir > 0 ? !e.noF : !(e.one || e.noR); }

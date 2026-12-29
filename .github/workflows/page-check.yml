@@ -12,12 +12,14 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { part: [web, disk, people, moves, moves3d, big, bigclose, bigsat, bigfab, bigfabclose, big3d, teams, screens, inside] }
+      matrix: { part: [web, disk, people, moves, moves3d, big, bigclose, bigsat, bigfab, bigfabclose, big3d, roads-current, roads-real, teams, screens, inside] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd tools && npm ci && npm run check
+      - if: startsWith(matrix.part, 'roads')
+        run: git fetch -q --depth=1 origin 54505146e8ca6ecb6bc993510b8f5fbb8b8cd4da && mkdir -p before && git show FETCH_HEAD:index.html > before/index.html && cp -r demomap before/ && git show FETCH_HEAD:demomap/fab21.json > before/demomap/fab21.json
       - run: cd tests && npm ci && node browser.mjs ${{ matrix.part }}
         env: { CHROME: /usr/bin/google-chrome }
       - if: always()

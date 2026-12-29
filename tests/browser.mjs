@@ -1,15 +1,15 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
-// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, inside or screens (saved work, phone, desktop).
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads (cars and joined roads), inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
-import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
+import { open, wait, pickBuilding, stop, put, demo, have, WEB, DISK } from './lib.mjs';
 
 let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
 const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
-const part = async (name, fn) => { if (only && (GROUP[name] || name.split('-')[0]) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
+const part = async (name, fn) => { if (only && (GROUP[name] || (name.startsWith('roads') ? name : name.split('-')[0])) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
 for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) await part(`${where}-${look}`, async () => {
@@ -244,6 +244,55 @@ await part('inside', async () => {
   await v.drag(c, [c[0] + 60, c[1] + 40]); await v.keyboard.press('Delete'); await wait(200); ok('but not change it', (await v.st(() => JSON.stringify(__app.state.data.buildings.find((b) => b.id === 'b4').inside))) === n0 && await v.st(() => !document.querySelector('.inview .rail')));
   const errs = [o, a, v].map((p) => p.errs); ok('inside: no page errors', errs.every((e) => !e.length), errs);
   for (const p of [o, a, v]) await p.done();
+});
+
+// Roads: every road is drawn, and cars drive on without stopping, leaving the road, going the wrong way or jumping sideways
+for (const look of ['current', 'real']) await part(`roads-${look}`, async () => {
+  const p = await open(WEB, { look, storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } });
+  for (const id of await p.st(() => __app.state.data.maps.map((m) => m.id))) {
+    await p.st((id) => __app.switchMap(id), id); await wait(look === 'real' ? 2500 : 900);
+    if (look === 'current') {
+      const r = await p.st(() => {
+        const d = __app.state.data, net = __app.roadNetFor(d), art = __app.roadArtFor(d), drawn = new Set(), dark = roadPaint(art).filter((o) => o.fill === '#5B6370').map((o) => new Path2D(o.d)), c = document.createElement('canvas').getContext('2d'); c.lineWidth = 8; // a car may touch the kerb by 1 m
+        art.forEach((a) => (a.ids || []).forEach((i) => drawn.add(i)));
+        const missing = d.roads.filter((r) => ['road', 'curve'].includes(r.shape || 'road') && !drawn.has(r.id)).map((r) => r.id), bad = { still: 0, off: 0, wrong: 0, side: 0 }, seen = new Set();
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, where = {};
+        net.edges.filter((e, i) => i % Math.ceil(net.edges.length / 60) === 0).forEach((e, i) => {
+          const car = { e: e.i, u: e.L / 2, dir: netOk(e, 1) ? 1 : -1, ln: i % 3 }; let q = netPos(net, car);
+          for (let k = 0; k < 2500; k++) {
+            netStep(net, car, 4, rnd); const w = netPos(net, car), dx = w.x - q.x, dy = w.y - q.y, l = Math.hypot(dx, dy); seen.add(car.e);
+            if (l < 0.5) bad.still++;
+            if (l > 0.5 && l < 40 && !w.hid && !dark.some((s) => c.isPointInPath(s, w.x, w.y) || c.isPointInStroke(s, w.x, w.y))) { bad.off++; where[net.edges[car.e].id] = 1; }
+            if (l >= 0.5 && l < 40 && Math.abs(dx * w.hy - dy * w.hx) / l > 0.75) { bad.side++; where[net.edges[car.e].id] = 1; }
+            if (!car.turn && !netOk(net.edges[car.e], car.dir)) bad.wrong++;
+            q = w;
+          }
+        });
+        return { missing, bad, where: Object.keys(where).slice(0, 12), roads: net.edges.length, seen: seen.size };
+      });
+      ok(`${id}: every road is drawn`, !r.missing.length, r.missing);
+      ok(`${id}: cars never stop, leave the road, slide sideways or go the wrong way`, !r.bad.still && !r.bad.off && !r.bad.wrong && r.bad.side < 4, r);
+      ok(`${id}: cars get to nearly every road`, r.seen > r.roads * 0.7, r);
+    }
+    const c = await p.st(async () => {
+      const cars = () => Object.values(__app._cars || {}).map((c) => [c.x, c.y]), a = [cars()];
+      for (let k = 0; k < 6; k++) { await new Promise((r) => setTimeout(r, 500)); a.push(cars()); }
+      return a[0].map((_, i) => a.slice(1).filter((q, k) => Math.hypot(q[i][0] - a[k][i][0], q[i][1] - a[k][i][1]) > 0.5).length);
+    });
+    ok(`${id}, ${look}: each car on the page keeps moving`, c.length > 0 && c.every((x) => x >= (look === 'real' ? 4 : 6)), c);
+  }
+  // close views, to look at
+  const views = { 'm-osm-fab21c': [[7350, 420, 0.9], [7300, 5150, 0.75], [330, 6000, 0.6], [1700, 700, 0.9], [4300, 5300, 0.7]], 'm-satellite': [[3200, 1950, 1.1]], m1: [[700, 450, 1.2]] };
+  for (const page of [WEB, ...(await have('before/index.html') ? [WEB.replace('index.html', 'before/index.html')] : [])]) {
+    const q = page === WEB ? p : await open(page, { look });
+    for (const id in views) for (const [i, [x, y, z]] of views[id].entries()) {
+      await q.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(700);
+      await q.st((x, y, z) => { const d = __app.state.data; __app.setState({ leftHidden: true, view: camHold(Object.assign({}, __app.state.view, { rot: 0, tilt: 28, zoom: z, panX: 0, panY: 0, panZ: 0 }), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, z); await wait(look === 'real' ? 2500 : 900);
+      await q.shot(`roads-${look}-${id}-${i}${page === WEB ? '' : '-before'}`);
+    }
+    ok(`roads, ${look}: no page errors`, !q.errs.length, q.errs);
+    await q.done();
+  }
 });
 
 await part('suggestions', async () => {

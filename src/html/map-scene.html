@@ -20,19 +20,19 @@
             <sc-for list="{{ ga.shapes }}" as="gs" hint-placeholder-count="2"><g><path d="{{ gs.d }}" fill="{{ gs.c }}"></path><path d="{{ gs.d }}" fill="{{ gs.pat }}" stroke="{{ gs.edge }}" stroke-width="1"></path></g></sc-for>
           </svg>
         </sc-if>
+        <sc-if value="{{ rdShow }}" hint-placeholder-val="{{ true }}">
+          <svg class="rdsvg" data-roadart="1" width="{{ mapW }}" height="{{ mapD }}" aria-hidden="true"><sc-for list="{{ rdPaint }}" as="rp" hint-placeholder-count="6"><path d="{{ rp.d }}" fill="{{ rp.fill }}" stroke="{{ rp.stroke }}" stroke-width="{{ rp.w }}" stroke-dasharray="{{ rp.dash }}"></path></sc-for></svg>
+        </sc-if>
         <sc-for list="{{ roads }}" as="r" hint-placeholder-count="4">
           <div class="{{ r.cls }}" data-obj="r:{{ r.id }}" style="left: {{ r.left }}px; top: {{ r.top }}px; width: {{ r.w }}px; height: {{ r.d }}px; transform: translateZ({{ r.z }}px) rotate({{ r.ang }}deg)">
-            <sc-if value="{{ r.horiz }}" hint-placeholder-val="{{ true }}"><div class="dash-h"></div></sc-if>
-            <sc-if value="{{ r.vert }}" hint-placeholder-val="{{ false }}"><div class="dash-v"></div></sc-if>
-            <sc-for list="{{ r.lnEls }}" as="le" hint-placeholder-count="0"><div class="{{ le.cls }}" style="{{ le.st }}"><sc-if value="{{ le.walk }}" hint-placeholder-val="{{ false }}"><div class="{{ le.wcls }}" style="{{ le.wst }}"></div></sc-if></div></sc-for>
-            <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-ring" style="{{ r.ringSt }}"></div><div class="rb-island" style="{{ r.islSt }}"></div></sc-if>
+            <sc-if value="{{ r.isRound }}" hint-placeholder-val="{{ false }}"><div class="rb-island" style="{{ r.islSt }}"></div></sc-if>
             <sc-if value="{{ r.isLot }}" hint-placeholder-val="{{ false }}"><div class="lot-row a" style="{{ r.lotSt }}"></div><div class="lot-row b" style="{{ r.lotStB }}"></div></sc-if>
             <sc-if value="{{ r.isPond }}" hint-placeholder-val="{{ false }}"><div class="pond-w"><div class="pond-r"></div></div></sc-if>
             <sc-if value="{{ r.isSolar }}" hint-placeholder-val="{{ false }}"><div class="solar-sh" style="{{ r.solShSt }}"></div><div class="solar-p" style="{{ r.solSt }}"></div></sc-if>
             <sc-if value="{{ r.isYard }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ r.yItems }}" as="yi" hint-placeholder-count="0"><div class="yard-i" style="{{ yi.st }}"></div></sc-for></sc-if>
             <sc-if value="{{ r.isFence }}" hint-placeholder-val="{{ false }}"><div class="{{ r.fenceCls }}"></div></sc-if>
             <sc-if value="{{ r.mWalk }}" hint-placeholder-val="{{ false }}"><div class="{{ r.mWalkCls }}" style="{{ r.mWalkSt }}"></div></sc-if>
-            <sc-if value="{{ r.isCurve }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ r.arcD }}" fill="none" stroke="#4A515C" stroke-width="{{ r.arcEdge }}"></path><path d="{{ r.arcD }}" fill="none" stroke="#5B6370" stroke-width="{{ r.arcW }}"></path><path d="{{ r.arcD }}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="{{ r.arcDashW }}" stroke-dasharray="{{ r.arcDash }}"></path><sc-for list="{{ r.arcLn }}" as="al" hint-placeholder-count="0"><path d="{{ al.d }}" fill="none" stroke="{{ al.c }}" stroke-width="{{ al.w }}" stroke-dasharray="{{ al.dash }}"></path></sc-for></svg></sc-if>
+            <sc-if value="{{ r.isCurve }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ r.arcD }}" fill="none" stroke="transparent" stroke-width="{{ r.arcEdge }}"></path></svg></sc-if>
             <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><div class="selbox"></div></sc-if>
             <sc-if value="{{ r.showArr }}" hint-placeholder-val="{{ false }}"><svg class="lnarr" viewBox="{{ r.arrVB }}" preserveAspectRatio="none" aria-hidden="true"><sc-for list="{{ r.arrows }}" as="ar" hint-placeholder-count="0"><path d="{{ ar.d }}" fill="{{ ar.c }}" stroke="#fff" stroke-width="{{ ar.sw }}" stroke-linejoin="round"></path></sc-for></svg></sc-if>
           </div>

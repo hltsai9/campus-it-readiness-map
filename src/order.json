@@ -82,6 +82,7 @@
   "js/yards-lots-curves.js",
   "js/road-lanes.js",
   "js/road-network.js",
+  "js/road-shapes.js",
   "js/geometry.js",
   "js/handles.js",
   "js/add-list.js",
