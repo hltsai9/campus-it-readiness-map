@@ -79,7 +79,9 @@ for (const [name, look] of [['moves', 'current'], ['moves3d', 'real']]) await pa
     await p.mouse.move(o.x, o.y); await p.mouse.down(); await p.mouse.move(o.x - 4, o.y - 4); await p.mouse.up(); await p.mouse.move(o.x - 200, o.y - 150); await wait(150);
     if (!alt) ok(`${m} (${look}): a click, steady or not, picks a building and moves nothing`, (await where()) === w0 && (await p.st(() => (__app.state.sel || {}).id)) === o.id, [w0, await where()]);
     await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(100); await p.mouse.move(o.x, o.y); await p.mouse.down(); if (alt) await p.keyboard.down('Alt');
-    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 6) continue; const q = await p.st((id) => { const b = __app.findObj({ t: 'b', id }); return [b.x, b.y]; }, o.id), s = await p.at(...q); const e = [s[0] - o.x - k * 3, s[1] - o.y - k]; if (!off) off = e; far = Math.max(far, Math.hypot(e[0] - off[0], e[1] - off[1])); if (Math.hypot(...e) > 25) far = 99; }
+    for (let k = 1; k <= 30; k++) { await p.mouse.move(o.x + k * 3, o.y + k); if (k < 6) continue; const e = await p.st((id, k) => { // the spot that was taken, where it is drawn now, against where the pointer is
+        const D = __app.drag, b = __app.findObj({ t: 'b', id }), v = __app.state.view, dp = __app.camDeep(), a = __app.screenPt(D.x0, D.y0), g = camAt(v, dp, a[0], a[1], D.h || 0), c = camSee(v, dp, { x: g.x + b.x - D.group[0].ox, y: g.y + b.y - D.group[0].oy, h: D.h || 0 });
+        return [c.x - a[0] - (k[0] - D.x0), c.y - a[1] - (k[1] - D.y0)]; }, o.id, [o.x + k * 3, o.y + k]); if (!off) off = e; far = Math.max(far, Math.hypot(e[0] - off[0], e[1] - off[1])); if (Math.hypot(...e) > 3) far = 99; }
     await p.mouse.up(); if (alt) await p.keyboard.up('Alt'); await wait(200);
     ok(`${m} (${look}): a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
   }
