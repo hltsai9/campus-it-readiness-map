@@ -16,6 +16,6 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-export const WEB = `http://127.0.0.1:${server.address().port}/index.html`;
+export const WEB = `http://127.0.0.1:${server.address().port}/${process.env.PAGE || 'index.html'}`; // PAGE: another build of the page, to compare with
 export const DISK = pathToFileURL(path.join(root, 'index.html')).href;
 export const close = () => server.close();

@@ -101,7 +101,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.queueSave();
     if (mapChanged) this.resetMapUi();
   }
-  undo() { this.histStep(true); }
+  undo() { this.slideEnd(this.drag); this.histStep(true); }
   redo() { this.histStep(false); }
   undoKey(e) {
     if (e.key === 'Escape' && this.state.modal) { this.setState({ modal: null, layIn: null, openP: null }); this.nextFile(); return; }

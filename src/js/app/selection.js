@@ -35,7 +35,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.setData(function (d) {
       var o = Object.assign({}, d);
       [['buildings', 'b'], ['roads', 'r'], ['greens', 'g'], ['movers', 'm']].forEach(function (kv) {
-        o[kv[0]] = d[kv[0]].map(function (it) { var u = upd[kv[1] + ':' + it.id]; return u ? Object.assign({}, it, u) : it; });
+        var hit = false, l = d[kv[0]].map(function (it) { var u = upd[kv[1] + ':' + it.id]; if (u) hit = true; return u ? Object.assign({}, it, u) : it; });
+        if (hit) o[kv[0]] = l; // a list without a change stays the same one, so nothing is worked out again for it
       });
       return o;
     });

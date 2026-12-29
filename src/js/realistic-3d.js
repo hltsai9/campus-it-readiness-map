@@ -332,11 +332,11 @@ function makeRealMap(THREE, canvas) {
       lm.position.copy(f.c).addScaledVector(f.r, p.u - f.W / 2).addScaledVector(f.u, p.v - f.H / 2).addScaledVector(f.n, 0.5);
       lm.renderOrder = 2; g.add(lm);
     });
-    g.position.set(b.left + w / 2, 0, b.top + d / 2);
     return g;
   }
+  function placeB(b, g) { g.position.set(b.left + b.w / 2, 0, b.top + b.d / 2); }
   function bSig(b) {
-    return [b.left, b.top, b.w, b.d, b.h, b.tk, b.fl, b.bst, b.ring, b.dim ? 1 : 0].join('|') + '#' +
+    return [b.w, b.d, b.h, b.tk, b.fl, b.bst, b.ring, b.dim ? 1 : 0].join('|') + '#' +
       (b.logos || []).map(function (l) { return [l.id, l.src.length, l.src.slice(-24), l.iw, l.ih, l.face, l.pos, l.size, l.ox, l.oy].join(','); }).join(';');
   }
 
@@ -732,7 +732,8 @@ function makeRealMap(THREE, canvas) {
     gm.position.set(gr.x, gr.base || 0, gr.y);
     return gm;
   }
-  function gSig(gr) { return [gr.x, gr.y, gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.base || 0, gr.id].join('|'); }
+  function placeG(gr, g) { g.position.x = gr.x; g.position.z = gr.y; }
+  function gSig(gr) { return [gr.kind, gr.s, gr.fx ? 1 : 0, gr.fz ? 1 : 0, gr.base || 0, gr.id].join('|'); }
   // height of the raised surface (roundabout island, median) under a plant, so a small plant isn't buried in it
   // Small desert plants scattered on a median, the same every time for a given road id. L = length, Wm = planted width,
   // walk = width of a walkway down the middle to keep clear, at(u, v) = local x/z for along u (centred) and across v.
@@ -784,14 +785,16 @@ function makeRealMap(THREE, canvas) {
   function kSig(k) { return [k.x, k.y, k.z, k.ang, k.len, k.w, k.t, k.id].join('|'); }
 
   function shade() { renderer.shadowMap.needsUpdate = true; }
-  function syncList(kind, list, sigF, makeF) {
+  // placeF: puts the object where it belongs. One that only moved is moved, not built again.
+  function syncList(kind, list, sigF, makeF, placeF) {
     var old = cache[kind], next = {};
+    var put = function (it, c) { if (!placeF) return; var p = c.obj.position, x = p.x, z = p.z; placeF(it, c.obj); if (x !== p.x || z !== p.z) shade(); };
     list.forEach(function (it) {
       var sig = sigF(it), c = old[it.id];
-      if (c && c.sig === sig) { next[it.id] = c; delete old[it.id]; return; }
+      if (c && c.sig === sig) { next[it.id] = c; delete old[it.id]; put(it, c); return; }
       shade();
       if (c) { root.remove(c.obj); freeObj(c.obj); delete old[it.id]; }
-      var o = makeF(it); root.add(o); next[it.id] = { sig: sig, obj: o };
+      var o = makeF(it); root.add(o); next[it.id] = { sig: sig, obj: o }; put(it, next[it.id]);
     });
     Object.keys(old).forEach(function (id) { shade(); root.remove(old[id].obj); freeObj(old[id].obj); });
     cache[kind] = next;
@@ -867,7 +870,7 @@ function makeRealMap(THREE, canvas) {
       root.add(areas.obj);
     }
     Object.keys(texCache).forEach(function (k) { texCache[k].used = false; });
-    syncList('b', sd.blds, bSig, makeBuilding);
+    syncList('b', sd.blds, bSig, makeBuilding, placeB);
     syncList('r', sd.roads.filter(function (r) { return !r.isCurve && (!r.ln || r.isRound); }), rSig, makeRoad);
     if (roadsG.of !== sd.art) {
       if (roadsG.obj) { root.remove(roadsG.obj); freeObj(roadsG.obj); }
@@ -876,7 +879,7 @@ function makeRealMap(THREE, canvas) {
     }
     var raised = sd.roads.filter(function (r) { return r.isRound || r.isMedian || (r.ln && r.ln.med > 0); });
     sd.greens.forEach(function (g) { g.base = raisedAt(g.x, g.y, raised); });
-    syncList('g', sd.greens, gSig, makeGreen);
+    syncList('g', sd.greens, gSig, makeGreen, placeG);
     syncList('k', sd.bridges, kSig, makeBridge);
     var top = 60; sd.blds.forEach(function (b) { top = Math.max(top, b.h + 60); }); mapBox.top = top;
   }
@@ -935,6 +938,9 @@ function makeRealMap(THREE, canvas) {
     carG.body.instanceMatrix.needsUpdate = carG.top.instanceMatrix.needsUpdate = true;
     if (carG.body.instanceColor) carG.body.instanceColor.needsUpdate = true;
   }
+  // While buildings or plants are dragged only they are moved (see app/slide.js): straight to their new place, bridges made anew
+  api.slide = function (kind, id, x, y) { var c = cache[kind][id]; if (c) { c.obj.position.x = x; c.obj.position.z = y; shade(); } };
+  api.bridge = function (id, k) { var c = cache.k[id]; if (c) { root.remove(c.obj); freeObj(c.obj); delete cache.k[id]; } if (k) { var o = makeBridge(k); root.add(o); cache.k[id] = { sig: kSig(k), obj: o }; } shade(); };
   api.setCars = setCars;
   api.sync = sync; api.setLight = setLight; api.setView = setView; api.render = render;
   api.frame = function () {

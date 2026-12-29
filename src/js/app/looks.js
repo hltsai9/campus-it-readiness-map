@@ -83,7 +83,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }
     try {
       this._real.setLight(s.light);
-      this._real.sync(inp.scene);
+      this._real.sync(inp.scene); this.slideReal();
       this._real.setView(inp.cam);
       this._real.frame();
     } catch (e) {

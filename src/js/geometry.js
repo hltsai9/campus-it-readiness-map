@@ -46,6 +46,13 @@ function bridgeGeom(A, B, kw, off) {
   if (len < 2) return null;
   return { x: sx + ux * tA, y: sy + uy * tA, len: len, deg: Math.atan2(dy, dx) * 180 / Math.PI, maxOff: Math.floor(maxOff), off: Math.round(o) };
 }
+// Sky bridge k between buildings A and B as it is drawn: from where to where, how high up, how wide and how thick. Null when they are too close.
+function skyBridge(k, A, B) {
+  var kw = clamp(Number(k.w) || 14, 6, 60), gm = bridgeGeom(A, B, kw, k.off);
+  if (!gm) return null;
+  var maxL = Math.max(1, Math.min(Math.round(Number(A.floors) || 1), Math.round(Number(B.floors) || 1))), lvl = clamp(Math.round(Number(k.level) || 1), 1, maxL);
+  return { id: k.id, gm: gm, x: r1(gm.x), y: r1(gm.y), z: (lvl - 1) * FLOOR_H + 2, ang: r1(gm.deg), len: r1(gm.len), w: kw, t: FLOOR_H - 4 };
+}
 // How far a group may really be moved so that all of it stays on the map, keeping its shape: [dx, dy]
 function keepIn(list, dx, dy, W, D) {
   var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

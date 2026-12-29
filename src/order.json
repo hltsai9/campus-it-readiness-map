@@ -118,6 +118,7 @@
   "js/app/inside.js",
   "js/app/traffic-render.js",
   "js/app/pointer.js",
+  "js/app/slide.js",
   "js/app/zoom-commands.js",
   "js/app/building-info.js",
   "js/app/po-upload.js",

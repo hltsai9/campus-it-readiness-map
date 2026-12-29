@@ -7,6 +7,7 @@ concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
+  # "before" is the page as it was before dragging moved only what is dragged
   drag:
     strategy:
       fail-fast: false
@@ -14,35 +15,39 @@ jobs:
         include:
           - { browser: webkit, map: m1, look: current, on: macos-15 }
           - { browser: webkit, map: m1, look: real, on: macos-15 }
-          - { browser: webkit, map: fab21, look: real, on: macos-15 }
-          - { browser: chromium, map: m1, look: real, on: macos-15 }
-          - { browser: webkit, map: sat, look: current, on: macos-15 }
-          - { browser: chromium, map: fab21, look: current, on: windows-latest }
+          - { browser: webkit, map: fab21, look: current, on: macos-15 }
+          - { browser: webkit, map: m1, look: real, on: macos-15, page: before }
+          - { browser: chromium, map: m1, look: real, on: ubuntu-latest }
+          - { browser: chromium, map: m1, look: current, on: windows-latest }
+          - { browser: firefox, map: m1, look: current, on: ubuntu-latest }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 15
-    env: { LOOK: "${{ matrix.look }}" }
+    timeout-minutes: 18
+    env: { LOOK: "${{ matrix.look }}", PAGE: "${{ matrix.page == 'before' && 'before.html' || 'index.html' }}" }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cd tests && npm ci && npx playwright install ${{ matrix.browser }}
+      - run: git show 7fa9149:index.html > before.html
+        shell: bash
+      - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
       - run: cd tests && node drag.mjs ${{ matrix.browser }} ${{ matrix.map }}
-        timeout-minutes: 9
+        timeout-minutes: 12
   speed:
     strategy:
       fail-fast: false
       matrix:
         include:
+          - { browser: webkit, map: fab21, look: current, on: macos-15 }
           - { browser: webkit, map: fab21, look: real, on: macos-15 }
           - { browser: chromium, map: fab21, look: real, on: macos-15 }
-          - { browser: chromium, map: fab21, look: current, on: macos-15 }
           - { browser: chromium, map: fab21, look: current, on: windows-latest }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 12
+    timeout-minutes: 14
     env: { LOOK: "${{ matrix.look }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cd tests && npm ci && npx playwright install ${{ matrix.browser }}
+      - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
       - run: cd tests && node speed.mjs ${{ matrix.browser }} ${{ matrix.map }}

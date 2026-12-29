@@ -196,20 +196,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     (d.skybridges || []).forEach(function (k) {
       var A = bIndex[k.a], B = bIndex[k.b];
       if (!A || !B) return;
-      var kw = clamp(Number(k.w) || 14, 6, 60);
-      var gm = bridgeGeom(A, B, kw, k.off);
-      if (!gm) return;
-      kInfo[k.id] = gm;
-      var ax = gm.x, ay = gm.y, len = gm.len, deg = gm.deg, ang = deg * Math.PI / 180;
-      var maxL = Math.max(1, Math.min(Math.round(Number(A.floors) || 1), Math.round(Number(B.floors) || 1)));
-      var lvl = clamp(Math.round(Number(k.level) || 1), 1, maxL);
-      var kt = FLOOR_H - 4;
+      var sb = skyBridge(k, A, B);
+      if (!sb) return;
+      kInfo[k.id] = sb.gm;
+      var ang = sb.gm.deg * Math.PI / 180;
       var glass = [205, 22, -6];
       var sd = function (nx, ny) { return shade(nx * Math.cos(ang) - ny * Math.sin(ang), nx * Math.sin(ang) + ny * Math.cos(ang), glass); };
       var isSelK = isEdit && inSel('k', k.id);
       bridges.push({
-        id: k.id, x: r1(ax), y: r1(ay), z: (lvl - 1) * FLOOR_H + 2, ang: r1(deg), len: r1(len), w: kw, t: kt,
-        y0: -kw / 2, y1: kw / 2, op: Math.min(bDim[k.a] ?? 1, bDim[k.b] ?? 1),
+        id: k.id, x: sb.x, y: sb.y, z: sb.z, ang: sb.ang, len: sb.len, w: sb.w, t: sb.t,
+        y0: -sb.w / 2, y1: sb.w / 2, op: Math.min(bDim[k.a] ?? 1, bDim[k.b] ?? 1),
         c1: sd(0, -1), c2: sd(0, 1), cTop: shade(0, 0, [210, 10, 4]), cBot: shade(0, 0, [210, 10, -20]),
         topCls: 'kf top' + (isSelK ? ' sel' : '')
       });

@@ -89,6 +89,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           var now = el.clientWidth + 'x' + el.clientHeight;
           if (now === last) return;
           last = now;
+          self.forceUpdate(); // Realistic 3D draws at the size of the map area: without this its picture stayed stretched until the next click, and then jumped
           if (self.atFit()) self.fitView(self._fitAngles, true);
           else if (self._fitSoon) { clearTimeout(self._fitT); self._fitT = setTimeout(function () { if (self._fitSoon && self.state.mode === 'edit') self.fitView(self._fitAngles, false, 'edit'); self._fitSoon = false; }, 80); }
         });

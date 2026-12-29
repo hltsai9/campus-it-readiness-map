@@ -111,6 +111,15 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
   }
   ok(`${m}, Tracking: the picked building is in the middle, and fits`, out.every((o) => o[1] === 'not reachable' || (Math.abs(o[2][0]) < 120 && Math.abs(o[2][1]) < 140 && o[2][2] < 95 && o[2][3] < 95)), out);
 }
+// From Tracking, with the view turned by hand, to editing: the map area gets wider. The picture has to follow it at once, not at the next click.
+if (real) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+  await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const [id, , label] = (await pick(p))[0];
+  await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 0.9 }) })); }); await wait(200); await nav('Edit map'); await paint(p, ''); await wait(700);
+  const size = () => p.evaluate(() => { const c = document.querySelector('[data-realcv]'), v = document.querySelector('.viewport'); return { picture: Math.round(c.width / devicePixelRatio), area: v.clientWidth }; });
+  const s0 = await size(); await p.screenshot({ path: `out/area-${name}-${m}-1.png` });
+  const q = await p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); await p.mouse.click(...q); await wait(400);
+  ok(`${m}: the picture fits the map area as soon as editing starts, before any click`, Math.abs(s0.picture - s0.area) <= 1, { label, before: s0, 'after a click': await size() });
+}
 ok('no page errors', !p.errs.length, p.errs);
 await browser.close(); close();
 console.log(bad ? `${bad} of ${n} failed` : `all ${n} passed`);

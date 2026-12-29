@@ -1,5 +1,6 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   onDown(e) {
+    this.slideEnd(this.drag);
     this._hTok = null; this._fitSoon = false;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     if (this._fol) { this.state.view = this.folView(); this.setState({ view: this.state.view }); } // count from what is on screen
@@ -204,12 +205,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       dr.group.forEach(function (g) { gx = clamp(gx, Math.min(0, -g.ox), Math.max(0, d.mapW - g.ox)); gy = clamp(gy, Math.min(0, -g.oy), Math.max(0, d.mapD - g.oy)); });
       var upd = {};
       dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: r1(g.ox + gx), y: r1(g.oy + gy) }; });
-      this.applyUpdates(upd);
-      this.setState({ guides: { x: hit.x ? hit.x.at : null, y: hit.y ? hit.y.at : null } });
+      var gd = this.state.guides, lx = hit.x ? hit.x.at : null, ly = hit.y ? hit.y.at : null;
+      if (gd ? gd.x !== lx || gd.y !== ly : lx !== null || ly !== null) this.setState({ guides: { x: lx, y: ly } });
+      if (!this.slide(dr, upd)) this.applyUpdates(upd);
     }
   }
   onUp(e) {
     var dr = this.drag;
+    this.slideEnd(dr);
     this.drag = null;
     if (!dr) return;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
