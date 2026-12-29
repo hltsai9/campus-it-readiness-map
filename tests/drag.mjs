@@ -118,7 +118,7 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
 // From Tracking, with the view turned by hand, to editing: the map area gets wider. The picture has to follow it at once, not at the next click.
 if (real) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const [id, , label] = (await pick(p))[0];
-  await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 0.9 }) })); }); await wait(200); await nav('Edit map'); await paint(p, ''); await wait(700);
+  await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 0.9 }) })); }); await paint(p, ''); await wait(200); await nav('Edit map'); await wait(1500);
   const size = () => p.evaluate(() => { const c = document.querySelector('[data-realcv]'), v = document.querySelector('.viewport'); return { picture: Math.round(c.width / devicePixelRatio), area: v.clientWidth }; });
   const s0 = await size(); await p.screenshot({ path: `out/area-${name}-${m}-1.png` });
   const q = await p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); await p.mouse.click(...q); await wait(400);
