@@ -155,7 +155,7 @@ function makeRealMap(THREE, canvas) {
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
     kerb: mat(null, { color: 0x8d9095, r: 0.95 }), paintW: new THREE.MeshBasicMaterial({ color: 0xe9e9e4, transparent: true, depthWrite: false }), paintY: new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false })
   };
-  ['concrete', 'rock', 'pave'].forEach(function (k) { var m = M[k + 'D'] = M[k].clone(); m.side = THREE.DoubleSide; }); // both sides, for medians
+  ['concrete', 'rock', 'pave', 'grass'].forEach(function (k) { var m = M[k + 'D'] = M[k].clone(); m.side = THREE.DoubleSide; }); // both sides, for medians and roundabouts
 
   ['gravel', 'asphalt', 'grass'].forEach(function (k) {
     var t = T['g' + k.charAt(0).toUpperCase() + k.slice(1)];
@@ -168,6 +168,8 @@ function makeRealMap(THREE, canvas) {
   M.ribbon.emissiveMap = T.ribbonLit; M.ribbon.emissive = new THREE.Color(0x000000);
   M.ghost.userData.ghost = true;
   [M.asphalt, M.stalls, M.pave, M.shore, M.pond, M.edge].forEach(function (m) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; });
+  // Seen at a slant, that pull lifts the asphalt by more than the paint lies above it, so what lies on a road is pulled further
+  [[M.paintW, -2], [M.paintY, -2], [M.concreteD, -3], [M.rockD, -4], [M.grassD, -4], [M.paveD, -5]].forEach(function (x) { x[0].polygonOffset = true; x[0].polygonOffsetFactor = x[1]; x[0].polygonOffsetUnits = x[1]; });
 
   // a box with UVs in map px, so textures keep their real size
   function box(w, h, d, sideM, topM) {
@@ -343,8 +345,8 @@ function makeRealMap(THREE, canvas) {
     var g = new THREE.Group(), w = r.w, d = r.d;
     if (r.isRound) {
       var ri = (r.inner || w * 0.36) / 2; // the island; the road around it is drawn with the other roads (makeRoads)
-      var curb = cyl(ri, 2.4, M.concrete, 48); put(g, curb, 0, 1.2, 0);
-      var isl = new THREE.Mesh(new THREE.CircleGeometry(ri - 1.5, 48), M.grass); isl.rotation.x = -Math.PI / 2; isl.receiveShadow = true; put(g, isl, 0, 2.45, 0);
+      var curb = cyl(ri, 2.4, M.concreteD, 48); put(g, curb, 0, 1.2, 0);
+      var isl = new THREE.Mesh(new THREE.CircleGeometry(ri - 1.5, 48), M.grassD); isl.rotation.x = -Math.PI / 2; isl.receiveShadow = true; put(g, isl, 0, 2.45, 0);
     } else if (r.isPond) {
       // a pond: sandy shore, water, a few rocks on the edge
       var shore = new THREE.Mesh(circG, M.shore); shore.rotation.x = -Math.PI / 2; shore.scale.set(w / 2, d / 2, 1); shore.receiveShadow = true; put(g, shore, 0, 0.7, 0);
@@ -382,10 +384,10 @@ function makeRealMap(THREE, canvas) {
       });
     } else if (r.isMedian) {
       // a raised road median: concrete curb with grass on top
-      var mc = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), M.concrete); mc.castShadow = true; mc.receiveShadow = true; put(g, mc, 0, 0.8, 0);
-      if (w > 4 && d > 4) { var mg = plane(w - 2, d - 2, M.rock); put(g, mg, 0, 1.65, 0); }
+      var mc = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, d), M.concreteD); mc.castShadow = true; mc.receiveShadow = true; put(g, mc, 0, 0.8, 0);
+      if (w > 4 && d > 4) { var mg = plane(w - 2, d - 2, M.rockD); put(g, mg, 0, 1.65, 0); }
       var mdH = w >= d, mdO = r.mWalkO || 0; medianPlants(g, r.id, (mdH ? w : d) - 3, Math.min(w, d) - 2, r.mWalk ? (r.mWalkW || Math.min(w, d) * 0.52) : 0, 1.65, function (u, v) { return mdH ? [u, v] : [-v, u]; }, mdO);
-      if (r.mWalk) { var mwH = w >= d, mwS = r.mWalkW || Math.min(w, d) * 0.52; var mwk = plane(mwH ? w - 1 : mwS, mwH ? mwS : d - 1, M.pave); put(g, mwk, mwH ? 0 : -mdO, 1.7, mwH ? mdO : 0); }
+      if (r.mWalk) { var mwH = w >= d, mwS = r.mWalkW || Math.min(w, d) * 0.52; var mwk = plane(mwH ? w - 1 : mwS, mwH ? mwS : d - 1, M.paveD); put(g, mwk, mwH ? 0 : -mdO, 1.7, mwH ? mdO : 0); }
     } else if (r.isFence) {
       // a metal fence: posts, top and bottom rails, and thin pickets
       var fl = w >= d, FL = fl ? w : d, FH = 9, fg = new THREE.Group();
@@ -844,6 +846,7 @@ function makeRealMap(THREE, canvas) {
   var carBodyG = new THREE.BoxGeometry(1.8 * K, 0.8 * K, 4.4 * K), carTopG = new THREE.BoxGeometry(1.6 * K, 0.62 * K, 2.3 * K);
   var carBodyM = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.6, envMapIntensity: 1 });
   var carTopM = new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.15, metalness: 0.5 });
+  [carBodyM, carTopM].forEach(function (m) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -4; });
   var cMtx = new THREE.Matrix4(), cQ = new THREE.Quaternion(), cUp = new THREE.Vector3(0, 1, 0), cPos = new THREE.Vector3(), cOne = new THREE.Vector3(1, 1, 1), cCol = new THREE.Color();
   function setCars(list) {
     if (list.length > carG.n || !carG.body) {

@@ -14,7 +14,7 @@ These changes are on the `easier-editing` branch.
 - **Bridges.** On Fab 21 and the Satellite campus the highway passes over the streets, and cars go under it.
 - Fab 21 now has 15 cars on it.
 - Your own saved copy gets the new roads too. Roads you changed, added or removed stay the way you left them.
-- Realistic 3D has less to work out while cars drive on a big map.
+- Realistic 3D shows the lane lines and arrows on roads. They were hidden before. It also has less to work out while cars drive on a big map.
 
 **Import from OpenStreetMap**
 - An imported map now keeps one-way directions, the number of lanes each way, bridges and roundabouts.
