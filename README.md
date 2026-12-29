@@ -31,6 +31,7 @@ stop an upload through GitHub's website, so please keep real rooms, camera posit
 | `maps/` | The folder for your own map, `room-map.js`, with a made-up sample beside it |
 | `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
+| `scene.js` | Draws each camera's sample picture from the map: the walls, doors, racks and units in front of it |
 | `drawing.js`, `tool.css`, `view3d.js` | The drawing tool, copied from the inside view of the campus map (branch `easier-editing`) |
 | `three.min.js`, `RoomEnvironment.js`, `three-LICENSE` | three.js (MIT), for the 3D view |
 
