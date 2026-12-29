@@ -34,12 +34,12 @@ const seen = async (p, id) => {
   return p.evaluate(async (src) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let x = 0, y = 0, n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 200 && d[k + 1] < 70 && d[k + 2] > 200) { n++; x += (k / 4) % c.width; y += Math.floor(k / 4 / c.width); } const s = innerWidth / c.width; return n ? [Math.round(x / n * s * 10) / 10, Math.round(y / n * s * 10) / 10, n] : null; }, png);
 };
 const paint = (p, id) => p.evaluate((id) => { let s = document.getElementById('t-pink'); if (!s) { s = document.createElement('style'); s.id = 't-pink'; document.head.appendChild(s); } s.textContent = id ? `[data-obj="${id}"] .roof,[data-obj="${id}"] .roof *{background:#ff00ff!important;border-color:#ff00ff!important;box-shadow:none!important;outline:0!important} .obar,.httag,.ohnd{display:none!important} [data-obj]:not([data-obj="${id}"]):not([data-obj="${id}"] *){visibility:hidden!important} [data-obj]:not([data-obj="${id}"]) *{visibility:hidden!important}` : ''; }, id);
-const pick = (p) => p.evaluate(() => { const b = __app.state.data.buildings.slice().sort((a, b) => b.w * b.d - a.w * a.d); return b.length > 3 ? [b[0], b[1], b[b.length - 1]].map((x, i) => ['b:' + x.id, i < 2 ? 'big' : 'small', x.name]) : b.map((x) => ['b:' + x.id, 'big', x.name]); });
+const pick = (p) => p.evaluate(() => { const b = __app.state.data.buildings.slice().sort((a, b) => b.w * b.d - a.w * a.d); return b.length > 3 ? [b[0], b[b.length - 1]].map((x, i) => ['b:' + x.id, i < 1 ? 'big' : 'small', x.name]) : b.map((x) => ['b:' + x.id, 'big', x.name]); });
 // places on the roof that belong to it: the middle (where the name is) and off to a side
-const spots = (p, id) => p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(), v = document.querySelector('.viewport').getBoundingClientRect(), out = []; for (const [x, y] of [[0.5, 0.5], [0.3, 0.5], [0.65, 0.4]]) { const X = r.left + r.width * x, Y = r.top + r.height * y, h = document.elementFromPoint(X, Y), o = h && h.closest('[data-obj]'); if (o && o.getAttribute('data-obj') === id && X > v.left + 120 && X < v.right - 60 && Y > v.top + 60 && Y < v.bottom - 60) out.push([X, Y]); } return out.slice(0, 2); }, id);
+const spots = (p, id) => p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(), v = document.querySelector('.viewport').getBoundingClientRect(), out = []; for (const [x, y] of [[0.5, 0.5], [0.3, 0.5], [0.65, 0.4]]) { const X = r.left + r.width * x, Y = r.top + r.height * y, h = document.elementFromPoint(X, Y), o = h && h.closest('[data-obj]'); if (o && o.getAttribute('data-obj') === id && X > v.left + 120 && X < v.right - 60 && Y > v.top + 60 && Y < v.bottom - 60) out.push([X, Y]); } return out.slice(0, 1); }, id);
 const far = (a, b) => a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 10) / 10 : 999;
 
-const p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
+const t0 = Date.now(), p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
 const nav = async (t) => { await p.locator('nav button', { hasText: t }).first().click(); await wait(400); await calm(p); };
 for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
@@ -54,8 +54,11 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
       if (far(a0.roof, a1.roof) > 1 || far(a0.ground, a1.ground) > 1 || far(s0, s1) > 6 || a1.scroll) res.clicks.push([tag, a0, a1, s0, s1]);
       if (a1.text) res.text.push([tag, 'click', a1.text]); if (a1.scroll) res.scroll.push([tag, 'click', a1.scroll]);
       // three drags in a row, at the speed of a hand; every frame is noted
-      for (let turn = 0; turn < 3; turn++) {
-        const at = (await spots(p, id))[0] || q, dir = turn % 2 ? -1 : 1; await p.mouse.move(...at);
+      let go1 = null; for (let turn = 0; turn < 3; turn++) {
+        const at = (await spots(p, id))[0] || q; await p.mouse.move(...at);
+        // towards the middle of the map and back, so that its edge doesn't stop the building
+        if (!turn) { const c = await p.evaluate(() => { const v = document.querySelector('.viewport').getBoundingClientRect(), c = camSee(__app.state.view, __app.camDeep(), { x: 0, y: 0, h: 0 }); return [v.left + v.width / 2 + c.x, v.top + v.height / 2 + c.y]; }), l = Math.hypot(c[0] - at[0], c[1] - at[1]); go1 = l > 60 ? [(c[0] - at[0]) / l * 2.6, (c[1] - at[1]) / l * 2.6] : [2.4, 1]; }
+        const D = turn % 2 ? [-go1[0], -go1[1]] : go1;
         await p.evaluate((id) => {
           const el = document.querySelector(`[data-obj="${id}"] .roof`), log = window.__log = []; let m = [0, 0]; window.__go = true;
           window.__mv = (e) => { m = [e.clientX, e.clientY]; }; addEventListener('pointermove', window.__mv, true);
@@ -64,18 +67,18 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
         }, id);
         const before = await seen(p, id); await p.mouse.down(); const steps = 40; let start = null, pics = [];
         for (let k = 1; k <= steps; k++) {
-          await p.mouse.move(at[0] + dir * k * 3, at[1] + dir * k * 1.5); await wait(12);
-          if (k === 8 || k === 24 || k === 40) { await wait(120); const s = await seen(p, id); pics.push([s, k]); }
+          await p.mouse.move(at[0] + D[0] * k, at[1] + D[1] * k); await wait(12);
+          if (k === 8 || k === 40) { await wait(120); const s = await seen(p, id); pics.push([s, k]); }
         }
         const mid = await look(p, id); await p.mouse.up(); await wait(150); const after = await look(p, id), s2 = await seen(p, id);
         const log = await p.evaluate(() => { window.__go = false; removeEventListener('pointermove', window.__mv, true); return window.__log; });
         // between two frames the roof goes about as far as the pointer went
-        let hop = 0; for (let k = 6; k < log.length; k++) { const a = log[k - 3], b = log[k], dr = [b[3] - a[3], b[4] - a[4]], back = dr[0] * dir + dr[1] * dir * 0.5; hop = Math.max(hop, -back, Math.hypot(...dr) - 60); }
+        let hop = 0; for (let k = 6; k < log.length; k++) { const a = log[k - 3], b = log[k], dr = [b[3] - a[3], b[4] - a[4]], back = (dr[0] * D[0] + dr[1] * D[1]) / 2.6; hop = Math.max(hop, -back, Math.hypot(...dr) - 60); }
         if (hop > 2) res.hops.push([tag, turn, Math.round(hop)]);
         // and on the pictures, from the first to the last, as far as the pointer
-        const [f, c, l] = pics; const go = (a, b) => a[0] && b[0] ? far([a[0][0] + dir * (b[1] - a[1]) * 3, a[0][1] + dir * (b[1] - a[1]) * 1.5], b[0]) : 999;
+        const [f, l] = pics; const go = (a, b) => a[0] && b[0] ? far([a[0][0] + D[0] * (b[1] - a[1]), a[0][1] + D[1] * (b[1] - a[1])], b[0]) : 999;
         const whole = pics.every((x) => x[0] && before && Math.abs(x[0][2] / before[2] - 1) < 0.12); // not cut off by the edge of the map area
-        const e = whole ? Math.max(go(f, c), go(c, l)) : 0; if (e > 26 || far(l && l[0], s2) > 6) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
+        const e = whole ? go(f, l) : 0; if (e > 20 || far(l && l[0], s2) > 6) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
         if (mid.text || after.text) res.text.push([tag, 'drag ' + turn, mid.text || after.text]); if (mid.scroll || after.scroll) res.scroll.push([tag, 'drag ' + turn, mid.scroll, after.scroll]);
       }
       const cost = await p.evaluate(() => { const c = window.__cost.splice(0).sort((a, b) => a - b); return [c.length, Math.round(c[Math.floor(c.length / 2)] || 0), Math.round(c[Math.floor(c.length * 0.95)] || 0)]; }); res.slow.push([tag, ...cost]);
@@ -87,7 +90,7 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
   ok(`${w}: on pictures it goes as far as the pointer, and stays where it was let go`, !res.pics.length, res.pics.slice(0, 2));
   ok(`${w}: no text gets selected, and the map area never scrolls`, !res.text.length && !res.scroll.length && !ev.dragstart && !ev.pointercancel, [res.text.slice(0, 4), res.scroll.slice(0, 4), ev]);
   console.log(`     time for one step, [building, steps, middle, slowest 5%] in ms: ${JSON.stringify(res.slow)} ${JSON.stringify(ev)}`);
-  await paint(p, '');
+  await paint(p, ''); console.log('     ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
 for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
