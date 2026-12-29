@@ -577,6 +577,8 @@ textarea.inp{height:auto;padding:8px 10px;line-height:1.45;resize:vertical}
 .backbtn:hover{background:#1B2E4B}
 .modal-bg{position:fixed;inset:0;background:rgba(14,23,38,.45);display:grid;place-items:center;padding:20px;z-index:50}
 .modal{width:min(640px,100%);background:#FFFFFF;padding:24px;box-shadow:0 30px 80px rgba(14,23,38,.3);display:flex;flex-direction:column;gap:14px}
+/* a box that can't be changed */
+.panel .inp:disabled{background:#F2F4F7;color:#667085;cursor:default}
 /* header: saved, Files, and who is using the page */
 .hdright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#A9B6C8}
 .hdbtn,.hdrole select{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:2px;background:rgba(255,255,255,.08);color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -10790,7 +10792,7 @@ class Component extends DCLogic {
     var rHt = rLn ? this.roadHeights(sel.id) : { a: 0, b: 0, hi: 0, slope: 0 }, rEn = rLn ? roadEnds(selObj) : { a: '', b: '' };
     var edR = selIsR ? {
       hA: rHt.a, hB: rHt.b, noHA: !!rHt.ringA, noHB: !!rHt.ringB, endA: rEn.a + ' end', endB: rEn.b + ' end',
-      hHint: (rHt.ringA || rHt.ringB ? 'A roundabout stays on the ground, and so does the end of the road at it. ' : '') + (!rHt.hi ? '0 is the ground. The road slopes evenly from one end to the other, and cars drive up and down it.' : (rHt.slope ? 'Slope ' + rHt.slope + '%' + (rHt.slope > 8 ? ', steep for a road. ' : '. ') : '') + (selObj.hA == null ? 'It comes up to meet the road it joins.' : 'It passes over roads that lie ' + ROAD_GAP + ' m or more below it, and joins the others.')),
+      hHint: (rHt.ringA || rHt.ringB ? 'The end at the roundabout stays on the ground. ' : '') + (!rHt.hi ? '0 is the ground. The road slopes evenly from one end to the other, and cars drive up and down it.' : (rHt.slope ? 'Slope ' + rHt.slope + '%' + (rHt.slope > 8 ? ', steep for a road. ' : '. ') : '') + (selObj.hA == null ? 'It comes up to meet the road it joins.' : 'It passes over roads that lie ' + ROAD_GAP + ' m or more below it, and joins the others.')),
       w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
       isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
       kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : rShape === 'solar' ? 'Solar parking' : rShape === 'yard' ? 'Laydown yard' : 'Road',
