@@ -11,6 +11,7 @@ These changes are on the `easier-editing` branch.
 - **Roads join smoothly.** Corners are rounded, bends flow from one piece into the next, and lanes that end narrow gradually. Where roads meet there are no more seams, gaps or edges across the road. This goes for every map, in both looks.
 - **Cars drive all the way through.** They follow the bend of the road, slow down for sharp turns, and never stop, jump sideways or go against a one-way road. At a dead end they turn around.
 - **Fab 21 has its real directions and lanes.** The 303, both frontage roads, 43rd and 51st Avenue, Dove Valley Road and the gates were compared with Google Maps and OpenStreetMap. One-way roads have arrows on them, and the roundabout by the main building is a real one.
+- **No more roads that stop short.** On Fab 21, the roads in both parking lots join at their ends, and the driveway to Gown Building A reaches the building. On the Satellite campus, two short stubs past a crossing are gone. The six Fab 21 roads that still end are real ends.
 - **Bridges.** On Fab 21 and the Satellite campus the highway passes over the streets, and cars go under it.
 - Fab 21 now has 15 cars on it.
 - Your own saved copy gets the new roads too. Roads you changed, added or removed stay the way you left them.
@@ -18,6 +19,7 @@ These changes are on the `easier-editing` branch.
 
 **Import from OpenStreetMap**
 - An imported map now keeps one-way directions, the number of lanes each way, bridges and roundabouts.
+- Roads in a parking lot no longer stop short: the aisles that join their ends come along.
 
 **Fixed after a check of the whole page**
 - **PO upload:** a column that isn't in the file leaves what is on the map (before, Paid went to $0). A PO with a typing mistake in its row is never removed. One PO number split over two buildings keeps both. Columns such as "Unpaid" and "Paid date" are no longer read as Paid, and minus amounts and Excel's "$ -" are read right. A stray quote mark no longer swallows the rows after it.

@@ -2,14 +2,21 @@ function builtinMaps() {
   return BUILTIN_MAPS.map(function (m) { return normMap(JSON.parse(JSON.stringify(m)), null); }).filter(Boolean);
 }
 // When a built-in map gets better roads, saved copies get them too, without losing anyone's edits: "was" in BUILTIN_MAPS
-// holds a mark (roadKey) of each road as it used to be. A saved road that still has that mark was never edited, so it is
-// replaced or taken away. Edited, added and deleted roads stay as they are.
+// holds the marks (roadKey) of each road as it used to be, one for each earlier version. A saved road that still has such
+// a mark was never edited, so it is replaced or taken away. Edited, added and deleted roads stay as they are.
+// "also" lists new roads that come in together with a replaced one: { "r136": ["r577"] }.
 function roadKey(r) { return hashN(['x', 'y', 'w', 'd', 'ang', 'shape', 'inner', 'sweep', 'lanesA', 'lanesB', 'median', 'lock'].map(function (k) { return r[k] == null ? '' : r[k]; }).join(',')); }
 function freshRoads(m) {
   var bm = BUILTIN_MAPS.filter(function (x) { return x.id === m.id && x.was; })[0], nw = {}, hit = false;
   if (!bm) return m;
   builtinMaps().forEach(function (x) { if (x.id === m.id) { x.roads.forEach(function (r) { nw[r.id] = r; }); bm = Object.assign({ cars: x.movers }, bm); } });
-  var roads = m.roads.map(function (r) { if (bm.was[r.id] == null || bm.was[r.id] !== roadKey(r)) return r; hit = true; return nw[r.id] || null; }).filter(Boolean);
+  var roads = [], have = {};
+  m.roads.forEach(function (r) { have[r.id] = true; });
+  m.roads.forEach(function (r) {
+    if ([].concat(bm.was[r.id] || []).indexOf(roadKey(r)) < 0) { roads.push(r); return; }
+    hit = true;
+    [r.id].concat((bm.also || {})[r.id] || []).forEach(function (id) { if (nw[id] && (id === r.id || !have[id])) roads.push(nw[id]); });
+  });
   if (!hit) return m;
   return Object.assign({}, m, { roads: roads, movers: (m.movers || []).length ? m.movers : bm.cars });
 }

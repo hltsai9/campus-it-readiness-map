@@ -287,17 +287,28 @@ function osmBuild(raw, o) {
   }
 
   if (want.r || want.w) {
-    var deg = {};
+    var deg = {}, aisles = [];
     var lines = raw.ways.filter(function (w) {
       var t = w.tags, h = t.highway;
       if (!h || OSM_SKIP_HW[h] || t.area === 'yes' || t.tunnel === 'yes' || t.tunnel === 'building_passage' || t.indoor === 'yes' || (t.level && osmNum(t.level) < 0)) return false;
       var isWalk = !!OSM_WALK_W[h] || h === 'footway' || t.footway === 'sidewalk';
       // parking aisles sit inside the parking lots, which are drawn as paved lots
-      if (!isWalk && t.service === 'parking_aisle' && want.p) return false;
+      if (!isWalk && t.service === 'parking_aisle' && want.p) { if (want.r) aisles.push(w); return false; }
       // crosswalks are a few metres of path drawn over a road: left out of simple imports
       if (isWalk && t.footway === 'crossing' && o.simple !== false) return false;
       return isWalk ? want.w : (!!OSM_ROAD_W[h] && want.r);
     });
+    // but an aisle that joins the end of a road to another road stays, so roads in a parking lot don't stop short
+    if (aisles.length) {
+      var uses = {}, tips = {};
+      var drive = lines.filter(function (w) { return !OSM_WALK_W[w.tags.highway] && w.tags.highway !== 'footway' && w.tags.footway !== 'sidewalk'; });
+      drive.forEach(function (w) { w.nodes.forEach(function (id) { uses[id] = (uses[id] || 0) + 1; }); });
+      drive.forEach(function (w) { [w.nodes[0], w.nodes[w.nodes.length - 1]].forEach(function (id) { if (uses[id] === 1) tips[id] = true; }); });
+      lines = lines.concat(aisles.filter(function (w) {
+        var on = w.nodes.filter(function (id, i) { return uses[id] && w.nodes.indexOf(id) === i; });
+        return on.length > 1 && on.some(function (id) { return tips[id]; });
+      }));
+    }
     // a road's own direction: ways drawn against their one-way traffic are turned round
     lines = lines.map(function (w) {
       var ln = osmLanes(w.tags), back = ln.one < 0;

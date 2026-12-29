@@ -98,7 +98,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   Power substations become gravel yards. Simple roads (`o.simple`, on by default): ways that continue each other are joined (also
   through junctions when one way of the same road goes on), looser curve/straight tolerances, straights run through junctions,
   crosswalks dropped. Parking lots are never merged (the owner will add parking detail).
-  `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21c`, `was` = a mark of each road before the last correction, so that saved copies get the new roads and edited ones stay (`freshRoads`); it `replaces` the older `m-osm-fab21b`
+  `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21c`, `was` = marks of each road before earlier corrections, `also` = new roads that come in with a corrected one, so that saved copies get the new roads and edited ones stay (`freshRoads`); it `replaces` the older `m-osm-fab21b`
   in saved data through `addBuiltinMaps`) is cropped to Dove Valley Rd / 43rd Ave / 51st Ave / 303 Loop (center 33.7773,-112.16225,
   2140 × 1980 m). It was made with the same code from data downloaded through the OSM API (Overpass fails through the sandbox proxy).
 - **Current look on big maps:** maps over 3600 units (`cssDepth < 1`) scale depth by zoom (`scale3d(zoom, zoom, zoom)`), like

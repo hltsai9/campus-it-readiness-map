@@ -25,6 +25,21 @@ Checked on December 28, 2026, road by road: Google Maps' satellite pictures for 
 
 43rd Avenue north of Dove Valley Road and 51st Avenue south of the 303 are marked as under construction in OpenStreetMap.
 
+## Roads that end inside the map
+
+Every road end inside the map was looked up on both. Twelve of the 18 were parking lot roads that stopped short, because the import leaves out the small aisles that join them. Those aisles are on the map now. The driveway to Gown Building A was cut off after the bend, and now runs to the building.
+
+Six roads really end:
+
+| Where | What is there |
+| --- | --- |
+| West of TSMC Warehouse 1 | The end of the warehouse yard. A fence separates it from the site road beside it |
+| Gown Building A, north side | The driveway ends at the building |
+| Building 9, south-east corner | The site road ends at the building in OpenStreetMap. In Google Maps' picture it is bare ground that goes on around the building |
+| North parking lot, south-east corner | The lot isn't finished there |
+| 1st Street, west end | It stops at a parking area. The rest is marked as under construction |
+| Dirt road south-west of the site | It ends in open land |
+
 ## Before and after
 
 | Before | After |

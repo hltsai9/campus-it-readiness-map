@@ -268,10 +268,12 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
             q = w;
           }
         });
-        return { missing, bad, where: Object.keys(where).slice(0, 12), roads: net.edges.length, seen: seen.size };
+        const ends = net.nodes.filter((N) => N.edges.length === 1 && !N.gate).map((N) => [Math.round(N.x), Math.round(N.y)]);
+        return { missing, bad, where: Object.keys(where).slice(0, 12), roads: net.edges.length, seen: seen.size, ends };
       });
       ok(`${id}: every road is drawn`, !r.missing.length, r.missing);
       ok(`${id}: cars never stop, leave the road, slide sideways or go the wrong way`, !r.bad.still && !r.bad.off && !r.bad.wrong && r.bad.side < 4, r);
+      if (id.includes('fab21')) ok(`${id}: only the six roads that really end do so inside the map`, r.ends.length === 6, r.ends);
       ok(`${id}: cars get to nearly every road`, r.seen > r.roads * 0.7, r);
     }
     const c = await p.st(async () => {
@@ -282,7 +284,7 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
     ok(`${id}, ${look}: each car on the page keeps moving`, c.length > 0 && c.every((x) => x >= (id.includes('fab21') ? 1 : look === 'real' ? 2 : 6)), c); // without a graphics card 3D and the biggest map are drawn slowly
   }
   // close views, to look at
-  const views = { 'm-osm-fab21c': [[7350, 420, 0.9], [7300, 5150, 0.75], [330, 6000, 0.6], [1700, 700, 0.9], [4300, 5300, 0.7]], 'm-satellite': [[3200, 1950, 1.1]], m1: [[700, 450, 1.2]] };
+  const views = { 'm-osm-fab21c': [[7350, 420, 0.9], [7300, 5150, 0.75], [330, 6000, 0.6], [1700, 700, 0.9], [4300, 5300, 0.7], [5760, 5100, 0.45], [4240, 3850, 1.6]], 'm-satellite': [[3200, 1950, 1.1]], m1: [[700, 450, 1.2]] };
   for (const id in views) for (const [i, [x, y, z]] of views[id].entries()) {
     await p.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(i ? 300 : 2000);
     await p.st((x, y, z) => { const d = __app.state.data; __app.setState({ view: camHold(Object.assign({}, __app.state.view, { rot: 0, tilt: 28, zoom: z, panX: 0, panY: 0, panZ: 0 }), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, z); await wait(look === 'real' ? 2500 : 900);
