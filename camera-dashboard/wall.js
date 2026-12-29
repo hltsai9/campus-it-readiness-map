@@ -36,11 +36,12 @@ door:{s:'site',sev:'Major',n:'Door or access',t:'Door open too long',d:'sample-d
 call:{s:'ppl',sev:'Major',n:'Call from someone on site',t:'Technician reports a loud noise',d:'Phone call to 1st line',at:['cooling','chiller','ups'],m:'told',ev:[[-5,'Door opened',1]],who:[-4.5,0]},
 plan:{s:'ppl',sev:'Minor',n:'Planned work starts',t:'Planned work: replace cables',d:'sample-change-31',at:'rack',m:'rack',ev:[[-1,'Door opened',1]],who:[-.5,0]},
 cam:{s:'ppl',sev:'Minor',n:'Camera offline',t:'Camera stopped sending pictures',d:'Camera system',m:'cam',ev:[],who:null}};
+Object.defineProperty(K,'find',{value:{sev:'',m:'find',ev:[],who:null}}); // a device someone looked up. Not in the list of sample alerts.
 fill($('kind'), Object.entries(SRC).map(([s,l])=>`<optgroup label="${l}">`+Object.entries(K).filter(e=>e[1].s===s).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')+'</optgroup>').join(''));
 const RANK={Critical:3,Major:2,Minor:1};
 let alerts=[],aid=0,sel=null,hold=false,paused=false,page=0,left=10,filter='',srcF='',back=0,shown=[],per=1,pages=1,turn=0,mf=1;
 const now=()=>Date.now(),hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),hms=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-const pick=a=>a[Math.floor(Math.random()*a.length)],cur=()=>sel&&sel.a?alerts.find(x=>x.id===sel.a):null;
+const pick=a=>a[Math.floor(Math.random()*a.length)],cur=()=>sel?sel.q||(sel.a?alerts.find(x=>x.id===sel.a):null):null;
 const live=l=>{const s=l,r=s.filter(i=>{const m=inRoomAt(map.b.inside.filter(q=>q.f===i.f),i.x,i.y);return m});return r.length?r:s};
 /* ---------- badge records of the access control system (made up here). One record: t time, door the door's id on the map, who, team, d in, out or no (refused).
    A door on the map is matched to the access system by its name, so a room's records are those of the doors in its walls. */
@@ -65,15 +66,16 @@ function fire(k,where){const d=K[k],a={id:++aid,k,t:now(),seen:false,r:null,it:n
  else if(d.at){let l=map.b.inside.filter(i=>d.at.includes(i.k));if(k==='door'){const c=l.filter(i=>(room((doorInto(onFloor(i.f),i)||{}).id)||{}).cams);if(c.length)l=c}const b=d.at.map(q=>live(l.filter(i=>i.k===q))).find(x=>x.length);if(b)spot(a,pick(b))}
  if(d.at&&!a.it){const l=rooms.filter(r=>r.cams);if(l.length){const r=pick(l);Object.assign(a,{r:r.id,f:r.f,x:r.it.x,y:r.it.y})}}
  if(k==='cam'&&a.it)byId[a.it].off=true;
+ if((k==='dev'||k==='nam')&&a.it&&item(a.it).k==='racks')a.d=sampleDevice(item(a.it),a.no,k==='dev'?'switch':'server'); // the name the made-up list has for that rack
  records(a);alerts.unshift(a);const c=cur();
  if(d.m==='soft'){if(!sel&&!hold)a.seen=true}
- else if(!hold&&(!c||RANK[d.sev]>=RANK[K[c.k].sev]))choose({a:a.id});
+ else if(!hold&&(!c||RANK[d.sev]>=(RANK[K[c.k].sev]||0)))choose({a:a.id});
  $('say').textContent=`New alert: ${d.t}`;draw()}
 function place(a){const d=K[a.k],r=a.r&&room(a.r),i=a.it&&item(a.it),n=r?r.n:a.f?`Floor ${a.f}`:'';if(d.m==='soft')return'No place needed';if(!a.f)return'Location unknown';
  if(i&&i.k==='racks')return`${n}, ${d.m==='row'?inName(i).toLowerCase().replace(/^row (.*)/,(m,x)=>'row '+(i.name||x)):'rack '+inRackTag(i,a.no)}`;if(i&&i.k==='camera')return byId[i.id]?name(byId[i.id]):n;return i&&i.k==='door'?`${n}, ${doorName(i)}`:i&&i.name?`${n}, ${i.name}`:n}
-function how(a){return a.picked?'Room picked by 1st line, still to be confirmed':{rack:'The alert named the rack',row:'All of them are in one row',name:'Rack found by name in the rack list',none:'The alert named no place',soft:'Software only, so the cameras stay as they are',sensor:'The sensor’s place is known',room:'The sensor’s place is known',told:'The caller said where they are',cam:'The camera’s place is on the map'}[K[a.k].m]}
+function how(a){if(a.k==='find')return a.src;return a.picked?'Room picked by 1st line, still to be confirmed':{rack:'The alert named the rack',row:'All of them are in one row',name:'Rack found by name in the rack list',none:'The alert named no place',soft:'Software only, so the cameras stay as they are',sensor:'The sensor’s place is known',room:'The sensor’s place is known',told:'The caller said where they are',cam:'The camera’s place is on the map'}[K[a.k].m]}
 /* which cameras come to the front, and why: worked out from what each camera sees on the map */
-function related(a){const d=K[a.k],out=[],R=a.r,F=a.f?map.floor(a.f):null;
+function related(a){if(a.k==='find')return aroundDevice(a);const d=K[a.k],out=[],R=a.r,F=a.f?map.floor(a.f):null;
  const add=(l,why)=>{const c=l.find(c=>c&&!c.off&&!out.some(o=>o.c===c));if(c){out.push({c,why});return true}return false},ids=l=>(l||[]).map(q=>byId[q.c]);
  if(d.m==='soft')return out;
  const here=cams.filter(c=>c.r&&c.r.id===R),dist=c=>Math.hypot(c.info.it.x-a.x,c.info.it.y-a.y);
@@ -99,45 +101,53 @@ function related(a){const d=K[a.k],out=[],R=a.r,F=a.f?map.floor(a.f):null;
  cams.filter(c=>c.moved&&now()-c.moved<9e5).sort((x,y)=>y.moved-x.moved).forEach(c=>{if(out.length<5&&out.length)add([c],`Someone moved here ${hm(c.moved)}`)});
  if(out.length<3)here.concat(cams.filter(c=>c.f===a.f).sort((p,q)=>dist(p)-dist(q))).forEach(c=>{if(out.length<3)add([c],out.length?(c.r&&c.r.id===R?'Same room':'Closest camera'):'')});
  return out.slice(0,5)}
+/* every camera that has to do with a looked-up device: those that see its rack, then the doors, then the rest of its room */
+function aroundDevice(a){const out=[],F=map.floor(a.f),it=a.it&&item(a.it),ids=l=>(l||[]).map(q=>byId[q.c]),add=(l,why)=>l.forEach(c=>{if(c&&!c.off&&!out.some(o=>o.c===c))out.push({c,why})}),dist=c=>Math.hypot(c.info.it.x-a.x,c.info.it.y-a.y);
+ const here=cams.filter(c=>c.r&&c.r.id===a.r).sort((p,q)=>dist(p)-dist(q)),front=ids(it&&F.front[it.id+':'+a.no]),back=ids(it&&F.back[it.id+':'+a.no]),doors=Object.values(F.door).flat().map(q=>byId[q.c]).filter(c=>doorsOf(room(a.r)).some(i=>i.id in c.info.doors));
+ a.miss=!!it&&!front.some(c=>!c.off)&&!back.some(c=>!c.off);
+ if(front[0])add([front[0]],'Front of the rack');if(back[0])add([back[0]],'Back of the rack');add(front,'Front of the rack');add(back,'Back of the rack');
+ const way=doors.filter(c=>here.includes(c)).concat(doors.filter(c=>!here.includes(c)));add(way,'Way into the room');add(here,'Same room');
+ if(!out.length)add(cams.filter(c=>c.f===a.f).sort((p,q)=>dist(p)-dist(q)).slice(0,4),'Closest camera');return out}
 function choose(s){sel=s;back=0;page=0;left=+$('sec').value;const a=cur();if(a){a.seen=true;a.rel=related(a);if(a.f)mf=a.f}else if(s&&s.c&&byId[s.c])mf=byId[s.c].f}
 /* ---------- drawing */
 function pic(c,o={}){const man=o.man??(c.mv>now()),od=o.open&&openDoor(c),m=c.man;
  return`<button class="cam ${o.cls||''}" data-cam="${esc(c.id)}" aria-label="${esc(name(c))}${c.off?', no picture':''}${man?', someone moving':''}">${c.off?'<svg viewBox="0 0 160 90"><path d="M0 0h160v90H0z" fill="#20242f"/><text x="80" y="49" fill="#c9ccd8" font-size="11" text-anchor="middle">No picture</text></svg>':`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${od?camScene(c.parts,c.info,od).svg:`<use href="#${c.pid}"/>`}${man&&m?`<g transform="translate(${m.x} ${m.y}) scale(${m.s/50}) translate(-80 -86)"><g class="walk"><use href="#s-man" width="160" height="90"/></g></g>`:''}</svg>`}${o.why?`<span class="why">${esc(o.why)}</span>`:o.rec?`<span class="rec">${esc(o.rec)}</span>`:man?'<span class="mv">Movement</span>':''}${o.nots?'':'<span class="ts"></span>'}<span class="nm">${esc(o.short?c.l:rn(c)+' · '+c.l)}</span></button>`}
-function focusCams(){if(!sel)return[];if(sel.c){const c=byId[sel.c];return c?[{c,why:''},...cams.filter(x=>x!==c&&x.r&&x.r===c.r).slice(0,4).map(c=>({c,why:'Same room'}))]:[]}const a=cur();return a?a.rel:[]}
+function focusCams(){if(!sel)return[];if(sel.c){const c=byId[sel.c];return c?[{c,why:''},...cams.filter(x=>x!==c&&x.r&&x.r===c.r).slice(0,4).map(c=>({c,why:'Same room'}))]:[]}const a=cur();return a?a.rel.slice(0,5):[]}
 function bigPic(){const f=focusCams();if(!f.length)return'';const a=cur(),d=a&&K[a.k];let man,open=false,rec='';
- if(a){const lv=back===0,w=d.who;man=lv?(f[0].c.mv>now()||!!(w&&w[1]===0)):!!(w&&back>=w[0]&&back<=w[1]);open=d.open&&Object.keys(f[0].c.info.doors).length&&(lv||back>=d.ev[0][0]);rec=lv?'Live':`Recorded, ${-back} min before the alert`}
- return pic(f[0].c,{cls:'big'+(a?' hot':''),man,open,rec:rec||'Live'})}
+ if(a){const lv=back===0,w=d.who;man=lv?(f[0].c.mv>now()||!!(w&&w[1]===0)):!!(w&&back>=w[0]&&back<=w[1]);open=d.open&&Object.keys(f[0].c.info.doors).length&&(lv||back>=d.ev[0][0]);rec=lv?(a.k==='find'?f[0].why||'Live':'Live'):`Recorded, ${-back} min before the alert`}
+ return pic(f[0].c,{cls:'big'+(a&&a.k!=='find'?' hot':''),man,open,rec:rec||'Live'})}
 const evText=(a,l,p)=>!p||!a.per?l:l==='Door opened, not closed'?`${a.per} went in, door left open`:`${a.per} went in`;
-const ago=(t,a)=>{const m=Math.round((a.t-t)/6e4);return m<1?'just before':`${m} min before`};
+const ago=(t,a)=>{const m=Math.round((a.t-t)/6e4),f=a.k==='find';return m<1?(f?'just now':'just before'):`${m} min ${f?'ago':'before'}`};
 const whoLine=(o,a,t)=>o.in?`in ${hm(o.in)}, ${ago(o.in,a)}${o.out?`, out ${hm(o.out)}`:''}`:`refused at ${hm(o.no)}, ${ago(o.no,a)}`;
-function whoText(a){const r=room(a.r);if(!r)return'Who went in: room not known';const w=wentIn(r,a.t);return!w.doors?`Who went in: no door on the map leads into ${r.n}`:`Who went into ${r.n} in the hour before (badge records):\n${w.list.map(o=>`- ${o.who}, ${o.team}: ${whoLine(o,a)}${o.in&&!o.out?', in the room when the alert came in':''}`).join('\n')||'- nobody'}`}
+function whoText(a){const r=room(a.r);if(!r)return'Who went in: room not known';const w=wentIn(r,a.t);return!w.doors?`Who went in: no door on the map leads into ${r.n}`:`Who went into ${r.n} in the hour before (badge records):\n${w.list.map(o=>`- ${o.who}, ${o.team}: ${whoLine(o,a)}${o.in&&!o.out?(a.k==='find'?', in the room now':', in the room when the alert came in'):''}`).join('\n')||'- nobody'}`}
 /* the row of people. The slider moves it back in time too. */
 function drawWho(){const el=$('who'),a=cur();if(!el||!a)return;const r=room(a.r),t=a.t+back*6e4;if(!r){fill(el, '');return}const w=wentIn(r,t),ins=w.list.filter(o=>o.in&&!o.out),mv=back===0&&!ins.length&&w.doors&&cams.find(c=>c.r===r&&c.mv>now());
  const card=o=>`<div class="pp${o.in&&!o.out?' in':o.no&&!o.in?' no':''}"><b>${esc(o.who)}</b> <span class="sm">${esc(o.team)}</span><span class="tag">${o.in&&!o.out?'In the room':o.in?'Left before':'Refused'}</span><small>${whoLine(o,a)} · ${esc(doorName(item(o.in?o.door:o.nodoor)))}</small></div>`;
  fill(el, !w.doors?`<p class="sm">No door on the map leads into ${esc(r.n)}, so badge records can’t be matched to it.</p>`
- :`<p class="${ins.length?'inn':''}"><b>${ins.length?`${ins.length} ${ins.length>1?'people':'person'} in the room`:'Nobody in the room'}</b><span class="sm">${back?`${-back} min before the alert`:'When the alert came in'}, by badge</span></p>`+w.list.map(card).join('')+(mv?'<p class="gap">A camera in this room sees movement, but nobody badged in.</p>':''))}
+ :`<p class="${ins.length?'inn':''}"><b>${ins.length?`${ins.length} ${ins.length>1?'people':'person'} in the room`:'Nobody in the room'}</b><span class="sm">${back?`${-back} min before the alert`:a.k==='find'?'Now':'When the alert came in'}, by badge</span></p>`+w.list.map(card).join('')+(mv?'<p class="gap">A camera in this room sees movement, but nobody badged in.</p>':''))}
 const inside=a=>{const r=a.r&&room(a.r);return r?wentIn(r,a.t).list.filter(o=>o.in&&!o.out).length:0};
 function drawFocus(){const el=$('focus'),f=focusCams(),a=cur();
  if(!sel||(!a&&!f.length)){el.hidden=true;fill(el, '');return}el.hidden=false;const d=a&&K[a.k];
- let x=`<div class="fh"><div><h2>${a?`<span class="${d.sev}">${d.sev}:</span> ${esc(d.t)}`:esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> · ${hm(a.t)} · ${esc(d.d)} · ${esc(how(a))}`:'You opened this camera. The rest stay on screen below.'}</p></div>${a?'<button id="copy">Copy details</button><button id="done">Close alert</button>':''}<button id="all">Back to all cameras</button></div>`;
+ let x=`<div class="fh"><div><h2>${a?(a.k==='find'?`Device ${esc(a.d)}`:`<span class="${d.sev}">${d.sev}:</span> ${esc(d.t)}`):esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> ${a.k==='find'?'':` · ${hm(a.t)} · ${esc(a.d||d.d)}`} · ${esc(how(a))}`:'You opened this camera. The rest stay on screen below.'}</p></div>${a?'<button id="copy">Copy details</button>':''}${a&&a.k!=='find'?'<button id="done">Close alert</button>':''}<button id="all">Back to all cameras</button></div>`;
  if(a&&a.k==='smoke')x+='<div class="ask"><b>Follow your emergency procedure first. The cameras only help you see.</b></div>';
- if(a&&a.miss)x+=`<p class="gap">${a.it&&item(a.it).k==='racks'?'No working camera sees the front of this rack, so this is the next best view.':'No working camera sees this spot, so this is the closest one.'}</p>`;
+ if(a&&a.miss)x+=`<p class="gap">${a.it&&item(a.it).k==='racks'?a.k==='find'?'No working camera sees this rack, so these are the closest ones.':'No working camera sees the front of this rack, so this is the next best view.':'No working camera sees this spot, so this is the closest one.'}</p>`;
  if(a&&!a.f&&d.m==='none')x+=`<div class="ask"><b>Which room is this device in?</b>${rooms.filter(r=>r.cams).map(r=>`<button data-pick="${esc(r.id)}">${esc(r.n)}</button>`).join('')}</div>`;
  if(a&&a.r)x+='<div id="who"></div>';
  if(f.length)x+=`<div class="pics"><div id="big">${bigPic()}</div><div class="rel">${f.slice(1).map(({c,why})=>pic(c,{why,open:d&&d.open&&Object.keys(c.info.doors).length&&c.r&&c.r.id===a.r,nots:true})).join('')}</div></div>`;
- if(a&&f.length){const at=t=>(t+10)*10;x+=`<div id="time"><b class="sm">10 min before</b><div class="tl">${d.ev.map(([t,l,p])=>`<em class="${t<-7?'l':t>-3?'r':''}" style="left:${at(t)}%">${esc(evText(a,l,p))}</em>`).join('')}${d.ev.length?'':'<em class="l none" style="left:0">No door entry or planned work nearby</em>'}<label class="vh" for="back">Minutes before the alert</label><input type="range" id="back" min="-10" max="0" step="0.5" value="${back}"></div><button id="live">Live</button></div>`}
+ if(a&&f.length&&a.k!=='find'){const at=t=>(t+10)*10;x+=`<div id="time"><b class="sm">10 min before</b><div class="tl">${d.ev.map(([t,l,p])=>`<em class="${t<-7?'l':t>-3?'r':''}" style="left:${at(t)}%">${esc(evText(a,l,p))}</em>`).join('')}${d.ev.length?'':'<em class="l none" style="left:0">No door entry or planned work nearby</em>'}<label class="vh" for="back">Minutes before the alert</label><input type="range" id="back" min="-10" max="0" step="0.5" value="${back}"></div><button id="live">Live</button></div>`}
  fill(el, x);drawWho();
  const on=(i,fn)=>{const b=$(i);if(b)b.onclick=fn};
  on('all',()=>{choose(null);draw()});on('done',()=>{if(a.k==='cam'&&byId[a.it])byId[a.it].off=false;alerts=alerts.filter(q=>q!==a);const n=alerts.filter(q=>K[q.k].m!=='soft').sort((p,q)=>RANK[K[q.k].sev]-RANK[K[p.k].sev]||q.t-p.t)[0];choose(n&&!hold?{a:n.id}:null);draw()});
  on('live',()=>{back=0;$('back').value=0;upBig()});
- on('copy',e=>{const b=e.currentTarget,t=`${d.sev}: ${d.t}\nDevice: ${d.d}\nPlace: ${place(a)} (${how(a)})\nTime: ${hm(a.t)}\n${d.ev.map(([m,l,p])=>`${hm(a.t+m*6e4)} ${evText(a,l,p)}`).join('\n')||'No door entry or planned work nearby in the last 10 minutes'}\n${whoText(a)}\nCameras to look at: ${f.map(q=>name(q.c)).join('; ')}`;const say=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy details',1800)};try{navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>say('Copy was blocked'))}catch(q){say('Copy was blocked')}});
+ on('copy',e=>{const b=e.currentTarget,t=a.k==='find'?`Device: ${a.d}\nPlace: ${place(a)} (${how(a)})\nTime: ${hm(a.t)}\n${whoText(a)}\nCameras to look at: ${a.rel.map(q=>name(q.c)).join('; ')}`:`${d.sev}: ${d.t}\nDevice: ${a.d||d.d}\nPlace: ${place(a)} (${how(a)})\nTime: ${hm(a.t)}\n${d.ev.map(([m,l,p])=>`${hm(a.t+m*6e4)} ${evText(a,l,p)}`).join('\n')||'No door entry or planned work nearby in the last 10 minutes'}\n${whoText(a)}\nCameras to look at: ${f.map(q=>name(q.c)).join('; ')}`;const say=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy details',1800)};try{navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>say('Copy was blocked'))}catch(q){say('Copy was blocked')}});
  if($('back'))$('back').oninput=e=>{back=+e.target.value;upBig()};
  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const r=room(b.dataset.pick);Object.assign(a,{r:r.id,f:r.f,x:r.it.x,y:r.it.y,picked:true});records(a);a.rel=related(a);mf=r.f;draw()})}
 function upBig(){const b=$('big');if(b){fill(b, bigPic());stamp()}drawWho()}
 /* how many pictures fit, and how large */
 const GAP=6,MIN=160;
 function fit(n,W,H){let b={w:0,c:1};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*GAP)/c,((H-(r-1)*GAP)/r)*16/9);if(w>b.w)b={w,c}}return b}
-const rest=()=>{const pin=new Set(focusCams().map(f=>f.c.id));return cams.filter(c=>!pin.has(c.id)&&(filter===''||(c.r&&c.r.id===filter)))};
+const dev=()=>{const a=cur();return a&&a.k==='find'&&filter===''?a:null}; // while a device is open, the wall shows only its cameras
+const rest=()=>{if(dev())return dev().rel.slice(5).map(o=>o.c);const pin=new Set(focusCams().map(f=>f.c.id));return cams.filter(c=>!pin.has(c.id)&&(filter===''||(c.r&&c.r.id===filter)))};
 function drawWall(){const w=$('wall'),list=rest(),N=list.length,W=w.clientWidth||1000,small=matchMedia('(max-width:899px)').matches,mode=$('per').value;
  let H=small?1e5:Math.max(170,w.clientHeight),g;
  if(small){const c=Math.max(2,Math.floor((W+GAP)/(190+GAP)));per=mode==='all'?N:mode==='auto'?Math.min(N,c*4):Math.min(N,+mode);g={c:Math.min(c,Math.max(per,2)),w:(W-(c-1)*GAP)/c}}
@@ -145,9 +155,9 @@ function drawWall(){const w=$('wall'),list=rest(),N=list.length,W=w.clientWidth|
  pages=Math.max(1,Math.ceil(N/Math.max(per,1)));page=(page%pages+pages)%pages;
  shown=[...Array(Math.min(per,N))].map((_,i)=>list[(page*per+i)%N]);
  w.style.gridTemplateColumns=`repeat(${g.c},${Math.floor(g.w)}px)`;const tiny=g.w<150;
- fill(w, shown.map(c=>pic(c,{cls:(tiny?'tiny':''),short:filter!==''})).join(''));stamp();drawStat(N);drawRooms()}
-function drawStat(N){const rot=pages>1,sec=+$('sec').value,r=filter!==''&&room(filter),where=!r?(sel&&focusCams().length?'other cameras':'cameras'):`${sel&&focusCams().length?'other ':''}cameras in ${r.n}`;
- fill($('msg'), !cams.length?'<b>There are no cameras on the map yet.</b> Open the map to place them.':!N?'No other cameras here.':rot?`<b>${shown.length} of ${N} ${esc(where)}</b> on screen. ${paused?'Rotation is paused.':`Every camera comes back within ${pages*sec} seconds.`}`:N===1?`<b>1 ${esc(where.replace('cameras','camera'))}</b> on screen.`:`<b>All ${N} ${esc(where)}</b> on screen.`);
+ fill(w, shown.map(c=>pic(c,{cls:(tiny?'tiny':''),short:filter!=='',why:dev()?(dev().rel.find(o=>o.c===c)||{}).why:''})).join(''));stamp();drawStat(N);drawRooms()}
+function drawStat(N){const rot=pages>1,sec=+$('sec').value,r=filter!==''&&room(filter),where=dev()?'other cameras around this device':!r?(sel&&focusCams().length?'other cameras':'cameras'):`${sel&&focusCams().length?'other ':''}cameras in ${r.n}`;
+ fill($('msg'), !cams.length?'<b>There are no cameras on the map yet.</b> Open the map to place them.':!N?(dev()?'These are all the cameras around this device.':'No other cameras here.'):rot?`<b>${shown.length} of ${N} ${esc(where)}</b> on screen. ${paused?'Rotation is paused.':`Every camera comes back within ${pages*sec} seconds.`}`:N===1?`<b>1 ${esc(where.replace('cameras','camera'))}</b> on screen.`:`<b>All ${N} ${esc(where)}</b> on screen.`);
  for(const i of['prev','next','pause'])$(i).hidden=!rot;$('bar').style.visibility=rot?'visible':'hidden';miss()}
 const onNow=()=>new Set(shown.map(c=>c.id).concat(focusCams().map(f=>f.c.id)));
 function miss(){const on=onNow(),m=cams.find(c=>c.mv>now()&&!on.has(c.id)&&(filter===''||(c.r&&c.r.id===filter))),b=$('miss');b.hidden=!m;if(m){b.textContent=`Movement off screen: ${name(m)}. Show`;b.dataset.m=m.id}}
@@ -158,7 +168,7 @@ function drawRooms(){const on=onNow(),a=cur(),fl=floors();if(!fl.includes(mf))mf
  +l.filter(i=>i.k==='room').map(i=>box(i,'r'+(filter===i.id?' pick':'')+(alerts.some(q=>q.r===i.id)?' hit':''),`data-r="${esc(i.id)}" `)).join('')+l.filter(i=>i.k==='racks').map(i=>box(i,'k')).join('')+l.filter(i=>CAM_UNIT[i.k]&&i.k!=='desk').map(i=>box(i,'u')).join('')
  +(lead?`<path class="cone" d="${F.shape(lead.info.it)}"/>`:'')
  +cams.filter(c=>c.f===mf).map(c=>`<g data-cam="${esc(c.id)}" class="c${c.off?' off':on.has(c.id)?' on':''}${fc.some(q=>q.c===c)?' fc':''}" transform="translate(${c.info.it.x} ${c.info.it.y}) rotate(${c.info.it.ang})"><title>${esc(name(c))}${c.off?', no picture':''}</title><circle r="1.5" fill="transparent"/><path d="M0 -.85L.62 .6H-.62z"/></g>`).join('')
- +alerts.filter(q=>q.f===mf&&q.r&&inside(q)).map(q=>{const i=room(q.r).it;return`<g class="ppl" transform="translate(${i.x+i.w/2-1.7} ${i.y+i.d/2-1.6})"><title>${inside(q)} in the room by badge</title><circle r="1.35"/><path d="M0 -.85a.42 .42 0 1 1 0 .84a.42 .42 0 1 1 0 -.84zM-.72 .85a.72 .72 0 0 1 1.44 0z"/></g>`}).join('')+alerts.filter(q=>q.f===mf&&q.x!=null).map(q=>`<circle class="spot${q===a?' now':''}" cx="${q.x}" cy="${q.y}" r="${q===a?1.1:.7}"/>`).join('')+'</svg>');
+ +alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.r&&inside(q)).map(q=>{const i=room(q.r).it;return`<g class="ppl" transform="translate(${i.x+i.w/2-1.7} ${i.y+i.d/2-1.6})"><title>${inside(q)} in the room by badge</title><circle r="1.35"/><path d="M0 -.85a.42 .42 0 1 1 0 .84a.42 .42 0 1 1 0 -.84zM-.72 .85a.72 .72 0 0 1 1.44 0z"/></g>`}).join('')+alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.x!=null).map(q=>`<circle class="spot${q===a?' now':''}" cx="${q.x}" cy="${q.y}" r="${q===a?1.1:.7}"/>`).join('')+'</svg>');
  fill($('rooms'), rooms.filter(r=>r.f===mf).sort((p,q)=>(q.cams>0)-(p.cams>0)).map(r=>{const n=alerts.filter(q=>q.r===r.id).length;return`<button class="rm ${n?'hit':''}" data-r="${esc(r.id)}" aria-pressed="${filter===r.id}"${r.cams?'':' disabled'}><b>${esc(r.n)}</b><span class="sm">${r.cams?`${r.cams} camera${r.cams>1?'s':''}`:'No camera'}${n?', alert':''}</span></button>`}).join('')||'<p class="sm">No rooms are drawn on this floor yet.</p>')}
 function drawAlerts(){const l=alerts.filter(a=>!srcF||K[a.k].s===srcF).sort((x,y)=>RANK[K[y.k].sev]-RANK[K[x.k].sev]||y.t-x.t);$('acount').textContent=`${alerts.length} open, most severe first`;
  fill($('src'), [['','All'],['sys','Systems'],['site','On-site'],['ppl','People, cameras']].map(([k,t])=>`<button data-s="${k}" aria-pressed="${srcF===k}">${t}</button>`).join(''));
@@ -172,6 +182,25 @@ $('src').onclick=e=>{const b=e.target.closest('[data-s]');if(b){srcF=b.dataset.s
 const openCam=e=>{const b=e.target.closest('[data-cam]');if(b&&!(sel&&sel.c===b.dataset.cam)){choose({c:b.dataset.cam});draw();return true}return!!b};
 $('rsec').onclick=e=>{const f=e.target.closest('[data-f]');if(f){mf=+f.dataset.f;drawRooms();return}if(openCam(e))return;const b=e.target.closest('[data-r]');if(b&&!b.disabled){const r=b.dataset.r;if(!room(r).cams)return;filter=filter===r?'':r;page=0;left=+$('sec').value;drawWall()}};
 document.querySelector('main').addEventListener('click',openCam);
+/* ---------- find a device: from the text to a name, from the name to a room and rack, from there to the cameras */
+let asked=0;
+function findMsg(t,bad,more){const p=$('fmsg');p.hidden=!t;p.className=bad?'bad':'';fill(p,esc(t)+(more||''))}
+function openDevice(r){const L=self.DEVICE_LOOKUP,p=placeDevice(map.b.inside,r),said=[r.room,r.rack&&'rack '+r.rack].filter(Boolean).join(', '),a={k:'find',id:0,t:now(),d:r.name,res:r,r:null,it:null,f:null,src:L?'Room and rack from your device website':'Room and rack from the made-up list'};
+ if(p.none){findMsg(p.manyRooms?`${r.name} is in ${said}, but more than one place on the map has that name.`:`${r.name} is in ${said}, but the map has no such place. Check the names on the map.`,true);return false}
+ if(p.it)spot(a,p.it,p.no);else Object.assign(a,{r:p.room.id,f:p.room.f,x:p.room.x,y:p.room.y});
+ records(a);filter='';choose({q:a});
+ findMsg(p.noRack?`The map has no rack ${r.rack} in ${inName(p.room)}, so these are the cameras of the whole room.`:p.noRoom?`The map has no room called ${r.room}, so this is the only rack ${r.rack} on it.`:p.many?`More than one rack ${r.rack} is drawn in that room. This is the first.`:'');return true}
+async function find(){const n=++asked,l=deviceNames($('dev').value,self.DEVICE_LOOKUP&&self.DEVICE_LOOKUP.names);
+ if(!l.length){findMsg($('dev').value.trim()?'There is no device name in this text. Type the name on its own.':'Type a device name, or paste an alert.',true);return}
+ $('go').disabled=true;findMsg(`Looking for ${l[0]}`);let r=null,err='';try{r=await findDevice(l,map.b.inside)}catch(e){err=e.message||'The lookup did not work.'}
+ if(n!==asked)return;$('go').disabled=false;
+ if(err)findMsg(err,true);
+ else if(!r)findMsg(l.length>1?`None of these is a known device: ${l.join(', ')}.`:`${l[0]} is not a known device.`,true);
+ else if(openDevice(r)){const o=l.filter(x=>x!==r.name&&x.split('.')[0]!==r.name);if(o.length&&$('fmsg').hidden)findMsg('Also in the text:',false,o.map(x=>`<button type="button" data-dev="${esc(x)}">${esc(x)}</button>`).join(''));$('say').textContent=`${r.name}: ${place(cur())}`;draw()}}
+$('find').onsubmit=e=>{e.preventDefault();find()};
+$('dev').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();find()}};
+$('fmsg').onclick=e=>{const b=e.target.closest('[data-dev]');if(b){$('dev').value=b.dataset.dev;find()}};
+function hint(){const i=map.b.inside.find(i=>i.k==='racks'&&i.name)||map.b.inside.find(i=>i.k==='racks');$('dev').placeholder='Device name, or paste an alert'+(!self.DEVICE_LOOKUP&&i?`, like ${sampleDevice(i,inRackNo(i,Math.min(6,i.n-1)),'switch')}`:'')}
 $('per').onchange=()=>{page=0;drawWall()};$('sec').onchange=()=>{left=+$('sec').value;drawWall()};
 const go=n=>{page+=n;left=+$('sec').value;drawWall()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Resume':'Pause';drawWall()};
@@ -185,7 +214,7 @@ function fromMap(){build();const has=id=>map.b.inside.some(i=>i.id===id);
  alerts.forEach(a=>{if(a.it)spot(a,item(a.it),a.no);if(a.k==='cam'&&byId[a.it])byId[a.it].off=true;a.rel=related(a)});
  acc=acc.filter(q=>has(q.door));
  cams.forEach(c=>{if(c.off&&!alerts.some(a=>a.k==='cam'&&a.it===c.id))c.off=false});
- if(filter!==''&&!room(filter))filter='';if(sel&&!cur()&&!(sel.c&&byId[sel.c]))choose(null)}
+ if(filter!==''&&!room(filter))filter='';if(sel&&sel.q&&!openDevice(sel.q.res))choose(null);if(sel&&!cur()&&!(sel.c&&byId[sel.c]))choose(null);hint()}
 function route(){const m=location.hash==='#map';document.body.classList.toggle('mapping',m);for(const[i,v]of[['tcam',!m],['tmap',m]]){if(v)$(i).setAttribute('aria-current','page');else $(i).removeAttribute('aria-current')}
  map.show(m);if(!m){if(dirtyMap){dirtyMap=false;fromMap()}draw()}}
 addEventListener('hashchange',route);
@@ -197,7 +226,7 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  const s=+$('sec').value;document.querySelector('#bar i').style.width=pages>1&&!paused?`${(1-left/s)*100}%`:'0';
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
 if(map.fileError){const p=document.createElement('p');p.className='gap';p.textContent=map.fileError;$('focus').before(p)}
-build();alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
+build();hint();alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
 route();$('clock').textContent=hms(now());setInterval(tick,1000);
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.body.classList.contains('mapping'))drawWall()},60)});ro.observe(document.querySelector('main'));
 }

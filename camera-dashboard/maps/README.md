@@ -13,5 +13,20 @@ If the browser named it something like `room-map (1).js`, rename it to `room-map
 - **To see what a map file looks like**, open `sample-map.js`. It is made up.
 - **Drew it on the claude.ai page?** Press **Copy as text** there, and save the text as `room-map.js` here.
 
-**This repository is public.** Git ignores `room-map.js`, so your real map isn't committed by accident.
-That doesn't stop an upload through GitHub's website, so please don't upload it there.
+## Connect your device website
+
+**Find a device** answers from a made-up list until this folder holds a file named **`device-lookup.js`**.
+
+1. Copy `sample-device-lookup.js` to `device-lookup.js` in this folder.
+2. Put in your website's address, with `{name}` where the device name goes, and where the room and rack stand in its answer.
+3. Reload the page and look up a device you know.
+
+- **The website has to allow this page to ask it.** Browsers block a page from reading another website unless that website
+  names the page's address in its CORS settings (`Access-Control-Allow-Origin`). If it can't, let your platform pass the
+  question on, and put that address in the file instead.
+- **If people have to sign in there**, set `signedIn: true`. The website then also has to allow signed-in requests from this page.
+- **Room and rack names have to match the map.** Capitals, spaces and leading zeros don't matter, so `Rack C7` finds `C-07`.
+- **Never put a password or an access key in the file.** Everyone who opens the page can read it.
+
+**This repository is public.** Git ignores `room-map.js` and `device-lookup.js`, so your real map and website aren't committed
+by accident. That doesn't stop an upload through GitHub's website, so please don't upload them there.

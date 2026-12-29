@@ -1,2 +1,3 @@
-# The real map stays out of this public repository
+# The real map and the real device website stay out of this public repository
 room-map*.js
+device-lookup*.js

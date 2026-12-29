@@ -19,8 +19,19 @@ nothing is connected to a real system.
 
 More in [camera-dashboard/maps](camera-dashboard/maps/README.md).
 
-**This repository is public.** Git ignores `maps/room-map.js`, so your real map isn't committed by accident. That doesn't
-stop an upload through GitHub's website, so please keep real rooms, camera positions and names out of it there too.
+## Find a device
+
+Type a device name in **Find a device**, or paste a whole alert, and press Enter. The page takes the device name out of the
+text, looks up its room and rack, and shows the cameras that see the rack, the ways in and the rest of the room.
+
+Until you connect your own device website, the answers come from a made-up list with two devices in every rack of the map,
+such as `sample-switch-c07` and `sample-server-c07`. [camera-dashboard/maps](camera-dashboard/maps/README.md) says how to connect yours.
+
+## Keep real data out of here
+
+**This repository is public.** Git ignores `maps/room-map.js` and `maps/device-lookup.js`, so your real map and your device
+website's address aren't committed by accident. That doesn't stop an upload through GitHub's website, so please keep them
+out of it there too.
 
 ## Files, in `camera-dashboard/`
 
@@ -29,7 +40,8 @@ stop an upload through GitHub's website, so please keep real rooms, camera posit
 | `index.html`, `page.css` | The page and its look |
 | `dom.js` | Puts everything on the page as plain elements and text, so no markup from a map or a name can run |
 | `wall.js` | The camera wall, sample alerts and sample badge records |
-| `maps/` | The folder for your own map, `room-map.js`, with a made-up sample beside it |
+| `lookup.js` | Finds the device name in a text, asks for its room and rack, and finds them on the map |
+| `maps/` | The folder for your own map, `room-map.js`, and your device website, `device-lookup.js`, with made-up samples beside them |
 | `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
 | `scene.js` | Draws each camera's sample picture from the map: the walls, doors, racks and units in front of it |
