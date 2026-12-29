@@ -56,8 +56,10 @@ export async function open(url, { role = 'admin', phone = false, look = 'current
     if (!hit) throw new Error('No button: ' + text);
     await wait(400);
   };
+  // waits until the map area has its size and the view has come to rest: on a busy machine that takes a while
+  page.calm = async () => { const now = () => page.evaluate(() => { const v = document.querySelector('.viewport'); return !v || window.__app._fol ? '' : JSON.stringify([window.__app.state.view, v.clientWidth, v.clientHeight]); }); let a = await now(); for (let k = 0, same = 0; k < 30 && same < 3; k++) { await wait(150); const b = await now(); same = b === a ? same + 1 : 0; a = b; } };
   // the mode buttons at the top; Suggestions has a number after it
-  page.nav = async (text) => { if (!await page.evaluate((t) => { const b = [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim().startsWith(t)); if (b) b.click(); return !!b; }, text)) throw new Error('No mode: ' + text); await wait(500); };
+  page.nav = async (text) => { if (!await page.evaluate((t) => { const b = [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim().startsWith(t)); if (b) b.click(); return !!b; }, text)) throw new Error('No mode: ' + text); await wait(500); await page.calm(); };
   // where a map point (in map units) is on the screen
   page.at = (x, y) => page.evaluate((x, y) => { const s = __app.state, d = s.data, c = camSee(s.view, __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }), r = document.querySelector('.viewport').getBoundingClientRect(); return [r.left + r.width / 2 + c.x, r.top + r.height / 2 + c.y]; }, x, y);
   page.drag = async (a, b) => { await page.mouse.move(...a); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(a[0] + (b[0] - a[0]) * k / 8, a[1] + (b[1] - a[1]) * k / 8); await page.mouse.up(); await wait(300); };

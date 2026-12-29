@@ -71,7 +71,7 @@ for (const [name, look] of [['moves', 'current'], ['moves3d', 'real']]) await pa
   // dragged in small steps, on three maps: it stays under the pointer, and holding Alt leaves out the lining up
   const maps = await p.st(() => __app.state.data.maps.map((m) => m.id));
   for (const m of look === 'real' ? maps.slice(0, 1) : maps) for (const alt of look === 'real' ? [false] : [false, true]) {
-    await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(200);
+    await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(200); await p.calm();
     const o = await p.st(() => { const d = __app.state.data, v = document.querySelector('.viewport').getBoundingClientRect(); for (const b of d.buildings) { const e = document.querySelector(`[data-obj="b:${b.id}"]`), c = camSee(__app.state.view, __app.camDeep(), { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }), x = v.left + v.width / 2 + c.x, y = v.top + v.height / 2 + c.y, h = document.elementFromPoint(x, y); if (e && h && h.closest('[data-obj]') && h.closest('[data-obj]').getAttribute('data-obj') === 'b:' + b.id && x > v.left + 250 && x < v.right - 250 && y > v.top + 150 && y < v.bottom - 150) return { id: b.id, x, y }; } return null; });
     if (!o) continue;
     let far = 0, off = null; const where = () => p.st((id) => { const b = __app.findObj({ t: 'b', id }), v = __app.state.view; return JSON.stringify([b.x, b.y, b.w, b.d, v.zoom, v.panX, v.panY, v.rot, v.tilt]); }, o.id), w0 = await where();
@@ -263,7 +263,7 @@ for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
     ok(`${id}, ${look}: a click on a moving car picks it`, picked || slow, near);
     await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car); await wait(400);
     // Follow: the car comes to the middle of the map area and stays there while it drives
-    await p.click1('Follow'); await wait(slow ? 9000 : 2500);
+    await p.click1('Follow'); await wait(slow ? 9000 : 2500); for (let k = 0; k < 10; k++) { const m = await middle(); if (m && Math.hypot(...m) < 40) break; await wait(500); }
     const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); let x2 = x1; for (let k = 0; k < 8 && x2 === x1; k++) { await wait(1500); x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); } const m2 = await middle();
     const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
     ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);

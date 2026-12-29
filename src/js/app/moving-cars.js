@@ -51,7 +51,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._netRaf = 0;
     var cars = this._cars || {}, ids = Object.keys(cars), inp = this._netIn;
     if (!ids.length || !inp) return;
-    var dt = this._netT ? Math.min((t - this._netT) / 1000, 0.1) : 0;
+    var gone = this._netT ? (t - this._netT) / 1000 : 0, dt = Math.min(gone, 0.1);
     this._netT = t;
     var still = (this.props.animation ?? true) === false;
     try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) still = true; } catch (e) {}
@@ -64,7 +64,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         Object.assign(c, netPos(net, c));
       });
     }
-    if (dt > 0) this.folStep(dt, still);
+    if (dt > 0) this.folStep(Math.min(gone, 0.5), still); // the view catches up on a slow computer too
     if (dt > 0 && (!still || this._fol)) this.netDraw(true);
     this._netRaf = requestAnimationFrame(function (tt) { self.netTick(tt); });
   }
@@ -136,7 +136,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!c || this.state.mode === 'inside') { this.followStop(); return; }
     if (this.drag && this.drag.kind !== 'orbit') return; // the map holds still while something is dragged on it
     var k = still ? 1 : 1 - Math.exp(-dt * 4);
-    f.x += (c.x - (Number(d.mapW) || 1400) / 2 - f.x) * k; f.y += (c.y - (Number(d.mapD) || 900) / 2 - f.y) * k;
+    // the view makes the car's own move along with it, and closes what is left between them smoothly
+    var X = c.x - (Number(d.mapW) || 1400) / 2, Y = c.y - (Number(d.mapD) || 900) / 2, mx = X - f.cx, my = Y - f.cy;
+    if (Math.hypot(mx, my) < 200) { f.x += mx; f.y += my; }
+    f.cx = X; f.cy = Y;
+    f.x += (X - f.x) * k; f.y += (Y - f.y) * k;
     f.z = Math.abs(f.goal / f.z - 1) < 0.002 ? f.goal : f.z * Math.pow(f.goal / f.z, k);
     // labels, the scale bar and the drawings' sharpness go by the view in the state: bring it along in steps
     if (Math.abs(f.z / f.kept - 1) > 0.12 || (f.z === f.goal && f.kept !== f.goal)) { f.kept = f.z; this.setState({ view: this.folView() }); }
