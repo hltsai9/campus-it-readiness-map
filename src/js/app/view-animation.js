@@ -20,6 +20,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   // piv: turn around this point all the way (see camPivot).
   animateTo(target, dur, piv) {
     var self = this;
+    if (!piv) this.followStop();
     cancelAnimationFrame(this._anim);
     if (this.props.animation === false) { this.setState({ view: Object.assign({}, target) }); return; }
     var from = Object.assign({}, this.state.view);

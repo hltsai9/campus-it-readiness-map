@@ -83,6 +83,7 @@ What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
 - **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and where a road gets fewer lanes only the outside lane narrows away while the others run straight on. A car in the lane that ends moves over by one lane. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
+- **Car:** speed, direction, colour. **Follow** keeps it in the middle of the map while it drives. **Keep it in an area** lets you drag a box around some roads: the car stays on the roads in the box and turns round at its edge. Click a moving car to pick it; a ring shows where it is.
 - **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
 - **Laydown yard:** gravel or not.

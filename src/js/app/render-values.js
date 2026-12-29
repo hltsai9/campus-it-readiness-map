@@ -246,10 +246,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var rNet = this.roadNetFor(d), netCars = [], netSpec = [];
     var movers = (d.movers || []).map(function (m) {
       var isCar = m.kind !== 'person', len = clamp(Number(m.len) || 100, 20, 4000), ang = r1(Number(m.ang) || 0);
-      var onNet = isCar && rNet.edges.length ? netPlace(rNet, Number(m.x) || 0, Number(m.y) || 0, Number(m.ang) || 0, !!m.rev) : null;
+      var ar = isCar && m.area && rNet.edges.length ? netArea(rNet, m.area) : null; if (ar && !ar.ok) ar = null; // a box without a road: it drives everywhere
+      var onNet = isCar && rNet.edges.length ? netPlace(rNet, Number(m.x) || 0, Number(m.y) || 0, Number(m.ang) || 0, !!m.rev, ar) : null;
       if (onNet) {
         netCars.push({ id: m.id, color: m.color || '#2F5D9C' });
-        netSpec.push({ id: m.id, color: m.color || '#2F5D9C', start: onNet, sig: [m.x, m.y, m.ang, m.rev ? 1 : 0, m.speed].join(','), px: SPEED.car[m.speed] || 70, pre: hashN(m.id) % 1000 / 1000 * 600 });
+        netSpec.push({ id: m.id, color: m.color || '#2F5D9C', start: onNet, area: ar, sig: [m.x, m.y, m.ang, m.rev ? 1 : 0, m.speed].concat(ar ? [m.area.x, m.area.y, m.area.w, m.area.d] : []).join(','), px: SPEED.car[m.speed] || 70, pre: hashN(m.id) % 1000 / 1000 * 600 });
       }
       var px = SPEED[isCar ? 'car' : 'person'][m.speed] || (isCar ? 70 : 10);
       var dur = r1(Math.max(len / px, isCar ? 2 : 3)), h = hashN(m.id);
@@ -910,8 +911,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       noMenu: function (e) { e.preventDefault(); },
       stop: function (e) { e.stopPropagation(); },
       noop: function () {},
-      camTf: (this.camDeep() ? 'translate3d(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px, ' + r1(v.panZ || 0) + 'px) scale3d(' + [v.zoom, v.zoom, v.zoom].map(function (z) { return z.toFixed(4); }).join(', ') + ')'
-        : 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
+      camTf: this.camCss(v),
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
       // paved ground lies under the roads' drawing, everything else on top of it
       paved: this.flatOn() && !isEdit ? [] : roads.filter(function (r) { return r.isYard || r.isLot || r.isSolar; }), roads: this.flatOn() && !isEdit ? [] : roads.filter(function (r) { return !(r.isYard || r.isLot || r.isSolar); }), blds: blds, greens: greens, labels: labels,
@@ -1039,6 +1039,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       },
       edGreen: { s: fieldNum('g', 's') },
       movers: movers, netCars: netCars, selIsM: selIsM,
+      // the car that is picked or followed: a ring around it, its area, and the area being drawn
+      carRing: netCars.filter(function (c) { return c.id === (s.follow || (selIsM ? sel.id : '')); }),
+      carAreas: (isEdit && s.carBox ? (s.carBox.box ? [s.carBox.box] : []) : isEdit && selIsM && edM.area ? [edM.area] : []).map(function (a) { return { left: r1(a.x - a.w / 2), top: r1(a.y - a.d / 2), w: a.w, d: a.d, bw: r1(clamp(2 / v.zoom, 0.7, 12)) }; }),
+      carBoxOn: isEdit && !!s.carBox, carBoxHead: s.carBox && s.carBox.bad ? 'No road runs through that box.' : 'Car area:', carBoxText: s.carBox && s.carBox.bad ? 'Drag it around at least 20 m of road.' : 'drag a box around the roads the car should stay on.', carBoxCancel: function () { self.setState({ carBox: null }); },
+      folOn: !!s.follow && !(isEdit && s.carBox), folColor: ((d.movers || []).filter(function (m) { return m.id === s.follow; })[0] || {}).color || '#2F5D9C', folStop: function () { self.followStop(); },
       edMv: {
         title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
         speeds: segs3(edM.speed || 'normal', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], function (v) { mvPatch({ speed: v }); }),
@@ -1048,6 +1053,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         setAng: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) mvPatch({ ang: normAng(n) }); },
         cw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) + 15) }); },
         ccw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) - 15) }); },
+        hint: edM.kind === 'person' ? 'Drag the dashed path to move it. People walk back and forth on it.' : netCars.some(function (c) { return c.id === edM.id; }) ? 'The dashed path is where it starts: drag it to another road. Click a moving car to pick it.' : 'Drag the dashed path to move it. On a road, the car drives on from there along all the roads.',
+        onRoad: netCars.some(function (c) { return c.id === edM.id; }), offRoad: !netCars.some(function (c) { return c.id === edM.id; }),
+        fol: s.follow === edM.id, folLabel: s.follow === edM.id ? 'Stop following' : 'Follow', folCls: 'btn' + (s.follow === edM.id ? ' primary' : ''), toggleFol: function () { if (self.state.follow === edM.id) self.followStop(); else self.follow(edM.id); },
+        hasArea: !!edM.area, areaLabel: edM.area ? 'Draw the area again' : 'Keep it in an area', drawArea: function () { self.areaDraw(edM.id); }, noArea: function () { mvPatch({ area: undefined }); },
+        areaText: !edM.area ? '' : !rNet.edges.length || !netArea(rNet, edM.area).ok ? 'No road runs through its area any more, so it drives everywhere.' : 'It stays in its area of ' + Math.round(toM(edM.area.w)) + ' × ' + Math.round(toM(edM.area.d)) + ' m, and turns round at the edge.',
         snap: function () { if (!selIsM) return; var sn = self.roadLane(selObj.x, selObj.y, !!selObj.rev); if (sn) mvPatch(sn); }
       },
       bstates: selIsB ? segs3(selObj.bstate || 'built', [['construction', 'Under construction'], ['built', 'Built'], ['operation', 'In operation']], function (v) { self.patchObj('b', sel.id, { bstate: v }); }) : [],

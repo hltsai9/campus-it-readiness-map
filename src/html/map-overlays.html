@@ -82,6 +82,18 @@
       <div class="sbbar" style="width: {{ sbPx }}px"><span></span><span></span></div>
       <div class="sblbl"><span>0</span><span>{{ sbLabel }}</span></div>
     </div>
+    <sc-if value="{{ carBoxOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
+        <span><b>{{ carBoxHead }}</b> {{ carBoxText }}</span>
+        <button type="button" class="btn" onClick="{{ carBoxCancel }}">Cancel</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ folOn }}" hint-placeholder-val="{{ false }}">
+      <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 10px; align-items: center; padding: 6px 6px 6px 12px">
+        <span class="sw" style="background: {{ folColor }}"></span><span>Following the car</span>
+        <button type="button" class="btn sm" onClick="{{ folStop }}">Stop</button>
+      </div>
+    </sc-if>
     <sc-if value="{{ zcOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>{{ zcHead }}</b> {{ zcText }}</span>

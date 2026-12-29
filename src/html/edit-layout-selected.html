@@ -325,9 +325,15 @@
                   </div>
                   <sc-if value="{{ edMv.isCar }}" hint-placeholder-val="{{ true }}">
                     <div class="fld"><span>Colour</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ edMv.colors }}" as="o" hint-placeholder-count="7"><button type="button" class="{{ o.cls }}" aria-label="{{ o.label }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="background: {{ o.c }}"></button></sc-for></div></div>
-                    <div><button type="button" class="btn" onClick="{{ edMv.snap }}">Snap to nearest road</button></div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                      <button type="button" class="{{ edMv.folCls }}" aria-pressed="{{ edMv.fol }}" disabled="{{ edMv.offRoad }}" onClick="{{ edMv.toggleFol }}">{{ edMv.folLabel }}</button>
+                      <button type="button" class="btn" onClick="{{ edMv.drawArea }}">{{ edMv.areaLabel }}</button>
+                      <sc-if value="{{ edMv.hasArea }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ edMv.noArea }}">Let it drive everywhere</button></sc-if>
+                      <button type="button" class="btn" onClick="{{ edMv.snap }}">Snap to nearest road</button>
+                    </div>
+                    <sc-if value="{{ edMv.hasArea }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size: 12px; margin: 0">{{ edMv.areaText }}</p></sc-if>
                   </sc-if>
-                  <p class="muted" style="font-size: 12px">Drag the dashed path to move it. Cars drive along it and loop; people walk back and forth.</p>
+                  <p class="muted" style="font-size: 12px">{{ edMv.hint }}</p>
                 </div>
                 <div style="display: flex; margin-top: 14px">
                   <button type="button" class="btn danger" onClick="{{ deleteSel }}" style="margin-left: auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>Delete {{ edMv.title }}</button>

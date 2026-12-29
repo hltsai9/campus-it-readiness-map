@@ -96,6 +96,10 @@ function normMap(d, legacy) {
   var m = normMapBase(d, legacy);
   return m ? fixPhases(m, d.phases) : null;
 }
+// The box on the map that a moving car stays in: its middle and size
+function carArea(a, num) {
+  return a && typeof a === 'object' && num(a.w, 0) >= 10 && num(a.d, 0) >= 10 ? { x: num(a.x, 0), y: num(a.y, 0), w: Math.min(num(a.w, 0), 20000), d: Math.min(num(a.d, 0), 20000) } : undefined;
+}
 function normMapBase(d, legacy) {
   if (!d || typeof d !== 'object' || !d.id) return null;
   var num = function (v, def) { var n = Number(v); return isFinite(n) ? n : def; };
@@ -139,7 +143,8 @@ function normMapBase(d, legacy) {
     skybridges: (Array.isArray(d.skybridges) ? d.skybridges : []).filter(function (k) { return k && k.id && k.a && k.b; }).map(function (k) { return { id: String(k.id), lock: k.lock ? true : undefined, a: String(k.a), b: String(k.b), level: num(k.level, 2), w: num(k.w, 14), off: num(k.off, 0) }; }),
     movers: (Array.isArray(d.movers) ? d.movers : []).filter(function (m) { return m && m.id; }).map(function (m) {
       return { id: String(m.id), lock: m.lock ? true : undefined, kind: m.kind === 'person' ? 'person' : 'car', x: num(m.x, 200), y: num(m.y, 200), ang: num(m.ang, 0), len: clamp(num(m.len, 200), 20, 4000),
-        speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C' };
+        speed: ['slow', 'fast'].indexOf(m.speed) >= 0 ? m.speed : 'normal', rev: !!m.rev, color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? m.color : '#2F5D9C',
+        area: m.kind !== 'person' ? carArea(m.area, num) : undefined };
     }),
     greens: (Array.isArray(d.greens) ? d.greens : []).filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), lock: g.lock ? true : undefined, kind: GREEN_DEF[g.kind] ? g.kind : 'tree', x: num(g.x, 100), y: num(g.y, 100), s: clamp(num(g.s, 1), 0.5, 2), fx: !!g.fx, fz: !!g.fz }; }),
     traffic: normTraffic(d.traffic, num),

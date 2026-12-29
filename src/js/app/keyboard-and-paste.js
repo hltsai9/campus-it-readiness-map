@@ -2,6 +2,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onKey(e) {
     var tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+    if (this.state.carBox && e.key === 'Escape') { this.setState({ carBox: null }); return; }
     if (this.state.zc) return; // a typed zoom command is running (zcKey)
     var k = e.key;
     if (k === ' ') { e.preventDefault(); if (!this.state.spaceHand) this.setState({ spaceHand: true }); return; }
@@ -107,7 +108,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       });
       c.r.forEach(function (r) { nr.push(Object.assign({}, r, place(r), { id: uid('r'), lock: undefined })); });
       c.g.forEach(function (g) { ng.push(Object.assign({}, g, place(g), { id: uid('g'), lock: undefined })); });
-      (c.m || []).forEach(function (m) { nm.push(Object.assign({}, m, place(m), { id: uid('m'), lock: undefined })); });
+      (c.m || []).forEach(function (m) { nm.push(Object.assign({}, m, place(m), { id: uid('m'), lock: undefined, area: m.area ? Object.assign({}, m.area, { x: r1(m.area.x + off[0]), y: r1(m.area.y + off[1]) }) : undefined })); });
       c.k.forEach(function (kk) { nk.push(Object.assign({}, kk, { id: uid('k'), a: map[kk.a], b: map[kk.b] })); });
     });
     this.setData(function (dd) {

@@ -4,7 +4,7 @@
   <div class="{{ vpCls }}" data-viewport="1" tabIndex="0" aria-label="3D campus map" onKeyDown="{{ onKey }}" onKeyUp="{{ onKeyUp }}" onBlur="{{ onVpBlur }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onContextMenu="{{ noMenu }}" style="position: relative; flex: 999 1 560px; min-width: 0; min-height: 0; overflow: hidden; perspective: 2200px; touch-action: none; user-select: none; background: linear-gradient(180deg, #F5F6F8 0%, #E7EAEE 100%)">
 
     <sc-if value="{{ isReal }}" hint-placeholder-val="{{ false }}"><canvas class="realcv" data-realcv="1" aria-hidden="true"></canvas></sc-if>
-    <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ camTf }}">
+    <div data-cam="1" style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: {{ camTf }}">
       <div class="ground" style="left: {{ gLeft }}px; top: {{ gTop }}px; width: {{ mapW }}px; height: {{ mapD }}px; background-size: {{ gridBg }}px {{ gridBg }}px">
         <div class="slab" style="top: {{ mapD }}px; width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg); background: #B2B9C3"></div>
         <div class="slab" style="width: {{ mapW }}px; height: 16px; transform: rotateX(-90deg)"></div>

@@ -22,3 +22,6 @@
 .leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .6s ease-in-out infinite alternate}
 .leg.b{animation-direction:alternate-reverse}
 @keyframes leg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.cararea{position:absolute;box-sizing:border-box;transform:translateZ(1.3px);border:2px dashed #285A99;background:rgba(40,90,153,.10);pointer-events:none}
+.carring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
+.carring i{position:absolute;left:-17px;top:-17px;width:34px;height:34px;box-sizing:border-box;border:2.5px solid #285A99;border-radius:50%;box-shadow:0 0 0 1.5px #fff}

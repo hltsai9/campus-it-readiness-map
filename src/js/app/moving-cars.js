@@ -34,13 +34,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     inp.cars.forEach(function (c) {
       var o = old[c.id];
       if (o && o.sig === c.sig) { o.color = c.color; o.px = c.px; cars[c.id] = o; return; }
-      var car = { id: c.id, sig: c.sig, color: c.color, px: c.px, e: c.start.e, u: c.start.u, dir: c.start.dir, ln: hashN(c.id) % 3 };
+      var car = { id: c.id, sig: c.sig, color: c.color, px: c.px, e: c.start.e, u: c.start.u, dir: c.start.dir, ln: hashN(c.id) % 3, area: c.area };
       netStep(inp.net, car, c.pre, Math.random);
       Object.assign(car, netPos(inp.net, car));
       cars[c.id] = car;
     });
     this._cars = cars;
-    this._carEls = null;
+    this._carEls = this._ringEls = null;
+    this.folStep(0);
     this.netDraw();
     var n = Object.keys(cars).length;
     if (n && !this._netRaf) { this._netT = 0; this._netRaf = requestAnimationFrame(function (t) { self.netTick(t); }); }
@@ -62,21 +63,24 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         netStep(net, c, c.px * dt * netPace(net, c), Math.random);
         Object.assign(c, netPos(net, c));
       });
-      this.netDraw(true);
     }
+    if (dt > 0) this.folStep(dt, still);
+    if (dt > 0 && (!still || this._fol)) this.netDraw(true);
     this._netRaf = requestAnimationFrame(function (tt) { self.netTick(tt); });
   }
   netDraw(moving) {
-    var cars = this._cars || {}, ids = Object.keys(cars);
+    var cars = this._cars || {}, ids = Object.keys(cars), fol = this._fol;
     if (this.lookNow() === 'real') {
       if (!this._real || !this._real.setCars) return;
       var now = Date.now();
-      if (moving && this._carDrawn && now - this._carDrawn < 40) return; // about 25 frames a second in the 3D look
+      if (moving && this._carDrawn && now - this._carDrawn < (fol ? 24 : 40)) return; // about 25 frames a second in the 3D look, more while the view moves along
       this._carDrawn = now;
+      this.folDraw(); this.ringDraw();
       this._real.setCars(ids.filter(function (id) { return !cars[id].hid; }).map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color, up: c.lvl }; }));
       this._real.render();
       return;
     }
+    this.folDraw(); this.ringDraw();
     var els = this._carEls;
     if (!els || els.length !== ids.length || (els[0] && !els[0].isConnected)) {
       els = [];
@@ -89,5 +93,94 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       el.style.visibility = c.hid ? 'hidden' : ''; // under a bridge
       el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,1.2px) rotate(' + (Math.atan2(c.hy, c.hx) * 180 / Math.PI).toFixed(1) + 'deg)';
     });
+  }
+  // The ring that shows where the picked or followed car is now, never smaller than 30 pixels
+  ringDraw() {
+    var els = this._ringEls, cars = this._cars || {}, z = this._fol ? this._fol.z : this.state.view.zoom;
+    if (!els || (els[0] && !els[0].isConnected)) { try { els = Array.prototype.slice.call(document.querySelectorAll('[data-carring]')); } catch (e) { els = []; } this._ringEls = els; }
+    els.forEach(function (el) {
+      var c = cars[el.getAttribute('data-carring')];
+      el.style.display = c ? '' : 'none';
+      if (c) el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,1.4px) scale(' + Math.max(1, 30 / 34 / Math.max(z, 0.03)).toFixed(3) + ')';
+    });
+  }
+  // ---- Follow: the view goes along with one car ----
+  // _fol: the car, the map point in the middle of the screen now (x, y from the map's middle), and the scale there (z, on its way to goal).
+  // Turning and zooming work as always, around the car. Moving the view by hand stops it.
+  follow(id) {
+    if (!(this._cars || {})[id]) return;
+    cancelAnimationFrame(this._anim); this._zGoal = null;
+    var v = this.state.view, mid = this.camMid(v), z = v.zoom * camSee(v, this.camDeep(), mid).k;
+    this._fol = { id: id, x: mid.x, y: mid.y, z: z, goal: Math.max(z, 1.6), kept: z };
+    this.setState({ follow: id });
+  }
+  // keep = leave the view where it is now; else whoever stops it moves the view
+  followStop(keep) {
+    var f = this._fol;
+    if (!f) return;
+    var v = this.folView();
+    this._fol = null;
+    if (keep !== false) this.state.view = v; // what comes next in the same click counts from what is on screen
+    this.setState(keep !== false ? { follow: null, view: v } : { follow: null });
+  }
+  folView() {
+    var f = this._fol, v = this.state.view, deep = this.camDeep(), n = { rot: v.rot, tilt: v.tilt, zoom: f.z, panX: 0, panY: 0, panZ: 0 };
+    var c = camSee(n, deep, { x: f.x, y: f.y, h: 0 });
+    n.panX = -c.xr * f.z; n.panY = -c.yt * f.z; if (deep) n.panZ = -c.zt * f.z;
+    return n;
+  }
+  folStep(dt, still) {
+    var f = this._fol, d = this.state.data;
+    if (!f) return;
+    var c = (this._cars || {})[f.id];
+    if (!c || this.state.mode === 'inside') { this.followStop(); return; }
+    if (this.drag && this.drag.kind !== 'orbit') return; // the map holds still while something is dragged on it
+    var k = still ? 1 : 1 - Math.exp(-dt * 4);
+    f.x += (c.x - (Number(d.mapW) || 1400) / 2 - f.x) * k; f.y += (c.y - (Number(d.mapD) || 900) / 2 - f.y) * k;
+    f.z = Math.abs(f.goal / f.z - 1) < 0.002 ? f.goal : f.z * Math.pow(f.goal / f.z, k);
+    // labels, the scale bar and the drawings' sharpness go by the view in the state: bring it along in steps
+    if (Math.abs(f.z / f.kept - 1) > 0.12 || (f.z === f.goal && f.kept !== f.goal)) { f.kept = f.z; this.setState({ view: this.folView() }); }
+  }
+  // Moves the camera without drawing the whole page again
+  folDraw() {
+    if (!this._fol) return;
+    var v = this.folView(), el = null, d = this.state.data;
+    try { el = document.querySelector('[data-cam]'); } catch (e) {}
+    if (el) el.style.transform = this.camCss(v);
+    if (this._real) this._real.setView({ panX: v.panX, panY: v.panY, panZ: v.panZ, zoom: v.zoom, tilt: v.tilt, rot: v.rot, gLeft: -d.mapW / 2, gTop: -d.mapD / 2 });
+  }
+  camCss(v) {
+    return (this.camDeep() ? 'translate3d(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px, ' + r1(v.panZ || 0) + 'px) scale3d(' + [v.zoom, v.zoom, v.zoom].map(function (z) { return z.toFixed(4); }).join(', ') + ')'
+      : 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)';
+  }
+  // The moving car under a screen point, or null
+  carAt(cx, cy) {
+    var s = this.screenPt(cx, cy), v = this._fol ? this.folView() : this.state.view, deep = this.camDeep(), d = this.state.data, cars = this._cars || {}, best = null, bd = Infinity;
+    if (!s) return null;
+    Object.keys(cars).forEach(function (id) {
+      var c = cars[id], q = camSee(v, deep, { x: c.x - d.mapW / 2, y: c.y - d.mapD / 2, h: 0 }), far = Math.hypot(q.x - s[0], q.y - s[1]);
+      if (!c.hid && far < bd && far <= clamp(11 * v.zoom * q.k, 9, 40)) { bd = far; best = id; }
+    });
+    return best;
+  }
+  // ---- the area a car stays in ----
+  areaDraw(id) { this.setState({ carBox: { id: id }, tool: 'select' }); }
+  areaDrag(a, b) {
+    var cb = this.state.carBox;
+    if (cb && a && b) this.setState({ carBox: { id: cb.id, box: { x: r1((a[0] + b[0]) / 2), y: r1((a[1] + b[1]) / 2), w: r1(Math.abs(a[0] - b[0])), d: r1(Math.abs(a[1] - b[1])) } } });
+  }
+  // The box is drawn: keep it if a road runs through it. A car that starts outside it starts on the nearest road inside.
+  areaDone() {
+    var cb = this.state.carBox, box = cb && cb.box, m = cb && this.findObj({ t: 'm', id: cb.id }), net = this.roadNetFor(this.state.data);
+    if (!m) { this.setState({ carBox: null }); return; }
+    var A = box && netArea(net, box);
+    if (!A || !A.ok) { this.setState({ carBox: { id: cb.id, bad: true } }); return; }
+    var p = { area: box };
+    if (Math.abs(m.x - box.x) > box.w / 2 || Math.abs(m.y - box.y) > box.d / 2) {
+      var at = netPlace(net, Number(m.x), Number(m.y), Number(m.ang) || 0, !!m.rev, A), q = at && netAt(net, net.edges[at.e], at.u, at.dir, 0);
+      if (q) { p.x = r1(q.x); p.y = r1(q.y); p.ang = r1(Math.atan2(q.hy, q.hx) * 180 / Math.PI); p.rev = false; }
+    }
+    this.patchObj('m', cb.id, p);
+    this.setState({ carBox: null });
   }
 }

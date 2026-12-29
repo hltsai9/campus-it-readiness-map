@@ -2,6 +2,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onDown(e) {
     this._hTok = null; this._fitSoon = false;
     if (e.button === 2 || e.button === 1) e.preventDefault();
+    if (this._fol) { this.state.view = this.folView(); this.setState({ view: this.state.view }); } // count from what is on screen
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
     var obj = null;
     if (tgt) {
@@ -15,6 +16,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (isEdit && obj && this.kindLocked(obj.t)) obj = null;
     try { e.currentTarget.focus({ preventScroll: true }); } catch (err) {}
     if (this.state.zc && this.zcDown(e, obj)) return;
+    if (this.state.carBox && e.button === 0) {
+      cancelAnimationFrame(this._anim);
+      this.drag = { kind: 'carbox', x0: e.clientX, y0: e.clientY, g0: this.groundAt(e.clientX, e.clientY), obj: null, moved: false, view: Object.assign({}, this.state.view) };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     var handTool = this.state.tool === 'hand' || this.state.spaceHand;
     if (handTool && e.button === 0) {
       cancelAnimationFrame(this._anim);
@@ -65,6 +72,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       return;
     }
     var multiKey = e.shiftKey || e.metaKey || e.ctrlKey || !!this.state.zc;
+    var onCar = isEdit && !multiKey && e.button === 0 && (!obj || obj.t === 'r') && !this.kindLocked('m') ? this.carAt(e.clientX, e.clientY) : null; // a click on a moving car picks it
     if (isEdit && obj && obj.t !== 'k' && multiKey && e.button === 0 && this.findObj(obj)) {
       this.toggleSel(obj);
       return;
@@ -79,14 +87,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (isEdit && !obj && e.button === 0 && !e.altKey) {
       var vr = e.currentTarget.getBoundingClientRect();
       cancelAnimationFrame(this._anim);
-      this.drag = { kind: 'box', x0: e.clientX, y0: e.clientY, obj: null, moved: false, add: multiKey, vr: { left: vr.left, top: vr.top },
+      this.drag = { kind: 'box', x0: e.clientX, y0: e.clientY, obj: null, moved: false, car: onCar, add: multiKey, vr: { left: vr.left, top: vr.top },
         base: multiKey ? this.selList() : [], view: Object.assign({}, this.state.view) };
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
       return;
     }
     var pan = (e.shiftKey && !isEdit) || e.button === 1 || e.button === 2;
     var kind = pan ? 'pan' : (isEdit && obj && !e.altKey ? 'move' : 'orbit');
-    var dr = { kind: kind, x0: e.clientX, y0: e.clientY, obj: obj, moved: false, view: Object.assign({}, this.state.view) };
+    var dr = { kind: kind, x0: e.clientX, y0: e.clientY, obj: obj, moved: false, car: onCar, view: Object.assign({}, this.state.view) };
     if (kind === 'move' && obj.t === 'k') { dr.kind = 'orbit'; dr.pickK = true; }
     if (dr.kind === 'move') {
       var self = this;
@@ -141,6 +149,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
+    if (dr.kind === 'carbox') { this.areaDrag(dr.g0, this.groundAt(e.clientX, e.clientY)); return; }
+    if (dr.kind === 'pan' && this._fol) this.followStop();
     if (dr.kind === 'handle') { this.dragHandle(dr, e); return; }
     if (dr.kind === 'sugmove') {
       var sg = dr.g0 && this.groundAt(e.clientX, e.clientY), md = this.state.data;
@@ -207,6 +217,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this.state.guides) this.setState({ guides: null });
     if (dr.moved && (dr.kind === 'handle' || dr.kind === 'move')) this.setState({ sizing: false }); // draws the toolbar again
     if (dr.kind === 'handle') return;
+    if (dr.kind === 'carbox') { if (dr.moved && e.type !== 'pointercancel') this.areaDone(); return; }
+    if (!dr.moved && dr.car) { this.setState({ sel: { t: 'm', id: dr.car }, extra: [] }); return; }
     if (dr.kind === 'zwin') {
       if (e.type === 'pointercancel') { this.zcEnd(); return; }
       if (!dr.moved) { dr.wait = true; this.drag = dr; return; } // clicked, not dragged: the next click is the other corner
@@ -234,6 +246,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     e.preventDefault();
     cancelAnimationFrame(this._anim); this._zGoal = null;
     var self = this, s = this.screenPt(e.clientX, e.clientY) || [0, 0], f = Math.exp(-e.deltaY * 0.0015);
+    if (this._fol) { this._fol.goal = clamp(this._fol.goal * f, 0.05, 6); return; }
     this.setState(function (st) { return { view: self.camZoom(st.view, self.camPick(st.view, s[0], s[1]), f) }; });
   }
 }

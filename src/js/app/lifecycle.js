@@ -11,7 +11,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       extra: [],
       snap: SNAP_LIST.some(function (o) { return o[0] === snapPref().grid; }) ? snapPref().grid : 0.36,
       smart: snapPref().smart === true,
-      guides: null,
+      guides: null, follow: null, carBox: null,
       filter: null,
       editTab: 'layout', gaSurf: 'gravel', gaRect: null,
       panelW: (function () { try { var v = JSON.parse(window.localStorage.getItem('campus-it-readiness:panelW')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),

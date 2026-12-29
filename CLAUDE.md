@@ -90,6 +90,9 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   and `stallAng` (degrees, 30–90; 90 = square stalls), and `rows: 1` (single row; `rowSide: 'b'` puts it on the bottom/right side, else top/left). Solar parking (`shape: 'solar'`) may carry `panD` (size of each panel across its row, units; missing = 20)
   and `panGap` (gap between panels; missing = 7), see `solarRows`. **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
+- **Moving cars:** a car in `movers` may carry `area: { x, y, w, d }` (middle and size of a box, map units): it stays on the roads inside
+  (`netArea` in road-network finds them; a box with under 20 m of road counts as no area). **Follow** (`_fol` in app/moving-cars) moves
+  the camera without rendering the page again; the view in the state only follows in steps, so read `folView()` while it is on.
 - **Lanes at a join** are worked out while drawing, never saved: `lineUpLanes` (road-shapes) gives each road end a small
   sideways shift (`e.oa` / `e.ob`, up to about 4 m; `netPt` adds it for cars and drawing alike) so that the lanes that go on
   line up, and `laneChange` draws the outside lane that ends or begins (`N.taper` is a list of lane matches). Cars pick their

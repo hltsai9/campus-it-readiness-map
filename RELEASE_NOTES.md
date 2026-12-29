@@ -7,6 +7,13 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**Cars**
+- **Keep a car in an area.** Pick a car, press **Keep it in an area** and drag a box around some roads. The car stays on the roads in the box and turns round at its edge. On a one-way road it comes in again at another side. **Let it drive everywhere** takes the box away.
+- The area is saved with the map, goes along in a map file, and Undo works on it. A box with no road in it tells you so and changes nothing.
+- **Follow** keeps the picked car in the middle of the map while it drives. You can turn and zoom as always. **Stop**, or moving the map by hand, ends it.
+- **Finding a car is easier.** A click on a moving car picks it, and a ring shows where the picked car is, also from far away.
+- Cars no longer cut across very sharp corners.
+
 **Lanes**
 - **Lanes end one at a time.** Where a road gets fewer lanes, the others run straight on, and only the outside lane narrows until it is gone. New lanes begin the same way. It takes about 50 m for each lane, where the roads leave room for it, and the lane lines stay painted all the way.
 - **Slip roads:** the outside lane of the 303 runs on into the exit, and a lane from an entrance joins beside the others.

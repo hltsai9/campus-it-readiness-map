@@ -303,26 +303,73 @@ function laneInto(net, n, e, dir, x, xdir, ln, rnd) {
   if (N.ring) return Math.floor(rnd() * c1);
   return turn > 0.6 ? c1 - 1 : turn < -0.6 ? 0 : Math.min(ln, c1 - 1); // a right turn into the outside lane, a left turn into the inside one
 }
+// The roads inside a box on the map (its middle x / y and size w / d), for a car that stays in an area.
+// of: road -> the parts of it that lie inside, as [from, to]; ent: where a car can start or come back in;
+// len: how much road there is. A part that ends at the box stops a little before it, so a car can turn there.
+function netArea(net, box) {
+  var key = [box.x, box.y, box.w, box.d].join(','), all = net.areas || (net.areas = {});
+  if (all[key]) return all[key];
+  var l = box.x - box.w / 2, r = box.x + box.w / 2, t = box.y - box.d / 2, b = box.y + box.d / 2, A = { of: {}, ent: [], len: 0, ok: false };
+  var isIn = function (e, u) { var p = netPt(net, e, u); return p.x >= l && p.x <= r && p.y >= t && p.y <= b; };
+  net.edges.forEach(function (e) {
+    var n = Math.max(2, Math.ceil(e.L / 10)), parts = [], from = isIn(e, 0) ? 0 : null, was = from === 0;
+    for (var i = 1; i <= n; i++) {
+      var u = e.L * i / n, now = isIn(e, u);
+      if (now !== was) {
+        var lo = e.L * (i - 1) / n, hi = u;
+        for (var k = 0; k < 8; k++) { var m = (lo + hi) / 2; if (isIn(e, m) === was) lo = m; else hi = m; }
+        if (now) from = hi; else { parts.push([from, lo]); from = null; }
+      }
+      was = now;
+    }
+    if (from != null) parts.push([from, e.L]);
+    var pad = e.w / 2 + 6;
+    parts = parts.map(function (q) { return [q[0] > 0 ? q[0] + pad : 0, q[1] < e.L ? q[1] - pad : e.L]; }).filter(function (q) {
+      if (q[0] === 0 && q[1] === e.L) return true;
+      return q[1] - q[0] >= 12 + (q[0] === 0 ? e.ta : 0) + (q[1] === e.L ? e.tb : 0);
+    });
+    if (!parts.length) return;
+    A.of[e.i] = parts;
+    parts.forEach(function (q) {
+      A.len += q[1] - q[0];
+      if (q[0] > 0 && netOk(e, 1)) A.ent.push({ e: e.i, u: q[0], dir: 1 });
+      if (q[1] < e.L && netOk(e, -1)) A.ent.push({ e: e.i, u: q[1], dir: -1 });
+    });
+  });
+  net.entries.forEach(function (o) { var e = net.edges[o.e]; if (A.of[o.e] && netPart(A, e, o.dir > 0 ? 0 : e.L)) A.ent.push({ n: o.n, e: o.e, u: o.dir > 0 ? 0 : e.L, dir: o.dir }); });
+  A.ok = A.len >= 72; // 20 m
+  return (all[key] = A);
+}
+// The part of road e, inside area A, that holds the point u of it
+function netPart(A, e, u) { return (A.of[e.i] || []).filter(function (q) { return u >= q[0] - 0.5 && u <= q[1] + 0.5; })[0] || null; }
+// How far a car can go on along its road; out = its area ends there, not the road
+function netEnd(net, car) {
+  var e = net.edges[car.e], u = car.dir > 0 ? e.L - e.tb : e.ta, q = car.area ? netPart(car.area, e, car.u) : null;
+  if (!q || (car.dir > 0 ? q[1] >= e.L : q[0] <= 0)) return { u: u, out: false };
+  return { u: car.dir > 0 ? q[1] : q[0], out: true };
+}
 // Pick the road a car takes at the end of its road: straight on is likelier, back the way it came only at a dead end.
 // jump = it leaves the map here (or its one-way road ends) and comes back in somewhere else.
 function netNext(net, car, rnd) {
   var e = net.edges[car.e], n = car.dir > 0 ? e.b : e.a, N = net.nodes[n];
   var here = netPt(net, e, car.dir > 0 ? e.L : 0), hx = here.hx * car.dir, hy = here.hy * car.dir;
-  var enter = function () {
-    var g = net.entries.filter(function (o) { return o.n !== n; });
+  var A = car.area, enter = function () {
+    var g = (A ? A.ent : net.entries).filter(function (o) { return o.n !== n; });
     if (!g.length) return null;
-    var o = g[Math.floor(rnd() * g.length)]; return { e: o.e, dir: o.dir, jump: true };
+    var o = g[Math.floor(rnd() * g.length)]; return { e: o.e, dir: o.dir, u: o.u, jump: true };
   };
-  if (N.gate) { var g1 = enter(); if (g1) return g1; }
+  if (N.gate && !(A && netOk(e, -car.dir))) { var g1 = enter(); if (g1) return g1; }
   var opts = [], sharp = null;
   N.edges.forEach(function (ei) {
     var x = net.edges[ei];
     [[x.a === n, 1], [x.b === n, -1]].forEach(function (o) {
       if (!o[0] || !netOk(x, o[1])) return;
       if (ei === car.e && o[1] === -car.dir) return;
+      var part = A && netPart(A, x, o[1] > 0 ? 0 : x.L); // a car with an area stays on the roads in it, and rather on those that don't lead out
+      if (A && !part) return;
       var h = netPt(net, x, o[1] > 0 ? 0 : x.L), dot = (h.hx * hx + h.hy * hy) * o[1];
       if (dot < -0.6) { if (!sharp || dot > sharp.dot) sharp = { e: ei, dir: o[1], dot: dot }; return; } // back nearly the way it came: only if nothing else goes on
-      opts.push({ e: ei, dir: o[1], wt: (dot > 0.7 ? 3 : 1) * (x.blind && !e.blind ? 0.06 : 1) });
+      opts.push({ e: ei, dir: o[1], wt: (dot > 0.7 ? 3 : 1) * (x.blind && !e.blind ? 0.06 : 1) * (part && part[1] - part[0] < x.L ? 0.25 : 1) });
     });
   });
   // where a slip road leaves, only the lanes that lead to it go there, and a lane that ends there mostly does
@@ -345,8 +392,8 @@ function netNext(net, car, rnd) {
   for (var i = 0; i < opts.length; i++) { r -= opts[i].wt; if (r <= 0) return opts[i]; }
   return opts[0];
 }
-// Put a car on the road nearest its start point, facing its set direction
-function netPlace(net, x, y, ang, rev) {
+// Put a car on the road nearest its start point, facing its set direction. area = the netArea it stays in, if any
+function netPlace(net, x, y, ang, rev, area) {
   var tx = Math.cos(ang * Math.PI / 180) * (rev ? -1 : 1), ty = Math.sin(ang * Math.PI / 180) * (rev ? -1 : 1);
   var best = null, bd = Infinity;
   net.edges.forEach(function (e) {
@@ -360,8 +407,13 @@ function netPlace(net, x, y, ang, rev) {
       if (th > hi) th = (th - hi < lo + Math.PI * 2 - th) ? hi : lo;
       u = (th - e.t0) / (e.t1 - e.t0) * e.L;
     }
+    if (area) { // the nearest place inside the car's area
+      var u0 = u, bu = null;
+      (area.of[e.i] || []).forEach(function (q) { var c = clamp(u0, q[0], q[1]); if (bu == null || Math.abs(c - u0) < Math.abs(bu - u0)) bu = c; });
+      if (bu == null) return; u = bu;
+    }
     var p = netPt(net, e, u), dist = Math.hypot(p.x - x, p.y - y), cos = p.hx * tx + p.hy * ty;
-    if (dist > e.w / 2 + 40) return;
+    if (!area && dist > e.w / 2 + 40) return;
     var want = cos >= 0 ? 1 : -1;
     if (!netOk(e, want)) want = -want; // a one-way road: the car goes the way the road allows
     // where roads cross, take the one that runs the car's way
@@ -372,20 +424,32 @@ function netPlace(net, x, y, ang, rev) {
   return best;
 }
 // Move a car d map units along the network. It never stops: every road end leads on, turns back or leaves the map.
+// car.area (netArea) keeps it on the roads inside a box.
 function netStep(net, car, d, rnd) {
   for (var guard = 0; d > 0 && guard < 60; guard++) {
     if (car.turn) {
       if (car.tu + d < car.turn.L) { car.tu += d; return; }
       d -= car.turn.L - car.tu; car.turn = null;
     }
-    var e = net.edges[car.e], left = car.dir > 0 ? e.L - e.tb - car.u : car.u - e.ta;
+    var e = net.edges[car.e], end = netEnd(net, car), left = (end.u - car.u) * car.dir;
     if (d < left) { car.u += car.dir * d; return; }
     d -= Math.max(0, left);
     car.ln = (car.ln || 0) % laneCount(e, car.dir);
+    if (end.out) { // the edge of its area: it turns round there, or on a one-way road comes in again at another side
+      if (netOk(e, -car.dir)) {
+        var here = netAt(net, e, end.u, car.dir, car.ln);
+        car.u = end.u; car.dir = -car.dir; car.ln = 0; car.turn = netTurn(here, netAt(net, e, end.u, car.dir, 0)); car.tu = 0;
+        continue;
+      }
+      var ins = car.area.ent.filter(function (o) { return o.e !== car.e; }), again = car.area.ent.filter(function (o) { return o.e === car.e; });
+      var q = netPart(car.area, e, car.u), o = again.length && (rnd() < 0.5 || !ins.length) ? again[Math.floor(rnd() * again.length)] : ins.length ? ins[Math.floor(rnd() * ins.length)] : { e: car.e, dir: car.dir, u: car.dir > 0 ? q[0] : q[1] };
+      car.e = o.e; car.dir = o.dir; car.u = o.u; car.ln = Math.floor(rnd() * laneCount(net.edges[o.e], o.dir));
+      continue;
+    }
     var from = netAt(net, e, car.dir > 0 ? e.L - e.tb : e.ta, car.dir, car.ln), nx = netNext(net, car, rnd), x = net.edges[nx.e];
     car.ln = nx.jump ? Math.floor(rnd() * laneCount(x, nx.dir)) : x === e ? 0 : laneInto(net, car.dir > 0 ? e.b : e.a, e, car.dir, x, nx.dir, car.ln, rnd);
     car.e = nx.e; car.dir = nx.dir;
-    if (nx.jump) { car.u = nx.dir > 0 ? 0 : x.L; continue; }
+    if (nx.jump) { car.u = nx.u != null ? nx.u : nx.dir > 0 ? 0 : x.L; continue; }
     car.u = nx.dir > 0 ? x.ta : x.L - x.tb;
     car.turn = netTurn(from, netAt(net, x, car.u, car.dir, car.ln)); car.tu = 0;
   }
@@ -393,7 +457,8 @@ function netStep(net, car, d, rnd) {
 // How fast a car goes just now: slower into and through a sharp turn
 function netPace(net, car) {
   if (car.turn) return car.turn.sharp ? 0.55 : 1;
-  var e = net.edges[car.e], left = car.dir > 0 ? e.L - e.tb - car.u : car.u - e.ta, N = net.nodes[car.dir > 0 ? e.b : e.a];
+  var e = net.edges[car.e], end = netEnd(net, car), left = (end.u - car.u) * car.dir, N = net.nodes[car.dir > 0 ? e.b : e.a];
+  if (end.out) return left < 40 && netOk(e, -car.dir) ? 0.6 + 0.4 * Math.max(0, left) / 40 : 1;
   return N.slow && !N.gate && left < 40 ? 0.6 + 0.4 * Math.max(0, left) / 40 : 1;
 }
 // May a car drive along this road (dir 1) or back along it (dir -1)?

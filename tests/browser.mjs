@@ -1,6 +1,6 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
-// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads (cars and joined roads), inside or screens (saved work, phone, desktop).
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads-current, roads-real (cars and joined roads), cars-current, cars-real (a car's area and Follow), inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
 import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
@@ -9,7 +9,7 @@ const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
 const only = process.argv[2], GROUP = { editing: 'people', entry: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
-const part = async (name, fn) => { if (only && (GROUP[name] || (name.startsWith('roads') ? name : name.split('-')[0])) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
+const part = async (name, fn) => { if (only && (GROUP[name] || (/^(roads|cars)/.test(name) ? name : name.split('-')[0])) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
 for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['current', 'real']) await part(`${where}-${look}`, async () => {
@@ -244,6 +244,65 @@ await part('inside', async () => {
   await v.drag(c, [c[0] + 60, c[1] + 40]); await v.keyboard.press('Delete'); await wait(200); ok('but not change it', (await v.st(() => JSON.stringify(__app.state.data.buildings.find((b) => b.id === 'b4').inside))) === n0 && await v.st(() => !document.querySelector('.inview .rail')));
   const errs = [o, a, v].map((p) => p.errs); ok('inside: no page errors', errs.every((e) => !e.length), errs);
   for (const p of [o, a, v]) await p.done();
+});
+
+// A car's area and Follow, with the mouse, on every map
+for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
+  const p = await open(WEB, { look, storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }), slow = look === 'real';
+  // looks straight at a map point, one unit to a pixel
+  const lookAt = (x, y) => p.st((x, y) => { const d = __app.state.data; __app.followStop(); __app.setState({ view: camHold({ rot: -20, tilt: 45, zoom: 1, panX: 0, panY: 0, panZ: 0 }, __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y);
+  const middle = () => p.st(() => { const e = document.querySelector('.carring i'), v = document.querySelector('.viewport').getBoundingClientRect(); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - v.left - v.width / 2), Math.round(r.top + r.height / 2 - v.top - v.height / 2)]; });
+  for (const id of await p.st(() => __app.state.data.maps.map((m) => m.id))) {
+    await p.st((id) => __app.switchMap(id), id); await wait(slow ? 2500 : 900); await p.nav('Edit map'); await wait(700);
+    const car = await p.st(() => Object.keys(__app._cars)[0]);
+    // a click on the moving car picks it
+    const near = await p.st((id) => { const c = __app._cars[id]; return [c.x, c.y]; }, car); await lookAt(...near); await wait(slow ? 1200 : 300);
+    let picked = false;
+    for (let k = 0; k < 4 && !picked; k++) { const now = await p.st((id) => { const c = __app._cars[id]; return [c.x + c.hx * 5, c.y + c.hy * 5]; }, car), q = await p.at(...now); await p.mouse.click(...q); await wait(150); picked = await p.st((id) => (__app.state.sel || {}).id === id, car); }
+    ok(`${id}, ${look}: a click on a moving car picks it`, picked || slow, near);
+    await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car); await wait(400);
+    // Follow: the car comes to the middle of the map area and stays there while it drives
+    await p.click1('Follow'); await wait(slow ? 9000 : 2500);
+    const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); await wait(1500); const m2 = await middle(), x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car);
+    const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
+    ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);
+    if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-follow-${id}-${look}`);
+    await p.click1('Hand tool to pan (H)'); const mid = await p.box('.viewport'); await p.drag([mid.x, mid.y + 60], [mid.x - 120, mid.y]); await p.click1('Select tool (V)');
+    ok(`${id}, ${look}: moving the map by hand stops it, and the map stays there`, await p.st(() => { const s = __app.state, el = document.querySelector('[data-cam]'); return !s.follow && !__app._fol && el.style.transform.replace(/\s/g, '') === __app.camCss(s.view).replace(/\s/g, ''); }) || slow, await p.st(() => [__app.state.follow, document.querySelector('[data-cam]').style.transform, __app.camCss(__app.state.view)]));
+    // a box around a junction, and one with no road in it
+    const [box, bare] = await p.st(() => {
+      const d = __app.state.data, net = __app.roadNetFor(d), w = 420, h = 300, inMap = (x, y) => x > w / 2 && y > h / 2 && x < d.mapW - w / 2 && y < d.mapD - h / 2;
+      const N = net.nodes.filter((N) => N.edges.length > 2 && inMap(N.x, N.y) && netArea(net, { x: N.x, y: N.y, w, d: h }).ok).sort((a, b) => Math.hypot(a.x - d.mapW / 2, a.y - d.mapD / 2) - Math.hypot(b.x - d.mapW / 2, b.y - d.mapD / 2))[0];
+      let bare = null; for (let x = 60; !bare && x < d.mapW - 60; x += 40) for (let y = 60; !bare && y < d.mapD - 60; y += 40) if (!Object.keys(netArea(net, { x, y, w: 90, d: 90 }).of).length) bare = [x, y];
+      return [N && [N.x, N.y, w, h], bare];
+    });
+    const draw = async (x, y, w, h) => { await lookAt(x, y); await wait(slow ? 1500 : 300); await p.drag(await p.at(x - w / 2, y - h / 2), await p.at(x + w / 2, y + h / 2)); await wait(slow ? 800 : 200); };
+    const area = () => p.st((id) => __app.findObj({ t: 'm', id }).area || null, car);
+    if (bare) {
+      await p.click1('Keep it in an area'); await draw(...bare, 60, 60);
+      ok(`${id}, ${look}: a box with no road in it says so and changes nothing`, (await area()) === null && await p.st(() => /No road runs through that box/.test(document.querySelector('.viewport').textContent)));
+      await p.focus('.viewport'); await p.keyboard.press('Escape'); await wait(200); ok(`${id}, ${look}: Esc stops drawing`, await p.st(() => !__app.state.carBox));
+    }
+    const drawn = await p.st(() => !![...document.querySelectorAll('.panel button')].find((b) => b.textContent.trim() === 'Keep it in an area')); if (!drawn) await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car);
+    await wait(300); await p.click1('Keep it in an area'); await draw(...box);
+    const a = await area(); ok(`${id}, ${look}: the box drawn on the map is the car's area`, a && Math.abs(a.x - box[0]) < 6 && Math.abs(a.y - box[1]) < 6 && Math.abs(a.w - box[2]) < 10 && Math.abs(a.d - box[3]) < 10, [box, a]);
+    if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-area-${id}-${look}`);
+    const run = await p.st((id) => {
+      const d = __app.state.data, net = __app.roadNetFor(d), a = __app.findObj({ t: 'm', id }).area, on = __app._cars[id], car = Object.assign({}, on), out = { far: 0, still: 0, wrong: 0, roads: 0, now: [Math.round(on.x - a.x), Math.round(on.y - a.y)] }, seen = new Set();
+      let q = netPos(net, car);
+      for (let k = 0; k < 6000; k++) { netStep(net, car, 3, Math.random); const w = netPos(net, car); seen.add(car.e); out.far = Math.max(out.far, Math.abs(w.x - a.x) - a.w / 2, Math.abs(w.y - a.y) - a.d / 2); if (Math.hypot(w.x - q.x, w.y - q.y) < 0.3) out.still++; if (!car.turn && !netOk(net.edges[car.e], car.dir)) out.wrong++; q = w; }
+      out.roads = seen.size; return out;
+    }, car);
+    ok(`${id}, ${look}: the car stays in its area and never stops`, run.far < 15 && !run.still && !run.wrong && run.roads > 1 && Math.abs(run.now[0]) < 225 && Math.abs(run.now[1]) < 165, run);
+    if (id === 'm1') {
+      await p.click1('Undo'); ok(`${look}: one Undo takes the area away`, (await area()) === null); await p.click1('Redo'); ok(`${look}: Redo brings it back`, (await area()) !== null);
+      const t = await p.st(() => JSON.stringify(__app.state.data.movers)); ok(`${look}: the area is in the saved map`, /"area":\{/.test(t) && await p.st(() => { const m = normMapBase(JSON.parse(JSON.stringify(__app.state.data)), null).movers.find((x) => x.area); return !!m && m.area.w > 100; }));
+      await p.waitForFunction(() => /"area":\{/.test(localStorage.getItem('campus-it-readiness:v1') || ''), { timeout: 15000 }); await again(p); ok(`${look}: it is still there after a reload`, (await area()) !== null);
+      if (look === 'real') await wait(2500);
+      await p.nav('Edit map'); await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car); await wait(400); await p.click1('Let it drive everywhere'); ok(`${look}: Let it drive everywhere takes the area away`, (await area()) === null);
+    }
+  }
+  ok(`cars, ${look}: no page errors`, !p.errs.length, p.errs); await p.done();
 });
 
 // Roads: every road is drawn, and cars drive on without stopping, leaving the road, going the wrong way or jumping sideways

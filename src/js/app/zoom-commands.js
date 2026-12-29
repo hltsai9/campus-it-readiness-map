@@ -1,6 +1,7 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   // The + and - buttons: around the middle of the selection, which glides to the middle of the map area; else around the middle of the view.
   zoomBy(f) {
+    if (this._fol) { this._fol.goal = clamp(this._fol.goal * f, 0.05, 6); return; }
     var p = this.selCenter(), going = this._zGoal, v = going && going.anim === this._anim ? going.to : this.state.view;
     if (p) { this.camGlide(this.camZoom(v, p, f, [0, 0]), p, 260); return; }
     cancelAnimationFrame(this._anim); this._zGoal = null;
@@ -8,6 +9,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   // Move to a view with the same rot and tilt. Point p goes straight to its new place while the scale changes evenly.
   camGlide(to, p, dur) {
+    this.followStop();
     var self = this, v = this.state.view, deep = this.camDeep();
     cancelAnimationFrame(this._anim); this._zGoal = null;
     if (this.props.animation === false) { this.setState({ view: to }); return; }

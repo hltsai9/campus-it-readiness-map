@@ -12,7 +12,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       L = Math.min(L, Number(it.x) - e.hw); R = Math.max(R, Number(it.x) + e.hw);
       T = Math.min(T, Number(it.y) - e.hd); B = Math.max(B, Number(it.y) + e.hd);
     });
-    var rel = function (it) { return Object.assign(JSON.parse(JSON.stringify(it)), { x: r1(Number(it.x) - L), y: r1(Number(it.y) - T) }); };
+    var rel = function (it) {
+      var o = Object.assign(JSON.parse(JSON.stringify(it)), { x: r1(Number(it.x) - L), y: r1(Number(it.y) - T) });
+      if (o.area) { o.area.x = r1(o.area.x - L); o.area.y = r1(o.area.y - T); } // the box a car stays in moves along
+      return o;
+    };
     var pick = function (t) { return items.filter(function (o) { return o.t === t; }).map(function (o) { return rel(self.findObj(o)); }); };
     var bs = pick('b'), ids = {};
     bs.forEach(function (b) { ids[b.id] = true; });
@@ -55,7 +59,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     });
     var nr = st.roads.map(function (r) { return Object.assign({}, r, place(r), { id: uid('r'), lock: undefined }); });
     var ng = st.greens.map(function (g) { return Object.assign({}, g, place(g), { id: uid('g'), lock: undefined }); });
-    var nm = st.movers.map(function (m) { return Object.assign({}, m, place(m), { id: uid('m'), lock: undefined }); });
+    var nm = st.movers.map(function (m) { return Object.assign({}, m, place(m), { id: uid('m'), lock: undefined, area: m.area ? Object.assign({}, m.area, { x: r1(m.area.x + ox), y: r1(m.area.y + oy) }) : undefined }); });
     var nk = st.skybridges.filter(function (k) { return map[k.a] && map[k.b]; }).map(function (k) { return Object.assign({}, k, { id: uid('k'), a: map[k.a], b: map[k.b] }); });
     this.setData(function (dd) {
       return Object.assign({}, dd, {
