@@ -67,7 +67,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - Standalone-only features in `runtime.js` must be **kept on every rebuild**:
   - **demomap/** loading of maps, one file per map (below).
   - **demosop/** loading of SOP templates, one file per template (below).
-  - **Display panel** (button at the right of the map tab bar) with the design's tweaks (typeface,
+  - **Display panel** (an icon in the top bar, placed over the empty `.dctw-slot` in `html/header.html`) with the design's tweaks (typeface,
     labelScale, showNames…), built generically from `data-props`. Choices are saved in localStorage
     (`campus-it-readiness:tweaks`).
   - **Download this map (.json)** and **Download this template (.json)** buttons in the Display panel.
@@ -167,6 +167,16 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   to `BUILTIN_LOGOS` in the design. Keep the sample logos generic (no real brands).
 - The loader also accepts full Export/Import JSON and `?map=<name>` (single file). Those are kept for
   compatibility, not as the preferred format.
+
+## The look of the page
+
+The owner asked (December 29) for a calm page: one slim bar, icons in place of words, names on hover, neutral colors (`css/quiet.css`, the last
+style file). They also asked to **keep the page's title in view** ("so people know what this is for"): `h1.ttl` in `html/header.html`, on a phone too.
+For anything new:
+- A button is `<button class="ib" data-tip="Its name">` with an 18 px line icon and `<span class="wd">Its name</span>` for screen readers and the
+  tests. `js/tips.js` shows `data-tip` on hover, on keyboard focus and on a long press. Don't use `title` for icons. The main action of a form keeps its words (`btn primary`).
+- An explanation is a round question mark: `<button class="ib why" data-read="1" data-tip="…">`. Warnings, errors and results stay in view as text.
+- Group icons in `.hrow` (a heading with its icons) or `.acts`. Strong color is for data and state, not for decoration.
 
 ## Guides
 

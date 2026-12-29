@@ -18,7 +18,9 @@ This covers the whole page. If you only look at the map, suggest objects or work
 
 ## Start
 
-Open `index.html`. The page opens for looking. Pick **Admin** under **Working as** at the top right, and your browser remembers it.
+Open `index.html`. The page opens for looking. Pick the person at the top right and choose **Admin**, and your browser remembers it.
+
+Most buttons are icons. Point at one and its name shows. On a phone, press and hold it. A round question mark explains what is beside it. The guides call each button by that name. The page's title and the name of the map are at the top left; click the map's name to pick another map. These are the icons in the middle of the bar, in order. On a phone they are at the bottom of the screen:
 
 | Mode | For |
 | --- | --- |
@@ -29,7 +31,7 @@ Open `index.html`. The page opens for looking. Pick **Admin** under **Working as
 | **Inside buildings** | Rooms, racks, power and cooling on each floor of a building |
 | **Suggestions** | What people say is missing. The number is how many wait for you |
 
-The top right says when your work was last saved in this browser. If it can't be saved, it says **Not saved** and a red note on the map tells you what to do.
+Point at the tick at the top right to see when your work was last saved in this browser. If it can't be saved, it says **Not saved** there and a red note on the map tells you what to do.
 
 ## Who can do what
 
@@ -59,7 +61,7 @@ Click an object. Its settings show at the top of the panel, and only its setting
 - **Drag a corner** to resize it. The size in metres shows beside it.
 - **Drag an end** of a road, walkway or fence to make it longer and turn it.
 - **Drag the round blue handle** to turn a parking lot, solar parking, pond, yard or curved road.
-- **The toolbar** beside it has Duplicate, Turn, Lock and Delete.
+- **The toolbar** beside it has Duplicate, Turn a quarter, Lock and Delete. **Copy** and **Save as a set** are at the bottom of the panel, and **Open the inside** is at the top.
 - **Type exact numbers** in the panel for size, place and angle.
 
 Buildings turn a quarter at a time. **Undo** and **Redo** are at the top left of the map, and go back 100 steps.
@@ -83,8 +85,8 @@ What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
 - **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and where a road gets fewer lanes only the outside lane narrows away while the others run straight on. A car in the lane that ends moves over by one lane. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
-- **Road heights:** under **Height above the ground**, give each end of a road its own height in metres. The road slopes evenly between them, and cars drive up and down it. The ground itself stays flat. Two roads that cross with 2.5 m or more between them pass over each other; closer than that, they join. A road without a height that runs into a raised one ramps up to it by itself. When you change an end where another raised road goes on, that road's end changes along. A roundabout always stays on the ground. The panel also shows how steep the road is. Realistic 3D shows the slopes and bridges; in the Current look, the picked road shows the height at both its ends.
-- **Car:** speed, direction, colour. **Follow** keeps it in the middle of the map while it drives. **Keep it in an area** lets you drag a box around some roads: the car stays on the roads in the box and turns round at its edge. Click a moving car to pick it; a ring shows where it is.
+- **Road heights:** under **Height above the ground**, give each end of a road its own height in metres. The road slopes evenly between them, and cars drive up and down it. The ground itself stays flat. Two roads that cross with 2.5 m or more between them pass over each other; closer than that, they join. A road without a height that runs into a raised one ramps up to it by itself. When you change an end where another raised road goes on, that road's end changes along. A roundabout always stays on the ground. The question mark beside it says how steep the road is. Realistic 3D shows the slopes and bridges; in the Current look, the picked road shows the height at both its ends.
+- **Car:** speed, direction, colour. Under the colours are four icons. **Follow** keeps it in the middle of the map while it drives. **Keep it in an area** lets you drag a box around some roads: the car stays on the roads in the box and turns round at its edge. **Let it drive everywhere** takes the box away, and **Snap to nearest road** puts its start on a road. Click a moving car to pick it; a ring shows where it is.
 - **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
 - **Laydown yard:** gravel or not.
@@ -105,7 +107,7 @@ Shift-click objects, or drag a box over empty ground. From left to right picks w
 ![Several buildings picked](pictures/admin-several.webp)
 
 - **Copy and paste** (Ctrl/Cmd+C, then V) asks where the last copy goes and how many you want.
-- **Save as set** keeps a group of objects. It is then under **My sets** on the left, for any map.
+- **Save as a set you can add again** keeps a group of objects. It is then under **My sets** on the left, for any map.
 
 ### Lock what shouldn't move
 
@@ -121,7 +123,7 @@ Shift-click objects, or drag a box over empty ground. From left to right picks w
 
 ### The map itself
 
-Click empty ground to see the map's own settings: name, width and depth, new, duplicate and delete. **Lining things up** is there too: the size of the steps objects move in, and a tick that makes them pull into line with what is right beside them. It is off until you tick it. With it on, hold **Alt** (**Option** on a Mac) to place something freely. Your browser remembers both. Press Enter after you type a size.
+Click empty ground to see the map's own settings: name, width and depth, and icons for a new map and a copy of this one, and **Delete this map**. **Lining things up** is there too: the size of the steps objects move in, and a tick that makes them pull into line with what is right beside them. It is off until you tick it. With it on, hold **Alt** (**Option** on a Mac) to place something freely. Your browser remembers both. Press Enter after you type a size.
 
 ![The settings of the map](pictures/admin-map-settings.webp)
 
@@ -187,7 +189,7 @@ Anyone can suggest a new object. It waits in **Suggestions** until you decide, a
 ![The review queue](pictures/admin-suggestions.webp)
 
 1. **Open files** at the bottom of the panel takes in what people sent you. Pick as many files as you like at once. Votes from different people add up, and the same file twice counts once.
-2. **Show** takes you to a suggestion on the map.
+2. **Show on the map** takes you to a suggestion.
 3. **Accept** puts it on the map. To adjust it afterwards, click it in Edit map. **Decline** takes it off the list, with a reason if you give one.
 4. **Save map for everyone** makes one file with the new map, the queue and the votes so far. Send that out, and people can vote on what others suggested and see what you decided.
 
@@ -232,16 +234,16 @@ A phase is a group of buildings with one budget. Each phase has its tranches (pl
 
 ![Budget phases](pictures/admin-phases.webp)
 
-**Purchase requests** are what was asked for and isn't ordered yet. They have a **Request** tag and their own total, and don't count as used, so they don't change the execution rate. When one is ordered, choose **Edit** and change its type to Order.
+**Purchase requests** are what was asked for and isn't ordered yet. They have a **Request** tag and their own total, and don't count as used, so they don't change the execution rate. When one is ordered, pick the pencil beside **Budget** and change its type to Order.
 
 ![Purchase requests and orders of one building](pictures/budget-requests.webp)
 
-Under **PO list** in a phase you can upload a list of requests and orders as a CSV file. The **Type** column says PR or PO. A row without a type is an order, or keeps the type it already has on the map. A column that your file leaves out stays as it is on the map. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
+With the up arrow beside **PO list** in a phase you can upload a list of requests and orders as a CSV file. The **Type** column says PR or PO. A row without a type is an order, or keeps the type it already has on the map. A column that your file leaves out stays as it is on the map. You see what will be added, updated and removed before anything is saved. The down arrow gives you a template to start from. **Waiting to be paid** lists finished work with money still open.
 
 ## What people see
 
 - **View and layers:** Overview, Construction progress or Budget; labels as names or cards; Current or Realistic 3D, in daylight or at dusk; traffic and parking on or off.
-- **Display:** typeface, label size, building names, animation, and the cards on the left. **Download this map** and **Download this template** are for the demo folders of a web server.
+- **Display settings** (the sliders at the top right)**:** typeface, label size, building names, animation, and the cards on the left. **Download this map** and **Download this template** are for the demo folders of a web server.
 
 ![The budget view](pictures/look-budget.webp)
 

@@ -15,13 +15,13 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 
 ## Where things are
 
-**`css/`**: styles, one file per part of the page or map. `base.css` comes first, `small-screens.css` last.
+**`css/`**: styles, one file per part of the page or map. `base.css` comes first. `small-screens.css` and `quiet.css` (the calm look: bar, icons, panels) come last.
 
 **`html/`**: the page's layout.
 
 | Files | What they show |
 | --- | --- |
-| `header`, `map-tabs` | Title bar and mode buttons, and the row of map tabs |
+| `header` | The bar at the top: title, list of maps, screens, saved mark, Files, Display, working as |
 | `map-scene*` | What is drawn on the map: ground and roads, buildings, other objects, parking / ground / traffic layers, labels |
 | `map-overlays`, `map-view-options`, `map-layer-cards`, `map-controls` | Cards and buttons on top of the map |
 | `map-tools` | While editing: tools on the left, handles, the toolbar beside a picked object, the line of help, and the outlines of suggested objects |
@@ -48,6 +48,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `osm-import` | Turns OpenStreetMap data into map objects |
 | `inside`, `inside-3d`, `inside-demo` | The inside of buildings: what can be drawn and how, the 3D picture, and the made-up demo floors |
 | `roles` | Who may do what, and where the role comes from |
+| `tips` | The names of icons, shown on hover, keyboard focus or a long press |
 | `team-work` | What each team may change, and how its work is compared and joined with the admin's |
 | `disk-copy` | A second copy of the saved work when the page is opened from disk |
 | `suggestions` | The queue of suggested objects: cleaning, adding up files and votes, outlines |
@@ -69,7 +70,7 @@ the build puts the parts back into one class. Give each method a name no other p
 | `roles`, `files`, `suggestions` | Working as, saving and opening files, the review queue |
 | `edit-tools` | Tools on the left, placing, handles, locks |
 | `traffic-state`, `traffic-editing`, `parking`, `ground`, `logos`, `osm-import`, `moving-cars` | One feature each |
-| `switch-map`, `maps-and-modes`, `construction-templates` | Map tabs, modes, SOP templates |
+| `switch-map`, `maps-and-modes`, `construction-templates` | The list of maps, modes, SOP templates |
 | `inside` | Drawing inside a building: tools, dragging, floors, and what the panel shows |
 | `building-info`, `budget-editing`, `po-upload` | Progress, budget and purchase orders |
 

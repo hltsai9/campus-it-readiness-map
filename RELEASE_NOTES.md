@@ -7,6 +7,17 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**A calmer page**
+- **One slim bar at the top.** The page's title, **Campus IT Readiness**, stays at the left, on a phone too. The name of the map is beside it, and a click on it opens the list of maps. That list takes the place of the row of map tabs.
+- **Icons in place of words.** Point at an icon and its name shows. On a phone, press and hold it. The keyboard shows the names too, and every icon has its name for screen readers.
+- **Explanations wait behind a round question mark** beside the thing they explain, so the panels show your data first.
+- **Quieter colors.** White, light gray and thin lines. Strong color is left for progress, the map and what needs your attention.
+- **Around the map:** zoom, the hand, the compass and the views are one strip at the bottom right. Tools, undo and the toolbar beside a picked object have the same look.
+- **The panel's Delete button is gone** for objects on the map. Delete is in the toolbar beside the object, or press the Delete key.
+- **The new controls match.** A road's height, and a car's Follow and area, have the same icons and question marks.
+- **On a phone** the screens are in a bar at the bottom, and the map in Presentation fills the space between the two bars. The Tracking panel now uses the whole width.
+- Nothing was taken away, and your maps stay as they are. Both guides have new pictures.
+
 **Buildings that jumped**
 - **Tracking:** a click on a building brings it straight to the middle of the map. Before, it swept past the middle to the far side first and then came back, on Fab 21 by up to a third of the map area. The biggest buildings on Fab 21 now fit whole, too.
 - **Editing:** a dragged building moves with the mouse, on big maps too. Only the building, its name and its sky bridges are drawn again while you drag, not the whole page. The numbers in the panel follow as soon as you hold still or let go.

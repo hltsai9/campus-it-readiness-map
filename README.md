@@ -38,7 +38,7 @@ GitHub Pages shows one version of the map for each branch, with a front page tha
 
 ## Display settings
 
-The **Display** button at the top right (in the map tab bar) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from `config.json` (below), then the design.
+The **Display settings** button at the top right (the sliders) holds the design's tweaks: typeface, label size and whether building names show on labels. Choices are remembered in each browser. The defaults come from `config.json` (below), then the design.
 
 ## Default settings (`config.json`)
 
@@ -78,10 +78,10 @@ Leave a key out to use the design's default. Notes:
 
 ## Demo map data (`demomap/`)
 
-When the page is served from a web server (GitHub Pages, or `python3 -m http.server` locally), it starts from the maps in the `demomap/` folder instead of the built-in sample data. Every map in every listed file shows up as a tab.
+When the page is served from a web server (GitHub Pages, or `python3 -m http.server` locally), it starts from the maps in the `demomap/` folder instead of the built-in sample data. Every map in every listed file shows up in the list of maps, under the map's name at the top left.
 
 **To add a map (one file per map):**
-1. Open the map tab in the page, click **Display**, then **Download this map (.json)**. That saves just that map, with the SOP templates it uses.
+1. Open the map in the page, click **Display settings**, then **Download this map (.json)**. That saves just that map, with the SOP templates it uses.
 2. Put the file in `demomap/`, for example `demomap/north.json`.
 3. Add the file name to `demomap/index.json`:
    ```json
@@ -94,7 +94,7 @@ Notes:
 - Files can be single-map files (from **Download this map**) or full exports (from Edit mode's **Export**, which holds every map). Both kinds can be mixed in `index.json`.
 - A static site can't list a folder, so `index.json` is what tells the page which files to load. Without it, the page looks for `demomap/map.json`.
 - If two files use the same map or template id, the later one is given a new id automatically.
-- Edits saved in a browser take priority over the files. Maps from newly listed files are still added as new tabs. To reload everything from the files, use **Reset** in Edit mode or clear the site's storage.
+- Edits saved in a browser take priority over the files. Maps from newly listed files are still added to the list. To reload everything from the files, use **Reset** in Edit mode or clear the site's storage.
 - `index.html?map=north` still opens only `demomap/north.json`, if you ever want a single map.
 - Files that are missing or aren't valid map data are skipped. If nothing loads, the built-in sample is used.
 - Browsers block this loading when `index.html` is opened directly as a file (`file://`).
@@ -129,7 +129,7 @@ Each SOP template lives in its own file in `demosop/`, listed in `demosop/index.
 A template file is `{ "id": ..., "name": ..., "stages": [...], "steps": [...] }`. If `id` is left out, the file name is used.
 
 **To add or change a template:**
-1. Edit it in the page (Edit mode, **SOP templates** tab), then click **Display**, pick it under **SOP template file**, and click **Download this template (.json)**. You can also copy an existing file and edit it by hand.
+1. Edit it in the page (Edit mode, **SOP templates** tab), then click **Display settings**, pick it under **SOP template file**, and click **Download this template (.json)**. You can also copy an existing file and edit it by hand.
 2. Put the file in `demosop/` and add its name to `demosop/index.json`.
 
 Notes:
@@ -143,7 +143,7 @@ Notes:
 - `config.json`: default look, labels and Display settings
 - `src/`: the source files that `index.html` is built from: styles, page layout and code, one file per part (see [`src/README.md`](src/README.md))
 - `canvas.json`: canvas layout metadata
-- `demomap/index.json`: list of map files to load as tabs
+- `demomap/index.json`: list of map files to load
 - `demomap/main-campus.json`: the default map (the sample campus), one map per file
 - `demosop/index.json` and `demosop/*.json`: SOP templates, one per file
 - `demologo/index.json` and `demologo/*`: logo pictures that Edit mode can put on buildings

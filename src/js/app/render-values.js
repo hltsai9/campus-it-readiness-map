@@ -865,7 +865,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       guidesX: guidesX, guidesY: guidesY, gridBg: gridBg,
       snapVal: String(snapN), setSnap: function (e) { self.setState({ snap: Number(e.target.value) || 0 }); },
       smartOn: !!s.smart, toggleSmart: function (e) { keepSnap({ smart: !!e.target.checked }); self.setState({ smart: !!e.target.checked }); },
-      sizePct: s.sizePct, sizeText: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
+      sizePct: s.sizePct, sizeNote: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : '', sizeText: 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
       setSizePct: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.setState({ sizePct: clamp(Math.round(n), 10, 1000) }); },
       sizeApply: function () { self.scaleSel(s.sizePct); }, sizeDown: function () { self.scaleSel(90, '10% smaller'); }, sizeUp: function () { self.scaleSel(110, '10% larger'); },
       mirrorX: function () { self.mirrorSel('x'); }, mirrorY: function () { self.mirrorSel('y'); },

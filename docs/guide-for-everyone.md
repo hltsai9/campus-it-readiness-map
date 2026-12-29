@@ -18,7 +18,21 @@ Admins have their own guide: [every feature, for admins](guide.md). The pictures
 
 Open `index.html` in any browser, or the link your admin gave you. There is nothing to install and no sign-in.
 
-To see the latest map, ask the admin for the map file, then pick **Files** at the top right and **Open the latest map**.
+To see the latest map, ask the admin for the map file, then pick **Files** (the folder at the top right) and **Open the latest map**.
+
+### Find your way
+
+Most buttons are icons. Point at one and its name shows. On a phone, press and hold it. A round question mark explains what is beside it.
+
+The bar at the top has, from left to right:
+
+| Where | What's there |
+| --- | --- |
+| Left | The page's title, and the name of the map with its progress. Click the name to pick another map |
+| Middle | **Presentation**, **Tracking** and **Suggestions**. The security team also has **Traffic and routes**, and the operation team **Inside buildings**. On a phone, these are at the bottom of the screen |
+| Right | A tick when your work is saved, **Files**, **Display settings**, and the person, where you pick who you are **working as** |
+
+The guides call each button by the name you see when you point at it.
 
 ![The Files window for a viewer](pictures/look-files.webp)
 
@@ -29,16 +43,17 @@ To see the latest map, ask the admin for the map file, then pick **Files** at th
 | To do this | With a mouse | On a phone |
 | --- | --- | --- |
 | Turn and tilt | Drag | Drag |
-| Move | Right-drag, or hold Space and drag | Pick the hand at the bottom, then drag |
+| Move | Right-drag, or hold Space and drag | Tap the hand at the bottom, then drag. Tap it again to turn |
 | Zoom | Scroll. It zooms to the cursor | The + and − buttons |
-| Look straight down | **Top-down view**, under + and − | The same |
-| See the whole map again | **Reset 3D view**, the last button under + and − | The same |
+| Turn north up | The compass, under + and − | The same |
+| Look straight down | **Look straight down**, the square under the compass | The same |
+| See the whole map again | **Show the whole map again**, the round arrow under that | The same |
 
-The bar in the corner shows how long something is in metres. If there is more than one map, they are tabs along the top.
+The bar in the corner shows how long something is in metres. The question mark at the bottom right lists all of this on the page.
 
 ### Choose what you see
 
-**View and layers** at the top right of the map has everything you can switch:
+**View and layers**, the stack at the top right of the map, has everything you can switch:
 
 ![View and layers](pictures/look-view-and-layers.webp)
 
@@ -50,7 +65,7 @@ The bar in the corner shows how long something is in metres. If there is more th
 
 ![The traffic layer switched on](pictures/look-traffic.webp)
 
-**Display**, at the end of the row of map tabs, changes the typeface and the size of the labels, and turns animation off.
+**Display settings**, the sliders at the top right, changes the typeface and the size of the labels, and turns animation off.
 
 ![Realistic 3D in daylight](pictures/look-realistic.webp)
 
@@ -62,10 +77,10 @@ Pick **Tracking**, then click a building on the map or in the list. You see its 
 
 ### Look inside a building
 
-Click a building in Tracking and pick **Open the inside**, or pick **See inside the buildings** above the list. Then:
+Click a building in Tracking and pick **Open the inside** at the top of the panel, or pick **See inside the buildings** above the list. Then:
 
-- Pick a floor on the left, and **Plan** (flat) or **3D** at the top right.
-- Drag to slide the plan, or to turn the 3D view. Scroll or pinch to zoom. The last button at the bottom right shows the whole floor again.
+- Pick a floor on the left, and **Flat plan** or **3D** at the top right.
+- Drag to slide the plan, or to turn the 3D view. Scroll or pinch to zoom. **Show the whole floor**, at the bottom right, fits it again.
 - Click a room or a row of racks to read more about it.
 - **Back to campus** takes you back to where you were.
 
@@ -90,7 +105,7 @@ Changed your mind? **Take it back** removes your own suggestion.
 
 ### Vote
 
-Suggestions show on the map as orange dashed outlines, and in the list on the right. **Show** takes you to one. Pick **It's there** or **It isn't**. Press the same button again to take your vote back. You can't vote on your own.
+Suggestions show on the map as orange dashed outlines, and in the list on the right. **Show on the map** takes you to one. Pick the tick if it's there, or the cross if it isn't. The number beside each is how many said so. Press the same one again to take your vote back. You can't vote on your own.
 
 ![Suggestions waiting for votes](pictures/suggest-vote.webp)
 
@@ -107,7 +122,7 @@ To vote on what other people suggested, open the latest map from the admin first
 
 ## Security team: traffic, routes and parking
 
-Pick **Security team** under **Working as** at the top right. Your browser remembers it. You can also bookmark the page with `?role=security` at the end of its address. The other teams have their own: `?role=budget`, `?role=construction` and `?role=operation`.
+Pick the person at the top right and choose **Security team**. Your browser remembers it. You can also bookmark the page with `?role=security` at the end of its address. The other teams have their own: `?role=budget`, `?role=construction` and `?role=operation`.
 
 **Traffic and routes** now shows at the top. You draw on top of the map. The map itself is locked, so you can't move a building by accident.
 
@@ -121,7 +136,7 @@ Pick **Security team** under **Working as** at the top right. Your browser remem
 
 ![Drawing a route](pictures/security-draw-route.webp)
 
-In the panel you can then name the route, pick its colour and choose the times of day it is used. Drag the round points on the map to change its shape.
+In the panel you can then name the route. The pencil beside it opens the rest: its colour and the times of day it is used. Drag the round points on the map to change its shape.
 
 ![The settings of a route](pictures/security-route-settings.webp)
 
@@ -135,7 +150,7 @@ In the panel you can then name the route, pick its colour and choose the times o
 
 ### Times of day
 
-Give a route or closure its hours, for example a morning arrival route and an evening departure route. Under **Times of day**, pick **Add time of day**, name it and set From and To. Then open a route and pick the times it is used. A route with no time picked is used all day.
+Give a route or closure its hours, for example a morning arrival route and an evening departure route. Beside **Times of day**, pick the plus, name it and set From and To. Then open a route with its pencil and pick the times it is used. A route with no time picked is used all day.
 
 ![Times of day](pictures/security-times.webp)
 
@@ -157,18 +172,18 @@ Before a big change, write what is changing under **History** and pick **Save ve
 
 ## Budget team
 
-Pick **Budget team** under **Working as** at the top right. The page opens **Tracking**.
+Pick the person at the top right and choose **Budget team**. The page opens **Tracking**.
 
 ### Phases and tranches
 
-Pick **Phases** at the top of the panel. Tick **Got it** when a tranche arrives. **Edit** on a phase changes its name, the buildings in it, its lead building, and the amount and gate of each tranche. **New phase** adds one.
+Pick **Phases** at the top of the panel. Tick **Got it** when a tranche arrives. The pencil on a phase (**Edit**) changes its name, the buildings in it, its lead building, and the amount and gate of each tranche. The tick (**Done**) closes it. **New phase**, the plus beside the tabs, adds one.
 
 ![A budget phase being edited](pictures/budget-phase.webp)
 
 ### Purchase requests and orders
 
 1. Pick **Buildings**, then a building, and scroll to **Budget**.
-2. Choose **Edit**, then **Add purchase request** or **Add purchase order**.
+2. Pick the pencil beside **Budget**, then **Add purchase request** or **Add purchase order**.
 3. Fill in its number, amount and what it is for. For an order, also fill in what is paid.
 4. When a request is ordered, change its **Type** to Order and its number to the order's.
 
@@ -178,14 +193,14 @@ A request has a **Request** tag and doesn't count as used. Only orders do, so th
 
 ![Requests and orders of one building](pictures/budget-requests.webp)
 
-For many at once, use **Upload PO list** in a phase. **Download template** gives you a CSV file with that phase's current list. Its **Type** column says PR or PO. A column that your file leaves out stays as it is on the map. You see what will change before anything is saved.
+For many at once, use **Upload PO list**, the up arrow beside **PO list** in a phase. **Download template**, the down arrow, gives you a CSV file with that phase's current list. Its **Type** column says PR or PO. A column that your file leaves out stays as it is on the map. You see what will change before anything is saved.
 
 ## Construction team
 
-Pick **Construction team** under **Working as** at the top right. The page opens **Tracking**. Click a building on the map or in the list.
+Pick the person at the top right and choose **Construction team**. The page opens **Tracking**. Click a building on the map or in the list.
 
 - **Steps:** open a stage under **Construction checklist** and tick what is done. A building with two halves has a tab for each.
-- **Milestones:** choose **Edit** to add one, name it and set its date. Link it to a step, and it is reached when that step is ticked.
+- **Milestones:** pick the pencil to add one, name it and set its date. Link it to a step, and it is reached when that step is ticked.
 - **Blocked:** tick **Flag as blocked** and say what is in the way. It shows on the map and under Needs attention.
 
 ![Ticking construction steps](pictures/construction-steps.webp)
@@ -196,13 +211,13 @@ The steps themselves, the templates and a building's target date are the admin's
 
 ## Operation team
 
-Pick **Operation team** under **Working as** at the top right. The page opens **Inside buildings**. Click a building on the map or in the list to open it, then pick a floor.
+Pick the person at the top right and choose **Operation team**. The page opens **Inside buildings**. Click a building on the map or in the list to open it, then pick a floor.
 
 ![Drawing on a floor](pictures/inside-edit.webp)
 
 ### Draw
 
-You draw on the flat **Plan**, in real metres. Pick a group on the left, then what to add:
+You draw on the **Flat plan**, in real metres. Pick a group on the left, then what to add:
 
 | Group | What's in it |
 | --- | --- |
@@ -252,8 +267,8 @@ The admin sees what is new, changed and removed, and decides what goes in. If yo
 
 ## Good to know
 
-- **Your work stays in your browser.** The top right shows when it was last saved. If it says **Not saved**, save a file before you close the page.
-- **Undo** is Ctrl+Z, or Cmd+Z on a Mac. It covers your team's work, not suggestions and votes.
+- **Your work stays in your browser.** Point at the tick at the top right to see when it was last saved. If it says **Not saved** there, save a file before you close the page.
+- **Undo** is Ctrl+Z, or Cmd+Z on a Mac, and an arrow on the map once there is something to take back. It covers your team's work, not suggestions and votes.
 - **Working as is not a lock.** It shows you the tools you need. Anyone can pick another role, but whatever you change is only in your own copy until the admin takes it in.
 - **A vote is one browser, not one checked person.** Someone could vote twice from two browsers, and the page can't tell. The admin decides, not the count.
 - **Your name goes in the file.** If you type it on a suggestion, everyone who gets the map can read it.
