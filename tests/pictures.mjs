@@ -98,8 +98,9 @@ await part('road-heights', { look: 'real' }, async (p) => {
   await p.st(() => __app.setData((d) => Object.assign({}, d, { roads: d.roads.map((r) => r.hA == null ? r : Object.assign({}, r, { hA: undefined, hB: undefined, lvl: 1 })) }))); await wait(6000); await p.g('road-heights-before');
 });
 await part('road-ends', {}, async (p) => {
-  await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await wait(1500); await lookTo(p, 520, 6330, { zoom: 0.9, rot: -20, tilt: 45 });
-  await p.st(() => __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] })); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); }); await p.g('admin-road-heights');
+  await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await wait(1500);
+  await p.st(() => { __app._fitSoon = false; __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] }); }); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); });
+  await p.st(() => { const d = __app.state.data; __app.setState({ view: camHold({ rot: -20, tilt: 45, zoom: 0.9, panX: 0, panY: 0, panZ: 0 }, __app.camDeep(), { x: 560 - d.mapW / 2, y: 6330 - d.mapD / 2, h: 0 }, 0, 0, {}) }); }); await wait(1200); await p.g('admin-road-heights');
 });
 await part('car-area', { storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }, async (p) => {
   await p.nav('Edit map'); const c = await p.st(() => { const d = __app.state.data, net = __app.roadNetFor(d), N = net.nodes.filter((n) => n.edges.length > 2).sort((a, b) => Math.hypot(a.x - d.mapW / 2, a.y - d.mapD / 2) - Math.hypot(b.x - d.mapW / 2, b.y - d.mapD / 2))[0], id = Object.keys(__app._cars)[0]; __app.patchObj('m', id, { area: { x: N.x, y: N.y, w: 420, d: 300 } }); return [N.x, N.y, id]; });
