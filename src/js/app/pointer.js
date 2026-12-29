@@ -94,6 +94,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       else {
         var list = this.selList();
         if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; dr.fresh = true; this.setState({ sel: obj, extra: [] }); }
+        dr.h = obj.t === 'b' ? this.touchHeight(this.findObj(obj), e.clientX, e.clientY) : 0; // where it was touched stays under the pointer
         list = list.filter(function (o) { return !self.isLocked(o); });
         if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
         dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
@@ -180,7 +181,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     } else if (dr.kind === 'move') {
       // The object stays under the pointer: it goes as far on the ground as the pointer went on the screen.
       var d = this.state.data, lead = dr.group.filter(function (g) { return g.t === dr.obj.t && g.id === dr.obj.id; })[0] || dr.group[0];
-      if (dr.h === undefined) { var held = this.findObj(dr.obj); dr.h = dr.obj.t === 'b' && held ? this.touchHeight(held, dr.x0, dr.y0) : 0; }
       var by = this.dragBy(dr, e, dr.h);
       if (!by) return; // over the sky
       var gx = by[0], gy = by[1], grid = e.altKey ? 0 : this.state.snap || 0, b = dr.gb, hit = { x: null, y: null };
