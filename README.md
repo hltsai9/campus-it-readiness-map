@@ -9,6 +9,9 @@ nothing is connected to a real system.
 1. On this branch, press **Code**, then **Download ZIP**, and unzip it.
 2. Open `camera-dashboard/index.html` in a browser. It needs no installation and no server.
 
+The camera wall fills the screen. **Dark view** and **Light view** at the top switch between the two looks, and the page
+remembers the choice in that browser. **Alerts** opens the list of alerts, the small map and the sample alerts.
+
 ## Use your own room map
 
 1. Open **Map** at the top, then press **Start empty** in the panel. Set the width and depth, and the number of the

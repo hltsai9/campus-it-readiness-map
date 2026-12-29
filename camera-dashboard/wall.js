@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i),esc=h;
 /* ---------- drawn camera pictures, in place of real video */
 /* The pictures themselves are drawn in scene.js. This is the sample person, 50 units tall with the feet at 80, 86. */
-const MAN='<symbol id="s-man" viewBox="0 0 160 90"><path d="M69 84h22v3H69z" fill="#000" opacity=".3"/><circle cx="80" cy="40" r="5" fill="#d9a878"/><path d="M74 38a6 6 0 0112 0z" fill="#fff"/><path d="M72 47h16l-1 19h-3l-1 19h-3l0-16-1 16h-3l-1-19h-2z" fill="#28407c"/><path d="M73 47h14v14H73z" fill="#e8ef54"/><path d="M73 53h14" stroke="#fff" stroke-width="2"/></symbol>';
+const MAN='<symbol id="s-man" viewBox="0 0 160 90"><path d="M69 84h22v3H69z" fill="#000" opacity=".3"/><circle cx="80" cy="40" r="5" fill="#d9a878"/><path d="M74 38a6 6 0 0112 0z" fill="#fff"/><path d="M72 47h16l-1 19h-3l-1 19h-3l0-16-1 16h-3l-1-19h-2z" fill="#23272b"/><path d="M73 47h14v14H73z" fill="#f2c230"/><path d="M73 53h14" stroke="#fff" stroke-width="2"/></symbol>';
 /* ---------- rooms and cameras come from the map */
 const map=new CamMap($('map'));self.cameraMap=map;
 let cams=[],rooms=[],byId={};
@@ -128,14 +128,15 @@ function drawWho(){const el=$('who'),a=cur();if(!el||!a)return;const r=room(a.r)
 const inside=a=>{const r=a.r&&room(a.r);return r?wentIn(r,a.t).list.filter(o=>o.in&&!o.out).length:0};
 function drawFocus(){const el=$('focus'),f=focusCams(),a=cur();
  if(!sel||(!a&&!f.length)){el.hidden=true;fill(el, '');return}el.hidden=false;const d=a&&K[a.k];
- let x=`<div class="fh"><div><h2>${a?(a.k==='find'?`Device ${esc(a.d)}`:`<span class="${d.sev}">${d.sev}:</span> ${esc(d.t)}`):esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> ${a.k==='find'?'':` · ${hm(a.t)} · ${esc(a.d||d.d)}`} · ${esc(how(a))}`:'You opened this camera. The rest stay on screen below.'}</p></div>${a?'<button id="copy">Copy details</button>':''}${a&&a.k!=='find'?'<button id="done">Close alert</button>':''}<button id="all">Back to all cameras</button></div>`;
+ const lead=f.length?bigPic():'';let x=`<div class="fh"><div><h2>${a?(a.k==='find'?`Device ${esc(a.d)}`:`<span class="${d.sev}">${d.sev}:</span> ${esc(d.t)}`):esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> ${a.k==='find'?'':`${hm(a.t)} · ${esc(a.d||d.d)} · `}${esc(how(a))}`:'You opened this camera. The others stay on screen.'}</p></div></div>`;
+ const acts=`<div class="acts">${a?'<button id="copy">Copy details</button>':''}${a&&a.k!=='find'?'<button id="done">Close alert</button>':''}<button id="all">Back to all cameras</button></div>`;
  if(a&&a.k==='smoke')x+='<div class="ask"><b>Follow your emergency procedure first. The cameras only help you see.</b></div>';
  if(a&&a.miss)x+=`<p class="gap">${a.it&&item(a.it).k==='racks'?a.k==='find'?'No working camera sees this rack, so these are the closest ones.':'No working camera sees the front of this rack, so this is the next best view.':'No working camera sees this spot, so this is the closest one.'}</p>`;
  if(a&&!a.f&&d.m==='none')x+=`<div class="ask"><b>Which room is this device in?</b>${rooms.filter(r=>r.cams).map(r=>`<button data-pick="${esc(r.id)}">${esc(r.n)}</button>`).join('')}</div>`;
  if(a&&a.r)x+='<div id="who"></div>';
- if(f.length)x+=`<div class="pics"><div id="big">${bigPic()}</div><div class="rel">${f.slice(1).map(({c,why})=>pic(c,{why,open:d&&d.open&&Object.keys(c.info.doors).length&&c.r&&c.r.id===a.r,nots:true})).join('')}</div></div>`;
- if(a&&f.length&&a.k!=='find'){const at=t=>(t+10)*10;x+=`<div id="time"><b class="sm">10 min before</b><div class="tl">${d.ev.map(([t,l,p])=>`<em class="${t<-7?'l':t>-3?'r':''}" style="left:${at(t)}%">${esc(evText(a,l,p))}</em>`).join('')}${d.ev.length?'':'<em class="l none" style="left:0">No door entry or planned work nearby</em>'}<label class="vh" for="back">Minutes before the alert</label><input type="range" id="back" min="-10" max="0" step="0.5" value="${back}"></div><button id="live">Live</button></div>`}
- fill(el, x);drawWho();
+ let tl='';const tiles=f.slice(1).map(({c,why})=>pic(c,{why,open:d&&d.open&&Object.keys(c.info.doors).length&&c.r&&c.r.id===a.r,nots:true,cls:'near'})).join('');
+ if(a&&f.length&&a.k!=='find'){const at=t=>(t+10)*10;tl=`<div id="time"><b class="sm">10 min before</b><div class="tl">${d.ev.map(([t,l,p],i)=>`<em class="${t<-7?'l':t>-3?'r':''}${i%2?' low':''}" style="left:${at(t)}%">${esc(evText(a,l,p))}</em>`).join('')}${d.ev.length?'':'<em class="l none" style="left:0">No door entry or planned work nearby</em>'}<label class="vh" for="back">Minutes before the alert</label><input type="range" id="back" min="-10" max="0" step="0.5" value="${back}"></div><button id="live">Live</button></div>`}
+ fill(el, (lead?`<div class="lead${a&&a.k!=='find'?' hot':''}"><div id="big">${lead}</div>${tl}</div>`:'')+`<div id="info">${x}<div id="imap"></div>${acts}</div>`+tiles);drawWho();
  const on=(i,fn)=>{const b=$(i);if(b)b.onclick=fn};
  on('all',()=>{choose(null);draw()});on('done',()=>{if(a.k==='cam'&&byId[a.it])byId[a.it].off=false;alerts=alerts.filter(q=>q!==a);const n=alerts.filter(q=>K[q.k].m!=='soft').sort((p,q)=>RANK[K[q.k].sev]-RANK[K[p.k].sev]||q.t-p.t)[0];choose(n&&!hold?{a:n.id}:null);draw()});
  on('live',()=>{back=0;$('back').value=0;upBig()});
@@ -144,17 +145,19 @@ function drawFocus(){const el=$('focus'),f=focusCams(),a=cur();
  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const r=room(b.dataset.pick);Object.assign(a,{r:r.id,f:r.f,x:r.it.x,y:r.it.y,picked:true});records(a);a.rel=related(a);mf=r.f;draw()})}
 function upBig(){const b=$('big');if(b){fill(b, bigPic());stamp()}drawWho()}
 /* how many pictures fit, and how large */
-const GAP=6,MIN=160;
-function fit(n,W,H){let b={w:0,c:1};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*GAP)/c,((H-(r-1)*GAP)/r)*16/9);if(w>b.w)b={w,c}}return b}
+const GAP=4,MIN=150;
+/* columns and rows for n cells in W by H, with cells that come close to a camera's shape. Beside an alert, one cell fewer is fine. */
+function grid(n,W,H,foc,min){let b=null;for(let c=foc?3:1;c<=Math.max(n,3);c++)for(const r of new Set([Math.ceil(n/c),foc?Math.floor(n/c):0])){if(r<(foc?2:1)||c*r<Math.max(n-1,min||0)||(!foc&&c*r<n))continue;const w=(W-(c-1)*GAP)/c,h=(H-(r-1)*GAP)/r,s=Math.min(w/1.6,h)-Math.max(0,c*r-n)*1.5;if(!b||s>b.s)b={c,r,w,h,s}}return b||{c:Math.max(1,n),r:1,w:W,h:H,s:0}}
 const dev=()=>{const a=cur();return a&&a.k==='find'&&filter===''?a:null}; // while a device is open, the wall shows only its cameras
 const rest=()=>{if(dev())return dev().rel.slice(5).map(o=>o.c);const pin=new Set(focusCams().map(f=>f.c.id));return cams.filter(c=>!pin.has(c.id)&&(filter===''||(c.r&&c.r.id===filter)))};
-function drawWall(){const w=$('wall'),list=rest(),N=list.length,W=w.clientWidth||1000,small=matchMedia('(max-width:899px)').matches,mode=$('per').value;
- let H=small?1e5:Math.max(170,w.clientHeight),g;
- if(small){const c=Math.max(2,Math.floor((W+GAP)/(190+GAP)));per=mode==='all'?N:mode==='auto'?Math.min(N,c*4):Math.min(N,+mode);g={c:Math.min(c,Math.max(per,2)),w:(W-(c-1)*GAP)/c}}
- else{if(mode==='all')per=N;else if(mode==='auto'){per=N;while(per>1&&fit(per,W,H).w<MIN)per--}else{per=Math.min(N,+mode);if(sel)while(per>1&&fit(per,W,H).w<MIN)per--}g=fit(Math.max(per,1),W,H)} // beside an alert, fewer rather than tiny ones
+function drawWall(){const w=$('wall'),S=$('screen'),list=rest(),N=list.length,W=S.clientWidth||1000,H=Math.max(200,S.clientHeight),small=matchMedia('(max-width:899px)').matches,mode=$('per').value,F=focusCams().length,open=!$('focus').hidden;
+ const extra=open?(F?F+3:0)+2:0; // cells taken by the open alert: a lead picture of four, its facts in two, its other pictures
+ let g;S.classList.toggle('open',open);S.classList.toggle('flow',small);
+ if(small){const c=Math.max(2,Math.floor((W+GAP)/(190+GAP)));per=mode==='all'?N:mode==='auto'?Math.min(N,c*4):Math.min(N,Math.max(+mode-F,c));g={c,w:(W-(c-1)*GAP)/c};S.style.gridTemplateRows=''}
+ else{let n=mode==='all'||mode==='auto'?N:Math.min(N,Math.max(0,+mode-F));g=grid(n+extra,W,H,open,extra);if(mode!=='all')while(n>1&&Math.min(g.w,g.h*1.6)<MIN){n--;g=grid(n+extra,W,H,open,extra)}per=Math.min(n,g.c*g.r-extra);S.style.gridTemplateRows=`repeat(${g.r},minmax(0,1fr))`}
+ S.style.gridTemplateColumns=`repeat(${g.c},minmax(0,1fr))`;const tiny=g.w<150;
  pages=Math.max(1,Math.ceil(N/Math.max(per,1)));page=(page%pages+pages)%pages;
  shown=[...Array(Math.min(per,N))].map((_,i)=>list[(page*per+i)%N]);
- w.style.gridTemplateColumns=`repeat(${g.c},${Math.floor(g.w)}px)`;const tiny=g.w<150;
  fill(w, shown.map(c=>pic(c,{cls:(tiny?'tiny':''),short:filter!=='',why:dev()?(dev().rel.find(o=>o.c===c)||{}).why:''})).join(''));stamp();drawStat(N);drawRooms()}
 function drawStat(N){const rot=pages>1,sec=+$('sec').value,r=filter!==''&&room(filter),where=dev()?'other cameras around this device':!r?(sel&&focusCams().length?'other cameras':'cameras'):`${sel&&focusCams().length?'other ':''}cameras in ${r.n}`;
  fill($('msg'), !cams.length?'<b>There are no cameras on the map yet.</b> Open the map to place them.':!N?(dev()?'These are all the cameras around this device.':'No other cameras here.'):rot?`<b>${shown.length} of ${N} ${esc(where)}</b> on screen. ${paused?'Rotation is paused.':`Every camera comes back within ${pages*sec} seconds.`}`:N===1?`<b>1 ${esc(where.replace('cameras','camera'))}</b> on screen.`:`<b>All ${N} ${esc(where)}</b> on screen.`);
@@ -164,13 +167,14 @@ function miss(){const on=onNow(),m=cams.find(c=>c.mv>now()&&!on.has(c.id)&&(filt
 /* the small floor map, and the rooms under it */
 function drawRooms(){const on=onNow(),a=cur(),fl=floors();if(!fl.includes(mf))mf=fl[0]||1;const W=inWalls(map.b),F=map.floor(mf),l=map.b.inside.filter(i=>i.f===mf),fc=focusCams(),box=(i,c,x='')=>`<path class="${c}" ${x}d="${inRect(-inSize(i)[0]/2,-inSize(i)[1]/2,...inSize(i))}" transform="translate(${i.x} ${i.y})${i.ang?` rotate(${i.ang})`:''}"/>`,lead=fc[0]&&fc[0].c.f===mf?fc[0].c:null;
  fill($('fl'), fl.length>1?fl.map(f=>`<button data-f="${f}" aria-pressed="${f===mf}" aria-label="Floor ${f}">${f}</button>`).join(''):fl[0]>1?`<span class="sm one">Floor ${fl[0]}</span>`:'');
- fill($('mini'), `<svg viewBox="-1 -1 ${W[0]+2} ${W[1]+2}" role="group" aria-label="Floor ${mf}: cameras and rooms"><path class="out" d="${inRect(0,0,W[0],W[1])}"/>`
+ const plan=`<svg viewBox="-1 -1 ${W[0]+2} ${W[1]+2}" role="group" aria-label="Floor ${mf}: cameras and rooms"><path class="out" d="${inRect(0,0,W[0],W[1])}"/>`
  +l.filter(i=>i.k==='room').map(i=>box(i,'r'+(filter===i.id?' pick':'')+(alerts.some(q=>q.r===i.id)?' hit':''),`data-r="${esc(i.id)}" `)).join('')+l.filter(i=>i.k==='racks').map(i=>box(i,'k')).join('')+l.filter(i=>CAM_UNIT[i.k]&&i.k!=='desk').map(i=>box(i,'u')).join('')
  +(lead?`<path class="cone" d="${F.shape(lead.info.it)}"/>`:'')
  +cams.filter(c=>c.f===mf).map(c=>`<g data-cam="${esc(c.id)}" class="c${c.off?' off':on.has(c.id)?' on':''}${fc.some(q=>q.c===c)?' fc':''}" transform="translate(${c.info.it.x} ${c.info.it.y}) rotate(${c.info.it.ang})"><title>${esc(name(c))}${c.off?', no picture':''}</title><circle r="1.5" fill="transparent"/><path d="M0 -.85L.62 .6H-.62z"/></g>`).join('')
- +alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.r&&inside(q)).map(q=>{const i=room(q.r).it;return`<g class="ppl" transform="translate(${i.x+i.w/2-1.7} ${i.y+i.d/2-1.6})"><title>${inside(q)} in the room by badge</title><circle r="1.35"/><path d="M0 -.85a.42 .42 0 1 1 0 .84a.42 .42 0 1 1 0 -.84zM-.72 .85a.72 .72 0 0 1 1.44 0z"/></g>`}).join('')+alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.x!=null).map(q=>`<circle class="spot${q===a?' now':''}" cx="${q.x}" cy="${q.y}" r="${q===a?1.1:.7}"/>`).join('')+'</svg>');
+ +alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.r&&inside(q)).map(q=>{const i=room(q.r).it;return`<g class="ppl" transform="translate(${i.x+i.w/2-1.7} ${i.y+i.d/2-1.6})"><title>${inside(q)} in the room by badge</title><circle r="1.35"/><path d="M0 -.85a.42 .42 0 1 1 0 .84a.42 .42 0 1 1 0 -.84zM-.72 .85a.72 .72 0 0 1 1.44 0z"/></g>`}).join('')+alerts.concat(sel&&sel.q||[]).filter(q=>q.f===mf&&q.x!=null).map(q=>`<circle class="spot${q===a?' now':''}" cx="${q.x}" cy="${q.y}" r="${q===a?1.1:.7}"/>`).join('')+'</svg>';
+ fill($('mini'),plan);if($('imap'))fill($('imap'),plan);
  fill($('rooms'), rooms.filter(r=>r.f===mf).sort((p,q)=>(q.cams>0)-(p.cams>0)).map(r=>{const n=alerts.filter(q=>q.r===r.id).length;return`<button class="rm ${n?'hit':''}" data-r="${esc(r.id)}" aria-pressed="${filter===r.id}"${r.cams?'':' disabled'}><b>${esc(r.n)}</b><span class="sm">${r.cams?`${r.cams} camera${r.cams>1?'s':''}`:'No camera'}${n?', alert':''}</span></button>`}).join('')||'<p class="sm">No rooms are drawn on this floor yet.</p>')}
-function drawAlerts(){const l=alerts.filter(a=>!srcF||K[a.k].s===srcF).sort((x,y)=>RANK[K[y.k].sev]-RANK[K[x.k].sev]||y.t-x.t);$('acount').textContent=`${alerts.length} open, most severe first`;
+function drawAlerts(){const l=alerts.filter(a=>!srcF||K[a.k].s===srcF).sort((x,y)=>RANK[K[y.k].sev]-RANK[K[x.k].sev]||y.t-x.t);$('acount').textContent=`${alerts.length} open, most severe first`;$('side').textContent=`Alerts: ${alerts.length}`;
  fill($('src'), [['','All'],['sys','Systems'],['site','On-site'],['ppl','People, cameras']].map(([k,t])=>`<button data-s="${k}" aria-pressed="${srcF===k}">${t}</button>`).join(''));
  fill($('alerts'), l.map(a=>{const d=K[a.k];return`<button class="al" data-a="${a.id}" aria-pressed="${!!(sel&&sel.a===a.id)}"><span class="row"><span class="sev ${d.sev}">${d.sev}</span><span>${a.seen?'':'<span class="new">New</span> '}<small>${hm(a.t)}</small></span></span><b>${esc(d.t)}</b><small>${esc(place(a))}<br>${SRC[d.s]}</small>${inside(a)?`<span class="inr">${inside(a)} in the room</span>`:''}</button>`}).join('')||`<p class="sm">${alerts.length?'No alerts from this source.':'No open alerts. Send a sample one from the bar at the top.'}</p>`)}
 function stamp(){const t=hms(now()),a=cur();document.querySelectorAll('.cam .ts').forEach(e=>e.textContent=e.closest('.big')&&back&&a?hms(a.t+back*6e4):t)}
@@ -206,6 +210,13 @@ const go=n=>{page+=n;left=+$('sec').value;drawWall()};$('prev').onclick=()=>go(-
 $('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Resume':'Pause';drawWall()};
 $('hold').onclick=()=>{hold=!hold;$('hold').setAttribute('aria-pressed',hold);$('hold').textContent=hold?'View is held':'Hold this view';$('say').textContent=hold?'New alerts will wait in the list':'New alerts can change the view'};
 $('wm').onclick=()=>{const w=document.body.classList.toggle('wallmode');$('wm').setAttribute('aria-pressed',w);$('wm').textContent=w?'Leave wall screen':'Wall screen';drawWall()};
+$('side').onclick=()=>{const o=document.body.classList.toggle('sided');$('side').setAttribute('aria-pressed',o);drawWall()};
+/* dark or light: as the computer has it, until someone picks one here */
+const THEME='camera-theme',root=document.documentElement,sysDark=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sysDark.matches,themeName=()=>{$('theme').textContent=isDark()?'Light view':'Dark view'};
+try{const t=localStorage.getItem(THEME);if(t==='dark'||t==='light')root.dataset.theme=t}catch(e){}
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem(THEME,root.dataset.theme)}catch(e){}themeName()};
+if(sysDark.addEventListener)sysDark.addEventListener('change',themeName);new MutationObserver(themeName).observe(root,{attributes:true,attributeFilter:['data-theme']});themeName();
 $('miss').onclick=()=>{const i=rest().findIndex(c=>c.id===$('miss').dataset.m);if(i>=0){page=Math.floor(i/per);left=+$('sec').value;drawWall()}};
 /* ---------- the two views: #cameras and #map */
 let dirtyMap=false;map.listeners.push(()=>{dirtyMap=true});
@@ -225,8 +236,8 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(pages>1&&!paused){left--;if(left<=0){left=+$('sec').value;page++;dirty=true}}
  const s=+$('sec').value;document.querySelector('#bar i').style.width=pages>1&&!paused?`${(1-left/s)*100}%`:'0';
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
-if(map.fileError){const p=document.createElement('p');p.className='gap';p.textContent=map.fileError;$('focus').before(p)}
+if(map.fileError){const p=document.createElement('p');p.className='gap';p.textContent=map.fileError;$('body').before(p)}
 build();hint();alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
 route();$('clock').textContent=hms(now());setInterval(tick,1000);
-let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.body.classList.contains('mapping'))drawWall()},60)});ro.observe(document.querySelector('main'));
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.body.classList.contains('mapping'))drawWall()},60)});ro.observe($('screen'));
 }
