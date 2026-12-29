@@ -43,7 +43,7 @@ header.top nav{display:flex;gap:2px;margin:0 auto}
 @media (max-height:1000px){.bcards{right:66px !important}}.bcards{right:66px !important;bottom:14px !important}
 .ib.card{width:38px;height:38px;border:1px solid #DFE2E6;background:#FFFFFF;border-radius:8px}.ib.card:hover{background:#F6F7F8}
 .vbtn{display:inline-grid;padding:0}
-.viewcard{display:flex;flex-direction:column;gap:2px;padding:8px 12px;width:330px;cursor:default}
+.viewcard{display:flex;flex-direction:column;gap:2px;padding:8px 12px;width:376px;cursor:default}
 .lblseg{display:flex;align-items:center;gap:2px;min-height:36px;padding:0;border:0;background:none;box-shadow:none;flex-wrap:wrap}
 .lblseg>span{flex:1;font-size:12.5px;color:#596168;padding:0}
 .lblseg button:not(.pillsw){height:28px;padding:0 9px;border:0;border-radius:5px;background:none;color:#596168;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
@@ -61,7 +61,8 @@ header.top nav{display:flex;gap:2px;margin:0 auto}
 .ed .intop{left:70px}.intop{left:12px;top:12px;gap:8px}.inhist{padding:2px}.inhist button{width:34px;height:32px;border-radius:6px;background:none}.inhist button + button{border-left:0}
 .inseg{top:12px;right:14px;padding:3px;gap:1px}.inseg button{position:relative;display:grid;place-items:center;width:36px;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#596168}.inseg button:hover{background:#EFF1F3}.inseg button.on{background:#E6E9EC;color:#15181B}
 .infl{top:60px;padding:3px;overflow:hidden}.infl button{width:32px;height:32px;border:0;border-radius:6px;color:#596168}.infl button.on{background:#E6E9EC;color:#15181B}
-.inctl{right:14px;bottom:14px}
+.inctl{right:14px;bottom:14px}.inctl .strip{flex-direction:row}.ed .infl{left:70px}.infl select{border:0}
+.panel > div > .tabs{padding:0}
 /* the panel */
 .panel{border-left-color:#DFE2E6}
 .panel .tabs{align-items:center;border-bottom-color:#E6E9EC;padding:0 12px 0 14px}
@@ -72,7 +73,7 @@ header.top nav{display:flex;gap:2px;margin:0 auto}
 .bar{height:4px}
 .inp,.ddbtn{height:36px;border-color:#DFE2E6;border-radius:5px}.inp:hover,.ddbtn:hover{border-color:#B4BAC2}.inp.sm{height:32px}
 .btn{min-height:36px;border-color:#DFE2E6;border-radius:6px;font-weight:500}.btn.primary{font-weight:600}.btn.sm{min-height:32px}.btn.danger{border-color:transparent;padding:0 8px}
-.phcard{border:0;border-top:1px solid #ECEEF1;padding:12px 0 6px}.phcard:first-of-type{border-top:0;padding-top:0}
+.phcard{border:0;border-top:1px solid #ECEEF1;padding:12px 0 6px}.phcard:first-child{border-top:0;padding-top:0}
 .bstat{gap:0}.bstat div{border:0;border-left:1px solid #ECEEF1;padding:2px 10px}.bstat div:first-child{border-left:0;padding-left:0}
 .bbar{height:8px}.bbar span + span{top:0 !important;bottom:0 !important}
 .bwarn{border-radius:5px}
@@ -108,6 +109,9 @@ header.top nav{display:flex;gap:2px;margin:0 auto}
   .app{padding-bottom:58px}
   .rail button{width:42px;min-height:42px}.railbox{left:8px;top:8px}.histbar{left:62px;top:8px}.edtip{left:62px;top:56px}
   .obar button span.wd{display:block}.obar button{width:42px;height:42px}
-  .viewcard{width:min(330px,calc(100vw - 24px))}
+  .panel.wide,.panel.xwide{max-width:none;flex-basis:auto}
+  .savest:not(.bad){display:none}
+  .brctl{flex-direction:column !important}.brctl .strip{flex-direction:row}.brctl .strip i{width:1px;height:auto;margin:5px 2px}.brctl .strip .ib{width:37px}.scalebar{bottom:62px}.osmattr{bottom:92px}
+  .viewcard{width:min(376px,calc(100vw - 24px))}
   .brctl{right:8px;bottom:8px}.intop,.ed .intop{top:8px}.ed .intop{left:62px}.infl,.ed .infl{top:56px}.ed .infl{left:62px}.inseg{top:8px;right:8px}
 }

@@ -436,7 +436,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           : P === 'racks' ? 'Drag along the row to set its length, or click for 10 racks.' : P === 'door' ? 'Click on a wall. The door turns with it.' : P === 'label' || P === 'wifi' || P === 'column' ? 'Click where the ' + (P === 'wifi' ? 'Wi-Fi point' : tn) + ' goes. Hold Shift to add several.'
           : P === 'wall' ? 'Drag from one end of the wall to the other.' : P ? 'Drag from corner to corner, or click for the usual size. Hold Shift to add several.'
           : one && one.lock ? 'This is locked. Unlock it to change it.' : one && one.k === 'racks' ? 'Drag to move the row. Drag an end to add or remove racks.' : one ? 'Drag to move it, or drag a handle to change it.' : sel.length ? 'Drag to move them together.' : '';
-        o.hasTip = !!o.tip; o.trayGo = P === 'tray' && !!s.inDraft; o.trayBad = !(s.inDraft && s.inDraft.pts && s.inDraft.pts.length > 1); o.trayEnd = function () { self.inTrayEnd(); };
+        o.hasTip = !!o.tip && !!P; o.trayGo = P === 'tray' && !!s.inDraft; o.trayBad = !(s.inDraft && s.inDraft.pts && s.inDraft.pts.length > 1); o.trayEnd = function () { self.inTrayEnd(); };
         o.trayBack = function () { var p = (self.state.inDraft || {}).pts || []; self.setState({ inDraft: p.length > 1 ? { pts: p.slice(0, -1) } : null }); }; o.placeOn = !!P; o.cancel = function () { self.setState({ inPlace: null, inDraft: null }); };
       }
     } else {

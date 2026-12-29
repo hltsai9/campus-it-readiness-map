@@ -10,7 +10,7 @@
     clearTimeout(wait); var b = box(); at = e; b.textContent = t; b.hidden = false;
     var r = e.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, W = window.innerWidth, x = r.left + r.width / 2 - w / 2, y = r.bottom + 7;
     if (e.closest('.rail')) { x = r.right + 8; y = r.top + r.height / 2 - h / 2; }
-    else if (e.closest('.strip')) { x = r.left - w - 8; y = r.top + r.height / 2 - h / 2; }
+    else if (e.closest('.brctl .strip') && W > 900) { x = r.left - w - 8; y = r.top + r.height / 2 - h / 2; }
     else if (e.classList.contains('brow')) { x = r.left - w - 6; y = r.top + 10; }
     else if (y + h > window.innerHeight - 4) y = r.top - h - 7;
     b.style.left = Math.round(Math.max(6, Math.min(x, W - w - 6))) + 'px'; b.style.top = Math.round(Math.max(4, y)) + 'px';

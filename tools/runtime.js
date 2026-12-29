@@ -414,15 +414,13 @@ class DcShell extends preact.Component {
         h('button', { type: 'button', class: 'dctw-reset', onClick: function () { self.reset(); } }, 'Reset to defaults'),
         h('div', { class: 'dctw-dl' },
           h('p', { class: 'dctw-sec' }, 'Map file'),
-          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } }, 'Download this map (.json)'),
-          h('p', { class: 'dctw-note' }, 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.')),
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } , 'data-tip': 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.' }, 'Download this map (.json)')),
         h('div', { class: 'dctw-dl' },
           h('p', { class: 'dctw-sec' }, 'SOP template file'),
           h('label', { class: 'dctw-row' }, 'Template',
             h('select', { value: this.state.tplPick || '', onChange: function (e) { self.setState({ tplPick: e.target.value }); } },
               this.templateList().map(function (t) { return h('option', { value: t.id }, t.name); }))),
-          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadTemplate(); } }, 'Download this template (.json)'),
-          h('p', { class: 'dctw-note' }, 'Put the file in the demosop folder and add its name to demosop/index.json.'))) : null) : null;
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadTemplate(); } , 'data-tip': 'Put the file in the demosop folder and add its name to demosop/index.json.' }, 'Download this template (.json)'))) : null) : null;
     return h(preact.Fragment, null, h('style', null, DC_TW_CSS), h(this.props.comp, Object.assign({ ref: function (c) { self._inst = c; } }, this.state.tw)), panel);
   }
 }

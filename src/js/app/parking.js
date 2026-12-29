@@ -132,7 +132,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       }),
       zonesEd: pk.zones.map(function (zn) {
         var on = selKey === 'z:' + zn.id, park = zn.kind === 'park';
-        return { id: zn.id, title: park ? 'Parking zone' : 'No-parking zone', park: park, none: !park, name: zn.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit',
+        return { id: zn.id, title: zn.name || (park ? 'Parking zone' : 'No-parking zone'), sub: [park ? (gById[zn.group] ? gById[zn.group].name : '') : 'No parking', zn.note].filter(Boolean).join(' · '), park: park, none: !park, name: zn.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit',
           sw: park ? (gById[zn.group] ? gById[zn.group].color : '#667085') : '#D92D20', group: zn.group, gOpts: gOpts, note: zn.note, nPts: zn.pts.length + ' corners',
           placeholder: park ? (gById[zn.group] ? gById[zn.group].name + ' parking' : 'e.g. North lot') : 'e.g. Fire lane',
           pick: function () { self.setState({ trSel: on ? null : 'z:' + zn.id, trTool: null, trDraft: null }); },
@@ -144,7 +144,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       noZonesEd: pk.zones.length === 0,
       routesEd: pk.routes.map(function (rt) {
         var on = selKey === 'q:' + rt.id;
-        return { id: rt.id, name: rt.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit', sw: gById[rt.group] ? gById[rt.group].color : '#667085',
+        return { id: rt.id, forName: gById[rt.group] ? gById[rt.group].name : '', name: rt.name, cls: 'tritem' + (on ? ' on' : ''), on: on, pickLabel: on ? 'Done' : 'Edit', sw: gById[rt.group] ? gById[rt.group].color : '#667085',
           group: rt.group, gOpts: gOpts, nPts: rt.pts.length + ' points', placeholder: rName(rt),
           pick: function () { self.setState({ trSel: on ? null : 'q:' + rt.id, trTool: null, trDraft: null }); },
           rename: function (e) { self.pkPatchRoute(rt.id, { name: String(e.target.value || '').slice(0, 80) }); },

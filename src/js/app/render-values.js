@@ -900,7 +900,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       saveBad: !!s.saveBad, saveCls: 'savest' + (s.saveBad ? ' bad' : ''), saveText: s.saveBad ? 'Not saved' : s.savedAt ? 'Saved ' + new Date(s.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Updated ' + fmtStamp(d.updatedAt),
       viewOpen: !!s.viewOpen, toggleView: function () { self.setState({ viewOpen: !self.state.viewOpen, hintOpen: false }); },
       histEdit: isEdit && !inSug, histTrack: isTrack && canTrack, histAny: !!(s.histU || s.histR),
-      hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? 'Click empty ground to let go' : selKind, hasPos: !!selObj && sel.t !== 'k',
+      hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? '' : selKind, hasPos: !!selObj && sel.t !== 'k',
       canUnlock: TL.hasBar && TL.bar.canLock, canCopy: selL.some(function (o) { return o.t !== 'k'; }), clipReady: !!this.clip,
       trackHint: canBuild ? 'Select a building on the map or in this list to update its construction progress.' : canBudget ? 'Select a building on the map or in this list to change its purchase requests and orders. Phases and tranches are under Phases.' : 'Select a building on the map or in this list to see its progress and budget.',
       segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''),

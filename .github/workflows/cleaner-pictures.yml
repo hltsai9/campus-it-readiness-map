@@ -16,7 +16,9 @@ jobs:
       - run: |
           git fetch --depth=1 origin 05ca3a3697ec043144fcec86f88582f6da1dbe1e 2>/dev/null || git fetch --depth=1 origin easier-editing
           mkdir -p before && git archive FETCH_HEAD index.html config.json demomap demosop demologo | tar -x -C before
-          cd tests && npm ci && node cleaner.mjs
+          cd tests && npm ci
+          printf "%s\n" present track detail edit traffic inside suggest tips | MOUSE=1 xargs -P 3 -I{} node cleaner.mjs {}
+          node cleaner.mjs phone
         env: { CHROME: /usr/bin/google-chrome }
       - if: ${{ !cancelled() }}
         run: |
