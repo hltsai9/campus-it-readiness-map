@@ -3,6 +3,7 @@ name: Drag check
 on:
   push:
     branches: [easier-editing]
+concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
@@ -12,7 +13,11 @@ jobs:
       matrix:
         browser: [webkit, firefox, chromium]
         map: [m1, satellite, fab21]
-    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+        on: [ubuntu-latest]
+        include:
+          - { browser: webkit, map: m1, on: macos-latest }
+          - { browser: webkit, map: fab21, on: macos-latest }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
