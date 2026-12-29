@@ -1,22 +1,9 @@
-// Shared by the page tests and the picture scripts: a small web server, Chrome, and helpers to open and click the page.
-import http from 'node:http';
+// Shared by the page tests and the picture scripts: Chrome, and helpers to open and click the page.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
-
-const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..'), out = path.join(here, 'out');
-fs.mkdirSync(path.join(out, 'guide'), { recursive: true });
-const TYPES = { '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript' };
-const server = http.createServer((q, r) => {
-  const p = path.normalize(path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)));
-  const f = p.endsWith(path.sep) || p === root ? path.join(p, 'index.html') : p;
-  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
-});
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-export const WEB = `http://127.0.0.1:${server.address().port}/index.html`;
-export const DISK = pathToFileURL(path.join(root, 'index.html')).href;
+import { WEB, DISK, out, root, close } from './serve.mjs';
+export { WEB, DISK };
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true,
@@ -73,7 +60,7 @@ export async function open(url, { role = 'admin', phone = false, look = 'current
   return page;
 }
 export const pickBuilding = (p) => p.st(() => { const b = __app.state.data.buildings.find((x) => x.steps.length); __app.setState({ sel: { t: 'b', id: b.id }, extra: [] }); return b.id; });
-export const stop = async () => { await browser.close(); server.close(); };
+export const stop = async () => { await browser.close(); close(); };
 export const outDir = out;
 export const put = (name, text) => { const f = path.join(out, name); fs.writeFileSync(f, text); return f; };
 export const demo = (name) => fs.readFileSync(path.join(root, 'demomap', name), 'utf8');

@@ -1,0 +1,22 @@
+# Clicks and drags buildings in Safari's engine (on a Mac), Firefox and Chrome, and looks at what is really drawn.
+name: Drag check
+on:
+  push:
+    branches: [easier-editing]
+permissions:
+  contents: read
+jobs:
+  drag:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox, chromium]
+        map: [m1, satellite, fab21]
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: cd tests && node drag.mjs ${{ matrix.browser }} ${{ matrix.map }}

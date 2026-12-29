@@ -2,6 +2,11 @@
   "name": "campus-it-readiness-map-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node browser.mjs" },
-  "dependencies": { "puppeteer-core": "^24" }
+  "scripts": {
+    "test": "node browser.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1",
+    "puppeteer-core": "^24"
+  }
 }
