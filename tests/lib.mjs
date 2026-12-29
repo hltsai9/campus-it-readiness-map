@@ -74,5 +74,4 @@ export const pickBuilding = (p) => p.st(() => { const b = __app.state.data.build
 export const stop = async () => { await browser.close(); server.close(); };
 export const outDir = out;
 export const put = (name, text) => { const f = path.join(out, name); fs.writeFileSync(f, text); return f; };
-export const have = (f) => fs.existsSync(path.join(root, f));
 export const demo = (name) => fs.readFileSync(path.join(root, 'demomap', name), 'utf8');

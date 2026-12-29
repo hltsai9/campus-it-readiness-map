@@ -2,7 +2,7 @@
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
 // A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads (cars and joined roads), inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
-import { open, wait, pickBuilding, stop, put, demo, have, WEB, DISK } from './lib.mjs';
+import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
 let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
@@ -283,16 +283,13 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
   }
   // close views, to look at
   const views = { 'm-osm-fab21c': [[7350, 420, 0.9], [7300, 5150, 0.75], [330, 6000, 0.6], [1700, 700, 0.9], [4300, 5300, 0.7]], 'm-satellite': [[3200, 1950, 1.1]], m1: [[700, 450, 1.2]] };
-  for (const page of [WEB, ...(await have('before/index.html') ? [WEB.replace('index.html', 'before/index.html')] : [])]) {
-    const q = page === WEB ? p : await open(page, { look });
-    for (const id in views) for (const [i, [x, y, z]] of views[id].entries()) {
-      await q.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(i ? 300 : 2000);
-      await q.st((x, y, z) => { const d = __app.state.data; __app.setState({ leftHidden: true, view: camHold(Object.assign({}, __app.state.view, { rot: 0, tilt: 28, zoom: z, panX: 0, panY: 0, panZ: 0 }), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, z); await wait(look === 'real' ? 2500 : 900);
-      await q.shot(`roads-${look}-${id}-${i}${page === WEB ? '' : '-before'}`);
-    }
-    ok(`roads, ${look}: no page errors`, !q.errs.length, q.errs);
-    await q.done();
+  for (const id in views) for (const [i, [x, y, z]] of views[id].entries()) {
+    await p.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(i ? 300 : 2000);
+    await p.st((x, y, z) => { const d = __app.state.data; __app.setState({ view: camHold(Object.assign({}, __app.state.view, { rot: 0, tilt: 28, zoom: z, panX: 0, panY: 0, panZ: 0 }), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, z); await wait(look === 'real' ? 2500 : 900);
+    await p.shot(`roads-${look}-${id}-${i}`);
   }
+  ok(`roads, ${look}: no page errors`, !p.errs.length, p.errs);
+  await p.done();
 });
 
 await part('entry', async () => {

@@ -4,6 +4,8 @@ Interactive 3D map of campus buildings showing IT readiness status (IT ready, In
 
 **Guides, with pictures:** [every feature, for admins](docs/guide.md) and [for everyone else, including each team](docs/guide-for-everyone.md).
 
+**Fab 21 roads:** [compared with Google Maps and OpenStreetMap](docs/roads-check.md).
+
 **Open `index.html` in any browser.** It is a single self-contained page (fonts load from Google Fonts), and it also works as a GitHub Pages site.
 
 Changes you make (ticked steps, edits, new maps) are saved in your browser's local storage. Use **Files** at the top right to move work between browsers.

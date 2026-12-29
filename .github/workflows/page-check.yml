@@ -18,17 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd tools && npm ci && npm run check
-      - if: startsWith(matrix.part, 'roads')
-        run: git fetch -q --depth=1 origin 54505146e8ca6ecb6bc993510b8f5fbb8b8cd4da && mkdir -p before && git show FETCH_HEAD:index.html > before/index.html && cp -r demomap before/ && git show FETCH_HEAD:demomap/fab21.json > before/demomap/fab21.json
       - run: cd tests && npm ci && node browser.mjs ${{ matrix.part }}
         env: { CHROME: /usr/bin/google-chrome }
-      - if: always() && startsWith(matrix.part, 'roads') && contains(github.event.head_commit.message, '[roads]')
-        run: |
-          mkdir -p docs/pictures/roads && cp tests/out/roads-*.webp docs/pictures/roads/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/pictures/roads
-          git diff --cached --quiet || (git commit -m "Pictures of the roads, ${{ matrix.part }}" && for k in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; sleep 5; done)
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "checks-${{ matrix.part }}", path: tests/out, retention-days: 7 }

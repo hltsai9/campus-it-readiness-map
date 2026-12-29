@@ -32,3 +32,4 @@ Checked on December 28, 2026, road by road: Google Maps' satellite pictures for 
 | ![43rd Avenue and Dove Valley Road, before](pictures/roads/roads-current-m-osm-fab21c-0-before.webp) | ![43rd Avenue and Dove Valley Road, after](pictures/roads/roads-current-m-osm-fab21c-0.webp) |
 | ![Gate 3, before](pictures/roads/roads-current-m-osm-fab21c-1-before.webp) | ![Gate 3, after](pictures/roads/roads-current-m-osm-fab21c-1.webp) |
 | ![51st Avenue and the 303, before](pictures/roads/roads-current-m-osm-fab21c-2-before.webp) | ![51st Avenue and the 303, after](pictures/roads/roads-current-m-osm-fab21c-2.webp) |
+| ![Entrance at Dove Valley Road, before](pictures/roads/roads-current-m-osm-fab21c-3-before.webp) | ![Entrance at Dove Valley Road, after](pictures/roads/roads-current-m-osm-fab21c-3.webp) |
