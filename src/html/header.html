@@ -13,6 +13,7 @@
       </div>
     </sc-if>
   </div>
+  <sc-if value="{{ isSample }}" hint-placeholder-val="{{ true }}"><span class="smpl ph">Sample data</span></sc-if>
   </div>
   <nav aria-label="Map mode">
     <button type="button" data-tip="Presentation" class="{{ segPresent }}" aria-pressed="{{ isPresent }}" onClick="{{ setPresent }}">

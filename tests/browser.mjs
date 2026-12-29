@@ -462,7 +462,7 @@ await part('suggestions', async () => {
   files.push(put('s1.json', (await v.saved(() => v.st(() => __app.saveSugFile()))).t));
   await a.nav('Suggestions'); await a.upload('.shbox input[type=file]', files);
   const all = put('all.json', (await a.saved(() => a.click1('Save map for everyone'))).t);
-  await w.click1('Files'); await w.upload('.modal input[type=file]', [all]); await w.nav('Suggestions'); await w.click1('It’s there');
+  await w.click1('Files'); await w.upload('.modal input[type=file]', [all]); await w.nav('Suggestions'); await w.st(() => document.querySelector('.vote').click()); await wait(400);
   files.push(put('s2.json', (await w.saved(() => w.click1('Save the file to send'))).t));
   await a.upload('.shbox input[type=file]', [...files, files[1]].filter((x, i, l) => l.indexOf(x) === i)); await a.upload('.shbox input[type=file]', files);
   ok('votes from files add up, and the same file twice counts once', await a.st(() => { const t = sugTally(__app.state.sug[0]); return t.yes === 1 && t.no === 0; }));
@@ -500,7 +500,7 @@ await part('names', async () => {
   await p.mouse.move(700, 420); await wait(200); ok('and the name goes when the pointer leaves', (await tip()) === '');
   await p.focus('nav button'); await p.keyboard.press('Tab'); await wait(200); ok('the keyboard shows it too', (await tip()) === 'Tracking', await tip());
   await p.keyboard.press('Enter'); await wait(500); ok('and Enter opens that screen', await p.st(() => __app.state.mode === 'track'));
-  await p.nav('Edit map'); await p.st(() => __app.setState({ sel: { t: 'r', id: __app.state.data.roads[0].id }, extra: [] })); await wait(500);
+  await p.nav('Edit map'); await p.st(() => __app.setState({ sel: { t: 'r', id: __app.state.data.roads.find((r) => !r.shape || r.shape === 'road').id }, extra: [] })); await wait(500);
   const q = await p.st(() => { const b = document.querySelector('.panel .lnbox .why'); if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-tip'); }); ok('a question mark shows its text on a press', q && q.length > 40 && (await tip()) === q, [q, await tip()]);
   const maps = await p.st(() => __app.state.data.maps.map((m) => m.name)); await p.st(() => document.querySelector('.mapbtn').click()); await wait(300);
   ok('the map list shows every map', await p.st((n) => document.querySelectorAll('.mapdd [role=option]').length === n, maps.length));
