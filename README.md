@@ -17,7 +17,7 @@ there sends a sample alert. The sun or moon switches between light and dark.
 
 When an alert is open, the pictures that belong to it are numbered, and the map beside the alert has the same numbers where those
 cameras hang, with what each one sees. Point at any picture to light up its camera on the map, or at a camera to light up its
-picture.
+picture. The small map in the side panel stays away until you're back at all cameras.
 
 The camera pictures are made up, but they follow your map. The browser works them out with the computer's graphics card, so
 they start grainy and get clearer. Each one is kept, so a camera that comes back is not worked out again until the map

@@ -47,7 +47,7 @@ main{display:flex;flex-direction:column;min-height:0}
 .cam:has(.shot:not([data-on]))::before{content:"";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#7d858b;background:#15181a}
 .cam .none .i{width:26px;height:26px}.w .cam:hover{outline:2px solid rgb(255 255 255/.75);outline-offset:-2px}.w .cam:focus-visible{outline:2px solid #7fa9f5;outline-offset:-2px}
 #fmsg{padding:7px 16px;background:var(--pan);border-bottom:1px solid var(--line);font-size:13px;flex:none}#fmsg.bad{color:var(--red)}.w#fmsg button{min-height:26px;padding:0 9px;margin-left:8px;font-size:12.5px}
-aside section{padding:10px;overflow:auto}#asec{flex:1 1 46%}#rsec{flex:0 1 auto;max-height:54%;border-top:1px solid var(--line)}
+aside section{padding:10px;overflow:auto}#asec{flex:1 1 46%}#rsec{flex:0 1 auto;max-height:54%;border-top:1px solid var(--line)}body.bigmap #rsec{display:none}
 .row{display:flex;gap:4px;align-items:center;justify-content:space-between}.chips{display:flex;gap:2px}
 .try{display:flex;gap:4px;margin-top:8px}#kind{flex:1}
 #alerts{display:grid;gap:2px;margin-top:8px}.w .al{display:flex;gap:10px;width:100%;text-align:left;padding:9px 8px;font-weight:400;min-height:0;white-space:normal;border:0;border-radius:5px}.w .al[aria-pressed=true]{background:var(--soft)}
