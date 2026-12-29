@@ -3,6 +3,17 @@
 What was added or changed in the Campus IT Readiness Map, day by day, newest first.
 Dates are in Phoenix time. The `budget-view` branch was merged into `main` on December 17.
 
+## December 29, 2026
+
+These changes are on the `easier-editing` branch.
+
+**Lanes**
+- **Lanes end one at a time.** Where a road gets fewer lanes, the others run straight on, and only the outside lane narrows until it is gone. New lanes begin the same way. It takes about 50 m for each lane, where the roads leave room for it, and the lane lines stay painted all the way.
+- **Slip roads:** the outside lane of the 303 runs on into the exit, and a lane from an entrance joins beside the others.
+- **Cars keep their lane.** Only a car in a lane that ends moves over, into the lane next to it. Before, it could swing across to the far lane.
+- **Roads that split:** where a two-way road becomes two one-way roads, each half runs on into its own road.
+- All of this is worked out while the map is drawn, in both looks. It adds no road objects, and it follows when you move or resize a road.
+
 ## December 28, 2026
 
 These changes are on the `easier-editing` branch.

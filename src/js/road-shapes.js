@@ -3,6 +3,8 @@
 //   e.da / e.db  where the strip ends and the junction's own shape begins (at the road's start / end)
 //   e.ma / e.mb  where the lane lines end
 //   e.ta / e.tb  where a car starts its turn
+// Where a road has more or fewer lanes than the next one, the lanes that go on run straight through, and only the outside
+// ones end or begin (lineUpLanes, laneWidths, laneChange).
 // roadArt turns the network into shapes: strips that run through every bend in one piece, junctions with rounded
 // corners, and lane lines. The Current look (SVG), the flat canvas for phones and Realistic 3D all draw these same shapes.
 function netArms(net, N, n) {
@@ -23,6 +25,52 @@ function sameLanes(a, b) {
   var p = armLanes(a), q = armLanes(b);
   return p.r === q.l && p.l === q.r && Math.abs(p.med - q.med) < 0.5 && Math.abs(a.e.w - b.e.w) < 1.5 && !a.e.one && !b.e.one;
 }
+// One side of a lane change: the arms a and b seen while driving from a into b, and what lines up between them.
+//   R / L = [lanes on a, lanes on b] right / left of the line both roads share;  ca / cb = that line's place, right of each centre
+//   edge: a one-way road whose lanes end on the inside, so that the outside edge is the shared line
+function laneMatch(a, b, edge) {
+  var p = armLanes(a), q = armLanes(b), la = a.e.ln ? a.e.ln.lw : a.e.w, lb = b.e.ln ? b.e.ln.lw : b.e.w, m = { a: a, b: b, la: la, lb: lb, ma: p.med, mb: q.med, R: [p.l, q.r], L: [p.r, q.l], al: 'in' };
+  m.ca = p.r * la + p.med / 2 - a.e.w / 2; m.cb = q.l * lb + q.med / 2 - b.e.w / 2;
+  if (edge) { m.al = 'out'; var t = m.R; m.R = m.L; m.L = t; var g = m.L[0] ? 1 : -1; m.ca = g * a.e.w / 2; m.cb = g * b.e.w / 2; }
+  return m;
+}
+// Move roads a little sideways (e.oa, e.ob) so that lanes which go on line up where two roads meet. The step is spread
+// over the whole length of the roads, so they still look straight, and it fades out along long roads.
+function lineUpLanes(net) {
+  var at = {}, G = [], key = function (a) { return a.e.i * 2 + a.end; };
+  // s = the shift to the right of the driving direction from a into b; an arm's own shift is to the right of its road
+  var put = function (g, a, toward, k) { if (at[key(a)]) return; var sg = (toward ? a.end : !a.end) ? 1 : -1, o = { g: g, a: a, sg: sg, k: k * sg }; at[key(a)] = o; g.on.push(o); };
+  net.nodes.forEach(function (N) {
+    if (N.ring) { N.arms.forEach(function (a) { put({ v: 0, on: [], fix: 1 }, a, true, 0); }); return; }
+    N.match.forEach(function (m) {
+      var ga = at[key(m.a)], gb = at[key(m.b)], g, z, ca = m.ca, cb = N.kind === 'split' ? m.cb * 0.5 : m.cb; // the two halves of a road that splits bend apart a little as well
+      if (ga && gb) return;
+      if (gb) { put(gb.g, m.a, true, gb.k * (gb.a.end ? -1 : 1) + cb - ca); return; }
+      if (!ga) { g = { v: 0, on: [] }; G.push(g); put(g, m.a, true, 0); ga = at[key(m.a)]; z = 0; } else { g = ga.g; z = ga.k * (ga.a.end ? 1 : -1); if (ga.sg !== (m.a.end ? 1 : -1)) return; }
+      put(g, m.b, false, z + ca - cb);
+    });
+    if (N.slip) {
+      var S = N.slip, o = at[key(S.by)], tow = S.by === N.match[0].a; if (o) put(o.g, S.c, S.near === N.match[0].a, o.k * o.sg + S.side * Math.max(0, S.by.e.w - S.c.e.w) / 2);
+    }
+    N.arms.forEach(function (a) { if (!at[key(a)]) { var g2 = { v: 0, on: [] }; G.push(g2); put(g2, a, true, 0); } });
+  });
+  var val = function (o) { return o.g.v * o.sg + o.k; }, EPS = 3e-6;
+  if (G.every(function (g) { return g.on.every(function (o) { return !o.k; }); })) return;
+  for (var it = 0; it < 1500; it++) {
+    var big = 0;
+    G.forEach(function (g) {
+      var up = 0, dn = 0;
+      g.on.forEach(function (o) {
+        var e = o.a.e, t = at[e.i * 2 + (o.a.end ? 0 : 1)]; if (!t || t.g === g || e.one) return;
+        var w = 1 / Math.max(e.L, 1), z = EPS * Math.max(e.L, 300); up += o.sg * (w * val(t) - (w + z) * o.k); dn += w + z;
+      });
+      if (!dn) return;
+      var v = up / dn; big = Math.max(big, Math.abs(v - g.v)); g.v = v;
+    });
+    if (big < 0.004) break;
+  }
+  Object.keys(at).forEach(function (k) { var o = at[k], v = val(o); if (Math.abs(v) < 0.02 || o.a.e.one) v = 0; o.a.e[o.a.end ? 'ob' : 'oa'] = v; });
+}
 function roadJoints(net) {
   var set = function (a, d, m, t) { var s = a.end ? 'b' : 'a'; a.e['d' + s] = d; a.e['m' + s] = Math.max(m, d); a.e['t' + s] = t; };
   net.edges.forEach(function (e) { e.da = e.db = e.ma = e.mb = e.ta = e.tb = 0; });
@@ -32,11 +80,18 @@ function roadJoints(net) {
     if (th < 0.004) return 0;
     return Math.min(room, th < 0.6 ? w * 5 : Math.max(w * 0.7, 1.7 * w * Math.tan(Math.min(th, 2.6) / 2)));
   };
-  // how long a change of width or lane count takes
-  var taper = function (a, b) { return Math.min(Math.min(a.e.L, b.e.L) * 0.44, 10 + 3 * Math.abs(a.e.w - b.e.w)); };
+  // how long a change of lanes takes: about 50 m for each lane that ends or begins, where the roads leave room for it
+  var taper = function (m) {
+    var n = Math.max(Math.abs(m.R[0] - m.R[1]), Math.abs(m.L[0] - m.L[1])), w = Math.max(m.la, m.lb);
+    return n ? Math.min(n * w * 15, 560) : 16 + 5 * Math.max(Math.abs(m.a.e.w - m.b.e.w), 2 * Math.abs(m.la - m.lb));
+  };
+  var turn = function (a, b) { return Math.PI - Math.acos(clamp(a.hx * b.hx + a.hy * b.hy, -1, 1)); };
+  var oneWay = function (a) { var p = armLanes(a); return !p.r || !p.l; };
+  // later: lane changes that wait until every other junction has taken its part of the roads
+  var later = [], link = function (N, m) { N.match.push(m); N.links.push({ a: m.a, b: m.b, al: m.al }); };
   net.nodes.forEach(function (N, n) {
     var arms = N.arms = netArms(net, N, n);
-    N.kind = 'end'; N.slow = false; N.pair = N.taper = null;
+    N.kind = 'end'; N.slow = false; N.pair = N.slip = null; N.taper = []; N.match = []; N.links = [];
     if (N.ring) {
       N.kind = 'ring'; N.slow = true;
       var g = N.ring, gap = g.ro - g.R;
@@ -44,16 +99,29 @@ function roadJoints(net) {
       return;
     }
     if (arms.length === 1) { set(arms[0], 0, 0, N.gate ? 0 : Math.min(arms[0].e.w * 0.6, arms[0].e.L * 0.4)); N.slow = !N.gate; return; }
-    var turn = function (a, b) { return Math.PI - Math.acos(clamp(a.hx * b.hx + a.hy * b.hy, -1, 1)); };
     if (arms.length === 2) {
       var th = turn(arms[0], arms[1]), T = bend(arms[0], arms[1], th), ok = sameLanes(arms[0], arms[1]) && arms[0].e.lvl === arms[1].e.lvl && th < 2.7;
-      if (!ok) { T = Math.max(T, taper(arms[0], arms[1])); N.taper = [arms[0], arms[1]]; }
+      var mt = laneMatch(arms[0], arms[1]); link(N, mt);
+      if (!ok) { N.taper = [mt]; later.push({ N: N, m: mt, min: T, on: arms }); }
       N.kind = ok ? 'bend' : 'taper'; if (ok) N.pair = [arms[0], arms[1]];
       N.slow = th > 0.6;
       arms.forEach(function (a) { set(a, T, T, T); });
       return;
     }
     arms.sort(function (a, b) { return a.an - b.an; });
+    // a road that splits into two one-way roads, one each way: each half of it runs on into its own road
+    if (arms.length === 3) {
+      var stem = arms.filter(function (a) { return !oneWay(a) && !a.e.one; }), go = arms.filter(function (a) { return !armLanes(a).l; })[0], come = arms.filter(function (a) { return !armLanes(a).r; })[0];
+      if (stem.length === 1 && go && come && turn(stem[0], go) < 0.5 && turn(stem[0], come) < 0.5 && come.hx * go.hy - come.hy * go.hx > 0 && arms[0].e.lvl === arms[1].e.lvl && arms[1].e.lvl === arms[2].e.lvl) {
+        N.kind = 'split';
+        [go, come].forEach(function (b) {
+          var m = laneMatch(stem[0], b); if (b === go) m.L = [0, 0]; else m.R = [0, 0];
+          link(N, m); N.taper.push(m); set(b, 4, 4, 4); later.push({ N: N, m: m, min: 4, on: [b] });
+        });
+        set(stem[0], 4, 4, 4);
+        return;
+      }
+    }
     // a slip road: one road runs straight on, the others leave or join it at a flat angle
     var best = null;
     arms.forEach(function (a, i) { arms.forEach(function (b, j) {
@@ -62,16 +130,37 @@ function roadJoints(net) {
       if (t < 0.35 && (!best || sc < best.sc)) best = { a: a, b: b, t: t, sc: sc, same: same };
     }); });
     if (best && arms.every(function (c) { return c === best.a || c === best.b || Math.max(turn(c, best.a), turn(c, best.b)) > Math.PI - 0.6; })) {
-      N.kind = 'merge'; N[best.same ? 'pair' : 'taper'] = [best.a, best.b];
-      var T1 = Math.max(bend(best.a, best.b, best.t) * 0.5, best.same ? 0 : taper(best.a, best.b));
+      N.kind = 'merge'; if (best.same) N.pair = [best.a, best.b];
+      var T1 = bend(best.a, best.b, best.t) * 0.5, sl = arms.length === 3 ? arms.filter(function (c) { return c !== best.a && c !== best.b; })[0] : null, near = null, wide = null, side = 0, inner = false;
+      if (sl) {
+        near = turn(sl, best.a) > turn(sl, best.b) ? best.a : best.b;
+        side = sl.hx * best.a.hy - sl.hy * best.a.hx > 0 ? 1 : -1; // 1 = right of the way from a into b
+        // lanes end where the slip road is: on the inside only where it leaves a one-way road on that side
+        var pa = armLanes(best.a), pb = armLanes(best.b), rt = !pa.r && !pb.l, lt = !pa.l && !pb.r;
+        inner = (rt && side < 0) || (lt && side > 0);
+        N.slip = { c: sl, e: sl.e, near: near, by: near === best.a ? best.b : best.a, side: side, al: inner ? 'in' : 'out' };
+        arms.forEach(function (o) { if (o !== sl) N.links.push({ a: sl, b: o, al: N.slip.al }); });
+      }
+      var mm = laneMatch(best.a, best.b, inner); link(N, mm);
+      if (!best.same) {
+        N.taper = [mm];
+        // the lane runs on at full width as far as the slip road, and ends beside it
+        if (sl && near.e.w < N.slip.by.e.w) { wide = N.slip.by; T1 = 3; }
+        later.push({ N: N, m: mm, min: T1, on: wide ? [near] : [best.a, best.b] });
+      }
       arms.forEach(function (c) {
         if (c === best.a || c === best.b) { set(c, T1, T1, Math.max(T1, Math.min(c.e.w * 1.5, c.e.L * 0.3))); return; }
         var ph = Math.min(Math.PI - turn(c, best.a), Math.PI - turn(c, best.b)), m = clamp((c.e.w + best.a.e.w) / 2 / Math.sin(Math.max(ph, 0.08)), c.e.w, c.e.w * 6);
-        set(c, Math.min(c.e.w * 0.6, c.e.L * 0.3), Math.min(m, c.e.L * 0.8), Math.min(m, c.e.L * 0.45));
+        set(c, wide ? 1 : Math.min(c.e.w * 0.6, c.e.L * 0.3), Math.min(m, c.e.L * 0.8), Math.min(m, c.e.L * 0.45));
       });
       return;
     }
     N.kind = 'cross'; N.slow = true;
+    // lanes run straight across too
+    var free = arms.slice(), op;
+    while ((op = (function () { var o = null; free.forEach(function (a, i) { free.forEach(function (b, j) { var t = turn(a, b); if (j > i && t < 0.35 && (!o || t < o.t)) o = { a: a, b: b, t: t }; }); }); return o; })())) {
+      link(N, laneMatch(op.a, op.b)); free = free.filter(function (a) { return a !== op.a && a !== op.b; });
+    }
     arms.forEach(function (a) { a.T = 2; });
     arms.forEach(function (a, i) {
       var b = arms[(i + 1) % arms.length], ph = b.an - a.an; if (ph <= 0) ph += Math.PI * 2;
@@ -81,10 +170,53 @@ function roadJoints(net) {
     });
     arms.forEach(function (a) { var w = Math.max.apply(null, arms.map(function (o) { return o.e.w; })), T2 = Math.min(a.T, w * 2.6, a.e.L * 0.7); set(a, T2, T2 + 3, T2); });
   });
+  // lane changes take what the other junctions leave of each road; two lane changes on one road share it
+  var isLate = {}; later.forEach(function (o) { o.on.forEach(function (a) { isLate[a.e.i * 2 + a.end] = 1; }); });
+  var rooms = later.map(function (o) {
+    var r = o.on.map(function (a) { var e = a.e, oth = isLate[e.i * 2 + (a.end ? 0 : 1)]; return Math.max(e.L * 0.3, oth ? e.L * 0.48 : e.L * 0.96 - (a.end ? e.ma : e.mb)); });
+    var want = Math.max(taper(o.m), o.min * o.on.length), T = [Math.min(want / r.length, r[0])];
+    if (r.length > 1) { T[1] = Math.min(want - T[0], r[1]); T[0] = Math.min(want - T[1], r[0]); }
+    return T.map(function (t) { return Math.max(t, o.min); });
+  });
+  later.forEach(function (o, i) { o.on.forEach(function (a, j) { set(a, rooms[i][j], rooms[i][j], rooms[i][j]); }); });
+  lineUpLanes(net);
   // a short road shares its length between its two junctions
   net.edges.forEach(function (e) {
     [['da', 'db', 0.98], ['ma', 'mb', 1], ['ta', 'tb', 0.94]].forEach(function (k) { var s = e[k[0]] + e[k[1]], max = e.L * k[2]; if (s > max) { e[k[0]] *= max / s; e[k[1]] *= max / s; } });
   });
+}
+// How wide each lane beside the shared line is, t = 0 at the start of a lane change and 1 at its end.
+// Lanes that go on keep their width. Of the others the outermost ends first, one after the other.
+function laneWidths(n, la, lb, t) {
+  var k = Math.abs(n[0] - n[1]), m = Math.min(n[0], n[1]), out = [], p = n[0] > n[1] ? t : 1 - t;
+  for (var i = 0; i < Math.max(n[0], n[1]); i++) out.push(i < m ? la + (lb - la) * t : (n[0] > n[1] ? la : lb) * (1 - clamp(p * k - (k - 1 - (i - m)), 0, 1)));
+  return out;
+}
+// The shapes of a lane change: one strip of asphalt and the lines on it
+function laneChange(m, p, q, lvl) {
+  var P = { x: p.x + p.hy * m.ca, y: p.y - p.hx * m.ca, hx: -p.hx, hy: -p.hy }, Q = { x: q.x - q.hy * m.cb, y: q.y + q.hx * m.cb, hx: q.hx, hy: q.hy };
+  var c = plSame([[P.x, P.y]].concat(bendPts(P, Q), [[Q.x, Q.y]])); if (c.length < 2) return [];
+  var len = plLen(c), n = Math.max(6, Math.min(60, Math.ceil(len / 9))), pts = [[P.x, P.y]], i;
+  for (i = 1; i < n; i++) { var cut = plCut(c, 0, len * i / n); pts.push(cut[cut.length - 1]); } pts.push([Q.x, Q.y]);
+  var one = plOff(pts, 1), at = function (i, o) { return [pts[i][0] + (one[i][0] - pts[i][0]) * o, pts[i][1] + (one[i][1] - pts[i][1]) * o]; }, out = [], edge = {}, sum = { R: [], L: [] };
+  // the places of the lane edges on each side, from the shared line outwards
+  ['R', 'L'].forEach(function (s) {
+    for (i = 0; i <= n; i++) { var t = i / n, x = m.al === 'in' ? (m.ma + (m.mb - m.ma) * t) / 2 : 0, w = laneWidths(m[s], m.la, m.lb, t); if (!w.length) x = 0; sum[s].push([x].concat(w.map(function (v) { return x += v; }))); }
+    edge[s] = sum[s].map(function (a, j) { return at(j, (s === 'R' ? 1 : -1) * a[a.length - 1]); });
+  });
+  out.push({ k: 'road', lvl: lvl, pts: edge.R.concat(edge.L.slice().reverse()), strip: [edge.L, edge.R], ids: [m.a.e.id, m.b.e.id] });
+  var line = function (w, col, dash, f) { // f = place at each step, or null where there is no such line
+    var run = []; for (var j = 0; j <= n + 1; j++) { var o = j <= n ? f(j) : null; if (o != null) run.push(at(j, o)); else { if (plLen(run) > 6) out.push({ k: 'line', lvl: lvl, pts: run, w: w, c: col, dash: dash }); run = []; } }
+  };
+  ['R', 'L'].forEach(function (s) {
+    for (var k = 1; k < Math.max(m[s][0], m[s][1]); k++) (function (k) { line(1.4, 'white', [10, 10], function (j) { var a = sum[s][j]; return a[k + 1] - a[k] > 1.2 ? (s === 'R' ? 1 : -1) * a[k] : null; }); })(k);
+  });
+  // the middle of a two-way road
+  var both = function (j) { var a = sum.R[j], b = sum.L[j]; return a.length > 1 && b.length > 1 && a[a.length - 1] > 1.2 && b[b.length - 1] > 1.2; }, pl = function (a) { return a.e.ln && a.e.ln.plain; };
+  if ((pl(m.a) || pl(m.b)) && !m.ma && !m.mb) line(Math.min(m.a.e.w, m.b.e.w) >= 18 ? 1.8 : 1.3, 'white', [14, 14], function (j) { return both(j) ? 0 : null; });
+  else if (m.ma > 0 && m.mb > 0) out.push({ k: 'med', lvl: lvl, pts: pts, w: Math.min(m.ma, m.mb), id: m.a.e.id, walk: null });
+  else if (m.al === 'in') [-1.1, 1.1].forEach(function (o) { line(0.9, 'yellow', null, function (j) { return both(j) ? o : null; }); });
+  return out;
 }
 function cornerR(a, b) { return clamp(Math.min(a.e.w, b.e.w) * 0.65, 5, 26); }
 // ---- polylines ----
@@ -190,12 +322,16 @@ function roadArt(net) {
   // junctions
   net.nodes.forEach(function (N) {
     var lvl = N.arms.reduce(function (m, a) { return Math.max(m, a.e.lvl); }, 0), side = function (p, w) { return [p.x - p.hy * w / 2, p.y + p.hx * w / 2]; };
-    if (N.taper) {
-      var a = N.taper[0], b = N.taper[1], p = pose(a, trim(a)), q = pose(b, trim(b)), c = plSame([[p.x, p.y]].concat(bendPts({ x: p.x, y: p.y, hx: -p.hx, hy: -p.hy }, q), [[q.x, q.y]]));
-      if (c.length < 2) return;
-      var one = plOff(c, 1), L = c.map(function (pt, i) { var t = i / (c.length - 1), w = (a.e.w + (b.e.w - a.e.w) * t) / 2, dx = one[i][0] - pt[0], dy = one[i][1] - pt[1]; return [[pt[0] - dx * w, pt[1] - dy * w], [pt[0] + dx * w, pt[1] + dy * w]]; });
-      var l = L.map(function (x) { return x[0]; }), r = L.map(function (x) { return x[1]; });
-      out.push({ k: 'road', lvl: lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: [a.e.id, b.e.id] });
+    if (N.taper.length) {
+      N.taper.forEach(function (m) { out = out.concat(laneChange(m, pose(m.a, trim(m.a)), pose(m.b, trim(m.b)), lvl)); });
+    }
+    // a slip road on the ground that joins a bridge: no edge between the two while they run side by side
+    if (N.slip && N.slip.e.lvl < lvl) {
+      var sc = N.slip.c, sm = Math.min(sc.end ? sc.e.mb : sc.e.ma, sc.e.L), sp = []; for (var si = 0; si <= 8; si++) sp.push(pose(sc, sm * si / 8));
+      var sw = sc.e.w - 0.5, sl = sp.map(function (z) { return side(z, -sw); }), sr = sp.map(function (z) { return side(z, sw); });
+      out.push({ k: 'road', lvl: lvl, open: true, pts: sr.concat(sl.slice().reverse()), strip: [sl, sr], ids: [sc.e.id] });
+    }
+    if (N.taper.length) {
     } else if (N.kind === 'cross') {
       var pts = [], n = N.arms.length;
       N.arms.forEach(function (a, i) {
@@ -211,7 +347,7 @@ function roadArt(net) {
         if (dp < 0.1 || dq < 0.1) { pts.push(C); return; }
         pts = pts.concat(quadPts([C[0] + (P[0] - C[0]) * ex / dp, C[1] + (P[1] - C[1]) * ex / dp], C, [C[0] + (Q[0] - C[0]) * ex / dq, C[1] + (Q[1] - C[1]) * ex / dq]));
       });
-      out.push({ k: 'road', lvl: lvl, pts: plSame(pts), mid: [N.x, N.y], ids: N.arms.map(function (a) { return a.e.id; }) });
+      out.push({ k: 'road', lvl: lvl, pts: plSame(pts), mid: N.arms.reduce(function (c, a) { var z = pose(a, 0); return [c[0] + z.x / n, c[1] + z.y / n]; }, [0, 0]), ids: N.arms.map(function (a) { return a.e.id; }) });
       // where a road on the ground runs up to a bridge: no kerb across it
       N.arms.forEach(function (a) {
         if (a.e.lvl === lvl) return;

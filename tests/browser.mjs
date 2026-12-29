@@ -268,11 +268,26 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
             q = w;
           }
         });
+        // where the number of lanes changes: a car goes sideways only when its own lane ends, and by no more lanes than end there
+        const lanes = { spots: 0, stay: 0, over: [] };
+        net.nodes.forEach((N, n) => N.taper.forEach((m) => [[m.a, m.b], [m.b, m.a]].forEach(([a, b]) => {
+          const dir = a.end ? 1 : -1, xdir = b.end ? -1 : 1; if (!netOk(a.e, dir) || !netOk(b.e, xdir)) return;
+          lanes.spots++;
+          const c0 = laneCount(a.e, dir), c1 = laneCount(b.e, xdir), lw = Math.max(m.la, m.lb);
+          for (let k = 0; k < c0; k++) {
+            const t = laneInto(net, n, a.e, dir, b.e, xdir, k, Math.random), p = netAt(net, a.e, dir > 0 ? a.e.L - a.e.tb : a.e.ta, dir, k), q = netAt(net, b.e, xdir > 0 ? b.e.ta : b.e.L - b.e.tb, xdir, t);
+            const D = Math.hypot(q.x - p.x, q.y - p.y), side = Math.abs((q.x - p.x) * (p.hy + q.hy) / 2 - (q.y - p.y) * (p.hx + q.hx) / 2), turn = p.hx * q.hx + p.hy * q.hy < 0.98;
+            const ending = m.al === 'in' ? k >= c1 : k < c0 - c1, most = ending ? (c0 - c1) * lw * 1.15 : lw * 0.6;
+            if (!ending) lanes.stay++;
+            if (N.kind !== 'split' && !turn && side > most) lanes.over.push([a.e.id, b.e.id, k, t, Math.round(side), Math.round(D)]);
+          }
+        })));
         const ends = net.nodes.filter((N) => N.edges.length === 1 && !N.gate).map((N) => [Math.round(N.x), Math.round(N.y)]);
-        return { missing, bad, where: Object.keys(where).slice(0, 12), roads: net.edges.length, seen: seen.size, ends };
+        return { missing, bad, where: Object.keys(where).slice(0, 12), roads: net.edges.length, seen: seen.size, ends, lanes };
       });
       ok(`${id}: every road is drawn`, !r.missing.length, r.missing);
       ok(`${id}: cars never stop, leave the road, slide sideways or go the wrong way`, !r.bad.still && !r.bad.off && !r.bad.wrong && r.bad.side < 4, r);
+      ok(`${id}: where lanes end or begin, the other lanes run straight on`, !r.lanes.over.length, r.lanes);
       if (id.includes('fab21')) ok(`${id}: only the six roads that really end do so inside the map`, r.ends.length === 6, r.ends);
       ok(`${id}: cars get to nearly every road`, r.seen > r.roads * 0.7, r);
     }

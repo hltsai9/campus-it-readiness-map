@@ -5,7 +5,7 @@
 //
 // net.nodes: { x, y, edges, gate, ends: [arms] }
 // net.edges: { t: 'line' | 'arc', a, b (nodes), L, w, ln (lanes), offF / offR (lane positions along / back), noF / noR
-//   (no lanes that way), ta / tb (how far before each end a car starts its turn), lvl, id (the road it came from) }
+//   (no lanes that way), ta / tb (how far before each end a car starts its turn), oa / ob (roadShift), lvl, id (the road it came from) }
 function roadNet(roads, mapW, mapD) {
   var pieces = [], rings = [];
   (roads || []).forEach(function (r) {
@@ -184,7 +184,7 @@ function roadNet(roads, mapW, mapD) {
   nodes.forEach(function (N) { N.x /= N.c; N.y /= N.c; delete N.c; delete N.rank; });
   var nk = function (k) { return nodeOf[find(k)]; };
   var edges = [];
-  var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; e.ta = e.tb = 0; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
+  var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; e.ta = e.tb = e.oa = e.ob = 0; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
   all.forEach(function (p) {
     var st = p.stops, lo = laneOffs(p.ln);
     for (var m = 0; m + 1 < st.length; m++) {
@@ -241,10 +241,18 @@ function roadNet(roads, mapW, mapD) {
 function netPt(net, e, u) {
   if (e.t === 'line') {
     var A = net.nodes[e.a], B = net.nodes[e.b], hx = (B.x - A.x) / e.L, hy = (B.y - A.y) / e.L;
-    return { x: A.x + hx * u, y: A.y + hy * u, hx: hx, hy: hy };
+    return roadShift(e, u, { x: A.x + hx * u, y: A.y + hy * u, hx: hx, hy: hy });
   }
   var t = e.t0 + (e.t1 - e.t0) * u / e.L, sg = e.t1 > e.t0 ? 1 : -1;
-  return { x: e.cx + e.R * Math.cos(t), y: e.cy + e.R * Math.sin(t), hx: -Math.sin(t) * sg, hy: Math.cos(t) * sg };
+  return roadShift(e, u, { x: e.cx + e.R * Math.cos(t), y: e.cy + e.R * Math.sin(t), hx: -Math.sin(t) * sg, hy: Math.cos(t) * sg });
+}
+// A road is drawn and driven a little beside its centre line where that lets lanes run straight on into the next road:
+// e.oa / e.ob = how far to its right at its start / end (lineUpLanes in road-shapes.js)
+function roadShift(e, u, p) {
+  if (!e.oa && !e.ob) return p;
+  var o = e.oa + (e.ob - e.oa) * u / e.L, m = (e.ob - e.oa) / e.L, l = Math.sqrt(1 + m * m), hx = p.hx, hy = p.hy;
+  p.x -= hy * o; p.y += hx * o; p.hx = (hx - hy * m) / l; p.hy = (hy + hx * m) / l;
+  return p;
 }
 // A car's place in its lane: u = distance from the road's start, dir 1 = along it, -1 = back, ln = its lane number
 function netAt(net, e, u, dir, ln) {
@@ -278,6 +286,23 @@ function netTurn(p, q) {
   for (var i = 1; i <= n; i++) { var c = bezAt(b, i / n); s.push(s[i - 1] + Math.hypot(c.x - o.x, c.y - o.y)); o = c; }
   return { b: b, s: s, L: s[n], sharp: th > 0.6 };
 }
+// The lanes open to a car on this road going this way; lane 0 is the one next to the middle of the road
+function laneCount(e, dir) { return Math.max(1, (dir > 0 ? e.offF : e.offR).length); }
+// The lane a car takes on its next road. Straight on it stays in its lane, and only a car whose lane ends moves over.
+// N.links says which lanes run on into each other: al 'in' = counted from the middle of the road, 'out' = from the outside.
+function laneInto(net, n, e, dir, x, xdir, ln, rnd) {
+  var N = net.nodes[n], c0 = laneCount(e, dir), c1 = laneCount(x, xdir), k = null;
+  if (c1 === 1) return 0;
+  (N.links || []).forEach(function (o) {
+    var i = function (a, E, end) { return a.e === E && a.end === end; }, f = dir > 0 ? 1 : 0, t = xdir > 0 ? 0 : 1;
+    if ((i(o.a, e, f) && i(o.b, x, t)) || (i(o.b, e, f) && i(o.a, x, t))) k = o.al;
+  });
+  if (k === 'in') return Math.min(ln, c1 - 1);
+  if (k === 'out') return clamp(ln + c1 - c0, 0, c1 - 1);
+  var p = netPt(net, e, dir > 0 ? e.L : 0), q = netPt(net, x, xdir > 0 ? 0 : x.L), s = dir * xdir, turn = Math.atan2((p.hx * q.hy - p.hy * q.hx) * s, (p.hx * q.hx + p.hy * q.hy) * s);
+  if (N.ring) return Math.floor(rnd() * c1);
+  return turn > 0.6 ? c1 - 1 : turn < -0.6 ? 0 : Math.min(ln, c1 - 1); // a right turn into the outside lane, a left turn into the inside one
+}
 // Pick the road a car takes at the end of its road: straight on is likelier, back the way it came only at a dead end.
 // jump = it leaves the map here (or its one-way road ends) and comes back in somewhere else.
 function netNext(net, car, rnd) {
@@ -300,6 +325,15 @@ function netNext(net, car, rnd) {
       opts.push({ e: ei, dir: o[1], wt: (dot > 0.7 ? 3 : 1) * (x.blind && !e.blind ? 0.06 : 1) });
     });
   });
+  // where a slip road leaves, only the lanes that lead to it go there, and a lane that ends there mostly does
+  if (N.slip && opts.length > 1) {
+    var S = N.slip, so = opts.filter(function (o) { return o.e === S.e.i; })[0], c0 = laneCount(e, car.dir), cl = clamp(car.ln || 0, 0, c0 - 1);
+    if (so && e !== S.e) {
+      var lead = S.al === 'in' ? cl < laneCount(S.e, so.dir) : cl >= c0 - laneCount(S.e, so.dir);
+      if (!lead) opts = opts.filter(function (o) { return o !== so; });
+      else opts.forEach(function (o) { if (o !== so && (S.al === 'in' ? c0 - 1 - cl : cl) >= laneCount(net.edges[o.e], o.dir)) o.wt *= 0.15; });
+    }
+  }
   if (!opts.length) {
     if (sharp) return sharp;
     if (netOk(e, -car.dir)) return { e: e.i, dir: -car.dir };
@@ -347,7 +381,9 @@ function netStep(net, car, d, rnd) {
     var e = net.edges[car.e], left = car.dir > 0 ? e.L - e.tb - car.u : car.u - e.ta;
     if (d < left) { car.u += car.dir * d; return; }
     d -= Math.max(0, left);
+    car.ln = (car.ln || 0) % laneCount(e, car.dir);
     var from = netAt(net, e, car.dir > 0 ? e.L - e.tb : e.ta, car.dir, car.ln), nx = netNext(net, car, rnd), x = net.edges[nx.e];
+    car.ln = nx.jump ? Math.floor(rnd() * laneCount(x, nx.dir)) : x === e ? 0 : laneInto(net, car.dir > 0 ? e.b : e.a, e, car.dir, x, nx.dir, car.ln, rnd);
     car.e = nx.e; car.dir = nx.dir;
     if (nx.jump) { car.u = nx.dir > 0 ? 0 : x.L; continue; }
     car.u = nx.dir > 0 ? x.ta : x.L - x.tb;

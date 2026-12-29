@@ -82,7 +82,7 @@ Pick a group on the left, then the object, then click the map where it goes. Hol
 What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
-- **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and a lane that ends narrows. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
+- **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and where a road gets fewer lanes only the outside lane narrows away while the others run straight on. A car in the lane that ends moves over by one lane. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
 - **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
 - **Laydown yard:** gravel or not.

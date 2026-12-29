@@ -90,6 +90,10 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   and `stallAng` (degrees, 30–90; 90 = square stalls), and `rows: 1` (single row; `rowSide: 'b'` puts it on the bottom/right side, else top/left). Solar parking (`shape: 'solar'`) may carry `panD` (size of each panel across its row, units; missing = 20)
   and `panGap` (gap between panels; missing = 7), see `solarRows`. **Never** use one big multi-map export
   file. Map files don't need `templates`, which come from demosop.
+- **Lanes at a join** are worked out while drawing, never saved: `lineUpLanes` (road-shapes) gives each road end a small
+  sideways shift (`e.oa` / `e.ob`, up to about 4 m; `netPt` adds it for cars and drawing alike) so that the lanes that go on
+  line up, and `laneChange` draws the outside lane that ends or begins (`N.taper` is a list of lane matches). Cars pick their
+  lane in the next road through `N.links` (`laneInto` in road-network).
 - **OpenStreetMap import** (Edit > This map > Import from OpenStreetMap, code in `src/js/osm-import.js` and `src/js/app/osm-import.js`): Overpass
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
