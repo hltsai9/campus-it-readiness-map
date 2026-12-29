@@ -15,11 +15,11 @@ function makeInside3d(T3, canvas) {
   var mat = function (c, o) { var k = c + JSON.stringify(o || {}); return mats[k] = mats[k] || new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75, metalness: 0, envMapIntensity: 0.32 }, o)); };
   // rack fronts
   var fc = document.createElement('canvas'); fc.width = 64; fc.height = 224;
-  var g = fc.getContext('2d'); g.fillStyle = '#1c232d'; g.fillRect(0, 0, 64, 224); g.fillStyle = '#2b3542'; g.fillRect(4, 4, 56, 216);
-  for (var i = 0; i < 24; i++) { g.fillStyle = i % 3 ? '#19202a' : '#222b37'; g.fillRect(8, 9 + i * 8.8, 48, 6.6); g.fillStyle = i % 4 === 1 ? '#5ad08f' : '#4aa3e0'; g.fillRect(47, 11 + i * 8.8, 5, 2.4); }
+  var g = fc.getContext('2d'); g.fillStyle = '#f1f4f7'; g.fillRect(0, 0, 64, 224); g.fillStyle = '#dfe5ec'; g.fillRect(4, 4, 56, 216);
+  for (var i = 0; i < 24; i++) { g.fillStyle = i % 3 ? '#8593a6' : '#9aa7b8'; g.fillRect(8, 9 + i * 8.8, 48, 6.6); g.fillStyle = i % 4 === 1 ? '#5ad08f' : '#4aa3e0'; g.fillRect(47, 11 + i * 8.8, 5, 2.4); }
   var ft = new T3.CanvasTexture(fc); ft.encoding = T3.sRGBEncoding; ft.anisotropy = 8;
-  var side = mat(0x2b3440, { roughness: 0.5, metalness: 0.25 }), topM = mat(0x3a4553, { roughness: 0.55, metalness: 0.2 }), pickS = mat(0x2f6fed), pickT = mat(0x5b8df2);
-  var front = new T3.MeshStandardMaterial({ map: ft, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.35, roughness: 0.5, envMapIntensity: 0.3 });
+  var side = mat(0xe9edf2, { roughness: 0.6 }), topM = mat(0xf7f9fb, { roughness: 0.6 }), pickS = mat(0x2f6fed), pickT = mat(0x5b8df2);
+  var front = new T3.MeshStandardMaterial({ map: ft, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.12, roughness: 0.5, envMapIntensity: 0.3 });
   var unit = new T3.BoxGeometry(1, 1, 1);
   function clear() { if (G) S.remove(G); bag.forEach(function (x) { x.dispose(); }); bag = []; hit = []; G = new T3.Group(); S.add(G); }
   function mesh(geo, m, id, shadow) { var e = new T3.Mesh(geo, m); e.userData.id = id || ''; e.castShadow = shadow !== false; e.receiveShadow = true; if (id) hit.push(e); return e; }

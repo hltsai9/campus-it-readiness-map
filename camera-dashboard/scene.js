@@ -3,7 +3,7 @@ var SC_CEIL = 3.3, SC_EYE = 2.7; // metres: the ceiling, and where the camera ha
 var SC_FLOOR = { it: '#ccd5df', net: '#c6dbd0', power: '#e2d7bd', cool: '#c5d8e6', work: '#d3cce0', store: '#d3d5d9', hall: '#d5dae1', other: '#d0d5dc' };
 // kind: front and back, sides, top, height
 var SC_BOX = {
-  racks: ['#6e7d93', '#93a1b4', '#b3bdcb', 2.1], cabinet: ['#4f8f72', '#6fa88e', '#93c2ab', 2.1], ups: ['#efe6cd', '#d9cda9', '#f7f1df', 1.8], battery: ['#8fa0b3', '#a5b3c3', '#c0cbd7', 1.3],
+  racks: ['#f6f8fa', '#e6ebf0', '#ffffff', 2.1], cabinet: ['#4f8f72', '#6fa88e', '#93c2ab', 2.1], ups: ['#efe6cd', '#d9cda9', '#f7f1df', 1.8], battery: ['#8fa0b3', '#a5b3c3', '#c0cbd7', 1.3],
   panel: ['#efe6cd', '#d9cda9', '#f7f1df', 2], switchgear: ['#efe6cd', '#d9cda9', '#f7f1df', 2.2], generator: ['#d8c79c', '#c4b283', '#e6d9b6', 2.2], cooling: ['#e6eef5', '#cbd9e5', '#f3f7fa', 1.95], chiller: ['#d6e4ef', '#bcd0e0', '#e9f1f7', 2.2],
   pump: ['#7fa8c6', '#6b96b5', '#a3c3da', 1], tank: ['#dfe8ee', '#dfe8ee', '#f1f5f8', 2.4], desk: ['#d3b98f', '#c2a67a', '#e8d5b3', 0.75], table: ['#d3b98f', '#c2a67a', '#e8d5b3', 0.75], shelf: ['#c49a6c', '#b0855a', '#d8b88f', 2.4],
   tool: ['#d9d3ea', '#c6bfdc', '#ebe7f5', 2], dock: ['#a5aebb', '#949eac', '#bfc6d0', 0.3], stairs: ['#c3cad3', '#b1bac5', '#d9dee4', 1.4], lift: ['#a9b4c2', '#97a3b2', '#c0c9d4', SC_CEIL], column: ['#d5dae1', '#c5ccd5', '#d5dae1', SC_CEIL]
@@ -64,21 +64,19 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
   };
   var path = function (d, fill, x) { if (d) out += '<path d="' + d + '" fill="' + fill + '"' + (x || '') + '/>'; };
   var on = function (a, b, s) { return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; };
-  // floor, ceiling, lights
-  var use = room ? room.use : 'other', B = room ? inBox(room) : { l: 0, t: 0, r: P.W, b: P.D }, tiles = '', lamps = '', x, y, step = use === 'hall' || use === 'work' ? 1.8 : 1.2;
+  // floor and ceiling
+  var use = room ? room.use : 'other', B = room ? inBox(room) : { l: 0, t: 0, r: P.W, b: P.D }, tiles = '', x, y, step = use === 'hall' || use === 'work' ? 1.8 : 1.2;
   out += '<path d="M0 0h' + pw + 'v' + ph + 'H0z" fill="' + (SC_FLOOR[use] || SC_FLOOR.other) + '"/>'; if (hy > 0) out += '<path d="M0 0h' + pw + 'v' + scN(hy) + 'H0z" fill="#f7f9fb"/>';
   P.floor.forEach(function (o) { path(d(o.pts.map(cs), 0), o.c); });
   var near = function (x, y, l) { var q = cs([x, y]); return q[1] > -1 && q[1] < l && Math.abs(q[0]) < q[1] * pw / 2 / F + 2.5; };
   for (x = Math.ceil(B.l / step) * step; x < B.r; x += step) for (y = Math.ceil(B.t / step) * step; y < B.b; y += step) if (near(x, y, 9)) { tiles += up(cs([x, y]), cs([Math.min(B.r, x + step), y]), 0, 0) + up(cs([x, y]), cs([x, Math.min(B.b, y + step)]), 0, 0); }
   if (tiles) out += '<path d="' + tiles.replace(/L[^L]*L[^L]*z/g, '') + '" fill="none" stroke="#a9b4c2" stroke-width=".35"/>';
-  for (x = B.l + 1.2; x < B.r - 0.6; x += 2.4) for (y = B.t + 1.2; y < B.b - 0.6; y += 2.4) if (near(x, y, 24)) lamps += d([[x - 0.6, y - 0.3], [x + 0.6, y - 0.3], [x + 0.6, y + 0.3], [x - 0.6, y + 0.3]].map(cs), SC_CEIL);
-  path(lamps, '#ffffff', ' stroke="#cfd9e4" stroke-width=".3"');
   // walls with their doors, and everything that stands in the room
   order.forEach(function (t) {
     var q = t.q, m = q.length, e, a, b, s, w, k, x;
     if (t.wall) {
       a = q[0]; b = q[1]; var L = Math.hypot(t.pts[1][0] - t.pts[0][0], t.pts[1][1] - t.pts[0][1]), ux = (t.pts[1][0] - t.pts[0][0]) / L, uy = (t.pts[1][1] - t.pts[0][1]) / L, seam = '';
-      path(up(a, b, 0, SC_CEIL), Math.abs(ux * f[0] + uy * f[1]) > 0.7 ? '#dbe1e9' : '#eff2f6', ' stroke="#9aa7b8" stroke-width=".4"');
+      path(up(a, b, 0, SC_CEIL), Math.abs(ux * f[0] + uy * f[1]) > 0.7 ? '#d3dce5' : '#e5ebf1', ' stroke="#9aa7b8" stroke-width=".4"');
       for (s = 1.2; s < L; s += 1.2) { x = on(a, b, s / L); if (x[1] > NEAR && x[1] < 14) seam += up(x, x, 0.1, SC_CEIL); }
       if (seam) out += '<path d="' + seam + '" fill="none" stroke="#bcc7d4" stroke-width=".35"/>';
       path(up(a, b, 0, 0.12), '#8a97a9');
@@ -92,12 +90,12 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
       });
       return;
     }
-    if (t.h < SC_EYE) path(d(q, t.h), t.c[2], ' stroke="#7c899b" stroke-width=".3"');
+    if (t.h < SC_EYE) path(d(q, t.h), t.c[2], ' stroke="#6b7a8f" stroke-width=".35"');
     var turn = 0; for (e = 0; e < m; e++) { a = q[e]; b = q[(e + 1) % m]; turn += a[0] * b[1] - b[0] * a[1]; }
     for (e = 0; e < m; e++) {
       a = q[e]; b = q[(e + 1) % m]; if ((a[0] * b[1] - b[0] * a[1]) * turn >= 0) continue; // faces away
       w = Math.hypot(b[0] - a[0], b[1] - a[1]); var main = m > 4 || e % 2 === 0, it = t.it;
-      path(up(a, b, 0, t.h), m > 4 ? t.c[e % 2] : main ? t.c[0] : t.c[1], m > 4 ? '' : ' stroke="#48566b" stroke-width=".3"');
+      path(up(a, b, 0, t.h), m > 4 ? t.c[e % 2] : main ? t.c[0] : t.c[1], m > 4 ? '' : ' stroke="#55647a" stroke-width=".4"');
       if (!main || m > 4) continue;
       var far = Math.min(a[1], b[1]) > 16, rk = it.k === 'racks' ? it.n : it.k === 'cabinet' ? 1 : 0, line = '', led = '', led2 = '', dark = '', c0;
       if (rk) for (k = 0; k < rk; k++) {
@@ -118,7 +116,7 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
           else { dark += up(q0, q1, t.h - 0.6, t.h - 0.3); led += up(on(q0, q1, 0.35), on(q0, q1, 0.6), t.h - 0.85, t.h - 0.75); for (j = 0; j < 3; j++) line += up(q0, q1, 0.25 + j * 0.13, 0.25 + j * 0.13); }
         }
       } else if (it.k === 'shelf') for (j = 1; j < 4; j++) { line += up(a, b, j * 0.6, j * 0.6); for (k = 0; k < Math.floor(w / 0.9); k++) if ((k + j) % 3) led2 += up(on(a, b, (k * 0.9 + 0.1) / w), on(a, b, (k * 0.9 + 0.7) / w), j * 0.6 - 0.55, j * 0.6 - 0.15); }
-      path(dark, rk ? (e === 0 ? '#4a5a73' : '#8290a4') : it.k === 'cooling' || it.k === 'chiller' ? '#93a9bd' : '#4b5b70');
+      path(dark, rk ? (e === 0 ? '#66758b' : '#c9d2dc') : it.k === 'cooling' || it.k === 'chiller' ? '#93a9bd' : '#4b5b70');
       if (line) out += '<path d="' + line + '" fill="none" stroke="' + (rk ? '#a9b5c5' : '#8a97a9') + '" stroke-width=".3"/>';
       path(led, '#58e0a0'); path(led2, it.k === 'shelf' ? '#e3c79d' : it.k === 'battery' ? '#d0574f' : e === 0 ? '#6cc6ff' : '#e58a3c');
     }
