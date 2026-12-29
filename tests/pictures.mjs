@@ -48,7 +48,7 @@ await part('suggest', { role: 'view' }, async (p) => {
   await t[0].type('Bike shelter'); await t[1].type('Next to the main entrance'); await t[2].type('Pat');
   await p.g('suggest-new');
 });
-await part('review-suggestions', {}, async (p) => { await p.nav('Suggestions'); await seed(p); await p.click1('Show'); await wait(1000); await p.g('admin-suggestions'); });
+await part('review-suggestions', {}, async (p) => { await p.nav('Suggestions'); await seed(p); await p.click1('Show on the map'); await wait(1000); await p.g('admin-suggestions'); });
 
 // ---- security team ----
 await part('security', { role: 'security', storage: TR }, async (p) => {

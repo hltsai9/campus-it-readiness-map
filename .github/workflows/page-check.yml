@@ -3,7 +3,7 @@
 name: Page check
 on:
   push:
-    branches: [easier-editing]
+    branches: [easier-editing, cleaner-interface]
 permissions:
   contents: write
 jobs:

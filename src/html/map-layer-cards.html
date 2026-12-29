@@ -29,7 +29,6 @@
           <label class="fld" style="margin-bottom: 8px"><span>Time of day</span>
             <select class="inp sm" aria-label="Time of day to show routes for" value="{{ trTimeId }}" onChange="{{ setTrTime }}"><sc-for list="{{ trTimeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>
           </label>
-          <p class="muted" style="margin: 0 0 8px; font-size: 12px">{{ trTimeNote }}</p>
         </sc-if>
         <label class="fld"><span>Version</span>
           <select class="inp sm" aria-label="Traffic version to show" value="{{ trViewId }}" onChange="{{ setTrView }}"><sc-for list="{{ trVerOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select>

@@ -82,7 +82,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     open = open.map(function (i) { return { i: i, c: sugTally(i) }; }).sort(function (a, b) { return (b.c.yes - b.c.no) - (a.c.yes - a.c.no) || (a.i.at < b.i.at ? 1 : -1); });
     out.rows = open.map(function (x) {
       var i = x.i, mine = i.who === me, v = (i.votes[me] || {}).v || 0, ask = s.sugAsk === i.id;
-      return { id: i.id, name: sugName(i), kind: i.t === 'b' ? 'Building, ' + i.obj.floors + (i.obj.floors === 1 ? ' floor' : ' floors') : '', isB: i.t === 'b', who: (mine ? 'You' : i.by || 'No name given') + ' · ' + trWhen(i.at), note: i.note, hasNote: !!i.note, votes: sugVoteText(x.c),
+      return { id: i.id, name: sugName(i), kind: i.t === 'b' ? 'Building, ' + i.obj.floors + (i.obj.floors === 1 ? ' floor' : ' floors') : '', isB: i.t === 'b', who: (mine ? 'You' : i.by || 'No name given') + ' · ' + trWhen(i.at), note: i.note, hasNote: !!i.note, votes: sugVoteText(x.c), nUp: String(x.c.yes), nDown: String(x.c.no),
         cls: 'tritem' + (s.sugSel === i.id ? ' on' : ''), mine: mine, canVote: !mine, up: v === 1, down: v === -1, upCls: 'btn sm' + (v === 1 ? ' primary' : ''), downCls: 'btn sm' + (v === -1 ? ' primary' : ''),
         voteUp: function () { self.sugVote(i.id, 1); }, voteDown: function () { self.sugVote(i.id, -1); }, show: function () { self.sugShow(i); }, back: function () { self.sugMark(i.id, 'gone', ''); },
         admin: admin && !ask, asking: admin && ask, accept: function () { self.sugAccept(i.id); }, ask: function () { self.setState({ sugAsk: i.id, sugWhy: '' }); }, no: function () { self.sugMark(i.id, 'no', self.state.sugWhy); self.setState({ sugAsk: '', sugWhy: '' }); }, keep: function () { self.setState({ sugAsk: '' }); } };

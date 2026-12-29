@@ -373,7 +373,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     o.floors = (ph ? fl.slice().reverse() : fl).map(function (n) { return { n: n, on: n === f, cls: (n === f ? 'on' : '') + (n > nf ? ' lost' : ''), title: n > nf ? 'Floor ' + n + ': has a drawing, but the building has only ' + nf + (nf === 1 ? ' floor' : ' floors') : 'Floor ' + n, pick: function () { self.inFloor(n); } }; });
     o.fewFloors = fl.length <= (ph ? 3 : 7); o.manyFloors = !o.fewFloors; o.floor = String(f); o.setFloor = function (e) { self.inFloor(Number(e.target.value)); };
     o.zin = function () { self.inZoom(1.3); }; o.zout = function () { self.inZoom(1 / 1.3); }; o.zfit = function () { self.setState({ inV: null, inCam: null }); };
-    o.handCls = s.inHand ? 'on' : ''; o.arrowCls = s.inHand ? '' : 'on'; o.setHand = function () { self.setState({ inHand: true, inPlace: null, inDraft: null }); }; o.setArrow = function () { self.setState({ inHand: false }); };
+    o.isHand = !!s.inHand; o.flipHand = function () { self.setState(self.state.inHand ? { inHand: false } : { inHand: true, inPlace: null, inDraft: null }); }; o.handCls = s.inHand ? 'on' : ''; o.arrowCls = s.inHand ? '' : 'on'; o.setHand = function () { self.setState({ inHand: true, inPlace: null, inDraft: null }); }; o.setArrow = function () { self.setState({ inHand: false }); };
     o.empty = !items.length && !s.inDraft; o.emptyText = ed ? 'Nothing is drawn on floor ' + f + ' yet. Start with the rooms on the left.' : 'Nothing is drawn on floor ' + f + ' yet.';
     if (o.plan) {
       var X = function (x) { return r1(sz[0] / 2 + (x - v.cx) * z); }, Y = function (y) { return r1(sz[1] / 2 + (y - v.cy) * z); };
@@ -436,7 +436,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           : P === 'racks' ? 'Drag along the row to set its length, or click for 10 racks.' : P === 'door' ? 'Click on a wall. The door turns with it.' : P === 'label' || P === 'wifi' || P === 'column' ? 'Click where the ' + (P === 'wifi' ? 'Wi-Fi point' : tn) + ' goes. Hold Shift to add several.'
           : P === 'wall' ? 'Drag from one end of the wall to the other.' : P ? 'Drag from corner to corner, or click for the usual size. Hold Shift to add several.'
           : one && one.lock ? 'This is locked. Unlock it to change it.' : one && one.k === 'racks' ? 'Drag to move the row. Drag an end to add or remove racks.' : one ? 'Drag to move it, or drag a handle to change it.' : sel.length ? 'Drag to move them together.' : '';
-        o.hasTip = !!o.tip; o.trayGo = P === 'tray' && !!s.inDraft; o.trayBad = !(s.inDraft && s.inDraft.pts && s.inDraft.pts.length > 1); o.trayEnd = function () { self.inTrayEnd(); };
+        o.hasTip = !!o.tip && !!P; o.trayGo = P === 'tray' && !!s.inDraft; o.trayBad = !(s.inDraft && s.inDraft.pts && s.inDraft.pts.length > 1); o.trayEnd = function () { self.inTrayEnd(); };
         o.trayBack = function () { var p = (self.state.inDraft || {}).pts || []; self.setState({ inDraft: p.length > 1 ? { pts: p.slice(0, -1) } : null }); }; o.placeOn = !!P; o.cancel = function () { self.setState({ inPlace: null, inDraft: null }); };
       }
     } else {

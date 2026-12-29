@@ -320,10 +320,8 @@ function dcLoadTweaks() {
   }
   return out;
 }
-var DC_TW_CSS = '.dctw{position:fixed;top:74px;right:16px;z-index:40;font-family:"Hanken Grotesk",system-ui,"Segoe UI",sans-serif;color:#0E1726}' +
-  '.dctw-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#263650;box-shadow:0 0 0 4px #16273F;color:#E6EBF2;border:1px solid rgba(255,255,255,.18);font:inherit;font-size:13px;font-weight:600;cursor:pointer}' +
-  '.dctw-btn:hover,.dctw-btn.on{background:#FFFFFF;color:#0F1E33}' +
-  '.dctw-pop{position:absolute;right:0;top:40px;width:280px;background:#FFFFFF;border:1px solid #D5DAE1;box-shadow:0 18px 48px rgba(14,23,38,.18);padding:16px;display:flex;flex-direction:column;gap:14px}' +
+var DC_TW_CSS = '.dctw{position:fixed;top:4px;z-index:40;font-family:"Hanken Grotesk",system-ui,"Segoe UI",sans-serif;color:#0E1726}' +
+      '.dctw-pop{position:absolute;right:-44px;top:42px;width:280px;background:#FFFFFF;border:1px solid #D5DAE1;box-shadow:0 18px 48px rgba(14,23,38,.18);padding:16px;display:flex;flex-direction:column;gap:14px}' +
   '.dctw-sec{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#667085;margin:0}' +
   '.dctw-row{display:flex;flex-direction:column;gap:6px;font-size:13px}' +
   '.dctw-row.cb{flex-direction:row;align-items:center;gap:8px;cursor:pointer}' +
@@ -336,7 +334,7 @@ var DC_TW_CSS = '.dctw{position:fixed;top:74px;right:16px;z-index:40;font-family
   '.dctw-dlbtn{height:34px;border:1px solid #C9D0D9;background:#FFFFFF;font:inherit;font-size:13px;font-weight:600;color:#0F1E33;cursor:pointer}' +
   '.dctw-dlbtn:hover{background:#F2F4F7}' +
   '.dctw-note{margin:0;font-size:12px;line-height:1.45;color:#667085}' +
-  '@media (max-width:900px){.dctw{position:absolute}}';
+  '@media (max-width:900px){.dctw{position:absolute}.dctw-pop{position:fixed;left:8px;right:8px;top:52px;width:auto;max-height:80vh;overflow:auto}}';
 class DcShell extends preact.Component {
   constructor(p) { super(p); this.state = { tw: dcLoadTweaks(), open: false }; this.onDoc = this.onDoc.bind(this); this.place = this.place.bind(this); }
   componentDidMount() {
@@ -347,12 +345,12 @@ class DcShell extends preact.Component {
     this.place();
   }
   componentWillUnmount() { document.removeEventListener('pointerdown', this.onDoc); window.removeEventListener('resize', this.place); if (this._ro) this._ro.disconnect(); }
-  // Keep the button at the end of the row of map tabs, however tall the header is.
+  // Keep the button in its place in the top bar.
   place() {
-    var row = document.querySelector('.maptabs');
+    var row = document.querySelector('.dctw-slot');
     if (!row || !this._root) return;
     var r = row.getBoundingClientRect();
-    if (r.height) this._root.style.top = Math.round(r.top + (window.scrollY || 0) + (r.height - 32) / 2) + 'px';
+    if (r.height) { this._root.style.top = Math.round(r.top) + 'px'; this._root.style.left = Math.round(r.left) + 'px'; }
   }
   onDoc(e) { if (this.state.open && this._root && !this._root.contains(e.target)) this.setState({ open: false }); }
   setTw(k, v) {
@@ -408,23 +406,21 @@ class DcShell extends preact.Component {
       }
     });
     var panel = keys.length ? h('div', { class: 'dctw', ref: function (el) { self._root = el; } },
-      h('button', { type: 'button', class: 'dctw-btn' + (this.state.open ? ' on' : ''), 'aria-expanded': this.state.open ? 'true' : 'false', 'aria-haspopup': 'true', onClick: function () { self.setState({ open: !self.state.open }); } },
-        h('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
+      h('button', { type: 'button', class: 'ib dctw-btn', 'data-tip': 'Display settings', 'aria-expanded': this.state.open ? 'true' : 'false', 'aria-haspopup': 'true', onClick: function () { self.setState({ open: !self.state.open }); } },
+        h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
           h('path', { d: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0' }), h('circle', { cx: 16, cy: 6, r: 2 }), h('circle', { cx: 10, cy: 12, r: 2 }), h('circle', { cx: 18, cy: 18, r: 2 })),
-        'Display'),
+        h('span', { class: 'wd' }, 'Display')),
       this.state.open ? h('div', { class: 'dctw-pop', role: 'dialog', 'aria-label': 'Display settings' }, rows,
         h('button', { type: 'button', class: 'dctw-reset', onClick: function () { self.reset(); } }, 'Reset to defaults'),
         h('div', { class: 'dctw-dl' },
           h('p', { class: 'dctw-sec' }, 'Map file'),
-          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } }, 'Download this map (.json)'),
-          h('p', { class: 'dctw-note' }, 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.')),
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadMap(); } , 'data-tip': 'Saves only the map in the current tab, with the SOP templates it uses. Put the file in the demomap folder and add its name to demomap/index.json.' }, 'Download this map (.json)')),
         h('div', { class: 'dctw-dl' },
           h('p', { class: 'dctw-sec' }, 'SOP template file'),
           h('label', { class: 'dctw-row' }, 'Template',
             h('select', { value: this.state.tplPick || '', onChange: function (e) { self.setState({ tplPick: e.target.value }); } },
               this.templateList().map(function (t) { return h('option', { value: t.id }, t.name); }))),
-          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadTemplate(); } }, 'Download this template (.json)'),
-          h('p', { class: 'dctw-note' }, 'Put the file in the demosop folder and add its name to demosop/index.json.'))) : null) : null;
+          h('button', { type: 'button', class: 'dctw-dlbtn', onClick: function () { self.downloadTemplate(); } , 'data-tip': 'Put the file in the demosop folder and add its name to demosop/index.json.' }, 'Download this template (.json)'))) : null) : null;
     return h(preact.Fragment, null, h('style', null, DC_TW_CSS), h(this.props.comp, Object.assign({ ref: function (c) { self._inst = c; } }, this.state.tw)), panel);
   }
 }

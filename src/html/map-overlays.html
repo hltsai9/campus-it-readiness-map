@@ -35,7 +35,7 @@
 
     <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
       <div data-ov="1" onPointerDown="{{ stop }}" style="position: absolute; left: 16px; top: 16px">
-        <button type="button" class="backbtn" onClick="{{ backToCampus }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Back to campus view</button>
+        <button type="button" class="ib card" data-tip="Back to campus view" onClick="{{ backToCampus }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span class="wd">Back to campus view</span></button>
       </div>
     </sc-if>
 
@@ -85,25 +85,25 @@
     <sc-if value="{{ carBoxOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>{{ carBoxHead }}</b> {{ carBoxText }}</span>
-        <button type="button" class="btn" onClick="{{ carBoxCancel }}">Cancel</button>
+        <button type="button" class="ib" data-tip="Cancel" onClick="{{ carBoxCancel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Cancel</span></button>
       </div>
     </sc-if>
     <sc-if value="{{ folOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 10px; align-items: center; padding: 6px 6px 6px 12px">
         <span class="sw" style="background: {{ folColor }}"></span><span>Following the car</span>
-        <button type="button" class="btn sm" onClick="{{ folStop }}">Stop</button>
+        <button type="button" class="ib" data-tip="Stop following" onClick="{{ folStop }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Stop following</span></button>
       </div>
     </sc-if>
     <sc-if value="{{ zcOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" role="status" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>{{ zcHead }}</b> {{ zcText }}</span>
-        <button type="button" class="btn" onClick="{{ zcCancel }}">Cancel</button>
+        <button type="button" class="ib" data-tip="Cancel" onClick="{{ zcCancel }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Cancel</span></button>
       </div>
     </sc-if>
     <sc-if value="{{ pastePickOn }}" hint-placeholder-val="{{ false }}">
       <div class="card pastecard" data-ov="1" onPointerDown="{{ stop }}" style="display: flex; gap: 12px; align-items: center">
         <span><b>Paste:</b> click the spot on the map where the last copy should go.</span>
-        <button type="button" class="btn" onClick="{{ cancelPaste }}">Cancel</button>
+        <button type="button" class="ib" data-tip="Cancel" onClick="{{ cancelPaste }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Cancel</span></button>
       </div>
     </sc-if>
     <sc-if value="{{ pasteAskOn }}" hint-placeholder-val="{{ false }}">

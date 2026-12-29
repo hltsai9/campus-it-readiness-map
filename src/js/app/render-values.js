@@ -78,7 +78,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var bs = on ? d.buildings : m.buildings, tot = 0;
       bs = bs.filter(function (b) { return !b.nonIT; });
       bs.forEach(function (b) { tot += self.info(b, today).pct; });
-      return { name: m.name || 'Untitled map', on: on, cls: 'maptab' + (on ? ' on' : ''), pct: bs.length ? Math.round(tot / bs.length) : 0, pick: function () { self.switchMap(m.id); } };
+      return { name: m.name || 'Untitled map', on: on, cls: 'ddopt' + (on ? ' on' : ''), pct: bs.length ? Math.round(tot / bs.length) : 0, pick: function () { self.setState({ dd: null }); self.switchMap(m.id); } };
     });
     var inSel = function (t, id) { return self.isInSel(selL, t, id); };
     var billTf = 'rotateZ(' + r1(-v.rot) + 'deg) rotateX(' + r1(-v.tilt) + 'deg)';
@@ -342,6 +342,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           if (e && (e.shiftKey || e.metaKey || e.ctrlKey)) { self.toggleSel({ t: 'b', id: b.id }); return; }
           self.focusBuilding(b.id);
         },
+        msLate: !!it.nextMs && !!it.nextMs.late, msTip: it.nextMs && !it.nextMs.late ? 'Next: ' + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ', ' + fmtDay(it.nextMs.m.date) : '') : undefined,
         hasMs: !!it.nextMs, msColor: it.nextMs && it.nextMs.late ? '#B42318' : '#475467',
         msText: it.nextMs ? (it.nextMs.late ? 'Late milestone: ' : 'Next milestone: ') + (it.nextMs.m.name || 'Milestone') + (it.nextMs.m.date ? ' · ' + fmtDay(it.nextMs.m.date) : '') : '' };
     });
@@ -852,7 +853,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       demoLogoItems: (s.demoLogos || []).map(function (it) { return { name: it.name, url: it.url, label: 'Add ' + it.name, pick: function () { if (lgB) self.addDemoLogo(lgB.id, it); } }; }), logoMsgOn: !!s.logoMsg && !!lgB, logoMsg: s.logoMsg || '',
       addLogo: function (e) { var f = e.target.files && e.target.files[0]; if (lgB) self.addLogoFile(lgB.id, f); try { e.target.value = ''; } catch (err) {} },
       onKey: this.onKey,
-      mapName: mapName, mapTabs: mapTabs,
+      mapName: mapName, mapTabs: mapTabs, mapPct: (mapTabs.filter(function (m) { return m.on; })[0] || { pct: 0 }).pct,
+      ddMapOpen: s.dd === 'map', toggleDDMap: function () { self.setState({ dd: self.state.dd === 'map' ? null : 'map' }); },
       addMapBlank: function () { self.addMap(false); },
       addMapDup: function () { self.addMap(true); },
       renameMap: function (e) { self.renameMap(e.target.value); },
@@ -891,14 +893,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },
       setPosY: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { y: clamp(n, 0, mapD) }); },
       mode: mode, fontCls: fontCls, motionCls: animOn ? '' : 'still', isPresent: isPresent, isTrack: isTrack, isEdit: isEdit,
-      nt: this.inVals(), tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), pickRole: function (e) { self.setRole(e.target.value); },
+      nt: this.inVals(), tl: TL, fl: FL, role: s.role, roleOpts: ROLE_LIST.map(function (r) { return { id: r[0], label: r[1] }; }), roleTip: 'Working as ' + (ROLE_LIST.filter(function (r) { return r[0] === s.role; })[0] || ['', ''])[1], pickRole: function (e) { self.setRole(e.target.value); },
       canMap: canMap, canLayers: canLayers, canBudget: canBudget, canBuild: canBuild, canSteps: this.can('steps'), noBudget: !canBudget, noBuild: !canBuild, hasLookText: !(canBudget && canBuild), lookText: canBudget ? 'You can change this building’s budget, requests and orders. Progress and milestones are the construction team’s work.' : canBuild ? 'You can change this building’s progress, milestones and blocked flag. The budget is the budget team’s work, and admins change the steps.' : 'You can look at this building’s progress and budget. The construction team, the budget team and admins change them.', sq: SQ, notSug: !inSug, inMapArea: isEdit && !inLayers && !inSug, inLayerArea: inLayers,
       segMap: 'seg' + (isEdit && !inLayers && !inSug ? ' on' : ''), segLayers: 'seg' + (inLayers ? ' on' : ''),
       goMap: function () { self.goArea('map'); }, goLayers: function () { self.goArea('layers'); },
       saveBad: !!s.saveBad, saveCls: 'savest' + (s.saveBad ? ' bad' : ''), saveText: s.saveBad ? 'Not saved' : s.savedAt ? 'Saved ' + new Date(s.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Updated ' + fmtStamp(d.updatedAt),
       viewOpen: !!s.viewOpen, toggleView: function () { self.setState({ viewOpen: !self.state.viewOpen, hintOpen: false }); },
-      histEdit: isEdit && !inSug, histTrack: isTrack && canTrack,
-      hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? 'Click empty ground to let go' : selKind, hasPos: !!selObj && sel.t !== 'k',
+      histEdit: isEdit && !inSug, histTrack: isTrack && canTrack, histAny: !!(s.histU || s.histR),
+      hasSel: !!selObj || selMulti, selTitle: selTitle, selSub: selMulti ? 'Picked together' : selKind === selTitle ? '' : selKind, hasPos: !!selObj && sel.t !== 'k',
       canUnlock: TL.hasBar && TL.bar.canLock, canCopy: selL.some(function (o) { return o.t !== 'k'; }), clipReady: !!this.clip,
       trackHint: canBuild ? 'Select a building on the map or in this list to update its construction progress.' : canBudget ? 'Select a building on the map or in this list to change its purchase requests and orders. Phases and tranches are under Phases.' : 'Select a building on the map or in this list to see its progress and budget.',
       segPresent: 'seg' + (isPresent ? ' on' : ''), segTrack: 'seg' + (isTrack ? ' on' : ''),
@@ -1051,7 +1053,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       carBoxOn: isEdit && !!s.carBox, carBoxHead: s.carBox && s.carBox.bad ? 'No road runs through that box.' : 'Car area:', carBoxText: s.carBox && s.carBox.bad ? 'Drag it around at least 20 m of road.' : 'drag a box around the roads the car should stay on.', carBoxCancel: function () { self.setState({ carBox: null }); },
       folOn: !!s.follow && !(isEdit && s.carBox), folColor: ((d.movers || []).filter(function (m) { return m.id === s.follow; })[0] || {}).color || '#2F5D9C', folStop: function () { self.followStop(); },
       edMv: {
-        title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', len: edM.len, ang: Number(edM.ang) || 0,
+        title: edM.kind === 'person' ? 'Person' : 'Car', isCar: edM.kind !== 'person', isPerson: edM.kind === 'person', len: edM.len, ang: Number(edM.ang) || 0,
         speeds: segs3(edM.speed || 'normal', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], function (v) { mvPatch({ speed: v }); }),
         dirs: segs3(edM.rev ? 'rev' : 'fwd', [['fwd', 'Forward'], ['rev', 'Reverse']], function (v) { mvPatch({ rev: v === 'rev' }); }),
         colors: CAR_COLORS.map(function (c) { return { c: c, on: edM.color === c, cls: 'cswatch' + (edM.color === c ? ' on' : ''), pick: function () { mvPatch({ color: c }); }, label: 'Car colour ' + c }; }),
@@ -1061,7 +1063,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         ccw: function () { mvPatch({ ang: normAng((Number(edM.ang) || 0) - 15) }); },
         hint: edM.kind === 'person' ? 'Drag the dashed path to move it. People walk back and forth on it.' : netCars.some(function (c) { return c.id === edM.id; }) ? 'The dashed path is where it starts: drag it to another road. Click a moving car to pick it.' : 'Drag the dashed path to move it. On a road, the car drives on from there along all the roads.',
         onRoad: netCars.some(function (c) { return c.id === edM.id; }), offRoad: !netCars.some(function (c) { return c.id === edM.id; }),
-        fol: s.follow === edM.id, folLabel: s.follow === edM.id ? 'Stop following' : 'Follow', folCls: 'btn' + (s.follow === edM.id ? ' primary' : ''), toggleFol: function () { if (self.state.follow === edM.id) self.followStop(); else self.follow(edM.id); },
+        fol: s.follow === edM.id, folLabel: s.follow === edM.id ? 'Stop following' : 'Follow', toggleFol: function () { if (self.state.follow === edM.id) self.followStop(); else self.follow(edM.id); },
         hasArea: !!edM.area, areaLabel: edM.area ? 'Draw the area again' : 'Keep it in an area', drawArea: function () { self.areaDraw(edM.id); }, noArea: function () { mvPatch({ area: undefined }); },
         areaText: !edM.area ? '' : !rNet.edges.length || !netArea(rNet, edM.area).ok ? 'No road runs through its area any more, so it drives everywhere.' : 'It stays in its area of ' + Math.round(toM(edM.area.w)) + ' × ' + Math.round(toM(edM.area.d)) + ' m, and turns round at the edge.',
         snap: function () { if (!selIsM) return; var sn = self.roadLane(selObj.x, selObj.y, !!selObj.rev); if (sn) mvPatch(sn); }
@@ -1104,7 +1106,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       isSelTool: s.tool !== 'hand', isHandTool: s.tool === 'hand',
       toolSelCls: s.tool !== 'hand' ? 'on' : '', toolHandCls: s.tool === 'hand' ? 'on' : '',
       pickSelect: function () { self.setState({ tool: 'select' }); },
-      pickHand: function () { self.setState({ tool: 'hand' }); },
+      pickHand: function () { self.setState({ tool: 'hand' }); }, flipHand: function () { self.setState({ tool: self.state.tool === 'hand' ? 'select' : 'hand' }); },
       cantUndo: !s.histU, cantRedo: !s.histR,
       undoTitle: 'Undo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Cmd' : 'Ctrl') + '+Z)',
       redoTitle: 'Redo (' + (/Mac|iPhone|iPad/.test(typeof navigator !== 'undefined' ? navigator.platform || '' : '') ? 'Shift+Cmd+Z' : 'Ctrl+Y') + ')',

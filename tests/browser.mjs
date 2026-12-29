@@ -8,7 +8,7 @@ let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-const only = process.argv[2], GROUP = { editing: 'people', entry: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
+const only = process.argv[2], GROUP = { editing: 'people', entry: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', names: 'screens', phone: 'screens', desktop: 'screens' };
 const part = async (name, fn) => { if (only && (GROUP[name] || (/^(roads|cars)/.test(name) ? name : name.split('-')[0])) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
@@ -174,7 +174,7 @@ await part('teams', async () => {
   ok('a purchase request doesn’t count as used', (await used()) === u0 && await b.st(() => __app.findObj({ t: 'b', id: 'b2' }).budget.pos.some((x) => x.pr && x.amount === 50000)));
   await (await box('Type')).select('po'); await wait(300); ok('once ordered it does', (await used()) === u0 + 50000);
   ok('the budget team can’t tick steps', await b.st(() => [...document.querySelectorAll('.stgsteps input')].every((x) => x.disabled)));
-  ok('the strip counts what is not sent yet', await b.st(() => /1 change since/.test(document.querySelector('.shbox.trk').textContent)));
+  ok('the strip counts what is not sent yet', await b.st(() => /1 change/.test(document.querySelector('.shbox.trk').textContent)));
   const bf = await b.saved(() => b.click1('Save my changes for the admin')); ok('the budget file has a clear name', /^main-campus-budget-/.test(bf.n), bf.n);
   await focus(c);
   await c.st(() => { const x = [...document.querySelectorAll('.stage')].find((g) => !/Complete/.test(g.textContent)); if (!x.querySelector('.stgsteps')) x.querySelector('button').click(); }); await wait(300);
@@ -268,7 +268,7 @@ for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
     const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
     ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);
     if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-follow-${id}-${look}`);
-    await p.click1('Hand tool to pan (H)'); const mid = await p.box('.viewport'); await p.drag([mid.x, mid.y + 60], [mid.x - 120, mid.y]); await p.click1('Select tool (V)');
+    await p.click1('Hand tool to pan (H)'); const mid = await p.box('.viewport'); await p.drag([mid.x, mid.y + 60], [mid.x - 120, mid.y]); await p.click1('Hand tool to pan (H)');
     ok(`${id}, ${look}: moving the map by hand stops it, and the map stays there`, await p.st(() => { const s = __app.state, el = document.querySelector('[data-cam]'); const f = (t) => t.match(/-?[\d.]+/g).map(Number).join(); return !s.follow && !__app._fol && f(el.style.transform) === f(__app.camCss(s.view)); }) || slow, await p.st(() => [__app.state.follow, document.querySelector('[data-cam]').style.transform, __app.camCss(__app.state.view)]));
     // a box around a junction, and one with no road in it
     const [box, bare] = await p.st(() => {
@@ -404,7 +404,7 @@ for (const look of ['current', 'real']) await part(`heights-${look}`, async () =
     // one end up, in the panel
     const r = await p.st(() => { const d = __app.state.data, net = __app.roadNetFor(d), one = (e) => net.edges.filter((x) => x.id === e.id).length === 1; const e = net.edges.filter((e) => { const h = __app.roadHeights(e.id); return e.L > 300 && !e.hi && h && !h.ringA && !h.ringB && !h.hi; }).sort((a, b) => b.L - a.L).find(one) || net.edges.find((e) => { const h = __app.roadHeights(e.id); return h && !h.ringB && !h.hi; }); return e.id; });
     await p.st((id) => __app.setState({ sel: { t: 'r', id }, extra: [] }), r); await wait(400);
-    const box = await p.evaluateHandle(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); return h.parentElement.querySelectorAll('input')[1]; });
+    const box = await p.evaluateHandle(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); return h.closest('.lnbox').querySelectorAll('input')[1]; });
     await box.evaluate((e) => e.scrollIntoView({ block: 'center' })); await box.click({ clickCount: 3 }); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await wait(slow ? 1500 : 400);
     const get = () => p.st((id) => { const o = __app.findObj({ t: 'r', id }); return [o.hA || 0, o.hB || 0]; }, r);
     ok(`${id}, ${look}: a height typed for one end is that end's height`, (await get()).join() === '0,5', await get());
@@ -481,25 +481,43 @@ await part('saved work', async () => {
   await wait(6500); // a map counts as opened after a few seconds
   const q = await p.browserContext().newPage(); await q.goto(WEB, { waitUntil: 'load' }); await wait(1200);
   await p.st(() => __app.renameMap('Renamed in the first tab')); await wait(1500);
-  ok('a second tab takes over the change', await q.evaluate(() => document.querySelector('header p').textContent.includes('Renamed in the first tab')));
+  ok('a second tab takes over the change', await q.evaluate(() => document.querySelector('.mapbtn b').textContent.includes('Renamed in the first tab')));
   await q.close();
   // storage that is full
   await p.st(() => { const o = Storage.prototype.setItem; window.__o = o; Storage.prototype.setItem = function (k, v) { if (k === 'campus-it-readiness:v1') throw new Error('full'); return o.call(this, k, v); }; __app.renameMap('X'); }); await wait(700);
   ok('the page says so when it can’t save', await p.st(() => /aren’t being saved/.test(document.getElementById('app').textContent) && /Not saved/.test(document.querySelector('header').textContent)));
   await p.st(() => { Storage.prototype.setItem = window.__o; __app.renameMap('Last edit'); }); // reload at once, before the timed save
   await p.reload({ waitUntil: 'load' }); await wait(700); await p.reload({ waitUntil: 'load' }); await wait(1500);
-  ok('an edit just before a reload is kept, and a quick second reload opens the same map', await p.st(() => document.querySelector('header p').textContent.includes('Last edit') && !/did not finish/.test(document.getElementById('app').textContent)), await p.st(() => document.querySelector('header p').textContent));
+  ok('an edit just before a reload is kept, and a quick second reload opens the same map', await p.st(() => document.querySelector('.mapbtn b').textContent.includes('Last edit') && !/did not finish/.test(document.getElementById('app').textContent)), await p.st(() => document.querySelector('.mapbtn b').textContent));
   await p.done();
+});
+
+// Icons: the name shows when the pointer or the keyboard is on one, a question mark shows its text, and the map list opens and changes the map
+await part('names', async () => {
+  const p = await open(WEB), tip = () => p.st(() => { const t = document.getElementById('tip'); return t && !t.hidden ? t.textContent : ''; });
+  const over = async (q) => { const b = await p.box(q); await p.mouse.move(b.x, b.y); await wait(450); return tip(); };
+  ok('the pointer on an icon shows its name', (await over('nav button:nth-child(2)')) === 'Tracking', await tip());
+  await p.mouse.move(700, 420); await wait(200); ok('and the name goes when the pointer leaves', (await tip()) === '');
+  await p.focus('nav button'); await p.keyboard.press('Tab'); await wait(200); ok('the keyboard shows it too', (await tip()) === 'Tracking', await tip());
+  await p.keyboard.press('Enter'); await wait(500); ok('and Enter opens that screen', await p.st(() => __app.state.mode === 'track'));
+  await p.nav('Edit map'); await p.st(() => __app.setState({ sel: { t: 'r', id: __app.state.data.roads[0].id }, extra: [] })); await wait(500);
+  const q = await p.st(() => { const b = document.querySelector('.panel .lnbox .why'); if (!b) return null; b.scrollIntoView({ block: 'center' }); b.click(); return b.getAttribute('data-tip'); }); ok('a question mark shows its text on a press', q && q.length > 40 && (await tip()) === q, [q, await tip()]);
+  const maps = await p.st(() => __app.state.data.maps.map((m) => m.name)); await p.st(() => document.querySelector('.mapbtn').click()); await wait(300);
+  ok('the map list shows every map', await p.st((n) => document.querySelectorAll('.mapdd [role=option]').length === n, maps.length));
+  await p.st(() => document.querySelectorAll('.mapdd [role=option]')[1].click()); await wait(900); ok('and a click changes the map', await p.st((n) => document.querySelector('.mapbtn b').textContent === n && !document.querySelector('.mapdd .ddlist'), maps[1]));
+  ok('names: no page errors', !p.errs.length, p.errs); await p.done();
 });
 
 for (const phone of [true, false]) await part(phone ? 'phone' : 'desktop', async () => {
   const tag = phone ? 'phone' : 'desktop', p = await open(WEB, { phone });
   for (const m of ['Presentation', 'Tracking', 'Edit map', 'Traffic and routes', 'Inside buildings', 'Suggestions']) {
     await p.nav(m); if (m === 'Edit map') await pickBuilding(p); await wait(400);
-    const names = ['.dctw-btn', '.railbox .rail', '.histbar', '.vbtn', '.edtip', '.obar', 'nav', '.hdright', '.backbtn'], bx = []; for (const q of names) bx.push([q, await p.box(q)]);
+    const names = ['.ttl', '.mapbtn', '.railbox .rail', '.histbar', '.brctl', '.edtip', '.obar', 'nav', '.hdright'], bx = []; for (const q of names) bx.push([q, await p.box(q)]);
     const over = []; bx.forEach((x, i) => bx.slice(i + 1).forEach((y) => { if (hits(x[1], y[1])) over.push(x[0] + ' and ' + y[0]); }));
     ok(`${tag}, ${m}: nothing covers anything else`, !over.length, over);
     ok(`${tag}, ${m}: the page isn’t wider than the screen`, await p.st(() => document.documentElement.scrollWidth <= innerWidth + 1), await p.st(() => [document.documentElement.scrollWidth, innerWidth]));
+    ok(`${tag}, ${m}: the page’s title is in view`, await p.st(() => { const e = document.querySelector('header h1'), r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.textContent.trim() === 'Campus IT Readiness' && r.width > 100 && r.height > 12 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && !!h && !!h.closest('.hdleft'); }));
+    ok(`${tag}, ${m}: every icon has a name`, !(await p.st(() => [...document.querySelectorAll('button, label.ib')].filter((b) => b.offsetParent && !b.textContent.trim() && !b.getAttribute('aria-label')).map((b) => b.outerHTML.slice(0, 120)))).length, await p.st(() => [...document.querySelectorAll('button, label.ib')].filter((b) => b.offsetParent && !b.textContent.trim() && !b.getAttribute('aria-label')).map((b) => b.outerHTML.slice(0, 120))));
     await p.shot(`check-${tag}-${m.toLowerCase().replace(/ /g, '-')}`);
   }
   ok(`${tag}: no page errors`, !p.errs.length, p.errs);

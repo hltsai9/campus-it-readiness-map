@@ -1,9 +1,7 @@
         <sc-if value="{{ sq.area }}" hint-placeholder-val="{{ false }}">
           <div style="padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 22px">
             <section>
-              <h2 class="hd" style="margin: 0; font-size: 19px; font-weight: 600">Suggestions</h2>
-              <sc-if value="{{ sq.notAdmin }}" hint-placeholder-val="{{ true }}"><p class="muted" style="margin-top: 4px">Is something missing from the map? Pick it on the left and click where it is. An admin decides what goes on the map, and your votes help them decide sooner.</p></sc-if>
-              <sc-if value="{{ sq.admin }}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin-top: 4px">Things people say are missing from the map. The most confirmed come first. Votes never add anything by themselves.</p></sc-if>
+              <div class="hrow"><h2 class="hd" style="margin: 0; font-size: 19px; font-weight: 600">Suggestions</h2><sc-if value="{{ sq.notAdmin }}" hint-placeholder-val="{{ true }}"><button type="button" class="ib why" data-read="1" data-tip="Is something missing from the map? Pick it on the left and click where it is. An admin decides what goes on the map, and your votes help them decide sooner."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Is something missing from the map? Pick it on the left and click where it is. An admin decides what goes on the map, and your votes help them decide sooner.</span></button></sc-if><sc-if value="{{ sq.admin }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib why" data-read="1" data-tip="Things people say are missing from the map. The most confirmed come first. Votes never add anything by themselves."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Things people say are missing from the map. The most confirmed come first. Votes never add anything by themselves.</span></button></sc-if></div>
             </section>
             <sc-if value="{{ sq.hasDraft }}" hint-placeholder-val="{{ false }}">
               <section class="tritem on" style="gap: 12px">
@@ -29,15 +27,15 @@
                 <sc-for list="{{ sq.rows }}" as="sr" hint-placeholder-count="2">
                   <div class="{{ sr.cls }}">
                     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><div style="min-width: 0; overflow-wrap: anywhere"><b style="font-size: 14px; font-weight: 600">{{ sr.name }}</b><sc-if value="{{ sr.isB }}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size: 12.5px"> {{ sr.kind }}</span></sc-if><p class="muted" style="font-size: 12.5px; margin: 2px 0 0">{{ sr.who }}</p></div>
-                      <button type="button" class="link-btn" onClick="{{ sr.show }}">Show</button></div>
+                      <button type="button" class="ib" data-tip="Show on the map" onClick="{{ sr.show }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"></path></svg><span class="wd">Show on the map</span></button></div>
                     <sc-if value="{{ sr.hasNote }}" hint-placeholder-val="{{ false }}"><p style="font-size: 13px; margin: 0; overflow-wrap: anywhere">{{ sr.note }}</p></sc-if>
-                    <p style="font-size: 12.5px; margin: 0; font-weight: 600">{{ sr.votes }}</p>
-                    <div style="display: flex; gap: 6px; flex-wrap: wrap">
-                      <sc-if value="{{ sr.canVote }}" hint-placeholder-val="{{ true }}">
-                        <button type="button" class="{{ sr.upCls }}" aria-pressed="{{ sr.up }}" onClick="{{ sr.voteUp }}">It’s there</button>
-                        <button type="button" class="{{ sr.downCls }}" aria-pressed="{{ sr.down }}" onClick="{{ sr.voteDown }}">It isn’t</button>
-                      </sc-if>
-                      <sc-if value="{{ sr.mine }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn sm" onClick="{{ sr.back }}">Take it back</button></sc-if>
+                    <div class="votes" data-tip="{{ sr.votes }}">
+            <sc-if value="{{ sr.canVote }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="ib vote" data-tip="It’s there ({{ sr.nUp }})" aria-pressed="{{ sr.up }}" onClick="{{ sr.voteUp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8 12.3l2.8 2.8 5.2-5.6"></path></svg><span class="wd">It’s there</span><b>{{ sr.nUp }}</b></button>
+              <button type="button" class="ib vote" data-tip="It isn’t there ({{ sr.nDown }})" aria-pressed="{{ sr.down }}" onClick="{{ sr.voteDown }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 8.5l7 7M15.5 8.5l-7 7"></path></svg><span class="wd">It isn’t</span><b>{{ sr.nDown }}</b></button>
+            </sc-if>
+            <sc-if value="{{ sr.mine }}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size: 12.5px">{{ sr.votes }}</span></sc-if>
+                      <sc-if value="{{ sr.mine }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" data-tip="Take it back" onClick="{{ sr.back }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg><span class="wd">Take it back</span></button></sc-if>
                     </div>
                     <sc-if value="{{ sr.admin }}" hint-placeholder-val="{{ false }}"><div class="sqadm"><button type="button" class="btn primary" onClick="{{ sr.accept }}">Accept</button><button type="button" class="btn danger" onClick="{{ sr.ask }}">Decline</button></div></sc-if>
                     <sc-if value="{{ sr.asking }}" hint-placeholder-val="{{ false }}"><div class="sqadm"><input class="inp sm" type="text" placeholder="Why? (optional, people see this)" aria-label="Why it is declined" value="{{ sq.why }}" onChange="{{ sq.setWhy }}" style="flex: 1 1 100%"><button type="button" class="btn danger" onClick="{{ sr.no }}">Decline</button><button type="button" class="btn" onClick="{{ sr.keep }}">Keep it</button></div></sc-if>
@@ -53,14 +51,10 @@
             </sc-if>
             <section class="shbox">
               <sc-if value="{{ sq.notAdmin }}" hint-placeholder-val="{{ true }}">
-                <h3 class="sh">Send to the admin</h3>
-                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">{{ sq.toSend }}<sc-if value="{{ sq.sec }}" hint-placeholder-val="{{ false }}"> The same file holds your {{ fl.what }}.</sc-if></p>
-                <button type="button" class="btn primary" disabled="{{ sq.cantSend }}" onClick="{{ sq.save }}" style="width: 100%">Save the file to send</button>
+                <sc-if value="{{ sq.canSend }}" hint-placeholder-val="{{ false }}"><div class="hrow"><button type="button" class="btn primary sm" onClick="{{ sq.save }}">Save the file to send</button><button type="button" class="ib why" data-read="1" data-tip="{{ sq.toSend }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">{{ sq.toSend }}</span></button></div></sc-if>
               </sc-if>
               <sc-if value="{{ sq.admin }}" hint-placeholder-val="{{ false }}">
-                <h3 class="sh">Files from people</h3>
-                <p class="muted" style="font-size: 12.5px; margin: 0 0 10px">Pick as many as you like. Votes add up, and the same file twice counts once.</p>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap"><label class="btn primary filebtn" style="flex: 1 1 140px">Open files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label><button type="button" class="btn" onClick="{{ fl.saveMap }}" style="flex: 1 1 140px">Save map for everyone</button></div>
+                <div class="hrow"><label class="btn primary sm filebtn">Open files<input type="file" multiple="multiple" accept=".json,application/json" onChange="{{ fl.pick }}"></label><button type="button" class="btn sm" onClick="{{ fl.saveMap }}">Save map for everyone</button><button type="button" class="ib why" data-read="1" data-tip="Pick as many as you like. Votes add up, and the same file twice counts once."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Pick as many as you like. Votes add up, and the same file twice counts once.</span></button></div>
               </sc-if>
               <sc-if value="{{ fl.hasMsg }}" hint-placeholder-val="{{ false }}"><p class="okmsg" role="status">{{ fl.msg }}</p></sc-if>
               <sc-if value="{{ fl.hasErr }}" hint-placeholder-val="{{ false }}"><p class="errmsg" role="alert">{{ fl.err }}</p></sc-if>
