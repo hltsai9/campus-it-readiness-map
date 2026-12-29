@@ -83,6 +83,28 @@ for (const [name, look] of [['moves', 'current'], ['moves3d', 'real']]) await pa
     await p.mouse.up(); if (alt) await p.keyboard.up('Alt'); await wait(200);
     ok(`${m} (${look}): a dragged building stays under the pointer${alt ? ', exactly so with Alt' : ''}`, far < (alt ? 1.5 : 7), far); await p.click1('Undo');
   }
+  // The biggest objects, at the usual size and close up, taken at several places: what is drawn follows in even steps
+  const seen = () => p.st(() => { const v = document.querySelector('.viewport'), g = document.querySelector('.ground').getBoundingClientRect(); return JSON.stringify([v.scrollLeft, v.scrollTop, document.scrollingElement.scrollTop, Math.round(g.left), Math.round(g.top), Math.round(g.width), Math.round(g.height), Math.round(v.getBoundingClientRect().width)]); });
+  const roof = (id) => p.st((id) => { const r = document.querySelector(`[data-obj="b:${id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+  for (const m of look === 'real' ? maps.slice(0, 1) : [maps[0], maps[maps.length - 1]]) for (const close of look === 'real' ? [1] : [1, 3]) {
+    await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(300);
+    const ids = await p.st((n) => __app.state.data.buildings.slice().sort((a, b) => b.w * b.d - a.w * a.d).slice(0, n).map((b) => b.id), look === 'real' ? 2 : 5); let moved = [], hop = 0, away = 0, tried = 0;
+    for (const id of ids) {
+      await p.st((id, close) => { const d = __app.state.data, b = __app.findObj({ t: 'b', id }); __app.fitView(null, true, 'edit'); if (close > 1) __app.setState((st) => ({ view: __app.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, close) })); }, id, close); await wait(200);
+      const pts = await p.st((id) => { const r = document.querySelector(`[data-obj="b:${id}"] .roof`).getBoundingClientRect(), v = document.querySelector('.viewport').getBoundingClientRect(), out = []; for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.5], [0.7, 0.55], [0.5, 0.8]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy, h = document.elementFromPoint(x, y), o = h && h.closest('[data-obj]'); if (o && o.getAttribute('data-obj') === 'b:' + id && x > v.left + 60 && y > v.top + 60 && x < v.right - 60 && y < v.bottom - 60) out.push([x, y]); } return out; }, id);
+      for (const q of pts) {
+        tried++; await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60);
+        const s0 = await seen(), r0 = await roof(id); await p.mouse.click(...q); await wait(120); const s1 = await seen(), r1 = await roof(id);
+        if (s0 !== s1 || Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.6) moved.push([id, close, q.map(Math.round), s0, s1, r0, r1]);
+        await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60); await p.mouse.move(...q); await p.mouse.down(); let last = null, first = null;
+        for (let k = 1; k <= 14; k++) { await p.mouse.move(q[0] - k * 3, q[1] - k * 2); if (k < 5) continue; await wait(20); const r = await roof(id), e = [r[0] + k * 3, r[1] + k * 2]; if (last) hop = Math.max(hop, Math.hypot(r[0] - last[0] + 3, r[1] - last[1] + 2)); if (first) away = Math.max(away, Math.hypot(e[0] - first[0], e[1] - first[1])); else first = e; last = r; }
+        await p.mouse.up(); await wait(60); if (await p.st(() => __app._undo.length > 0)) await p.click1('Undo');
+      }
+      if (id === ids[0]) { await p.st((id) => __app.setState({ sel: { t: 'b', id }, extra: [] }), id); await p.shot(`${name}-${m}-${close}`); }
+    }
+    ok(`${m} (${look}, ${close}x): clicking the biggest buildings moves nothing on the screen`, tried > 0 && !moved.length, [tried, moved.slice(0, 2)]);
+    ok(`${m} (${look}, ${close}x): dragged, they follow in even steps`, tried > 0 && hop < 4 && away < 12, [tried, hop, away]);
+  }
   ok(`${name}: no page errors`, !p.errs.length, p.errs);
   await p.done();
 });

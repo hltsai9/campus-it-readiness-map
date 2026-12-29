@@ -131,6 +131,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onMove(e) {
     var dr = this.drag;
     if (!dr) return;
+    // The button was let go where the page couldn't see it: stop here, or the object would follow the pointer around
+    if (e.pointerType === 'mouse' && e.buttons === 0 && !dr.wait) { this.onUp(e); return; }
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
     // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
     if (!dr.moved && Math.abs(dx) + Math.abs(dy) < (dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6)) return;
@@ -157,7 +159,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       this.gaPatch(gi[0], function (g) { var gp = g.pts.slice(); gp.splice(gi[1] + 1, 0, [dr.ox, dr.oy]); return { pts: gp }; });
     }
     if (dr.kind === 'trh') {
-      var to2 = this.dragTo(dr.ox, dr.oy, dr, e), gm = to2 ? [to2[0] - dr.ox, to2[1] - dr.oy] : this.screenToMap(dx, dy), grd = e.altKey ? 0 : this.state.snap || 0;
+      var gm = this.dragBy(dr, e, 0) || this.screenToMap(dx, dy), grd = e.altKey ? 0 : this.state.snap || 0;
       var gq = dr.gp0 && this.groundAt(e.clientX, e.clientY); // ground areas: stay right under the pointer, however far it moves
       if (gq) gm = [gq[0] - dr.gp0[0], gq[1] - dr.gp0[1]];
       var nx = dr.ox + gm[0], ny = dr.oy + gm[1];
@@ -178,15 +180,20 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     } else if (dr.kind === 'move') {
       // The object stays under the pointer: it goes as far on the ground as the pointer went on the screen.
       var d = this.state.data, lead = dr.group.filter(function (g) { return g.t === dr.obj.t && g.id === dr.obj.id; })[0] || dr.group[0];
-      var to = this.dragTo(lead.ox, lead.oy, dr, e);
-      if (!to) return; // over the sky
-      var px = Math.max(0.05, this.state.view.zoom * camSee(this.state.view, this.camDeep(), { x: to[0] - d.mapW / 2, y: to[1] - d.mapD / 2, h: 0 }).k); // screen pixels to one map unit, there
-      var gx = to[0] - lead.ox, gy = to[1] - lead.oy, grid = e.altKey ? 0 : this.state.snap || 0, b = dr.gb;
-      var hit = this.state.smart && !e.altKey ? lineUp({ l: b.l + gx, r: b.r + gx, t: b.t + gy, b: b.b + gy }, dr.lines, 90 / px, 3 / px) : { x: null, y: null };
+      if (dr.h === undefined) { var held = this.findObj(dr.obj); dr.h = dr.obj.t === 'b' && held ? this.touchHeight(held, dr.x0, dr.y0) : 0; }
+      var by = this.dragBy(dr, e, dr.h);
+      if (!by) return; // over the sky
+      var gx = by[0], gy = by[1], grid = e.altKey ? 0 : this.state.snap || 0, b = dr.gb, hit = { x: null, y: null };
+      if (this.state.smart && !e.altKey) {
+        var px = Math.max(0.05, this.state.view.zoom * camSee(this.state.view, this.camDeep(), by[2]).k); // screen pixels to one map unit, there
+        hit = lineUp({ l: b.l + gx, r: b.r + gx, t: b.t + gy, b: b.b + gy }, dr.lines, 90 / px, 3 / px);
+      }
       if (hit.x) gx += hit.x.d; else if (grid > 0) gx = Math.round((lead.ox + gx) / grid) * grid - lead.ox;
       if (hit.y) gy += hit.y.d; else if (grid > 0) gy = Math.round((lead.oy + gy) / grid) * grid - lead.oy;
+      // Everything picked stops together at the map's edge. A big one whose middle is past it already doesn't jump back.
+      dr.group.forEach(function (g) { gx = clamp(gx, Math.min(0, -g.ox), Math.max(0, d.mapW - g.ox)); gy = clamp(gy, Math.min(0, -g.oy), Math.max(0, d.mapD - g.oy)); });
       var upd = {};
-      dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: clamp(r1(g.ox + gx), 0, d.mapW), y: clamp(r1(g.oy + gy), 0, d.mapD) }; });
+      dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: r1(g.ox + gx), y: r1(g.oy + gy) }; });
       this.applyUpdates(upd);
       this.setState({ guides: { x: hit.x ? hit.x.at : null, y: hit.y ? hit.y.at : null } });
     }

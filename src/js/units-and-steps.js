@@ -20,7 +20,7 @@ function mLen(m) { return m >= 1000 ? (m / 1000).toFixed(m % 1000 ? 1 : 0) + ' k
 // The last choice under Lining things up, kept in this browser: { grid, smart }
 function snapPref() { try { var v = JSON.parse(window.localStorage.getItem('campus-it-readiness:snap')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
 function keepSnap(patch) { try { window.localStorage.setItem('campus-it-readiness:snap', JSON.stringify(Object.assign(snapPref(), patch))); } catch (e) {} return patch; }
-var SNAP_LIST = [[0, 'Off'], [1.8, 'Every 0.5 m'], [3.6, 'Every 1 m'], [9, 'Every 2.5 m'], [18, 'Every 5 m'], [36, 'Every 10 m'], [90, 'Every 25 m']];
+var SNAP_LIST = [[0, 'Off'], [0.36, 'Every 0.1 m'], [1.8, 'Every 0.5 m'], [3.6, 'Every 1 m'], [9, 'Every 2.5 m'], [18, 'Every 5 m'], [36, 'Every 10 m'], [90, 'Every 25 m']];
 var SORT_RANK = { blocked: 0, progress: 1, none: 2, ready: 3 };
 var DEFAULT_STEPS = [
   'IT room design and layout approved',

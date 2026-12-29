@@ -27,7 +27,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (k === 'Escape') { this.setState({ sel: null, extra: [] }); return; }
     if (!list.length) return;
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); this.deleteSel(); return; }
-    var step = (this.state.snap || 1) * (e.shiftKey ? 10 : 1);
+    var step = Math.max(this.state.snap || 0, 1.8) * (e.shiftKey ? 10 : 1);
     var mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[k];
     if (mv) { e.preventDefault(); this.nudge(mv[0], mv[1]); }
   }

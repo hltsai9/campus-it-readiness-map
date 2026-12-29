@@ -7,11 +7,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
-- **Objects are easier to move.** A dragged object now stays under the pointer. Before, it could run ahead of it, most of all when the map was tilted or you were close up.
-- It lines up only with what is right beside it, and only when it is very close. Before, it lined up with everything on the map, trees, cars and people included.
-- It moves in steps of 0.5 m instead of 5 m. Arrow keys use the same steps, and Shift still makes them ten times as far. You can change the step under **Lining things up**: click empty ground to see it.
-- Hold **Alt** (**Option** on a Mac) while you drag or resize to place something freely.
-- Your browser remembers the step, and whether lining up is on.
+- **Objects are easier to move.** A dragged object stays exactly under the pointer and moves smoothly, however big it is. Before, it could run ahead of the pointer, or go in jumps.
+- **Objects no longer pull into line with each other.** To have that, click empty ground and tick **Pull objects into line with what is close by** under **Lining things up**. Even then they look only at what is right beside them.
+- They move in steps of 0.1 m instead of 5 m. You can change the step in the same place. Arrow keys move the picked object by 0.5 m, or 5 m with Shift.
+- With the pull or a bigger step on, hold **Alt** (**Option** on a Mac) while you drag or resize to place something freely.
+- Your browser remembers the step, and whether the pull is on.
 - Inside buildings, things also line up only with what is close by.
 - **A click never moves an object.** Before, a click with a slightly moving mouse could nudge the building you clicked. Now it moves only once you drag it a little further.
 - A corner no longer jumps to the pointer when you start to resize. Very small objects show no corners, so you can move them. Zoom in to resize them.

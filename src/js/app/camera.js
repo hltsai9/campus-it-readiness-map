@@ -82,12 +82,19 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     });
     return l > r ? null : { x: (l + r) / 2 - (Number(d.mapW) || 1400) / 2, y: (t + b) / 2 - (Number(d.mapD) || 900) / 2, h: h };
   }
-  // Where map point (x, y) goes when the pointer has moved from where drag dr began to where it is now. Null over the sky.
-  dragTo(x, y, dr, e) {
-    var d = this.state.data, W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, v = this.state.view, deep = this.camDeep();
-    var a = this.screenPt(dr.x0, dr.y0), b = this.screenPt(e.clientX, e.clientY), c = camSee(v, deep, { x: x - W / 2, y: y - D / 2, h: 0 });
-    var g = a && b && camAt(v, deep, c.x + b[0] - a[0], c.y + b[1] - a[1], 0);
-    return g ? [g.x + W / 2, g.y + D / 2] : null;
+  // How far on the map the pointer has gone since drag dr began, at height h: what was taken at that height stays exactly
+  // under the pointer, however big the object is and wherever its middle may be. Null over the sky.
+  dragBy(dr, e, h) {
+    var v = this.state.view, deep = this.camDeep(), a = this.screenPt(dr.x0, dr.y0), b = this.screenPt(e.clientX, e.clientY);
+    var p = a && camAt(v, deep, a[0], a[1], h), q = b && camAt(v, deep, b[0], b[1], h);
+    return p && q ? [q.x - p.x, q.y - p.y, q] : null;
+  }
+  // The height at which a press on building b touched it: its roof, or somewhere down a wall
+  touchHeight(b, cx, cy) {
+    var d = this.state.data, v = this.state.view, deep = this.camDeep(), s = this.screenPt(cx, cy), H = clamp(Math.round(Number(b.floors) || 1), 1, 40) * FLOOR_H, e = this.ext('b', b);
+    var x = Number(b.x) - (Number(d.mapW) || 1400) / 2, y = Number(b.y) - (Number(d.mapD) || 900) / 2;
+    for (var k = 0; s && k <= 24; k++) { var h = H * (1 - k / 24), p = camAt(v, deep, s[0], s[1], h); if (p && Math.abs(p.x - x) <= e.hw + 1 && Math.abs(p.y - y) <= e.hd + 1) return h; }
+    return 0;
   }
   screenToMap(dx, dy) {
     var cur = this.state.view, t = cur.tilt * Math.PI / 180, r = cur.rot * Math.PI / 180;
