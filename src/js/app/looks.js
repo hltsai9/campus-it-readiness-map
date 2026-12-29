@@ -31,6 +31,19 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._flatKey = d.roads; this._flatGa = d.ground; this._flatCv = cv;
     try { drawFlatRoads(cv, d.mapW, d.mapD, d.roads || [], d.ground, this.roadPaintFor(d)); } catch (e) {}
   }
+  // While the camera moves, the roads' drawing is moved as a finished picture, and redrawn sharp once it stops: drawing all
+  // roads again for every frame would make the movement stutter on a big map.
+  steadyRoads() {
+    var v = this.state.view, el = null, self = this;
+    if (this._rdView === v) return;
+    this._rdView = v;
+    if (this._rdEl && this._rdEl.isConnected) el = this._rdEl;
+    else try { el = this._rdEl = document.querySelector('.rdsvg'); } catch (e) { el = null; }
+    if (!el) return;
+    if (el.style.willChange !== 'transform') el.style.willChange = 'transform';
+    clearTimeout(this._rdT);
+    this._rdT = setTimeout(function () { if (self._rdEl) self._rdEl.style.willChange = ''; }, 180);
+  }
   markOpening(id) {
     var self = this;
     try { window.localStorage.setItem(OPENING_KEY, JSON.stringify({ map: id, t: Date.now() })); } catch (e) {}

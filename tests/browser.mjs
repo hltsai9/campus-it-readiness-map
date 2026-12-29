@@ -246,6 +246,20 @@ await part('inside', async () => {
   for (const p of [o, a, v]) await p.done();
 });
 
+await part('roads-speed', async () => {
+  for (const [name, url] of [['before', WEB.replace('index.html', 'before/index.html')], ['now', WEB]]) for (const id of ['m1', 'm-osm-fab21c']) {
+    const p = await open(url, { storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }); await p.st((id) => __app.switchMap(id), id); await wait(2500);
+    const fps = () => p.st(() => new Promise((r) => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 < 3000 ? requestAnimationFrame(f) : r(Math.round(n / (performance.now() - t0) * 10000) / 10); }; requestAnimationFrame(f); }));
+    const out = { still: await fps() };
+    await p.st(() => { const s = document.createElement('style'); s.id = 'x1'; s.textContent = '.rdsvg{display:none}'; document.head.appendChild(s); }); await wait(300); out.noRoads = await fps();
+    await p.st(() => { document.getElementById('x1').textContent = '.road,.rdsvg{display:none}'; }); await wait(300); out.noRoadBoxes = await fps();
+    await p.st(() => { document.getElementById('x1').textContent = '.ncar{display:none}'; }); await wait(300); out.noCars = await fps();
+    await p.st(() => { document.getElementById('x1').textContent = ''; __app.setState({}); }); await wait(300);
+    const mv = p.st(() => { __app.animateTo(Object.assign({}, __app.state.view, { zoom: __app.state.view.zoom * 1.6, rot: 10 }), 3000); }); out.moving = await fps(); await mv;
+    console.log('SPEED', name, id, JSON.stringify(out)); await p.done();
+  }
+});
+
 // Roads: every road is drawn, and cars drive on without stopping, leaving the road, going the wrong way or jumping sideways
 for (const look of ['current', 'real']) await part(`roads-${look}`, async () => {
   const p = await open(WEB, { look, storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } });

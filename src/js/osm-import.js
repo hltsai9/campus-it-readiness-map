@@ -174,6 +174,17 @@ function osmType(t) {
   if (/^(garage|garages|carport|shed|kiosk|hut|parking|guardhouse|gatehouse|security_booth|cabin|toilets|container|tent)$/.test(b) || t.amenity === 'security_booth') return 'Support';
   return 'Office';
 }
+// Which way traffic goes on an OSM road and how many lanes each way has: { one: 1 along the way, -1 back along it, 0 both; f, b: lanes }
+function osmLanes(t) {
+  var h = t.highway, ow = String(t.oneway || '').toLowerCase(), num = function (v) { v = Math.round(osmNum(v)); return isFinite(v) && v >= 1 && v <= 10 ? v : 0; };
+  var one = ow === '-1' || ow === 'reverse' ? -1 : /^(yes|true|1)$/.test(ow) ? 1 : ow === 'no' ? 0 : h === 'motorway' || t.junction === 'roundabout' || t.junction === 'circular' ? 1 : 0;
+  var all = num(t.lanes), f = num(t['lanes:forward']), b = num(t['lanes:backward']);
+  if (one) return { one: one, f: clamp(all || (h === 'motorway' ? 2 : 1), 1, 6), b: 0 };
+  if (!f && !b) { var mid = num(t['lanes:both_ways']); all = Math.max(2, all - mid); f = Math.ceil(all / 2); b = all - f; }
+  else { f = f || Math.max(1, all - b); b = b || Math.max(1, all - f); }
+  return { one: 0, f: clamp(f, 1, 6), b: clamp(b, 1, 6) };
+}
+function osmBridge(t) { return !!t.bridge && t.bridge !== 'no' && !(osmNum(t.layer) < 1); }
 // Builds map objects from parsed OSM data.
 // o: { lat, lon, wM, dM (area in metres), want: { b, r, w, p }, align (turn so buildings are square to the map),
 //      mapW, mapD (map size in units), cx, cy (map point for the area's middle) }
@@ -287,17 +298,26 @@ function osmBuild(raw, o) {
       if (isWalk && t.footway === 'crossing' && o.simple !== false) return false;
       return isWalk ? want.w : (!!OSM_ROAD_W[h] && want.r);
     });
+    // a road's own direction: ways drawn against their one-way traffic are turned round
+    lines = lines.map(function (w) {
+      var ln = osmLanes(w.tags), back = ln.one < 0;
+      return { tags: w.tags, nodes: back ? w.nodes.slice().reverse() : w.nodes, one: !!ln.one, f: ln.f, b: ln.b, lvl: osmBridge(w.tags) ? 1 : 0 };
+    });
     lines.forEach(function (w) { w.nodes.forEach(function (id, i) { deg[id] = (deg[id] || 0) + (i === 0 || i === w.nodes.length - 1 ? 1 : 2); }); });
     // One road is often split into several OSM ways. Join ways that simply continue each other (same kind, name and width,
     // meeting at a node no other way touches), so long roads and curves become fewer, longer pieces.
     if (o.simple !== false) {
-      var sig = function (w) { var t = w.tags; return [t.highway, t.name || '', t.ref || '', t.width || '', t.lanes || '', t.service || '', t.footway || '', t.oneway || ''].join('|'); };
+      var sig = function (w) { var t = w.tags; return [t.highway, t.name || '', t.ref || '', t.width || '', t.lanes || '', t.service || '', t.footway || '', w.one ? 1 : 0, w.f, w.b, w.lvl].join('|'); };
       var ends = {};
       lines.forEach(function (w, i) { if (w.nodes[0] === w.nodes[w.nodes.length - 1]) return; [w.nodes[0], w.nodes[w.nodes.length - 1]].forEach(function (id) { (ends[id] = ends[id] || []).push(i); }); });
       var used = {}, joined = [];
-      var extend = function (cur, s0) {
+      var extend = function (cur, s0, back) {
         for (var guard = 0; guard < 500; guard++) {
-          var last = cur.nodes[cur.nodes.length - 1], cand = (ends[last] || []).filter(function (k) { return !used[k] && sig(lines[k]) === s0; });
+          var last = cur.nodes[cur.nodes.length - 1], cand = (ends[last] || []).filter(function (k) {
+            if (used[k] || sig(lines[k]) !== s0) return false;
+            // one-way roads, and roads with more lanes one way than the other, are joined only head to tail
+            var x = lines[k]; return (!x.one && x.f === x.b) || (back ? x.nodes[x.nodes.length - 1] : x.nodes[0]) === last;
+          });
           // through a junction too, when only one way of the same road goes on from it
           if (cand.length !== 1) return;
           var nw = lines[cand[0]]; used[cand[0]] = true;
@@ -307,8 +327,8 @@ function osmBuild(raw, o) {
       };
       lines.forEach(function (w, i) {
         if (used[i]) return; used[i] = true;
-        var cur = { tags: w.tags, nodes: w.nodes.slice() }, s0 = sig(w);
-        if (cur.nodes[0] !== cur.nodes[cur.nodes.length - 1]) { extend(cur, s0); cur.nodes.reverse(); extend(cur, s0); }
+        var cur = Object.assign({}, w, { nodes: w.nodes.slice() }), s0 = sig(w);
+        if (cur.nodes[0] !== cur.nodes[cur.nodes.length - 1]) { extend(cur, s0); cur.nodes.reverse(); extend(cur, s0, true); cur.nodes.reverse(); }
         joined.push(cur);
       });
       lines = joined;
@@ -378,7 +398,9 @@ function osmBuild(raw, o) {
     };
     var inMapM = function (p) { var c = toMap(p); return inMap(c[0], c[1]); };
     var MAXLEN = 1000; // metres; one straight piece is at most this long
-    var pushLine = function (a0, b0, extA, extB, width, isWalk) {
+    // lanes of a road (rev = the piece is drawn against the road's direction): side B drives along the piece, side A back along it
+    var lanesOf = function (w, rev) { var o = {}; if (w.f !== 1 || w.b !== 1) { o.lanesA = rev ? w.f : w.b; o.lanesB = rev ? w.b : w.f; } if (w.lvl) o.lvl = 1; return o; };
+    var pushLine = function (a0, b0, extA, extB, width, isWalk, wy) {
       var c = clip(a0, b0);
       if (!c) return;
       var a = c[0], b = c[1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy);
@@ -389,7 +411,9 @@ function osmBuild(raw, o) {
         // overlap the pieces at bends and junctions so they join without gaps
         var e0 = q === 0 ? (!c[2] && extA ? width / 2 : 0) : width / 2, e1 = q === n - 1 ? (!c[3] && extB ? width / 2 : 0) : 0;
         var mid = (s0 - e0 + s1 + e1) / 2, cm = toMap([a[0] + ux * mid, a[1] + uy * mid]);
-        out.roads.push({ id: nid('r'), x: cm[0], y: cm[1], w: r1((s1 - s0 + e0 + e1) * U), d: r1(width * U), ang: r1(Math.atan2(dy, dx) * 180 / Math.PI), shape: isWalk ? 'walk' : 'road' });
+        var len = r1((s1 - s0 + e0 + e1) * U), wd = r1(width * U);
+        if (!isWalk) wd = Math.min(wd, r1(Math.max(1, len - 0.1))); // the long side is the way it runs
+        out.roads.push(Object.assign({ id: nid('r'), x: cm[0], y: cm[1], w: len, d: wd, ang: r1(Math.atan2(dy, dx) * 180 / Math.PI), shape: isWalk ? 'walk' : 'road' }, isWalk ? {} : lanesOf(wy)));
         if (isWalk) out.counts.w++; else out.counts.r++;
       }
     };
@@ -401,6 +425,15 @@ function osmBuild(raw, o) {
       if (!isWalk && t.service === 'parking_aisle') width = Math.min(width, 6);
       var raw2 = w.nodes.map(function (id) { var p = proj(id); return p ? turn(p) : null; });
       if (raw2.some(function (p) { return !p; })) return;
+      // a whole roundabout becomes one roundabout, not a ring of curves
+      if (!isWalk && w.one && /^(roundabout|circular)$/.test(t.junction || '') && w.nodes.length > 4 && w.nodes[0] === w.nodes[w.nodes.length - 1]) {
+        var rp = raw2.slice(1), rc = cen(rp), rs = rp.map(function (q) { return Math.hypot(q[0] - rc[0], q[1] - rc[1]); }), rm = rs.reduce(function (x, y) { return x + y; }, 0) / rs.length;
+        if (rs.every(function (x) { return Math.abs(x - rm) < rm * 0.2; }) && rm > 3 && inMapM(rc)) {
+          var rk = toMap(rc), rw = Math.min(width, rm);
+          out.roads.push({ id: nid('r'), x: rk[0], y: rk[1], w: r1((2 * rm + rw) * U), d: r1((2 * rm + rw) * U), ang: 0, shape: 'round', inner: r1((2 * rm - rw) * U) });
+          out.counts.r++; return;
+        }
+      }
       var keep = w.nodes.map(function (id) { return deg[id] > 2; });
       var curvy = !isWalk && o.curves !== false, simple = o.simple !== false;
       var sp = simplify(raw2, keep, isWalk ? (simple ? 2 : 1) : curvy ? (simple ? Math.max(0.8, width * 0.12) : 0.3) : Math.max(1, width / 6)), pts = sp.pts, junc = sp.idx.map(function (k) { return keep[k]; });
@@ -421,7 +454,7 @@ function osmBuild(raw, o) {
           var A = best.arc, cm = toMap([A.cx, A.cy]);
           // the app draws a curve clockwise on screen from its angle: start from the other end when it turns the other way
           var st = A.sw > 0 ? A.a0 : A.a0 + A.sw;
-          out.roads.push({ id: nid('r'), x: cm[0], y: cm[1], w: r1((2 * A.R + width) * U), d: r1(width * U), ang: r1(st * 180 / Math.PI), sweep: r1(Math.abs(A.sw) * 180 / Math.PI), shape: 'curve' });
+          out.roads.push(Object.assign({ id: nid('r'), x: cm[0], y: cm[1], w: r1((2 * A.R + width) * U), d: r1(width * U), ang: r1(st * 180 / Math.PI), sweep: r1(Math.abs(A.sw) * 180 / Math.PI), shape: 'curve' }, lanesOf(w, A.sw < 0)));
           out.counts.r++; out.counts.c++;
           i = best.j;
           continue;
@@ -431,12 +464,12 @@ function osmBuild(raw, o) {
         var lt = simple ? Math.max(1.5, width * 0.25) : 0.6;
         while (j2 + 1 < n && (simple || !junc[j2]) && lineFits(pts, i, j2 + 1, curvy || simple ? lt : 1e9)) j2++;
         if (!curvy && !simple) j2 = i + 1;
-        pushLine(pts[i], pts[j2], i > 0 || joinStart, j2 < n - 1 || joinEnd, width, isWalk);
+        pushLine(pts[i], pts[j2], i > 0 || joinStart, j2 < n - 1 || joinEnd, width, isWalk, w);
         i = j2;
       }
     });
     // paved areas first, then roads, then walkways on top
-    var ord = { yard: 0, lot: 0, road: 1, curve: 1, walk: 2 };
+    var ord = { yard: 0, lot: 0, road: 1, curve: 1, round: 1, walk: 2 };
     out.roads.sort(function (p, q) { return ord[p.shape] - ord[q.shape]; });
   }
   return out;
