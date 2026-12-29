@@ -184,6 +184,7 @@ function osmLanes(t) {
   else { f = f || Math.max(1, all - b); b = b || Math.max(1, all - f); }
   return { one: 0, f: clamp(f, 1, 6), b: clamp(b, 1, 6) };
 }
+var OSM_BRIDGE_UP = 7;
 function osmBridge(t) { return !!t.bridge && t.bridge !== 'no' && !(osmNum(t.layer) < 1); }
 // Builds map objects from parsed OSM data.
 // o: { lat, lon, wM, dM (area in metres), want: { b, r, w, p }, align (turn so buildings are square to the map),
@@ -312,7 +313,7 @@ function osmBuild(raw, o) {
     // a road's own direction: ways drawn against their one-way traffic are turned round
     lines = lines.map(function (w) {
       var ln = osmLanes(w.tags), back = ln.one < 0;
-      return { tags: w.tags, nodes: back ? w.nodes.slice().reverse() : w.nodes, one: !!ln.one, f: ln.f, b: ln.b, lvl: osmBridge(w.tags) ? 1 : 0 };
+      return { tags: w.tags, nodes: back ? w.nodes.slice().reverse() : w.nodes, one: !!ln.one, f: ln.f, b: ln.b, lvl: osmBridge(w.tags) ? clamp(Math.round(osmNum(w.tags.layer)) || 1, 1, 3) : 0 };
     });
     lines.forEach(function (w) { w.nodes.forEach(function (id, i) { deg[id] = (deg[id] || 0) + (i === 0 || i === w.nodes.length - 1 ? 1 : 2); }); });
     // One road is often split into several OSM ways. Join ways that simply continue each other (same kind, name and width,
@@ -410,7 +411,7 @@ function osmBuild(raw, o) {
     var inMapM = function (p) { var c = toMap(p); return inMap(c[0], c[1]); };
     var MAXLEN = 1000; // metres; one straight piece is at most this long
     // lanes of a road (rev = the piece is drawn against the road's direction): side B drives along the piece, side A back along it
-    var lanesOf = function (w, rev) { var o = {}; if (w.f !== 1 || w.b !== 1) { o.lanesA = rev ? w.f : w.b; o.lanesB = rev ? w.b : w.f; } if (w.lvl) o.lvl = 1; return o; };
+    var lanesOf = function (w, rev) { var o = {}; if (w.f !== 1 || w.b !== 1) { o.lanesA = rev ? w.f : w.b; o.lanesB = rev ? w.b : w.f; } if (w.lvl) { o.lvl = 1; o.way = w; } return o; };
     var pushLine = function (a0, b0, extA, extB, width, isWalk, wy) {
       var c = clip(a0, b0);
       if (!c) return;
@@ -479,6 +480,11 @@ function osmBuild(raw, o) {
         i = j2;
       }
     });
+    // A bridge over another road of the map gets a height: the 16.5 ft (5 m) of room Arizona's highway bridges leave, and 2 m
+    // of bridge (OSM_BRIDGE_UP), once more for each layer. The roads that join it come up to it. Other bridges, such as over a wash, stay low.
+    var tops = roadNet(out.roads, o.mapW, o.mapD).tops, high = [];
+    out.roads.forEach(function (r) { if (r.way && tops[r.id] && high.indexOf(r.way) < 0) high.push(r.way); });
+    out.roads.forEach(function (r) { if (r.way && high.indexOf(r.way) >= 0) r.hA = r.hB = OSM_BRIDGE_UP * r.way.lvl; delete r.way; });
     // paved areas first, then roads, then walkways on top
     var ord = { yard: 0, lot: 0, road: 1, curve: 1, round: 1, walk: 2 };
     out.roads.sort(function (p, q) { return ord[p.shape] - ord[q.shape]; });

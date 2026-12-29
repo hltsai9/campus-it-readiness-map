@@ -100,7 +100,7 @@ function roadJoints(net) {
     }
     if (arms.length === 1) { set(arms[0], 0, 0, N.gate ? 0 : Math.min(arms[0].e.w * 0.6, arms[0].e.L * 0.4)); N.slow = !N.gate; return; }
     if (arms.length === 2) {
-      var th = turn(arms[0], arms[1]), T = bend(arms[0], arms[1], th), ok = sameLanes(arms[0], arms[1]) && arms[0].e.lvl === arms[1].e.lvl && th < 2.7;
+      var th = turn(arms[0], arms[1]), T = bend(arms[0], arms[1], th), ok = sameLanes(arms[0], arms[1]) && arms[0].e.deck === arms[1].e.deck && th < 2.7;
       var mt = laneMatch(arms[0], arms[1]); link(N, mt);
       if (!ok) { N.taper = [mt]; later.push({ N: N, m: mt, min: T, on: arms }); }
       N.kind = ok ? 'bend' : 'taper'; if (ok) N.pair = [arms[0], arms[1]];
@@ -112,7 +112,7 @@ function roadJoints(net) {
     // a road that splits into two one-way roads, one each way: each half of it runs on into its own road
     if (arms.length === 3) {
       var stem = arms.filter(function (a) { return !oneWay(a) && !a.e.one; }), go = arms.filter(function (a) { return !armLanes(a).l; })[0], come = arms.filter(function (a) { return !armLanes(a).r; })[0];
-      if (stem.length === 1 && go && come && turn(stem[0], go) < 0.5 && turn(stem[0], come) < 0.5 && come.hx * go.hy - come.hy * go.hx > 0 && arms[0].e.lvl === arms[1].e.lvl && arms[1].e.lvl === arms[2].e.lvl) {
+      if (stem.length === 1 && go && come && turn(stem[0], go) < 0.5 && turn(stem[0], come) < 0.5 && come.hx * go.hy - come.hy * go.hx > 0 && arms[0].e.deck === arms[1].e.deck && arms[1].e.deck === arms[2].e.deck) {
         N.kind = 'split';
         [go, come].forEach(function (b) {
           var m = laneMatch(stem[0], b); if (b === go) m.L = [0, 0]; else m.R = [0, 0];
@@ -125,8 +125,8 @@ function roadJoints(net) {
     // a slip road: one road runs straight on, the others leave or join it at a flat angle
     var best = null;
     arms.forEach(function (a, i) { arms.forEach(function (b, j) {
-      if (j <= i || a.e.lvl !== b.e.lvl) return;
-      var t = turn(a, b), same = sameLanes(a, b), sc = t + (same ? 0 : 0.2) - (a.e.lvl ? 1 : 0);
+      if (j <= i || a.e.deck !== b.e.deck) return;
+      var t = turn(a, b), same = sameLanes(a, b), sc = t + (same ? 0 : 0.2) - (a.e.deck || a.e.up ? 1 : 0);
       if (t < 0.35 && (!best || sc < best.sc)) best = { a: a, b: b, t: t, sc: sc, same: same };
     }); });
     if (best && arms.every(function (c) { return c === best.a || c === best.b || Math.max(turn(c, best.a), turn(c, best.b)) > Math.PI - 0.6; })) {
@@ -266,7 +266,9 @@ function quadPts(a, c, b) { var out = []; for (var i = 0; i <= 6; i++) { var t =
 //   'arrow' a painted arrow showing which way a one-way lane goes
 //   'disc'  a roundabout's asphalt: x, y, ro (outside radius), ri (island)
 function roadArt(net) {
-  var out = [], seen = {};
+  var out = [], seen = {}, from = 0;
+  // which roads the shapes made since the last call belong to, and whether they lie on an older bridge
+  var own = function (es) { var dk = es.some(function (e) { return e.deck; }) ? 1 : 0; for (; from < out.length; from++) { out[from].es = es; out[from].deck = dk; } };
   var pose = function (a, d) { var p = netPt(net, a.e, a.end ? a.e.L - d : d); return { x: p.x, y: p.y, hx: a.end ? -p.hx : p.hx, hy: a.end ? -p.hy : p.hy }; };
   var trim = function (a) { return a.end ? a.e.db : a.e.da; };
   var other = function (n, e, end) { var N = net.nodes[n]; if (!N.pair) return null; for (var i = 0; i < 2; i++) if (N.pair[i].e === e && N.pair[i].end === end) return N.pair[1 - i]; return null; };
@@ -280,9 +282,9 @@ function roadArt(net) {
       if (!pv || pv.e === e0) break;
       cur = { e: pv.e, end: pv.end ? 0 : 1 };
     }
-    var first = cur, last = null, pts = [], ids = []; guard = 0;
+    var first = cur, last = null, pts = [], ids = [], es = []; guard = 0;
     while (cur && !seen[cur.e.i] && guard++ < 2000) {
-      var e = cur.e, fwd = !cur.end; seen[e.i] = 1; ids.push(e.id);
+      var e = cur.e, fwd = !cur.end; seen[e.i] = 1; ids.push(e.id); es.push(e);
       var j0 = cur === first ? Math.max(0, (cur.end ? e.db : e.da) - 0.8) : cur.end ? e.db : e.da, oEnd = fwd ? 1 : 0, nx = other(fwd ? e.b : e.a, e, oEnd);
       if (nx && seen[nx.e.i]) nx = null;
       var d1 = fwd ? e.db : e.da, j1 = nx ? d1 : Math.max(0, d1 - 0.8);
@@ -293,9 +295,10 @@ function roadArt(net) {
     }
     pts = plSame(pts);
     if (pts.length < 2) return;
-    var ln = first.e.ln, w = first.e.w, rev = !!first.end, lvl = first.e.lvl;
+    var ln = first.e.ln, w = first.e.w, rev = !!first.end, lvl = Math.max.apply(null, es.map(function (e) { return e.lvl; }));
     var l = plOff(pts, -w / 2), r = plOff(pts, w / 2);
     out.push({ k: 'road', lvl: lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: ids });
+    own(es);
     var m0 = Math.max(0, (first.end ? first.e.mb : first.e.ma) - (first.end ? first.e.db : first.e.da)), m1 = Math.max(0, (last.end ? last.e.mb : last.e.ma) - (last.end ? last.e.db : last.e.da)), L = plLen(pts);
     if (L - m0 - m1 < 4) return;
     var mid = plCut(pts, m0, L - m1);
@@ -316,20 +319,24 @@ function roadArt(net) {
         }
       }
     }
+    own(es);
   });
-  (net.bits || []).forEach(function (b) { if (b.inside) return; var l = plOff(b.pts, -b.w / 2), r = plOff(b.pts, b.w / 2); out.push({ k: 'road', lvl: b.lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: [b.id] }); });
-  (net.rings || []).forEach(function (g) { out.push({ k: 'disc', lvl: 0, x: g.cx, y: g.cy, ro: g.ro, ri: 2 * g.R - g.ro }); });
+  (net.bits || []).forEach(function (b) { if (b.inside) return; var l = plOff(b.pts, -b.w / 2), r = plOff(b.pts, b.w / 2); out.push({ k: 'road', lvl: b.lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: [b.id], es: [], deck: b.deck }); });
+  (net.rings || []).forEach(function (g) { out.push({ k: 'disc', lvl: 0, x: g.cx, y: g.cy, ro: g.ro, ri: 2 * g.R - g.ro, es: [], deck: 0 }); });
+  from = out.length;
   // junctions
   net.nodes.forEach(function (N) {
     var lvl = N.arms.reduce(function (m, a) { return Math.max(m, a.e.lvl); }, 0), side = function (p, w) { return [p.x - p.hy * w / 2, p.y + p.hx * w / 2]; };
+    var all = N.arms.map(function (a) { return a.e; });
     if (N.taper.length) {
-      N.taper.forEach(function (m) { out = out.concat(laneChange(m, pose(m.a, trim(m.a)), pose(m.b, trim(m.b)), lvl)); });
+      N.taper.forEach(function (m) { laneChange(m, pose(m.a, trim(m.a)), pose(m.b, trim(m.b)), lvl).forEach(function (s) { out.push(s); }); own([m.a.e, m.b.e]); });
     }
     // a slip road on the ground that joins a bridge: no edge between the two while they run side by side
     if (N.slip && N.slip.e.lvl < lvl) {
       var sc = N.slip.c, sm = Math.min(sc.end ? sc.e.mb : sc.e.ma, sc.e.L), sp = []; for (var si = 0; si <= 8; si++) sp.push(pose(sc, sm * si / 8));
       var sw = sc.e.w - 0.5, sl = sp.map(function (z) { return side(z, -sw); }), sr = sp.map(function (z) { return side(z, sw); });
       out.push({ k: 'road', lvl: lvl, open: true, pts: sr.concat(sl.slice().reverse()), strip: [sl, sr], ids: [sc.e.id] });
+      own([sc.e, N.slip.near.e, N.slip.by.e]);
     }
     if (N.taper.length) {
     } else if (N.kind === 'cross') {
@@ -363,7 +370,32 @@ function roadArt(net) {
         out.push({ k: 'road', lvl: 0, pts: quadPts(side(p, -a.e.w), side(c, -a.e.w), rp(th - be)).concat([[N.x, N.y]], quadPts(rp(th + be), side(c, a.e.w), side(p, a.e.w))), mid: [(c.x + p.x) / 2, (c.y + p.y) / 2], ids: [a.e.id] });
       });
     }
+    own(all);
   });
+  out.forEach(function (a) { artZ(net, a); });
+  return out;
+}
+// Heights of a shape: a.z(x, y) = metres above the ground at a place on it (the height of its nearest road there), and
+// a.open3(x, y) = is there an opening under it. Shapes that lie on the ground have neither.
+function artZ(net, a) {
+  if (!a.es || !a.es.some(function (e) { return e.hi > 0.02; })) return;
+  var hit = function (x, y) {
+    var be = null, bu = 0, bd = Infinity;
+    a.es.forEach(function (e) {
+      var u, A = net.nodes[e.a], B = net.nodes[e.b];
+      if (e.t === 'line') u = clamp(((x - A.x) * (B.x - A.x) + (y - A.y) * (B.y - A.y)) / e.L, 0, e.L);
+      else { var th = Math.atan2(y - e.cy, x - e.cx), mid = (e.t0 + e.t1) / 2; while (th < mid - Math.PI) th += Math.PI * 2; while (th > mid + Math.PI) th -= Math.PI * 2; u = clamp((th - e.t0) / (e.t1 - e.t0), 0, 1) * e.L; }
+      var p = netPt(net, e, u), d = Math.hypot(p.x - x, p.y - y); if (d < bd - 0.01) { bd = d; be = e; bu = u; }
+    });
+    return [be, bu];
+  };
+  a.z = function (x, y) { var h = hit(x, y); return roadZ(h[0], h[1]); };
+  a.open3 = function (x, y) { var h = hit(x, y); return h[0].over.some(function (s) { return h[1] > s[0] && h[1] < s[1]; }); };
+}
+// The same line or outline with points close enough together to follow a slope
+function finePts(p, step) {
+  var out = [];
+  p.forEach(function (q, i) { if (i) { var b = p[i - 1], n = Math.max(1, Math.ceil(Math.hypot(q[0] - b[0], q[1] - b[1]) / step)); for (var k = 1; k < n; k++) out.push([b[0] + (q[0] - b[0]) * k / n, b[1] + (q[1] - b[1]) * k / n]); } out.push(q); });
   return out;
 }
 // a small arrow along a short line, hw = half its head's width
@@ -379,9 +411,12 @@ function roadPaint(art) {
   var poly = function (p, shut) { var s = 'M' + f(p[0][0]) + ' ' + f(p[0][1]); for (var i = 1; i < p.length; i++) s += 'L' + f(p[i][0]) + ' ' + f(p[i][1]); return s + (shut ? 'Z' : ''); };
   // every outline runs the same way round, so that overlapping shapes add up instead of cutting holes in each other
   var turned = function (p) { var a = 0; for (var i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a < 0 ? p.slice().reverse() : p; };
-  [0, 1].forEach(function (lvl) {
-    var A = art.filter(function (a) { return a.lvl === lvl; }), all = '', kerb = '', arrows = '', lines = {};
+  var lvls = []; art.forEach(function (a) { if (lvls.indexOf(a.lvl) < 0) lvls.push(a.lvl); });
+  lvls.sort().forEach(function (lvl) {
+    var A = art.filter(function (a) { return a.lvl === lvl; }), all = '', kerb = '', arrows = '', lines = {}, shade = '';
     if (!A.length) return;
+    A.forEach(function (a) { if (a.k === 'road' && a.z) raisedParts(a).forEach(function (p) { shade += poly(turned(p), true); }); });
+    if (shade) out.push({ d: shade, fill: 'rgba(14,23,38,.26)' });
     A.forEach(function (a) {
       if (a.k === 'road') { var s = poly(turned(a.pts), true); all += s; if (!a.open) kerb += s; }
       else if (a.k === 'disc') { var c = 'M' + f(a.x - a.ro) + ' ' + f(a.y) + 'a' + f(a.ro) + ' ' + f(a.ro) + ' 0 1 1 ' + f(2 * a.ro) + ' 0a' + f(a.ro) + ' ' + f(a.ro) + ' 0 1 1 ' + f(-2 * a.ro) + ' 0Z'; all += c; kerb += c; }
@@ -401,6 +436,20 @@ function roadPaint(art) {
     if (arrows) out.push({ d: arrows, fill: 'rgba(255,255,255,.85)' });
   });
   return out.map(function (o) { return { d: o.d, fill: o.fill || 'none', stroke: o.stroke || 'none', w: o.w || 0, dash: o.dash || 'none' }; });
+}
+// The shadow a raised road throws on the flat drawing: the higher, the further beside it. In strips from a metre up, so it grows along a slope.
+function raisedParts(a) {
+  var K = 0.42 * U_PER_M, drop = function (q) { var h = a.z(q[0], q[1]) * K; return [q[0] + h * 0.75, q[1] + h]; }, out = [], run = null;
+  if (!a.strip) { return a.pts.some(function (q) { return a.z(q[0], q[1]) > 1; }) ? [a.pts.map(drop)] : []; }
+  var n = Math.min(a.strip[0].length, a.strip[1].length), L = [], R = [];
+  for (var i = 0; i < n; i++) {
+    var l1 = a.strip[0][i], r1a = a.strip[1][i], l0 = a.strip[0][i - 1], r0 = a.strip[1][i - 1], m = i ? Math.max(1, Math.ceil(Math.hypot(l1[0] - l0[0], l1[1] - l0[1]) / 60)) : 1;
+    for (var k = i ? 1 : m; k <= m; k++) { var t = k / m, mix = function (p, q) { return p ? [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t] : q; }; L.push(mix(l0, l1)); R.push(mix(r0, r1a)); }
+  }
+  L.forEach(function (q, i) {
+    if (a.z(q[0], q[1]) > 0.6) { if (!run) out.push(run = [[], []]); run[0].push(drop(q)); run[1].push(drop(R[i])); } else run = null;
+  });
+  return out.filter(function (r) { return r[0].length > 1; }).map(function (r) { return r[0].concat(r[1].reverse()); });
 }
 // The dashes of a painted line as short pieces, for Realistic 3D
 function dashPieces(pts, on, off) {

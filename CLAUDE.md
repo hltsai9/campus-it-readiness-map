@@ -83,7 +83,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   lists the times it is used, none = all day), `parking` (`groups`, `zones` with `kind` park/none, `routes`),
   `ground` (`base`: '' = the look's normal background, or gravel / asphalt / grass; `areas`: `{ id, surf, pts }` polygons in map units, last one on top),
   and whatever new fields the design adds. Straight and curved roads may carry `lanesA` / `lanesB` (lanes on the left / right
-  of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `lvl` (1 = a bridge: roads that cross at different levels don't join, and cars go under), `median`, `medianW`, `medianWalk`.
+  of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `hA` / `hB` (height in metres of the road's surface at its two ends, A = the west or north end of an unturned road, or where a curve's angle starts; see **Road heights**), `lvl` (1 = a bridge; maps from before heights have only this: roads that cross at different levels don't join, and cars go under), `median`, `medianW`, `medianWalk`.
   A standalone Road median (`shape: 'median'`) may carry `walk: true` (a paved path along its middle). Roads and medians may carry
   `walkW` (walkway width, units; missing = 52% of the median) and `walkPos` ('a' / 'b' = along that side's edge, missing = middle; on a
   Road median side A is the top of an east–west one and the right of a north–south one, as in `roadSides`). Parking lots (`shape: 'lot'`) may carry `stallW`, `stallD`, `lineW` (units)
@@ -93,6 +93,11 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Moving cars:** a car in `movers` may carry `area: { x, y, w, d }` (middle and size of a box, map units): it stays on the roads inside
   (`netArea` in road-network finds them; a box with under 20 m of road counts as no area). **Follow** (`_fol` in app/moving-cars) moves
   the camera without rendering the page again; the view in the state only follows in steps, so read `folView()` while it is on.
+- **Road heights** (road-network): a road with `hA` / `hB` slopes evenly between them; roads that cross with `ROAD_GAP` (2.5 m) or more between them
+  don't join, else they do. A road without heights that meets a raised one ramps down from it at `ROAD_RAMP` (6%) or, if it is short, evenly to its other end. Roundabouts
+  stay at 0. In the network an edge has `za` / `zb` and `hi`, `roadZ(e, u)` gives the height along it, `netPos` gives a car `z` and `tip` (its slope), and `e.tie` keeps a slip road
+  level with the road beside it while they touch. `deck` is the old bridge without heights (it is drawn as before, `BRIDGE_LOW` up). When you save a height, use `setRoadHeight`: it moves the raised roads that go on from there along, and keeps
+  `lvl: 1` on raised roads for older copies of the page. Only Realistic 3D shows heights; the flat looks order roads by height (`tiers`) and draw a shadow.
 - **Lanes at a join** are worked out while drawing, never saved: `lineUpLanes` (road-shapes) gives each road end a small
   sideways shift (`e.oa` / `e.ob`, up to about 4 m; `netPt` adds it for cars and drawing alike) so that the lanes that go on
   line up, and `laneChange` draws the outside lane that ends or begins (`N.taper` is a list of lane matches). Cars pick their
@@ -101,7 +106,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
   required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 18000 units (5000 m).
-  `osmLanes` reads oneway (also -1), lanes, lanes:forward / backward; bridges get `lvl`, a closed roundabout becomes one `round`. Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
+  `osmLanes` reads oneway (also -1), lanes, lanes:forward / backward; bridges get `lvl`, and 7 m of height (`OSM_BRIDGE_UP`) where they pass over another road, a closed roundabout becomes one `round`. Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
   Power substations become gravel yards. Simple roads (`o.simple`, on by default): ways that continue each other are joined (also
   through junctions when one way of the same road goes on), looser curve/straight tolerances, straights run through junctions,
   crosswalks dropped. Parking lots are never merged (the owner will add parking detail).

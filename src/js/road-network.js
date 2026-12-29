@@ -1,23 +1,28 @@
 // ---- Road network: cars drive from road to road ----
 // Straight roads, curved roads and roundabouts whose ends touch, cross or meet are joined into one
 // network. Cars keep to the right (US traffic) and go counterclockwise around roundabouts.
-// A road may carry `lvl` (0 = on the ground, 1 = a bridge over it): roads on different levels cross without joining.
+// A road may carry `hA` / `hB`, the height of its two ends in metres (A = its west or north end while it isn't turned; on a curve
+// the end where its angle starts), and it slopes evenly between them. Roads that cross with ROAD_GAP metres or more between them
+// don't join. A road without heights lies on the ground, and where it meets a raised road it comes up to it (ROAD_RAMP).
+// Older maps mark a bridge with `lvl` 1 alone: it lies BRIDGE_LOW above the ground all along.
 //
 // net.nodes: { x, y, edges, gate, ends: [arms] }
 // net.edges: { t: 'line' | 'arc', a, b (nodes), L, w, ln (lanes), offF / offR (lane positions along / back), noF / noR
-//   (no lanes that way), ta / tb (how far before each end a car starts its turn), oa / ob (roadShift), lvl, id (the road it came from) }
+//   (no lanes that way), za / zb (height at its ends), hi (its highest place), deck (1 = an older bridge without heights),
+//   lvl (what is drawn on top of what: 0 = on the ground), ta / tb (how far before each end a car starts its turn), oa / ob (roadShift), id (the road it came from) }
+var ROAD_GAP = 2.5, ROAD_RAMP = 0.06, BRIDGE_LOW = 2.6 / 3.6;
 function roadNet(roads, mapW, mapD) {
   var pieces = [], rings = [];
   (roads || []).forEach(function (r) {
-    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0, lvl = Number(r.lvl) > 0 ? 1 : 0;
+    var sh = r.shape || 'road', x = Number(r.x) || 0, y = Number(r.y) || 0, up = r.hA != null || r.hB != null, h0 = up ? Number(r.hA) || 0 : 0, h1 = up ? Number(r.hB) || 0 : 0, deck = !up && Number(r.lvl) > 0 ? 1 : 0;
     if (sh === 'road') {
       var w = Math.max(1, Number(r.w) || 100), d = Math.max(1, Number(r.d) || 30);
       var a = (Number(r.ang) || 0) * Math.PI / 180, along = w >= d ? a : a + Math.PI / 2, L = Math.max(w, d), W = Math.min(w, d);
       var ux = Math.cos(along), uy = Math.sin(along);
-      pieces.push({ t: 'line', id: r.id, lvl: lvl, x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W, ln: roadLanes(r) });
+      pieces.push({ t: 'line', id: r.id, deck: deck, up: up, h0: h0, h1: h1, x0: x - ux * L / 2, y0: y - uy * L / 2, x1: x + ux * L / 2, y1: y + uy * L / 2, w: W, ln: roadLanes(r) });
     } else if (sh === 'curve') {
       var cv = curveGeo(r), a0 = (Number(r.ang) || 0) * Math.PI / 180;
-      pieces.push({ t: 'arc', id: r.id, lvl: lvl, cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw, ln: roadLanes(r) });
+      pieces.push({ t: 'arc', id: r.id, deck: deck, up: up, h0: h0, h1: h1, cx: x, cy: y, R: cv.rad, a0: a0, a1: a0 + cv.sweep * Math.PI / 180, w: cv.cw, ln: roadLanes(r) });
     } else if (sh === 'round') {
       var ow = clamp(Number(r.w) || 30, 10, 4000), inn = rbInner(r);
       rings.push({ cx: x, cy: y, ro: ow / 2, R: (ow / 2 + inn / 2) / 2, w: (ow - inn) / 2, stops: [] });
@@ -26,8 +31,10 @@ function roadNet(roads, mapW, mapD) {
   // cut straight roads where they run through a roundabout; the cut ends join the ring
   var lines = [];
   pieces.filter(function (p) { return p.t === 'line'; }).forEach(function (p) {
-    var segs = [{ x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, j0: null, j1: null }];
+    var segs = [{ x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, j0: null, j1: null }], pL = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1;
+    var hAt = function (x, y) { return p.h0 + (p.h1 - p.h0) * Math.hypot(x - p.x0, y - p.y0) / pL; };
     rings.forEach(function (g, gi) {
+      if (Math.min(p.h0, p.h1) >= ROAD_GAP) return; // up at both ends: it passes over the roundabout
       var out = [];
       segs.forEach(function (s) {
         var dx = s.x1 - s.x0, dy = s.y1 - s.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
@@ -40,7 +47,7 @@ function roadNet(roads, mapW, mapD) {
       });
       segs = out;
     });
-    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', id: p.id, lvl: p.lvl, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, ln: p.ln, j0: s.j0, j1: s.j1 }); });
+    segs.forEach(function (s) { if (Math.hypot(s.x1 - s.x0, s.y1 - s.y0) > 2) lines.push({ t: 'line', id: p.id, deck: p.deck, up: p.up, h0: hAt(s.x0, s.y0), h1: hAt(s.x1, s.y1), x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, w: p.w, ln: p.ln, j0: s.j0, j1: s.j1 }); });
   });
   var arcs = pieces.filter(function (p) { return p.t === 'arc'; });
   var all = lines.concat(arcs);
@@ -48,7 +55,7 @@ function roadNet(roads, mapW, mapD) {
     p.i = i;
     if (p.t === 'line') { p.L = Math.hypot(p.x1 - p.x0, p.y1 - p.y0); p.ux = (p.x1 - p.x0) / p.L; p.uy = (p.y1 - p.y0) / p.L; }
     else p.L = p.R * (p.a1 - p.a0);
-    p.stops = []; p.under = [];
+    p.stops = []; p.under = []; p.over = []; p.lvl = p.deck;
     var m0 = p.w / 2 + 34; // its box, with room for the joining distances below
     p.bx = p.t === 'line' ? [Math.min(p.x0, p.x1) - m0, Math.min(p.y0, p.y1) - m0, Math.max(p.x0, p.x1) + m0, Math.max(p.y0, p.y1) + m0] : [p.cx - p.R - m0, p.cy - p.R - m0, p.cx + p.R + m0, p.cy + p.R + m0];
   });
@@ -57,6 +64,9 @@ function roadNet(roads, mapW, mapD) {
     if (p.t === 'line') return { x: p.x0 + p.ux * s, y: p.y0 + p.uy * s, hx: p.ux, hy: p.uy };
     var a = p.a0 + s / p.R; return { x: p.cx + p.R * Math.cos(a), y: p.cy + p.R * Math.sin(a), hx: -Math.sin(a), hy: Math.cos(a) };
   };
+  // its height at s, and whether two pieces pass over each other there
+  var zOf = function (p, s) { return p.up ? p.h0 + (p.h1 - p.h0) * clamp(s / p.L, 0, 1) : p.deck * BRIDGE_LOW; };
+  var apart2 = function (p, sp, q, sq) { return Math.abs(zOf(p, sp) - zOf(q, sq)) >= (p.up || q.up ? ROAD_GAP : BRIDGE_LOW / 2); };
   // the closest point of a piece to a map point: how far along it is and how far off
   var near = function (p, q) {
     if (p.t === 'line') { var dx = q.x - p.x0, dy = q.y - p.y0; return { s: dx * p.ux + dy * p.uy, off: Math.abs(-dx * p.uy + dy * p.ux) }; }
@@ -104,16 +114,19 @@ function roadNet(roads, mapW, mapD) {
   // onEnd: is s at an end of p where nothing goes on from it?
   var onEnd = function (p, s, tol) {
     var k = s <= tol ? p.e0 : s >= p.L - tol ? p.e1 : null; if (k == null) return false;
-    return !all.some(function (o) { return o !== p && o.lvl === p.lvl && (find(o.e0) === find(k) || find(o.e1) === find(k)); });
+    return !all.some(function (o) { return o !== p && ((find(o.e0) === find(k) && !apart2(p, k === p.e0 ? 0 : p.L, o, 0)) || (find(o.e1) === find(k) && !apart2(p, k === p.e0 ? 0 : p.L, o, o.L))); });
   };
-  var cross = function (P, sp, Q, sq) {
+  var tiers = [], tops = {}, cross = function (P, sp, Q, sq) {
     var hp = at(P, clamp(sp, 0, P.L)), hq = at(Q, clamp(sq, 0, Q.L)), sin = Math.abs(hp.hx * hq.hy - hp.hy * hq.hx);
     if (sin < 0.17) return; // about 10 degrees: nearly parallel roads don't cross here
     var tp = Q.w / 2 + 6, tq = P.w / 2 + 6;
     if (sp < -tp || sp > P.L + tp || sq < -tq || sq > Q.L + tq) return;
-    if (P.lvl !== Q.lvl && !onEnd(P, sp, tp) && !onEnd(Q, sq, tq)) {
-      var lo = P.lvl < Q.lvl, half = (lo ? Q : P).w / 2 / sin;
-      (lo ? P : Q).under.push([(lo ? sp : sq) - half, (lo ? sp : sq) + half]);
+    if (apart2(P, sp, Q, sq) && !(!P.up && onEnd(P, sp, tp)) && !(!Q.up && onEnd(Q, sq, tq))) {
+      var lo = zOf(P, sp) < zOf(Q, sq), L1 = lo ? P : Q, H1 = lo ? Q : P, s1 = lo ? sp : sq, s2 = lo ? sq : sp, half = H1.w / 2 / sin, gap = zOf(H1, s2) - zOf(L1, s1);
+      L1.under.push([s1 - half, s1 + half, gap]);
+      // the opening under the road on top: as wide as the road below, its walkways and some room beside them
+      var hx = Math.abs(hp.hx * hq.hx + hp.hy * hq.hy), wide = (L1.w / 2 + 16 + hx * H1.w / 2) / sin; if (gap >= ROAD_GAP) H1.over.push([s2 - wide, s2 + wide]);
+      tiers.push([H1, L1]); tops[H1.id] = true;
       return;
     }
     var kp = hit(P, sp, tp), kq = hit(Q, sq, tq);
@@ -155,8 +168,8 @@ function roadNet(roads, mapW, mapD) {
       var q = anc[k];
       all.forEach(function (o) {
         if (o === p || q.x < o.bx[0] - p.w || q.x > o.bx[2] + p.w || q.y < o.bx[1] - p.w || q.y > o.bx[3] + p.w) return;
-        if (o.lvl !== p.lvl && !onEnd(p, k === p.e0 ? 0 : p.L, 0)) return;
-        var n = near(o, q);
+        var n = near(o, q), sk = k === p.e0 ? 0 : p.L;
+        if (apart2(p, sk, o, n.s) && (p.up || !onEnd(p, sk, 0))) return;
         if (n.s <= o.w || n.s >= o.L - o.w || n.off > (p.w + o.w) / 2 * 0.7 + 4) return;
         // a slip road that runs beside this one: it joins where it reaches it, not where it is only close
         var h1 = at(p, k === p.e0 ? 0 : p.L), h2 = at(o, n.s), flat = Math.abs(h1.hx * h2.hy - h1.hy * h2.hx) < 0.25;
@@ -181,8 +194,13 @@ function roadNet(roads, mapW, mapD) {
     if (o.rank > N.rank) { N.rank = o.rank; N.x = N.y = N.c = 0; }
     if (o.rank === N.rank) { N.x += o.x; N.y += o.y; N.c++; }
   });
-  nodes.forEach(function (N) { N.x /= N.c; N.y /= N.c; delete N.c; delete N.rank; });
+  nodes.forEach(function (N) { N.x /= N.c; N.y /= N.c; N.z = 0; N.up = false; delete N.c; delete N.rank; });
   var nk = function (k) { return nodeOf[find(k)]; };
+  // heights: a junction is as high as the highest road there that has a height of its own; a roundabout stays on the ground
+  all.forEach(function (p) { if (p.up) p.stops.forEach(function (st) { var N = nodes[nk(st.k)]; N.z = N.up ? Math.max(N.z, zOf(p, st.s)) : zOf(p, st.s); N.up = true; }); });
+  rings.forEach(function (g) { g.stops.forEach(function (o) { var N = nodes[nk(o.k)]; N.z = 0; N.up = true; }); });
+  // what lies on top of what
+  for (var ti = 0; ti < 6; ti++) tiers.forEach(function (t) { t[0].lvl = Math.min(6, Math.max(t[0].lvl, t[1].lvl + 1)); });
   var edges = [];
   var addE = function (e) { if (e.a === e.b && !e.loop) return; e.i = edges.length; e.ta = e.tb = e.oa = e.ob = 0; edges.push(e); nodes[e.a].edges.push(e.i); if (e.b !== e.a) nodes[e.b].edges.push(e.i); };
   all.forEach(function (p) {
@@ -190,18 +208,19 @@ function roadNet(roads, mapW, mapD) {
     for (var m = 0; m + 1 < st.length; m++) {
       var na = nk(st[m].k), nb = nk(st[m + 1].k), s0 = st[m].s, s1 = st[m + 1].s;
       if (na === nb || s1 - s0 < 0.5) continue;
-      var e = { t: p.t, id: p.id, lvl: p.lvl, a: na, b: nb, L: s1 - s0, w: p.w, ln: p.ln, offF: lo.f, offR: lo.b, noF: !lo.f.length, noR: !lo.b.length };
+      var e = { t: p.t, id: p.id, lvl: p.lvl, deck: p.deck, up: p.up, a: na, b: nb, L: s1 - s0, w: p.w, ln: p.ln, offF: lo.f, offR: lo.b, noF: !lo.f.length, noR: !lo.b.length };
       if (p.t === 'line') {
         e.L = Math.hypot(nodes[nb].x - nodes[na].x, nodes[nb].y - nodes[na].y);
         if (e.L < 0.5) continue;
       } else { e.cx = p.cx; e.cy = p.cy; e.R = p.R; e.t0 = p.a0 + s0 / p.R; e.t1 = p.a0 + s1 / p.R; }
-      e.under = p.under.filter(function (u) { return u[1] > s0 && u[0] < s1; }).map(function (u) { return [u[0] - s0, u[1] - s0]; });
+      e.under = p.under.filter(function (u) { return u[1] > s0 && u[0] < s1; }).map(function (u) { return [u[0] - s0, u[1] - s0, u[2]]; });
+      e.over = p.over.filter(function (u) { return u[1] > s0 && u[0] < s1; }).map(function (u) { return [u[0] - s0, u[1] - s0]; });
       addE(e);
     }
   });
   // roads so short that nothing drives along them: drawn as they are, or left to the bend or junction they lie in
   var driven = {}, bits = []; edges.forEach(function (e) { driven[e.id] = 1; });
-  all.forEach(function (p) { if (!driven[p.id]) bits.push({ id: p.id, inside: nodes[nk(p.e0)].edges.length + nodes[nk(p.e1)].edges.length > 0, lvl: p.lvl, w: p.w, pts: [0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = at(p, p.L * t); return [q.x, q.y]; }) }); });
+  all.forEach(function (p) { if (!driven[p.id]) bits.push({ id: p.id, inside: nodes[nk(p.e0)].edges.length + nodes[nk(p.e1)].edges.length > 0, lvl: p.lvl, deck: p.deck, w: p.w, pts: [0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = at(p, p.L * t); return [q.x, q.y]; }) }); });
   // roundabouts: one-way ring, counterclockwise on the map (the angle goes down)
   rings.forEach(function (g) {
     var st = g.stops.map(function (o) { return { th: o.th, n: nk(o.k) }; });
@@ -212,14 +231,29 @@ function roadNet(roads, mapW, mapD) {
       var A1 = st[m], B1 = st[(m + 1) % st.length], t1 = B1.th;
       while (t1 >= A1.th) t1 -= Math.PI * 2;
       nodes[A1.n].ring = g;
-      addE({ t: 'arc', a: A1.n, b: B1.n, cx: g.cx, cy: g.cy, R: g.R, t0: A1.th, t1: t1, L: g.R * (A1.th - t1), w: g.w, lvl: 0, ln: null, offF: [0], offR: [], noF: false, noR: true, one: true, under: [], loop: st.length === 1 });
+      addE({ t: 'arc', a: A1.n, b: B1.n, cx: g.cx, cy: g.cy, R: g.R, t0: A1.th, t1: t1, L: g.R * (A1.th - t1), w: g.w, lvl: 0, deck: 0, up: true, ln: null, offF: [0], offR: [], noF: false, noR: true, one: true, under: [], over: [], loop: st.length === 1 });
     }
   });
+  // roads without a height of their own go down from a raised junction, on to the next one if they need the way
+  for (var zi = 0, more = true; more && zi < 200; zi++) {
+    more = false;
+    edges.forEach(function (e) {
+      if (e.up) return;
+      [[e.a, e.b], [e.b, e.a]].forEach(function (o) { var A = nodes[o[0]], B = nodes[o[1]], z = A.z - e.L / U_PER_M * ROAD_RAMP; if (!B.up && z > B.z + 0.01) { B.z = z; more = true; } });
+    });
+  }
+  edges.forEach(function (e) { e.za = nodes[e.a].z; e.zb = nodes[e.b].z; e.hi = Math.max(e.za, e.zb); });
   // free ends at the edge of the map: cars leave there and come back in at another one
   var mw = Number(mapW) || 1400, md = Number(mapD) || 900;
-  var net = { nodes: nodes, edges: edges, rings: rings, bits: bits };
+  var net = { nodes: nodes, edges: edges, rings: rings, bits: bits, tops: tops }; // tops: the roads that pass over another one
   nodes.forEach(function (N) { N.gate = N.edges.length === 1 && (N.x < 30 || N.y < 30 || N.x > mw - 30 || N.y > md - 30); });
   roadJoints(net);
+  // a slip road without a height of its own goes along with the road beside it while the two still touch (e.tie)
+  nodes.forEach(function (N) {
+    var S = N.slip, e = S && S.c.e; if (!S || e.up || e.deck || !S.near.e.hi) return;
+    e.tie = e.tie || {}; e.tie[S.c.end ? 'b' : 'a'] = { arm: S.near, m: Math.min(S.c.end ? e.mb : e.ma, S.near.e.L, e.L * 0.45) };
+    e.hi = Math.max(e.hi, S.near.e.hi, 0.01);
+  });
   // roads that lead only to a dead end: cars seldom turn into them
   var deg = nodes.map(function (N) { return N.edges.length; }), q3 = [];
   nodes.forEach(function (N, n) { if (deg[n] === 1 && !N.gate) q3.push(n); });
@@ -254,13 +288,23 @@ function roadShift(e, u, p) {
   p.x -= hy * o; p.y += hx * o; p.hx = (hx - hy * m) / l; p.hy = (hy + hx * m) / l;
   return p;
 }
+// The height of a road, in metres, at the point u of it. A bridge of an older map counts as 0 here (see deck).
+function roadZ(e, u) {
+  if (!e.hi) return 0;
+  var a = 0, b = e.L, za = e.za, zb = e.zb, t = e.tie, by = function (o, d) { return roadZ(o.arm.e, o.arm.end ? o.arm.e.L - d : d); };
+  if (t && t.a) { if (u <= t.a.m) return by(t.a, Math.max(0, u)); a = t.a.m; za = by(t.a, a); }
+  if (t && t.b) { if (u >= e.L - t.b.m) return by(t.b, Math.max(0, e.L - u)); b = e.L - t.b.m; zb = by(t.b, t.b.m); }
+  if (e.up || Math.abs(za - zb) > (b - a) / U_PER_M * ROAD_RAMP) return za + (zb - za) * clamp((u - a) / Math.max(b - a, 0.01), 0, 1);
+  return Math.max(0, za - (u - a) / U_PER_M * ROAD_RAMP, zb - (b - u) / U_PER_M * ROAD_RAMP);
+}
 // A car's place in its lane: u = distance from the road's start, dir 1 = along it, -1 = back, ln = its lane number
 function netAt(net, e, u, dir, ln) {
   var p = netPt(net, e, u), la = dir > 0 ? e.offF : e.offR, off = la.length ? la[(ln || 0) % la.length] : 0;
   if (dir < 0) { p.hx = -p.hx; p.hy = -p.hy; }
   // keep right: the right-hand side on a north-up map (y down) is (-hy, hx)
   p.x -= p.hy * off; p.y += p.hx * off;
-  p.lvl = e.lvl; p.hid = e.under.some(function (s) { return u > s[0] - 4 && u < s[1] + 4; });
+  p.lvl = e.deck; p.z = roadZ(e, u); p.tip = e.hi ? Math.atan((roadZ(e, u + 2) - roadZ(e, u - 2)) * U_PER_M / (Math.min(e.L, u + 2) - Math.max(0, u - 2)) * dir) : 0; p.hid = p.low = false; // hid = under another road; low = and there is no room to see it there in 3D either
+  e.under.forEach(function (s) { if (u > s[0] - 4 && u < s[1] + 4) { p.hid = true; if (s[2] < ROAD_GAP) p.low = true; } });
   return p;
 }
 // Where a car is right now, on a road or in the middle of a turn
@@ -269,7 +313,7 @@ function netPos(net, c) {
   var b = c.turn.b, n = c.turn.s.length - 1, k = 0;
   while (k < n - 1 && c.turn.s[k + 1] < c.tu) k++;
   var a = c.turn.s[k], z = c.turn.s[k + 1], t = (k + (z > a ? clamp((c.tu - a) / (z - a), 0, 1) : 0)) / n;
-  var q = bezAt(b, t), e = net.edges[c.e]; q.lvl = e.lvl; q.hid = false; return q;
+  var q = bezAt(b, t), e = net.edges[c.e]; q.lvl = e.deck; q.hid = q.low = false; q.z = c.turn.z[0] + (c.turn.z[1] - c.turn.z[0]) * t; q.tip = Math.atan((c.turn.z[1] - c.turn.z[0]) * U_PER_M / c.turn.L); return q;
 }
 function bezAt(b, t) {
   var m = 1 - t, a0 = m * m * m, a1 = 3 * m * m * t, a2 = 3 * m * t * t, a3 = t * t * t;
@@ -284,7 +328,7 @@ function netTurn(p, q) {
   var th = Math.acos(clamp(p.hx * q.hx + p.hy * q.hy, -1, 1)), k = th < 0.05 ? D / 3 : D * 2 / 3 * Math.tan(th / 4) / Math.sin(th / 2);
   var b = [p.x, p.y, p.x + p.hx * k, p.y + p.hy * k, q.x - q.hx * k, q.y - q.hy * k, q.x, q.y], s = [0], o = p, n = 12;
   for (var i = 1; i <= n; i++) { var c = bezAt(b, i / n); s.push(s[i - 1] + Math.hypot(c.x - o.x, c.y - o.y)); o = c; }
-  return { b: b, s: s, L: s[n], sharp: th > 0.6 };
+  return { b: b, s: s, L: s[n], sharp: th > 0.6, z: [p.z || 0, q.z || 0] };
 }
 // The lanes open to a car on this road going this way; lane 0 is the one next to the middle of the road
 function laneCount(e, dir) { return Math.max(1, (dir > 0 ? e.offF : e.offR).length); }

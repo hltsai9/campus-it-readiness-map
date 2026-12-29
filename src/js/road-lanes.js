@@ -45,6 +45,13 @@ function roadSides(r) {
   var cp = function (x, y) { return Math.abs(y) >= Math.abs(x) - 1e-9 ? (y < 0 ? 'North' : 'South') : (x > 0 ? 'East' : 'West'); };
   return { a: cp(uy, -ux), b: cp(-uy, ux), dirA: cp(-ux, -uy), dirB: cp(ux, uy) };
 }
+// The two ends of a road by their place on the map: a = where hA counts, b = hB
+function roadEnds(r) {
+  var x, y, cp = function (x, y) { return Math.abs(y) >= Math.abs(x) - 1e-9 ? (y < 0 ? 'North' : 'South') : (x > 0 ? 'East' : 'West'); };
+  if (r.shape === 'curve') { var a0 = (Number(r.ang) || 0) * Math.PI / 180, a1 = a0 + curveGeo(r).sweep * Math.PI / 180; x = Math.cos(a1) - Math.cos(a0); y = Math.sin(a1) - Math.sin(a0); }
+  else { var a = ((Number(r.ang) || 0) + ((Number(r.w) || 100) >= (Number(r.d) || 30) ? 0 : 90)) * Math.PI / 180; x = Math.cos(a); y = Math.sin(a); }
+  return { a: cp(-x, -y), b: cp(x, y) };
+}
 // How far each lane's centre sits right of the road's centre line, for cars going along the axis (f) and back (b)
 function laneOffs(ln) {
   if (!ln) return null;

@@ -90,6 +90,21 @@ await part('admin', {}, async (p) => {
   await p.click1('Files'); await p.g('admin-files'); await p.click1('Import'); await p.g('admin-openstreetmap'); await p.st(() => __app.setState({ modal: null })); await wait(300);
   await p.click1('Display'); await p.g('admin-display');
 });
+// Road heights: the 303 over 43rd Avenue on Fab 21, before (bridges without heights) and after
+const lookTo = (p, x, y, v) => p.st((x, y, v) => { const d = __app.state.data; __app.setState({ sel: null, extra: [], view: camHold(Object.assign({ panX: 0, panY: 0, panZ: 0 }, v), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, v);
+await part('road-heights', { look: 'real' }, async (p) => {
+  await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(4000);
+  await lookTo(p, 7330, 6830, { zoom: 0.62, rot: -30, tilt: 64 }); await wait(5000); await p.g('road-heights');
+  await p.st(() => __app.setData((d) => Object.assign({}, d, { roads: d.roads.map((r) => r.hA == null ? r : Object.assign({}, r, { hA: undefined, hB: undefined, lvl: 1 })) }))); await wait(6000); await p.g('road-heights-before');
+});
+await part('road-ends', {}, async (p) => {
+  await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await lookTo(p, 6500, 6800, { zoom: 0.3, rot: 0, tilt: 28 });
+  await p.st(() => __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] })); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); }); await p.g('admin-road-heights');
+});
+await part('car-area', { storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }, async (p) => {
+  await p.nav('Edit map'); const c = await p.st(() => { const d = __app.state.data, net = __app.roadNetFor(d), N = net.nodes.filter((n) => n.edges.length > 2).sort((a, b) => Math.hypot(a.x - d.mapW / 2, a.y - d.mapD / 2) - Math.hypot(b.x - d.mapW / 2, b.y - d.mapD / 2))[0], id = Object.keys(__app._cars)[0]; __app.patchObj('m', id, { area: { x: N.x, y: N.y, w: 420, d: 300 } }); return [N.x, N.y, id]; });
+  await lookTo(p, c[0], c[1], { zoom: 1.1, rot: -20, tilt: 45 }); await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), c[2]); await wait(1500); await p.g('admin-car-area');
+});
 await part('tracking', {}, async (p) => {
   await p.nav('Tracking'); await p.g('admin-tracking'); await focusFab(p); await p.g('admin-building');
   await p.st(() => __app.backToCampus()); await wait(900); await p.st(() => __app.setState({ listTab: 'phases' })); await wait(300); await p.g('admin-phases');

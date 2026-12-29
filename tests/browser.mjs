@@ -1,6 +1,6 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
-// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads-current, roads-real (cars and joined roads), cars-current, cars-real (a car's area and Follow), inside or screens (saved work, phone, desktop).
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, roads-current, roads-real (cars and joined roads), cars-current, cars-real (a car's area and Follow), heights-current, heights-real (roads that go up and down), inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
 import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
@@ -352,8 +352,11 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
       ok(`${id}: cars get to nearly every road`, r.seen > r.roads * 0.7, r);
     }
     const c = await p.st(async () => {
+      // six half seconds in which the page was drawn at least twice: a busy machine can leave the page undrawn for longer than that
       const cars = () => Object.values(__app._cars || {}).map((c) => [c.x, c.y]), a = [cars()];
-      for (let k = 0; k < 6; k++) { await new Promise((r) => setTimeout(r, 500)); a.push(cars()); }
+      let drawn = 0, on = true; const tick = () => { drawn++; if (on) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      for (let k = 0; k < 6; k++) { drawn = 0; for (let n = 0; n < 8 && (!n || drawn < 3); n++) await new Promise((r) => setTimeout(r, 500)); a.push(cars()); }
+      on = false;
       return a[0].map((_, i) => a.slice(1).filter((q, k) => Math.hypot(q[i][0] - a[k][i][0], q[i][1] - a[k][i][1]) > 0.5).length);
     });
     ok(`${id}, ${look}: each car on the page keeps moving`, c.length > 0 && c.every((x) => x >= (id.includes('fab21') ? 1 : look === 'real' ? 2 : 6)), c); // without a graphics card 3D and the biggest map are drawn slowly
@@ -366,6 +369,61 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
     await p.shot(`roads-${look}-${id}-${i}`);
   }
   ok(`roads, ${look}: no page errors`, !p.errs.length, p.errs);
+  await p.done();
+});
+
+// Heights at the ends of roads: typed in the panel, kept, and driven over by the cars, on every map
+for (const look of ['current', 'real']) await part(`heights-${look}`, async () => {
+  const p = await open(WEB, { look, storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }), slow = look === 'real';
+  // drives cars over the whole net; how much their height changes in 4 units (1.1 m), and whether anything is wrong
+  const drive = () => p.st(() => {
+    const net = __app.roadNetFor(__app.state.data), out = { step: 0, at: '', top: 0, bad: 0, still: 0 }; let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    net.edges.filter((e, i) => i % Math.ceil(net.edges.length / 40) === 0).forEach((e, i) => {
+      const car = { e: e.i, u: e.L / 2, dir: netOk(e, 1) ? 1 : -1, ln: i % 3 }; let q = netPos(net, car);
+      for (let k = 0; k < 2000; k++) {
+        netStep(net, car, 4, rnd); const w = netPos(net, car), l = Math.hypot(w.x - q.x, w.y - q.y), z = w.z || 0;
+        if (!(z >= 0 && z <= 30)) out.bad++; if (l < 0.5) out.still++; out.top = Math.max(out.top, z);
+        if (l < 40 && Math.abs(z - (q.z || 0)) > out.step) { out.step = Math.abs(z - (q.z || 0)); out.at = net.edges[car.e].id; }
+        q = w;
+      }
+    });
+    return out;
+  });
+  for (const id of await p.st(() => __app.state.data.maps.map((m) => m.id))) {
+    await p.st((id) => __app.switchMap(id), id); await wait(slow ? 2500 : 900); await p.nav('Edit map'); await wait(500);
+    const was = await drive(); ok(`${id}, ${look}: cars drive smoothly over the heights of the map as it comes`, !was.bad && !was.still && was.step < 0.3, was);
+    if (id.includes('fab21')) {
+      const gaps = await p.st(() => {
+        // where the 303 passes over a street: the height of its surface there, and of the street
+        const net = __app.roadNetFor(__app.state.data), out = [];
+        net.edges.forEach((e) => (e.over || []).forEach((o) => out.push([e.id, Math.round(roadZ(e, (o[0] + o[1]) / 2) * 10) / 10])));
+        return out;
+      });
+      ok(`${id}, ${look}: the 303 passes over each avenue at 7 m or more`, gaps.length >= 8 && gaps.every((g) => g[1] >= 6.9), gaps);
+    }
+    // one end up, in the panel
+    const r = await p.st(() => { const d = __app.state.data, net = __app.roadNetFor(d), one = (e) => net.edges.filter((x) => x.id === e.id).length === 1; const e = net.edges.filter((e) => { const h = __app.roadHeights(e.id); return e.L > 300 && !e.hi && h && !h.ringA && !h.ringB && !h.hi; }).sort((a, b) => b.L - a.L).find(one) || net.edges.find((e) => { const h = __app.roadHeights(e.id); return h && !h.ringB && !h.hi; }); return e.id; });
+    await p.st((id) => __app.setState({ sel: { t: 'r', id }, extra: [] }), r); await wait(400);
+    const box = await p.evaluateHandle(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); return h.parentElement.querySelectorAll('input')[1]; });
+    await box.evaluate((e) => e.scrollIntoView({ block: 'center' })); await box.click({ clickCount: 3 }); await p.keyboard.type('5'); await p.keyboard.press('Tab'); await wait(slow ? 1500 : 400);
+    const get = () => p.st((id) => { const o = __app.findObj({ t: 'r', id }); return [o.hA || 0, o.hB || 0]; }, r);
+    ok(`${id}, ${look}: a height typed for one end is that end's height`, (await get()).join() === '0,5', await get());
+    ok(`${id}, ${look}: both ends show their height on the map`, await p.st(() => [...document.querySelectorAll('.httag')].map((e) => e.textContent.trim()).join() === '0 m,5 m'), await p.st(() => [...document.querySelectorAll('.httag')].map((e) => e.textContent)));
+    const now = await drive(); ok(`${id}, ${look}: cars drive up and down it without a jump`, !now.bad && !now.still && now.top >= 4.5 && now.step < 0.6, now);
+    if (id === 'm1') {
+      await p.shot(`heights-panel-${look}`);
+      await p.waitForFunction(() => /"hB":5/.test(localStorage.getItem('campus-it-readiness:v1') || ''), { timeout: 15000 }); await again(p); ok(`${look}: the height is still there after a reload`, (await get())[1] === 5); await p.nav('Edit map');
+      await p.st((id) => __app.setState({ sel: { t: 'r', id }, extra: [] }), r); await wait(300); await p.st((id) => __app.setRoadHeight(id, 'b', 8), r); await p.click1('Undo'); ok(`${look}: one Undo takes a height back`, (await get())[1] === 5, await get());
+    }
+  }
+  // close views of raised roads, to look at
+  const views = { 'm-osm-fab21c': [[7380, 6840, 0.45, -30, 62], [420, 6250, 0.45, 40, 60], [5400, 6850, 0.6, -20, 60], [7380, 6840, 0.9, 60, 70]], 'm-satellite': [[3200, 1950, 0.8, -20, 60]] };
+  for (const id in views) for (const [i, [x, y, zoom, rot, tilt]] of views[id].entries()) {
+    await p.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); __app.setState({ sel: null, extra: [] }); }, id); await wait(i ? 300 : 2000);
+    await p.st((x, y, v) => { const d = __app.state.data; __app.setState({ view: camHold(Object.assign({ panX: 0, panY: 0, panZ: 0 }, v), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, { zoom, rot, tilt }); await wait(slow ? 2500 : 900);
+    await p.shot(`heights-${look}-${id}-${i}`);
+  }
+  ok(`heights, ${look}: no page errors`, !p.errs.length, p.errs);
   await p.done();
 });
 

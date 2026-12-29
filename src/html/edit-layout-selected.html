@@ -200,6 +200,14 @@
                     <sc-if value="{{ edR.hasWidth }}" hint-placeholder-val="{{ true }}"><label class="fld"><span>Width (m)</span><input class="inp" type="number" min="0.5" max="1111" step="0.5" value="{{ edR.d }}" onChange="{{ edRoad.d }}"></label></sc-if>
                     <sc-if value="{{ edR.isRoad }}" hint-placeholder-val="{{ false }}">
                       <div class="lnbox">
+                        <p class="lnh">Height above the ground</p>
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                          <label class="fld"><span>{{ edR.endA }} (m)</span><input class="inp" type="number" min="0" max="30" step="0.5" value="{{ edR.hA }}" disabled="{{ edR.noHA }}" onChange="{{ edRoad.hA }}"></label>
+                          <label class="fld"><span>{{ edR.endB }} (m)</span><input class="inp" type="number" min="0" max="30" step="0.5" value="{{ edR.hB }}" disabled="{{ edR.noHB }}" onChange="{{ edRoad.hB }}"></label>
+                        </div>
+                        <p class="muted" style="font-size: 12px; margin: 0">{{ edR.hHint }}</p>
+                      </div>
+                      <div class="lnbox">
                         <p class="lnh">Lanes</p>
                         <div class="lnrow"><span><span><i class="lnkey a"></i>{{ edR.sideA }} side</span><small>{{ edR.dirA }}</small></span>
                           <div class="lnstep"><button type="button" class="btn ibtn" aria-label="One lane less on the {{ edR.sideA }} side" disabled="{{ edR.noDecA }}" onClick="{{ edRoad.decA }}">−</button><input class="inp" type="number" min="0" max="6" step="1" value="{{ edR.lnA }}" onChange="{{ edRoad.lnA }}" aria-label="Lanes on the {{ edR.sideA }} side"><button type="button" class="btn ibtn" aria-label="One more lane on the {{ edR.sideA }} side" disabled="{{ edR.noIncA }}" onClick="{{ edRoad.incA }}">+</button></div>

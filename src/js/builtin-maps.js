@@ -5,7 +5,7 @@ function builtinMaps() {
 // holds the marks (roadKey) of each road as it used to be, one for each earlier version. A saved road that still has such
 // a mark was never edited, so it is replaced or taken away. Edited, added and deleted roads stay as they are.
 // "also" lists new roads that come in together with a replaced one: { "r136": ["r577"] }.
-function roadKey(r) { return hashN(['x', 'y', 'w', 'd', 'ang', 'shape', 'inner', 'sweep', 'lanesA', 'lanesB', 'median', 'lock'].map(function (k) { return r[k] == null ? '' : r[k]; }).join(',')); }
+function roadKey(r) { return hashN(['x', 'y', 'w', 'd', 'ang', 'shape', 'inner', 'sweep', 'lanesA', 'lanesB', 'median', 'lock'].map(function (k) { return r[k] == null ? '' : r[k]; }).concat(r.hA == null ? [] : [r.hA, r.hB]).join(',')); }
 function freshRoads(m) {
   var bm = BUILTIN_MAPS.filter(function (x) { return x.id === m.id && x.was; })[0], nw = {}, hit = false;
   if (!bm) return m;

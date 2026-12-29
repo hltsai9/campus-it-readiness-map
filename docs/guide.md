@@ -83,6 +83,7 @@ What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
 - **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and where a road gets fewer lanes only the outside lane narrows away while the others run straight on. A car in the lane that ends moves over by one lane. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
+- **Road heights:** under **Height above the ground**, give each end of a road its own height in metres. The road slopes evenly between them, and cars drive up and down it. The ground itself stays flat. Two roads that cross with 2.5 m or more between them pass over each other; closer than that, they join. A road without a height that runs into a raised one ramps up to it by itself. When you change an end where another raised road goes on, that road's end changes along. A roundabout always stays on the ground. The panel also shows how steep the road is. Realistic 3D shows the slopes and bridges; in the Current look, the picked road shows the height at both its ends.
 - **Car:** speed, direction, colour. **Follow** keeps it in the middle of the map while it drives. **Keep it in an area** lets you drag a box around some roads: the car stays on the roads in the box and turns round at its edge. Click a moving car to pick it; a ring shows where it is.
 - **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
@@ -90,6 +91,12 @@ What each object can do in its settings:
 - **Sky bridge:** floor level and where along the wall. Two buildings can have several.
 
 ![A road and its lanes](pictures/admin-road.webp)
+
+![The 303 passes over 43rd Avenue on the Fab 21 map](pictures/road-heights.webp)
+
+![The two heights of a road, in the panel and on the map](pictures/admin-road-heights.webp)
+
+![A car's area](pictures/admin-car-area.webp)
 
 ### Several at once
 
@@ -198,7 +205,7 @@ Suggestions are for new objects only. Moving or removing something stays with yo
 | --- | --- |
 | **Save this map as a file** | One map with everything on it: progress, budget, purchase orders, the insides of buildings and the queue. Think about who you send it to |
 | **Open files** | A map, a team's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
-| **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking. One-way directions, lanes, bridges and roundabouts come along where the world map has them |
+| **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking. One-way directions, lanes, bridges and roundabouts come along where the world map has them. A bridge over another road gets a height of 7 m, which is an estimate you can change |
 | **Back up everything** | All maps, templates, sets and suggestions in one file |
 | **As text** | Copy the data out or paste it in |
 | **Reset to sample data** | Replaces all your maps with the sample. It asks first |

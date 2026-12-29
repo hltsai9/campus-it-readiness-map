@@ -631,7 +631,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var rSol = selIsR && rShape === 'solar' ? solarRows(selObj) : null;
     var rLn = selIsR && (rShape === 'road' || rShape === 'curve') ? roadLanes(selObj) : null, rSd = rLn ? roadSides(selObj) : null;
     var wpSd = selIsR && (rShape === 'median' || rLn) ? (rSd || roadSides(selObj)) : null, wpSw = !!wpSd && /^(East|South)$/.test(wpSd.a), wpPos = selIsR ? selObj.walkPos : null;
+    var rHt = rLn ? this.roadHeights(sel.id) : { a: 0, b: 0, hi: 0, slope: 0 }, rEn = rLn ? roadEnds(selObj) : { a: '', b: '' };
     var edR = selIsR ? {
+      hA: rHt.a, hB: rHt.b, noHA: !!rHt.ringA, noHB: !!rHt.ringB, endA: rEn.a + ' end', endB: rEn.b + ' end',
+      hHint: (rHt.ringA || rHt.ringB ? 'A roundabout stays on the ground, and so does the end of the road at it. ' : '') + (!rHt.hi ? '0 is the ground. The road slopes evenly from one end to the other, and cars drive up and down it.' : (rHt.slope ? 'Slope ' + rHt.slope + '%' + (rHt.slope > 8 ? ', steep for a road. ' : '. ') : '') + (selObj.hA == null ? 'It comes up to meet the road it joins.' : 'It passes over roads that lie ' + ROAD_GAP + ' m or more below it, and joins the others.')),
       w: selObj.w, d: selObj.d, inner: rShape === 'round' ? rbInner(selObj) : 0, innerMax: Math.max(10, (Number(selObj.w) || 30) - 20), ang: Number(selObj.ang) || 0, isRound: rShape === 'round', notRound: rShape !== 'round', hasWidth: rShape !== 'fence' && rShape !== 'curve',
       isCurve: rShape === 'curve', notCurve: rShape !== 'curve', rad: rShape === 'curve' ? Math.round(curveGeo(selObj).rad) : 0, cw: rShape === 'curve' ? Math.round(curveGeo(selObj).cw) : 0, sweep: rShape === 'curve' ? curveGeo(selObj).sweep : 90,
       kindLabel: rShape === 'round' ? 'Roundabout' : rShape === 'lot' ? 'Parking lot' : rShape === 'pond' ? 'Pond' : rShape === 'walk' ? 'Walkway' : rShape === 'fence' ? 'Metal fence' : rShape === 'curve' ? 'Curved road' : rShape === 'median' ? 'Road median' : rShape === 'solar' ? 'Solar parking' : rShape === 'yard' ? 'Laydown yard' : 'Road',
@@ -1035,9 +1038,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         toggleOneRow: function () { var one = Number(selObj.rows) === 1; self.patchObj('r', sel.id, { rows: one ? undefined : 1, rowSide: undefined, stallD: undefined }); },
         toggleRowSide: function () { self.patchObj('r', sel.id, { rowSide: selObj.rowSide === 'b' ? undefined : 'b' }); },
         stallReset: function () { self.patchObj('r', sel.id, { stallW: undefined, stallD: undefined, lineW: undefined, stallAng: undefined }); },
+        hA: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadHeight(sel.id, 'a', n); }, hB: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadHeight(sel.id, 'b', n); },
         medW: function (e) { var n = parseFloat(e.target.value); if (isFinite(n) && rLn) self.setRoadLanes(sel.id, { medW: n }); }
       },
       edGreen: { s: fieldNum('g', 's') },
+      // the picked road's heights, written at its two ends
+      htTags: rLn && rHt.hi ? (function () {
+        var es = rNet.edges.filter(function (e) { return e.id === sel.id; }); if (!es.length) return [];
+        var f = es[0], l = es[es.length - 1];
+        return [[f, Math.min(24, f.L * 0.2), rHt.a], [l, l.L - Math.min(24, l.L * 0.2), rHt.b]].map(function (q) { var p = netPt(rNet, q[0], q[1]); return { x: r1(p.x), y: r1(p.y), t: q[2] + ' m', tf: 'translateZ(' + (isReal ? r1(q[2] * U_PER_M + 6) : 6) + 'px) ' + billTf + ' scale(' + r1(clamp(1 / Math.max(v.zoom, 0.1), 0.5, 8) * 100) / 100 + ')' }; });
+      })() : [],
       movers: movers, netCars: netCars, selIsM: selIsM,
       // the car that is picked or followed: a ring around it, its area, and the area being drawn
       carRing: netCars.filter(function (c) { return c.id === (s.follow || (selIsM ? sel.id : '')); }),

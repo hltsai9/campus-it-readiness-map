@@ -42,7 +42,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `realistic-3d` | The Realistic 3D look (three.js) |
 | `plants`, `logos`, `yards-lots-curves`, `road-lanes`, `closures`, `ground`, `parking` | One kind of map object each |
 | `traffic`, `traffic-drawing`, `traffic-compare` | Traffic routes, signs and versions |
-| `road-network` | Joins roads into one network, moves the cars along it, and keeps a car in its area |
+| `road-network` | Joins roads into one network with their heights, moves the cars along it, and keeps a car in its area |
 | `road-shapes` | The drawing of the joined roads: rounded corners, bends, lanes that end or begin, lane lines, arrows. The Current look, the flat canvas for phones and Realistic 3D all use it |
 | `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
 | `osm-import` | Turns OpenStreetMap data into map objects |

@@ -4,7 +4,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var c = this._netC;
     if (c && c.of === d.roads && c.w === d.mapW && c.d === d.mapD) return c.net;
     var sig = [d.mapW, d.mapD].concat((d.roads || []).filter(function (r) { var sh = r.shape || 'road'; return sh === 'road' || sh === 'curve' || sh === 'round'; })
-      .map(function (r) { return [r.id, r.shape || 'road', r.x, r.y, r.w, r.d, r.ang || 0, r.sweep || 0, r.inner || 0, r.lvl || 0, r.lanesA == null ? 1 : r.lanesA, r.lanesB == null ? 1 : r.lanesB, r.median ? 1 : 0, r.medianW || 0, r.medianWalk ? 1 : 0, r.walkW || 0, r.walkPos || 0].join(','); })).join('|');
+      .map(function (r) { return [r.id, r.shape || 'road', r.x, r.y, r.w, r.d, r.ang || 0, r.sweep || 0, r.inner || 0, r.lvl || 0, r.hA == null ? '' : r.hA, r.hB == null ? '' : r.hB, r.lanesA == null ? 1 : r.lanesA, r.lanesB == null ? 1 : r.lanesB, r.median ? 1 : 0, r.medianW || 0, r.medianWalk ? 1 : 0, r.walkW || 0, r.walkPos || 0].join(','); })).join('|');
     if (!c || c.sig !== sig) {
       var net;
       try { net = roadNet(d.roads, d.mapW, d.mapD); } catch (e) { net = { nodes: [], edges: [], rings: [] }; }
@@ -76,7 +76,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (moving && this._carDrawn && now - this._carDrawn < (fol ? 24 : 40)) return; // about 25 frames a second in the 3D look, more while the view moves along
       this._carDrawn = now;
       this.folDraw(); this.ringDraw();
-      this._real.setCars(ids.filter(function (id) { return !cars[id].hid; }).map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color, up: c.lvl }; }));
+      this._real.setCars(ids.filter(function (id) { return !cars[id].low; }).map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color, up: c.lvl, z: c.z || 0, tip: c.tip || 0 }; }));
       this._real.render();
       return;
     }
@@ -96,12 +96,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   // The ring that shows where the picked or followed car is now, never smaller than 30 pixels
   ringDraw() {
-    var els = this._ringEls, cars = this._cars || {}, z = this._fol ? this._fol.z : this.state.view.zoom;
+    var els = this._ringEls, cars = this._cars || {}, up = this.lookNow() === 'real', z = this._fol ? this._fol.z : this.state.view.zoom;
     if (!els || (els[0] && !els[0].isConnected)) { try { els = Array.prototype.slice.call(document.querySelectorAll('[data-carring]')); } catch (e) { els = []; } this._ringEls = els; }
     els.forEach(function (el) {
       var c = cars[el.getAttribute('data-carring')];
       el.style.display = c ? '' : 'none';
-      if (c) el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,1.4px) scale(' + Math.max(1, 30 / 34 / Math.max(z, 0.03)).toFixed(3) + ')';
+      if (c) el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,' + (up ? 1.4 + (c.z || 0) * U_PER_M : 1.4).toFixed(1) + 'px) scale(' + Math.max(1, 30 / 34 / Math.max(z, 0.03)).toFixed(3) + ')';
     });
   }
   // ---- Follow: the view goes along with one car ----
@@ -125,7 +125,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   folView() {
     var f = this._fol, v = this.state.view, deep = this.camDeep(), n = { rot: v.rot, tilt: v.tilt, zoom: f.z, panX: 0, panY: 0, panZ: 0 };
-    var c = camSee(n, deep, { x: f.x, y: f.y, h: 0 });
+    var c = camSee(n, deep, { x: f.x, y: f.y, h: f.h || 0 });
     n.panX = -c.xr * f.z; n.panY = -c.yt * f.z; if (deep) n.panZ = -c.zt * f.z;
     return n;
   }
@@ -136,6 +136,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!c || this.state.mode === 'inside') { this.followStop(); return; }
     if (this.drag && this.drag.kind !== 'orbit') return; // the map holds still while something is dragged on it
     var k = still ? 1 : 1 - Math.exp(-dt * 4);
+    f.h = (f.h || 0) + ((this.lookNow() === 'real' ? (c.z || 0) * U_PER_M : 0) - (f.h || 0)) * k; // only Realistic 3D shows heights
     // the view makes the car's own move along with it, and closes what is left between them smoothly
     var X = c.x - (Number(d.mapW) || 1400) / 2, Y = c.y - (Number(d.mapD) || 900) / 2, mx = X - f.cx, my = Y - f.cy;
     if (Math.hypot(mx, my) < 200) { f.x += mx; f.y += my; }
@@ -159,11 +160,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   // The moving car under a screen point, or null
   carAt(cx, cy) {
-    var s = this.screenPt(cx, cy), v = this._fol ? this.folView() : this.state.view, deep = this.camDeep(), d = this.state.data, cars = this._cars || {}, best = null, bd = Infinity;
+    var s = this.screenPt(cx, cy), v = this._fol ? this.folView() : this.state.view, deep = this.camDeep(), d = this.state.data, up = this.lookNow() === 'real', cars = this._cars || {}, best = null, bd = Infinity;
     if (!s) return null;
     Object.keys(cars).forEach(function (id) {
-      var c = cars[id], q = camSee(v, deep, { x: c.x - d.mapW / 2, y: c.y - d.mapD / 2, h: 0 }), far = Math.hypot(q.x - s[0], q.y - s[1]);
-      if (!c.hid && far < bd && far <= clamp(11 * v.zoom * q.k, 9, 40)) { bd = far; best = id; }
+      var c = cars[id], q = camSee(v, deep, { x: c.x - d.mapW / 2, y: c.y - d.mapD / 2, h: up ? (c.z || 0) * U_PER_M : 0 }), far = Math.hypot(q.x - s[0], q.y - s[1]);
+      if (!(up ? c.low : c.hid) && far < bd && far <= clamp(11 * v.zoom * q.k, 9, 40)) { bd = far; best = id; }
     });
     return best;
   }

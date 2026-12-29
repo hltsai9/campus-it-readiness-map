@@ -30,6 +30,34 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     else { p.w = W; if (W > (Number(r.d) || 30)) p.d = W + 10; }
     this.patchObj('r', id, p);
   }
+  // The heights a road has now at its two ends and its steepest slope (in %), also where it only comes up to meet another road
+  roadHeights(id) {
+    var net = this.roadNetFor(this.state.data), es = net.edges.filter(function (e) { return e.id === id; }), r = this.findObj({ t: 'r', id: id }) || {}, f = function (n) { return Math.round(n * 10) / 10; };
+    if (!es.length) return { a: Number(r.hA) || 0, b: Number(r.hB) || 0, slope: 0 };
+    // a roundabout stays on the ground, so an end that runs into one does too
+    return { ringA: !!net.nodes[es[0].a].ring, ringB: !!net.nodes[es[es.length - 1].b].ring, a: f(es[0].za), b: f(es[es.length - 1].zb), hi: f(Math.max.apply(null, es.map(function (e) { return Math.max(e.za, e.zb); }))), slope: Math.round(Math.max.apply(null, es.map(function (e) { return e.up ? Math.abs(e.zb - e.za) / (e.L / U_PER_M) * 100 : e.hi > 0.05 ? ROAD_RAMP * 100 : 0; })) * 10) / 10 };
+  }
+  // Set the height of one end of a road. Roads with a height of their own that end at the same place change along, so there is
+  // no step between them.
+  setRoadHeight(id, end, v) {
+    var r = this.findObj({ t: 'r', id: id }), net = this.roadNetFor(this.state.data), now = this.roadHeights(id);
+    if (!r || (end === 'a' ? now.ringA : now.ringB)) return;
+    var h = roadHeight(v), upd = {}, set = function (o, a, b) { upd[o.id] = { hA: a, hB: b, lvl: Math.max(a, b) >= ROAD_GAP ? 1 : undefined }; };
+    set(r, end === 'a' ? h : now.a, end === 'b' ? h : now.b);
+    var es = net.edges.filter(function (e) { return e.id === id; }), n = es.length ? (end === 'a' ? es[0].a : es[es.length - 1].b) : -1;
+    (this.state.data.roads || []).forEach(function (o) {
+      if (o.id === id || o.hA == null) return;
+      var q = net.edges.filter(function (e) { return e.id === o.id; }); if (!q.length) return;
+      var a = q[0].a === n, b = q[q.length - 1].b === n;
+      if (a || b) set(o, a ? h : o.hA, b ? h : o.hB);
+    });
+    var d0 = this.state.data, next = d0.roads.map(function (o) { return upd[o.id] ? Object.assign({}, o, upd[o.id]) : o; });
+    if (!upd[id].hA && !upd[id].hB) { // both ends on the ground, and nothing would lift it: a plain road again
+      var plain = next.map(function (o) { return o.id === id ? Object.assign({}, o, { hA: undefined, hB: undefined }) : o; });
+      if (roadNet(plain, d0.mapW, d0.mapD).edges.every(function (e) { return e.id !== id || e.hi < 0.05; })) next = plain;
+    }
+    this.setData(function (d) { return Object.assign({}, d, { roads: next }); });
+  }
   renameMap(name) {
     this.setData(function (d) { return Object.assign({}, d, { maps: d.maps.map(function (m) { return m.id === d.activeMapId ? Object.assign({}, m, { name: name }) : m; }) }); });
   }

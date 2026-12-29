@@ -110,6 +110,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var it = self.findObj(o), u = axis === 'x' ? { x: clamp(r1(2 * cx - Number(it.x)), 0, d.mapW) } : { y: clamp(r1(2 * cy - Number(it.y)), 0, d.mapD) };
       if (o.t === 'r' && it.shape === 'curve') { var csw = clamp(Number(it.sweep) || 90, 15, 270); u.ang = na((axis === 'x' ? 180 : 0) - (Number(it.ang) || 0) - csw); }
       else if (o.t === 'r' && it.shape !== 'round') u.ang = na(-(Number(it.ang) || 0));
+      // a road's two ends change places with their heights
+      if (o.t === 'r' && it.hA != null && (it.shape === 'curve' || ((Number(it.w) || 100) >= (Number(it.d) || 30)) === (axis === 'x'))) { u.hA = it.hB; u.hB = it.hA; }
       if (o.t === 'm') u.ang = na(axis === 'x' ? 180 - (Number(it.ang) || 0) : -(Number(it.ang) || 0));
       if (o.t === 'g') { if (axis === 'x') u.fx = !it.fx; else u.fz = !it.fz; }
       if (o.t === 'b') {

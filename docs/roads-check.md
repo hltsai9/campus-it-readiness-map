@@ -48,3 +48,18 @@ Six roads really end:
 | ![Gate 3, before](pictures/roads/roads-current-m-osm-fab21c-1-before.webp) | ![Gate 3, after](pictures/roads/roads-current-m-osm-fab21c-1.webp) |
 | ![51st Avenue and the 303, before](pictures/roads/roads-current-m-osm-fab21c-2-before.webp) | ![51st Avenue and the 303, after](pictures/roads/roads-current-m-osm-fab21c-2.webp) |
 | ![Entrance at Dove Valley Road, before](pictures/roads/roads-current-m-osm-fab21c-3-before.webp) | ![Entrance at Dove Valley Road, after](pictures/roads/roads-current-m-osm-fab21c-3.webp) |
+
+## Heights
+
+Added on December 29, 2026. Sonoran Desert Drive, the avenues and the slip roads are on the ground, and the 303 passes over both avenues on bridges.
+
+| Where | Height of the 303's road surface |
+| --- | --- |
+| Over 43rd Avenue and 51st Avenue | 7 m, and up to 7.5 m where the slope goes on |
+| Halfway between the two avenues | On the ground, with even slopes on both sides |
+
+**The 7 m is an estimate.** Arizona's transportation department (ADOT) says that the project built new bridges on the 303 over 51st and 43rd Avenue, but gives no heights. Its bridge guidelines ask for at least 16.5 feet (5 m) of room over a road, and about 2 m is added for the bridge itself. The length of the slopes is an estimate too.
+
+| Before | After |
+| --- | --- |
+| ![The 303 over 43rd Avenue, before](pictures/road-heights-before.webp) | ![The 303 over 43rd Avenue, after](pictures/road-heights.webp) |

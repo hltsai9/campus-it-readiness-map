@@ -46,6 +46,9 @@
           <div class="ncar" data-ncar="{{ nc.id }}"><div class="carbody" style="background-color: {{ nc.color }}"></div></div>
         </sc-for>
 
+        <sc-for list="{{ htTags }}" as="ht" hint-placeholder-count="0">
+          <div class="httag" style="left: {{ ht.x }}px; top: {{ ht.y }}px; transform: {{ ht.tf }}"><span>{{ ht.t }}</span></div>
+        </sc-for>
         <sc-for list="{{ carAreas }}" as="ca" hint-placeholder-count="0">
           <div class="cararea" style="left: {{ ca.left }}px; top: {{ ca.top }}px; width: {{ ca.w }}px; height: {{ ca.d }}px; border-width: {{ ca.bw }}px"></div>
         </sc-for>

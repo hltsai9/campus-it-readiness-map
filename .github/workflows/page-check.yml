@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { part: [web, disk, people, moves, moves3d, big, bigclose, bigsat, bigfab, bigfabclose, big3d, roads-current, roads-real, cars-current, cars-real, teams, screens, inside] }
+      matrix: { part: [web, disk, people, moves, moves3d, big, bigclose, bigsat, bigfab, bigfabclose, big3d, roads-current, roads-real, cars-current, cars-real, heights-current, heights-real, teams, screens, inside] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

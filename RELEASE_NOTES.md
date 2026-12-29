@@ -7,10 +7,19 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**Road heights**
+- **Each end of a road can have its own height.** Pick a road and look under **Height above the ground**. The road slopes evenly between its two ends, and cars drive up and down it. The ground stays flat.
+- **Roads pass over each other or join by their height.** With 2.5 m or more between them, one passes over the other. Closer than that, they meet and join.
+- **Slopes come by themselves.** A road without a height that runs into a raised one ramps up to it. Change the end of a raised road, and the raised road that goes on from there changes along.
+- **Realistic 3D** shows the slopes, the sides of a raised road and the open space under its bridges. In the Current look, the picked road shows the height at both its ends.
+- **Fab 21:** the 303 now rises to 7 m where it passes over 43rd and 51st Avenue, and slopes down again. The bridges' real heights aren't public, so this is an estimate: Arizona asks for 16.5 feet (5 m) of room under a highway bridge, and about 2 m is the bridge itself. You can change it. See [the road check](docs/roads-check.md#heights).
+- **Import from OpenStreetMap** gives a bridge over another road 7 m in the same way.
+- Your older maps open as before: a bridge without heights looks the way it did.
+
 **Cars**
 - **Keep a car in an area.** Pick a car, press **Keep it in an area** and drag a box around some roads. The car stays on the roads in the box and turns round at its edge. On a one-way road it comes in again at another side. **Let it drive everywhere** takes the box away.
 - The area is saved with the map, goes along in a map file, and Undo works on it. A box with no road in it tells you so and changes nothing.
-- **Follow** keeps the picked car in the middle of the map while it drives. You can turn and zoom as always. **Stop**, or moving the map by hand, ends it.
+- **Follow** keeps the picked car in the middle of the map while it drives. You can turn and zoom as always. **Stop**, or moving the map by hand, ends it. The map keeps up with fast cars too.
 - **Finding a car is easier.** A click on a moving car picks it, and a ring shows where the picked car is, also from far away.
 - Cars no longer cut across very sharp corners.
 
