@@ -19,8 +19,9 @@ const open = async (storage = {}) => {
     window.__app = walk(document.getElementById('app').__k);
     window.__ev = {}; for (const k of ['selectstart', 'dragstart', 'pointercancel', 'lostpointercapture', 'scroll']) document.addEventListener(k, () => { window.__ev[k] = (window.__ev[k] || 0) + 1; }, true);
   });
+  await p.evaluate((look) => { __app.setLook({ look }); }, real ? 'real' : 'current'); await wait(300); // the page starts in Realistic 3D where the browser can draw it
   if (real) { // in Realistic 3D the picture is a canvas: the picked building gets a pink outline on the ground there, and the others are left out
-    await p.evaluate(() => { __app.setLook({ look: 'real' }); }); await p.waitForFunction(() => !!__app._real || __app.state.realErr, null, { timeout: 60000 });
+    await p.waitForFunction(() => !!__app._real || __app.state.realErr, null, { timeout: 60000 });
     console.log('Realistic 3D is ' + (await p.evaluate(() => __app._real ? 'on' : 'NOT ON')));
     await p.evaluate(() => { const r = __app._real, f = r.sync; r.sync = (sd) => f(window.__pink ? Object.assign({}, sd, { blds: sd.blds.filter((b) => 'b:' + b.id === window.__pink).map((b) => Object.assign({}, b, { ring: '#ff00ff', dim: false })), greens: [], bridges: [] }) : sd); });
   }
@@ -52,11 +53,11 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(([id, close]) => { const d = __app.state.data, b = __app.findObj({ t: 'b', id: id.slice(2) }); __app._fitSoon = false; __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); if (close > 1) __app.setState((st) => ({ view: __app.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, close, [40, 0]) })); }, [id, close]); await wait(400); await paint(p, id); await wait(100);
     for (const q of await spots(p, id)) {
-      const tag = `${label} (${size})`;
+      const tag = `${label} (${size})`, tiny = await p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return r.width * r.height < 250; }, id); // too small to find on a picture
       // a click
       await p.evaluate(() => __app.setState({ sel: null, extra: [] })); await wait(80); const a0 = await look(p, id), s0 = await seen(p, id);
       await p.mouse.move(...q); await p.mouse.down(); await wait(60); await p.mouse.up(); await wait(350); const a1 = await look(p, id), s1 = await seen(p, id);
-      if (far(a0.roof, a1.roof) > 1 || far(a0.ground, a1.ground) > 1 || far(s0, s1) > 6 || a1.scroll) res.clicks.push([tag, a0, a1, s0, s1]);
+      if (far(a0.roof, a1.roof) > 1 || far(a0.ground, a1.ground) > 1 || (!tiny && far(s0, s1) > 6) || a1.scroll) res.clicks.push([tag, a0, a1, s0, s1]);
       if (a1.text) res.text.push([tag, 'click', a1.text]); if (a1.scroll) res.scroll.push([tag, 'click', a1.scroll]);
       // three drags in a row, at the speed of a hand; every frame is noted
       let go1 = null; for (let turn = 0; turn < 3; turn++) {
@@ -83,7 +84,7 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
         // and on the pictures, from the first to the last, as far as the pointer
         const [f, l] = pics; const go = (a, b) => a[0] && b[0] ? far([a[0][0] + D[0] * (b[1] - a[1]), a[0][1] + D[1] * (b[1] - a[1])], b[0]) : 999;
         const whole = pics.every((x) => x[0] && before && Math.abs(x[0][2] / before[2] - 1) < 0.12); // not cut off by the edge of the map area
-        const e = whole ? go(f, l) : 0; if (e > 20 || far(l && l[0], s2) > 6) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
+        const e = whole ? go(f, l) : 0; if (!tiny && (e > 20 || far(l && l[0], s2) > 6)) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
         if (mid.text || after.text) res.text.push([tag, 'drag ' + turn, mid.text || after.text]); if (mid.scroll || after.scroll) res.scroll.push([tag, 'drag ' + turn, mid.scroll, after.scroll]);
       }
       const cost = await p.evaluate(() => { const c = window.__cost.splice(0).sort((a, b) => a - b); return [c.length, Math.round(c[Math.floor(c.length / 2)] || 0), Math.round(c[Math.floor(c.length * 0.95)] || 0)]; }); res.slow.push([tag, ...cost]);
@@ -105,7 +106,7 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'track'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) { out.push([label, 'not reachable']); continue; }
     await p.evaluate((id) => { const el = document.querySelector(`[data-obj="${id}"] .roof`), log = window.__path = []; window.__go = true; const t0 = performance.now(), tick = () => { if (!window.__go) return; const v = document.querySelector('.viewport').getBoundingClientRect(), r = (el.isConnected ? el : document.querySelector(`[data-obj="${id}"] .roof`)).getBoundingClientRect(); log.push([performance.now() - t0, v.width, r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top].map(Math.round)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, id);
-    await p.mouse.click(...q); await wait(300); await calm(p); await wait(300);
+    await p.mouse.click(...q); await p.waitForFunction(() => { const l = window.__path; return l.length > 1 && l[l.length - 1][0] - l[0][0] > 1100; }, null, { timeout: 90000 }); await calm(p);
     const path = await p.evaluate(() => { window.__go = false; return window.__path; }), a = path[0], z = path[path.length - 1]; let off = 0, pic = []; // how far it strays from the straight way there
     for (const c of path) { const lx = z[2] - a[2], ly = z[3] - a[3], l = Math.hypot(lx, ly) || 1, u = Math.max(0, Math.min(1, ((c[2] - a[2]) * lx + (c[3] - a[3]) * ly) / l / l)); off = Math.max(off, Math.hypot(c[2] - a[2] - lx * u, c[3] - a[3] - ly * u)); if (!pic.length || c[0] - pic[pic.length - 1][0] > 70) pic.push(c); }
     stray.push([label, size, Math.round(off)]);

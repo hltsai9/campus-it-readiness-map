@@ -16,7 +16,8 @@ await p.evaluate((only) => {
     const mid = (x) => { x.sort((a, b) => a - b); return [Math.round(x[Math.floor(x.length / 2)]), Math.round(x[Math.floor(x.length * 0.9)])]; }; return { frames: k, frame: mid(all), own: mid(own) };
   };
 }, only);
-if (process.env.LOOK === 'real') { await p.evaluate(() => window.__app.setLook({ look: 'real' })); await p.waitForFunction(() => !!window.__app._real || window.__app.state.realErr, null, { timeout: 60000 }); say('Realistic 3D', await p.evaluate(() => { const c = document.querySelector('[data-realcv]'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), x = g && g.getExtension('WEBGL_debug_renderer_info'); return window.__app._real ? 'on, ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '') : 'NOT ON'; })); }
+await p.evaluate((look) => window.__app.setLook({ look }), process.env.LOOK === 'real' ? 'real' : 'current');
+if (process.env.LOOK === 'real') { await p.waitForFunction(() => !!window.__app._real || window.__app.state.realErr, null, { timeout: 60000 }); say('Realistic 3D', await p.evaluate(() => { const c = document.querySelector('[data-realcv]'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), x = g && g.getExtension('WEBGL_debug_renderer_info'); return window.__app._real ? 'on, ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '') : 'NOT ON'; })); }
 await wait(2500); say('at rest, cars driving', await p.evaluate(() => run()));
 await p.evaluate(() => { const a = window.__app; a.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(2500);
 for (const near of [false, true]) {

@@ -11,8 +11,12 @@ const show = async (what) => {
 };
 await p.addInitScript(() => { localStorage.setItem('campus-it-readiness:role', 'admin'); });
 await p.goto(WEB); await p.waitForSelector('.viewport');
-await p.evaluate(async ([only, real]) => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; const a = window.__app = walk(document.getElementById('app').__k); a.switchMap(a.state.data.maps.find((m) => m.id.includes(only)).id); if (real) a.setLook({ look: 'real' }); }, [only, process.env.LOOK === 'real']);
-await wait(1500); await p.locator('nav button', { hasText: 'Edit map' }).first().click(); await wait(2500); await show('editing');
+await p.evaluate(async ([only, real]) => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; const a = window.__app = walk(document.getElementById('app').__k); a.switchMap(a.state.data.maps.find((m) => m.id.includes(only)).id); a.setLook({ look: real ? 'real' : 'current' }); }, [only, process.env.LOOK === 'real']);
+await wait(1500);
+if (process.env.PART === 'area') { // from Tracking, with the view turned by hand, to editing
+  await p.locator('nav button', { hasText: 'Tracking' }).first().click(); await wait(2500); await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 1.1 }) })); }); await wait(1200); await show('Tracking');
+}
+await p.locator('nav button', { hasText: 'Edit map' }).first().click(); await wait(2500); await show('editing');
 const q = await p.evaluate(() => { const b = __app.state.data.buildings.slice().sort((x, y) => y.w * y.d - x.w * x.d)[0], r = document.querySelector(`[data-obj="b:${b.id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
 await p.mouse.move(...q); await p.mouse.down(); await wait(80); await p.mouse.up(); await wait(500); await show('a click on the biggest building');
 await p.mouse.down(); for (let k = 1; k <= 25; k++) { await p.mouse.move(q[0] + k * 3, q[1] - k * 2); await wait(16); } await show('dragging, 75 px to the right and 50 up'); await wait(400); await show('held still');

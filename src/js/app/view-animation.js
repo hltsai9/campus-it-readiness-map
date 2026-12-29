@@ -53,7 +53,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var w = clamp(Number(b.w) || 100, 20, 1200), dd = clamp(Number(b.d) || 80, 20, 1200);
     var h = clamp(Math.round(Number(b.floors) || 1), 1, 40) * FLOOR_H;
     var rot = v.rot, tilt = 50;
-    var zoom = clamp(Math.min(vw, vh) * 0.42 / Math.max(w, dd, 120), 0.7, 2.6);
+    var zoom = clamp(Math.min(vw, vh) * 0.42 / Math.max(w, dd, 120), 0.12, 2.6); // whole in the map area, however big it is
     var r = rot * Math.PI / 180, t = tilt * Math.PI / 180;
     var gx = b.x - clamp(d.mapW, 400, MAP_MAX) / 2, gy = b.y - clamp(d.mapD, 400, MAP_MAX) / 2;
     var px = gx * Math.cos(r) - gy * Math.sin(r);

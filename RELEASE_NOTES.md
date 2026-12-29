@@ -8,7 +8,7 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 These changes are on the `easier-editing` branch.
 
 **Buildings that jumped**
-- **Tracking:** a click on a building brings it straight to the middle of the map. Before, it swept past the middle to the far side first and then came back, on Fab 21 by up to a third of the map area.
+- **Tracking:** a click on a building brings it straight to the middle of the map. The biggest ones on Fab 21 fit whole, too. Before, it swept past the middle to the far side first and then came back, on Fab 21 by up to a third of the map area.
 - **Editing:** a dragged building moves with the mouse, on big maps too. Only the building, its name and its sky bridges are drawn again while you drag, not the whole page. The numbers in the panel follow as soon as you hold still or let go.
 - **Realistic 3D:** when you go from Tracking to editing, the picture fits the wider map area at once. Before, it could stay stretched until the next click, and then everything jumped to its place.
 

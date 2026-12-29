@@ -173,6 +173,14 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 `docs/guide.md` (admins, every feature) and `docs/guide-for-everyone.md` (viewers and the security team). Update them with every
 user-facing change. Their pictures come from `tests/pictures.mjs`, demo maps and made-up names only. On GitHub, a commit message with
 `[pictures]` takes them again. `tests/browser.mjs` checks the page in Chrome.
+`tests/drag.mjs` clicks and drags the biggest and the smallest building in Safari's engine, Firefox and Chrome and judges by what is drawn
+(on GitHub: "Drag check"). The page starts in Realistic 3D (`config.json`), so a test of the Current look has to ask for it with `setLook`.
+
+**Dragging and flying.** A drag of buildings or plants goes through `slide` in `src/js/app/slide.js`: it moves only those elements (and the
+same objects in Realistic 3D), and the map data follows after 160 ms of rest or on release. So during a drag `state.data` can be behind what
+is on the screen; call `slideEnd(this.drag)` before anything that needs the data to be right. A camera flight goes through `camFly`
+(`src/js/camera.js`), which keeps one point on a straight way across the screen: never mix pan and zoom separately. Whatever draws at the
+size of the map area has to be drawn again when that size changes, not at the next click (`attachWheel` does it for the page).
 
 ## Website
 
