@@ -3,7 +3,7 @@
 import * as pw from 'playwright';
 import { WEB, close } from './serve.mjs';
 const name = process.argv[2] || 'webkit', only = process.argv[3] || 'm1', wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await pw[name].launch({ headless: process.env.HEADED !== '1' }), p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), t0 = Date.now(), say = (w, x) => console.log(`${String(Math.round((Date.now() - t0) / 1000)).padStart(4)} s  ${name} ${only}: ${w}  ${JSON.stringify(x)}`);
+const browser = await pw[name].launch({ headless: process.env.HEADED !== '1' }), p = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.DPR) || 1 })).newPage(), t0 = Date.now(), say = (w, x) => console.log(`${String(Math.round((Date.now() - t0) / 1000)).padStart(4)} s  ${name} ${only}: ${w}  ${JSON.stringify(x)}`);
 await p.addInitScript(() => { localStorage.setItem('campus-it-readiness:role', 'admin'); });
 await p.goto(WEB); await p.waitForSelector('.viewport');
 await p.evaluate((only) => {
@@ -16,6 +16,7 @@ await p.evaluate((only) => {
     const mid = (x) => { x.sort((a, b) => a - b); return [Math.round(x[Math.floor(x.length / 2)]), Math.round(x[Math.floor(x.length * 0.9)])]; }; return { frames: k, frame: mid(all), own: mid(own) };
   };
 }, only);
+if (process.env.LOOK === 'real') { await p.evaluate(() => window.__app.setLook({ look: 'real' })); await p.waitForFunction(() => !!window.__app._real || window.__app.state.realErr, null, { timeout: 60000 }); say('Realistic 3D', await p.evaluate(() => { const c = document.querySelector('[data-realcv]'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), x = g && g.getExtension('WEBGL_debug_renderer_info'); return window.__app._real ? 'on, ' + (x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '') : 'NOT ON'; })); }
 await wait(2500); say('at rest, cars driving', await p.evaluate(() => run()));
 await p.evaluate(() => { const a = window.__app; a.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(2500);
 for (const near of [false, true]) {

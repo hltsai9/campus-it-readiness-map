@@ -3,7 +3,7 @@
 import * as pw from 'playwright';
 import { WEB, close } from './serve.mjs';
 
-const name = process.argv[2] || 'webkit', only = process.argv[3] || '', headed = process.env.HEADED === '1';
+const name = process.argv[2] || 'webkit', only = process.argv[3] || '', headed = process.env.HEADED === '1', real = process.env.LOOK === 'real', dpr = Number(process.env.DPR) || 1;
 const browser = await pw[name].launch({ headless: !headed });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0, n = 0;
@@ -11,7 +11,7 @@ const ok = (what, good, seen) => { n++; if (!good) bad++; console.log(`${good ? 
 console.log(name, browser.version(), process.platform, headed ? 'with a window' : 'without a window');
 
 const open = async (storage = {}) => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e.message || e)));
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: dpr }), p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e.message || e)));
   await p.addInitScript((storage) => { try { if (localStorage.getItem('t:seeded')) return; localStorage.setItem('t:seeded', '1'); localStorage.setItem('campus-it-readiness:role', 'admin'); localStorage.setItem('campus-it-readiness:tweaks', JSON.stringify({ animation: true })); for (const k in storage) localStorage.setItem(k, storage[k]); } catch (e) {} }, storage);
   await p.goto(WEB); await p.waitForSelector('.viewport');
   await p.evaluate(() => {
@@ -19,6 +19,11 @@ const open = async (storage = {}) => {
     window.__app = walk(document.getElementById('app').__k);
     window.__ev = {}; for (const k of ['selectstart', 'dragstart', 'pointercancel', 'lostpointercapture', 'scroll']) document.addEventListener(k, () => { window.__ev[k] = (window.__ev[k] || 0) + 1; }, true);
   });
+  if (real) { // in Realistic 3D the picture is a canvas: the picked building gets a pink outline on the ground there, and the others are left out
+    await p.evaluate(() => { __app.setLook({ look: 'real' }); }); await p.waitForFunction(() => !!__app._real || __app.state.realErr, null, { timeout: 60000 });
+    console.log('Realistic 3D is ' + (await p.evaluate(() => __app._real ? 'on' : 'NOT ON')));
+    await p.evaluate(() => { const r = __app._real, f = r.sync; r.sync = (sd) => f(window.__pink ? Object.assign({}, sd, { blds: sd.blds.filter((b) => 'b:' + b.id === window.__pink).map((b) => Object.assign({}, b, { ring: '#ff00ff', dim: false })), greens: [], bridges: [] }) : sd); });
+  }
   await wait(900); return p;
 };
 const calm = async (p) => { let a = '', same = 0; for (let k = 0; k < 40 && same < 3; k++) { await wait(120); const b = await p.evaluate(() => JSON.stringify([__app.state.view, document.querySelector('.viewport').clientWidth])); same = b === a ? same + 1 : 0; a = b; } };
@@ -33,7 +38,7 @@ const seen = async (p, id) => {
   const png = (await p.screenshot({ animations: 'allow', caret: 'initial' })).toString('base64');
   return p.evaluate(async (src) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let x = 0, y = 0, n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] > 200 && d[k + 1] < 70 && d[k + 2] > 200) { n++; x += (k / 4) % c.width; y += Math.floor(k / 4 / c.width); } const s = innerWidth / c.width; return n ? [Math.round(x / n * s * 10) / 10, Math.round(y / n * s * 10) / 10, n] : null; }, png);
 };
-const paint = (p, id) => p.evaluate((id) => { let s = document.getElementById('t-pink'); if (!s) { s = document.createElement('style'); s.id = 't-pink'; document.head.appendChild(s); } s.textContent = id ? `[data-obj="${id}"] .roof,[data-obj="${id}"] .roof *{background:#ff00ff!important;border-color:#ff00ff!important;box-shadow:none!important;outline:0!important} .obar,.httag,.ohnd{display:none!important} [data-obj]:not([data-obj="${id}"]):not([data-obj="${id}"] *){visibility:hidden!important} [data-obj]:not([data-obj="${id}"]) *{visibility:hidden!important}` : ''; }, id);
+const paint = (p, id) => p.evaluate((id) => { window.__pink = id; if (__app._real) __app.forceUpdate(); let s = document.getElementById('t-pink'); if (!s) { s = document.createElement('style'); s.id = 't-pink'; document.head.appendChild(s); } s.textContent = id ? `[data-obj="${id}"] .roof,[data-obj="${id}"] .roof *{background:#ff00ff!important;border-color:#ff00ff!important;box-shadow:none!important;outline:0!important} .obar,.httag,.ohnd{display:none!important} [data-obj]:not([data-obj="${id}"]):not([data-obj="${id}"] *){visibility:hidden!important} [data-obj]:not([data-obj="${id}"]) *{visibility:hidden!important}` : ''; }, id);
 const pick = (p) => p.evaluate(() => { const b = __app.state.data.buildings.slice().sort((a, b) => b.w * b.d - a.w * a.d); return b.length > 3 ? [b[0], b[b.length - 1]].map((x, i) => ['b:' + x.id, i < 1 ? 'big' : 'small', x.name]) : b.map((x) => ['b:' + x.id, 'big', x.name]); });
 // places on the roof that belong to it: the middle (where the name is) and off to a side
 const spots = (p, id) => p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(), v = document.querySelector('.viewport').getBoundingClientRect(), out = []; for (const [x, y] of [[0.5, 0.5], [0.3, 0.5], [0.65, 0.4]]) { const X = r.left + r.width * x, Y = r.top + r.height * y, h = document.elementFromPoint(X, Y), o = h && h.closest('[data-obj]'); if (o && o.getAttribute('data-obj') === id && X > v.left + 120 && X < v.right - 60 && Y > v.top + 60 && Y < v.bottom - 60) out.push([X, Y]); } return out.slice(0, 1); }, id);
@@ -97,7 +102,11 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const out = [];
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'track'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) { out.push([label, 'not reachable']); continue; }
+    await p.evaluate((id) => { const el = document.querySelector(`[data-obj="${id}"] .roof`), log = window.__path = []; window.__go = true; const t0 = performance.now(), tick = () => { if (!window.__go) return; const v = document.querySelector('.viewport').getBoundingClientRect(), r = (el.isConnected ? el : document.querySelector(`[data-obj="${id}"] .roof`)).getBoundingClientRect(); log.push([performance.now() - t0, v.width, r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top].map(Math.round)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, id);
     await p.mouse.click(...q); await wait(300); await calm(p); await wait(300);
+    const path = await p.evaluate(() => { window.__go = false; return window.__path; }), a = path[0], z = path[path.length - 1]; let off = 0, pic = []; // how far it strays from the straight way there
+    for (const c of path) { const lx = z[2] - a[2], ly = z[3] - a[3], l = Math.hypot(lx, ly) || 1, u = Math.max(0, Math.min(1, ((c[2] - a[2]) * lx + (c[3] - a[3]) * ly) / l / l)); off = Math.max(off, Math.hypot(c[2] - a[2] - lx * u, c[3] - a[3] - ly * u)); if (!pic.length || c[0] - pic[pic.length - 1][0] > 110) pic.push(c); }
+    console.log(`     ${label} (${size}) strays ${Math.round(off)} px; [ms, map area's width, x, y]: ${JSON.stringify(pic.slice(0, 16))}`);
     out.push([label, size, await p.evaluate((id) => { const v = document.querySelector('.viewport').getBoundingClientRect(), r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - v.left - v.width / 2), Math.round(r.top + r.height / 2 - v.top - v.height / 2), Math.round(r.width / v.width * 100), Math.round(r.height / v.height * 100)]; }, id)]);
   }
   ok(`${m}, Tracking: the picked building is in the middle, and fits`, out.every((o) => o[1] === 'not reachable' || (Math.abs(o[2][0]) < 120 && Math.abs(o[2][1]) < 140 && o[2][2] < 95 && o[2][3] < 95)), out);
