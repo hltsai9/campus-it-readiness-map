@@ -4359,7 +4359,7 @@ function netNext(net, car, rnd) {
       if (!o[0] || !netOk(x, o[1])) return;
       if (ei === car.e && o[1] === -car.dir) return;
       var h = netPt(net, x, o[1] > 0 ? 0 : x.L), dot = (h.hx * hx + h.hy * hy) * o[1];
-      if (dot < -0.85) { if (!sharp || dot > sharp.dot) sharp = { e: ei, dir: o[1], dot: dot }; return; } // a U-turn by another road: only if nothing else goes on
+      if (dot < -0.6) { if (!sharp || dot > sharp.dot) sharp = { e: ei, dir: o[1], dot: dot }; return; } // back nearly the way it came: only if nothing else goes on
       opts.push({ e: ei, dir: o[1], wt: (dot > 0.7 ? 3 : 1) * (x.blind && !e.blind ? 0.06 : 1) });
     });
   });
