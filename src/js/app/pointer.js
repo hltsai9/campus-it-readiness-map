@@ -72,7 +72,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       return;
     }
     var multiKey = e.shiftKey || e.metaKey || e.ctrlKey || !!this.state.zc;
-    var onCar = isEdit && !multiKey && e.button === 0 && (!obj || obj.t === 'r') && !this.kindLocked('m') ? this.carAt(e.clientX, e.clientY) : null; // a click on a moving car picks it
+    var onCar = isEdit && !multiKey && e.button === 0 && (!obj || obj.t === 'r' || obj.t === 'm') && !this.kindLocked('m') ? this.carAt(e.clientX, e.clientY) : null; // a click on a moving car picks it
     if (isEdit && obj && obj.t !== 'k' && multiKey && e.button === 0 && this.findObj(obj)) {
       this.toggleSel(obj);
       return;

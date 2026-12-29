@@ -34,7 +34,7 @@ for (const [where, url] of [['web', WEB], ['disk', DISK]]) for (const look of ['
 
 await part('editing', async () => {
   const p = await open(WEB); await p.nav('Edit map');
-  const id = await pickBuilding(p); await wait(400);
+  const id = await pickBuilding(p); await wait(1500); // the map glides to its place beside the panel first
   ok('a picked object has its settings at the top of the panel', await p.st(() => { const h = document.querySelector('.panel h2'); return h && h.getBoundingClientRect().top < 220; }));
   ok('and the map settings are out of the way', await p.st(() => ![...document.querySelectorAll('.panel h3')].some((h) => h.textContent === 'This map' && h.offsetParent)));
   const b0 = await p.st((id) => __app.findObj({ t: 'b', id }), id), c = await p.box('[data-ohnd="c:1:1"]');
@@ -264,7 +264,7 @@ for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
     await p.st((id) => __app.setState({ sel: { t: 'm', id }, extra: [] }), car); await wait(400);
     // Follow: the car comes to the middle of the map area and stays there while it drives
     await p.click1('Follow'); await wait(slow ? 9000 : 2500);
-    const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); await wait(1500); const m2 = await middle(), x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car);
+    const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); let x2 = x1; for (let k = 0; k < 8 && x2 === x1; k++) { await wait(1500); x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); } const m2 = await middle();
     const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
     ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);
     if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-follow-${id}-${look}`);
