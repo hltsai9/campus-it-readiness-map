@@ -100,7 +100,10 @@ await part('road-heights', { look: 'real' }, async (p) => {
 await part('road-ends', {}, async (p) => {
   await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await wait(1500);
   await p.st(() => { __app._fitSoon = false; __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] }); }); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); });
-  await p.st(() => { const d = __app.state.data; __app.setState({ view: camHold({ rot: -20, tilt: 45, zoom: 0.9, panX: 0, panY: 0, panZ: 0 }, __app.camDeep(), { x: 560 - d.mapW / 2, y: 6330 - d.mapD / 2, h: 0 }, 0, 0, {}) }); }); await wait(1200); await p.g('admin-road-heights');
+  await p.st(() => { const d = __app.state.data; __app.setState({ view: camHold({ rot: -20, tilt: 45, zoom: 0.9, panX: 0, panY: 0, panZ: 0 }, __app.camDeep(), { x: 560 - d.mapW / 2, y: 6330 - d.mapD / 2, h: 0 }, 0, 0, {}) }); });
+  const where = async () => JSON.stringify([await p.at(631, 6392), await p.st(() => [__app.state.view, document.querySelector('[data-cam]').style.transform, __app.camDeep(), [...document.querySelectorAll('.httag')].map((e) => { const r = e.firstElementChild.getBoundingClientRect(); return [e.style.transform, Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })])]);
+  await wait(1200); console.log('road-ends after 1 s ' + await where()); await wait(6000); console.log('road-ends after 7 s ' + await where()); // the big map takes a while to be drawn close up
+  await p.g('admin-road-heights');
 });
 await part('car-area', { storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }, async (p) => {
   await p.nav('Edit map'); const c = await p.st(() => { const d = __app.state.data, net = __app.roadNetFor(d), N = net.nodes.filter((n) => n.edges.length > 2).sort((a, b) => Math.hypot(a.x - d.mapW / 2, a.y - d.mapD / 2) - Math.hypot(b.x - d.mapW / 2, b.y - d.mapD / 2))[0], id = Object.keys(__app._cars)[0]; __app.patchObj('m', id, { area: { x: N.x, y: N.y, w: 420, d: 300 } }); return [N.x, N.y, id]; });
