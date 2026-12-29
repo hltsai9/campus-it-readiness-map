@@ -2,7 +2,7 @@
 name: Drag check
 on:
   push:
-    branches: [easier-editing, cleaner-interface]
+    branches: [easier-editing]
     paths: ["index.html", "tests/**", ".github/workflows/drag-check.yml"]
   workflow_dispatch:
 concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
