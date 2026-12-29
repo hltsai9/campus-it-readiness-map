@@ -15,6 +15,10 @@ settings (the sliders at the top right) and turn on **Always show camera names**
 show at once, how often they change, and the wall screen. The bell opens the alerts and the small map, and the flask in
 there sends a sample alert. The sun or moon switches between light and dark.
 
+When an alert is open, the pictures that belong to it are numbered, and the map beside the alert has the same numbers where those
+cameras hang, with what each one sees. Point at any picture to light up its camera on the map, or at a camera to light up its
+picture.
+
 The camera pictures are made up, but they follow your map. The browser works them out with the computer's graphics card, so
 they start grainy and get clearer. Each one is kept, so a camera that comes back is not worked out again until the map
 changes or the page is opened again. A browser that can't do this shows simple drawings instead, and says so.
