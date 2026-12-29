@@ -28,6 +28,17 @@ function camHold(v, deep, p, sx, sy, patch) {
   n.panX = sx / k - c.xr * n.zoom; n.panY = sy / k - c.yt * n.zoom;
   return n;
 }
+// Between two views, e from 0 to 1. Point p goes straight from where it is on the screen to where it will be, while the zoom grows
+// evenly. (With zoom and pan each going their own way, a clicked building swept past the middle to the far side, and then came back.)
+function camFly(a, b, deep, p, dRot, e) {
+  var P = 2200, s = camSee(a, deep, p), t = camSee(b, deep, p), mix = function (x, y) { return x + (y - x) * e; };
+  var n = { rot: a.rot + dRot * e, tilt: mix(a.tilt, b.tilt), zoom: a.zoom * Math.pow(b.zoom / a.zoom, e), panX: 0, panY: 0, panZ: 0 };
+  if (s.k > 20 || t.k > 20) { n.panX = mix(a.panX, b.panX); n.panY = mix(a.panY, b.panY); n.panZ = mix(a.panZ || 0, b.panZ || 0); return n; } // p is behind the viewer
+  var c = camSee(n, deep, p), k = deep ? s.k * Math.pow(t.k / s.k, e) : c.k;
+  if (deep) n.panZ = P - P / k - c.zt * n.zoom;
+  n.panX = mix(s.x, t.x) / k - c.xr * n.zoom; n.panY = mix(s.y, t.y) / k - c.yt * n.zoom;
+  return n;
+}
 // Same picture, with zoom restated as the real scale at point p (moving closer and scaling up look the same).
 function camNorm(v, deep, p) {
   if (!deep) return v;

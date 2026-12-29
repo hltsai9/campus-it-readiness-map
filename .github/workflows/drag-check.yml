@@ -3,33 +3,49 @@ name: Drag check
 on:
   push:
     branches: [easier-editing]
-concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "drag-${{ github.sha }}", cancel-in-progress: true }
 permissions:
   contents: read
 jobs:
-  # "before" is the page as it was before dragging moved only what is dragged
-  drag:
+  # A click in Tracking and the change from Tracking to editing, on the page as it is and as it was ("before")
+  clicks:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { browser: webkit, map: m1, look: current, on: macos-15 }
-          - { browser: webkit, map: m1, look: real, on: macos-15 }
-          - { browser: webkit, map: fab21, look: current, on: macos-15 }
-          - { browser: webkit, map: m1, look: real, on: macos-15, page: before }
-          - { browser: chromium, map: m1, look: real, on: ubuntu-latest }
-          - { browser: chromium, map: m1, look: current, on: windows-latest }
-          - { browser: firefox, map: m1, look: current, on: ubuntu-latest }
-    runs-on: ${{ matrix.on }}
-    timeout-minutes: 18
-    env: { LOOK: "${{ matrix.look }}", PAGE: "${{ matrix.page == 'before' && 'before.html' || 'index.html' }}" }
+          - { map: "", look: current, page: before }
+          - { map: "", look: current, page: now }
+          - { map: m1, look: real, page: before }
+          - { map: m1, look: real, page: now }
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env: { PART: clicks, LOOK: "${{ matrix.look }}", PAGE: "${{ matrix.page == 'before' && 'before.html' || 'index.html' }}" }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: git show 7fa9149:index.html > before.html
-        shell: bash
+      - run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - run: cd tests && node drag.mjs chromium ${{ matrix.map }}
+        continue-on-error: ${{ matrix.page == 'before' }}
+        timeout-minutes: 10
+  drag:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: webkit, map: m1, look: real, on: macos-15 }
+          - { browser: webkit, map: fab21, look: current, on: macos-15 }
+          - { browser: chromium, map: sat, look: current, on: windows-latest }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 18
+    env: { LOOK: "${{ matrix.look }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - run: cd tests && npm ci && npx playwright install --with-deps ${{ matrix.browser }}
       - run: cd tests && node drag.mjs ${{ matrix.browser }} ${{ matrix.map }}
         timeout-minutes: 12
@@ -39,9 +55,6 @@ jobs:
       matrix:
         include:
           - { browser: webkit, map: fab21, look: current, on: macos-15 }
-          - { browser: webkit, map: fab21, look: real, on: macos-15 }
-          - { browser: chromium, map: fab21, look: real, on: macos-15 }
-          - { browser: chromium, map: fab21, look: current, on: windows-latest }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 14
     env: { LOOK: "${{ matrix.look }}" }

@@ -17,8 +17,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     cancelAnimationFrame(this._netRaf); this._netRaf = 0; this._cars = null;
   }
 
-  // piv: turn around this point all the way (see camPivot).
-  animateTo(target, dur, piv) {
+  // piv: turn around this point all the way (see camPivot). eye: the point the camera flies to, which goes straight to its new place on the screen.
+  animateTo(target, dur, piv, eye) {
     var self = this;
     if (!piv) this.followStop();
     cancelAnimationFrame(this._anim);
@@ -26,20 +26,14 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var from = Object.assign({}, this.state.view);
     var dRot = target.rot - from.rot;
     dRot = ((dRot % 360) + 540) % 360 - 180;
+    var deep = this.camDeep(); eye = eye || this.camMid(target.zoom >= from.zoom ? target : from);
     var t0 = performance.now(), D = dur || 700;
     var step = function (now) {
       var k = clamp((now - t0) / D, 0, 1);
       var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       if (k >= 1 && !piv) { self.setState({ view: Object.assign({}, target) }); return; }
       if (piv) self.setState({ view: self.camTurn(from, piv, from.rot + dRot * e, from.tilt + (target.tilt - from.tilt) * e) });
-      else self.setState({ view: {
-        rot: from.rot + dRot * e,
-        tilt: from.tilt + (target.tilt - from.tilt) * e,
-        zoom: from.zoom * Math.pow(target.zoom / from.zoom, e),
-        panX: from.panX + (target.panX - from.panX) * e,
-        panY: from.panY + (target.panY - from.panY) * e,
-        panZ: (from.panZ || 0) + ((target.panZ || 0) - (from.panZ || 0)) * e
-      } });
+      else self.setState({ view: camFly(from, target, deep, eye, dRot, e) });
       if (k < 1) self._anim = requestAnimationFrame(step);
     };
     this._anim = requestAnimationFrame(step);
@@ -65,7 +59,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var px = gx * Math.cos(r) - gy * Math.sin(r);
     var py = gx * Math.sin(r) + gy * Math.cos(r);
     var sy = py * Math.cos(t) - (h * 0.5) * Math.sin(t);
-    this.animateTo({ rot: rot, tilt: tilt, zoom: zoom, panX: -px * zoom, panY: -sy * zoom + 70, panZ: this.camDeep() ? -(py * Math.sin(t) + h * 0.5 * Math.cos(t)) * zoom : 0 }, 800);
+    this.animateTo({ rot: rot, tilt: tilt, zoom: zoom, panX: -px * zoom, panY: -sy * zoom + 70, panZ: this.camDeep() ? -(py * Math.sin(t) + h * 0.5 * Math.cos(t)) * zoom : 0 }, 800, null, { x: gx, y: gy, h: h });
   }
 
   backToCampus() {
