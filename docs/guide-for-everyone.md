@@ -178,7 +178,7 @@ A request has a **Request** tag and doesn't count as used. Only orders do, so th
 
 ![Requests and orders of one building](pictures/budget-requests.webp)
 
-For many at once, use **Upload PO list** in a phase. **Download template** gives you a CSV file with that phase's current list. Its **Type** column says PR or PO. You see what will change before anything is saved.
+For many at once, use **Upload PO list** in a phase. **Download template** gives you a CSV file with that phase's current list. Its **Type** column says PR or PO. A column that your file leaves out stays as it is on the map. You see what will change before anything is saved.
 
 ## Construction team
 

@@ -21,7 +21,7 @@ These changes are on the `easier-editing` branch.
 
 **Fixed after a check of the whole page**
 - **PO upload:** a column that isn't in the file leaves what is on the map (before, Paid went to $0). A PO with a typing mistake in its row is never removed. One PO number split over two buildings keeps both. Columns such as "Unpaid" and "Paid date" are no longer read as Paid, and minus amounts and Excel's "$ -" are read right. A stray quote mark no longer swallows the rows after it.
-- **Number boxes** show what you type. Before, typing 25 where 11 is the least could turn into 115.
+- **Number boxes** show what you type. Before, typing 90 for a bend could give 150.
 - **Name boxes** can be emptied while you type a new name.
 - **Opening several files at once** keeps all of them, and a file that can't be opened no longer stops the others.
 - **A backup** brings back your sets and your own templates too.

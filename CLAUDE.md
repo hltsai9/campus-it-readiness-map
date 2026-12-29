@@ -83,7 +83,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   lists the times it is used, none = all day), `parking` (`groups`, `zones` with `kind` park/none, `routes`),
   `ground` (`base`: '' = the look's normal background, or gravel / asphalt / grass; `areas`: `{ id, surf, pts }` polygons in map units, last one on top),
   and whatever new fields the design adds. Straight and curved roads may carry `lanesA` / `lanesB` (lanes on the left / right
-  of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `median`, `medianW`, `medianWalk`.
+  of the road's long axis, on a curve the outer / inner side; 0 = one-way; missing = 1), `lvl` (1 = a bridge: roads that cross at different levels don't join, and cars go under), `median`, `medianW`, `medianWalk`.
   A standalone Road median (`shape: 'median'`) may carry `walk: true` (a paved path along its middle). Roads and medians may carry
   `walkW` (walkway width, units; missing = 52% of the median) and `walkPos` ('a' / 'b' = along that side's edge, missing = middle; on a
   Road median side A is the top of an east–west one and the right of a north–south one, as in `roadSides`). Parking lots (`shape: 'lot'`) may carry `stallW`, `stallD`, `lineW` (units)
@@ -94,11 +94,11 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
   first, then the main OSM API in ~500 m tiles, or an uploaded .osm/.json file. Imported maps carry `geo`
   (`src: "osm"`, `lat`, `lon`, `wM`, `dM`, `north` = degrees clockwise from map top to true north, `at`), which shows the
   required "© OpenStreetMap contributors" credit on the map and offsets the compass. Map sides go up to `MAP_MAX` = 18000 units (5000 m).
-  Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
+  `osmLanes` reads oneway (also -1), lanes, lanes:forward / backward; bridges get `lvl`, a closed roundabout becomes one `round`. Bends in roads become `curve` pieces (circle fit, radius up to ~550 m; gentler bends stay straight pieces); walkways stay straight.
   Power substations become gravel yards. Simple roads (`o.simple`, on by default): ways that continue each other are joined (also
   through junctions when one way of the same road goes on), looser curve/straight tolerances, straights run through junctions,
   crosswalks dropped. Parking lots are never merged (the owner will add parking detail).
-  `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21c`, which `replaces` the older `m-osm-fab21b`
+  `demomap/fab21.json` (also in the design's `BUILTIN_MAPS`, id `m-osm-fab21c`, `was` = a mark of each road before the last correction, so that saved copies get the new roads and edited ones stay (`freshRoads`); it `replaces` the older `m-osm-fab21b`
   in saved data through `addBuiltinMaps`) is cropped to Dove Valley Rd / 43rd Ave / 51st Ave / 303 Loop (center 33.7773,-112.16225,
   2140 × 1980 m). It was made with the same code from data downloaded through the OSM API (Overpass fails through the sandbox proxy).
 - **Current look on big maps:** maps over 3600 units (`cssDepth < 1`) scale depth by zoom (`scale3d(zoom, zoom, zoom)`), like
@@ -137,7 +137,7 @@ When the owner says the design is updated ("update it", "push it to GitHub"):
 - **Phones and big maps:** on touch devices (`isTouchDev()`) the app starts on a small map in the Current look (safe start).
   A map over `BIG_MAP` (4000 units) a side asks first (`bigAsk`, a centered modal). In the Current look such a map on a touch device
   (`flatOn()`) paints roads/walks/lots/yards on one `<canvas data-roadcv>` (`drawFlatRoads`, at most `FLAT_PX` = 3072 px) and leaves
-  the road elements out except in Edit mode, because one graphics layer per road crashed iOS on Fab 21. Keep `drawFlatRoads` in step
+  the road elements out except in Edit mode, because one graphics layer per road crashed iOS on Fab 21. The roads themselves are one drawing for all three ways of drawing: `roadNet` joins them, `roadArt` (`road-shapes.js`) makes the shapes, and `roadPaint` (one SVG, sized by `sizeArt`, and the flat canvas) or `makeRoads` (Realistic 3D) paint them. A road's own element only takes clicks. Keep `drawFlatRoads` in step
   with the road CSS when road looks change. `campus-it-readiness:opening` marks a map (or a switch to Realistic 3D) while it opens;
   if it is still set on the next start, the safe start is used on any device.
 - **Units:** positions and sizes in map files are map units, **3.6 units = 1 metre** (`U_PER_M`). The Edit panel shows

@@ -8,7 +8,7 @@ let bad = 0;
 const ok = (name, pass, note) => { if (!pass) bad++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && note !== undefined ? ` (${JSON.stringify(note)})` : ''}`); };
 const n = (p, k) => p.st((k) => __app.state.data[k].length, k);
 const hits = (a, b) => a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-const only = process.argv[2], GROUP = { editing: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
+const only = process.argv[2], GROUP = { editing: 'people', entry: 'people', roles: 'people', files: 'people', teams: 'teams', inside: 'inside', suggestions: 'people', 'saved work': 'screens', phone: 'screens', desktop: 'screens' };
 const part = async (name, fn) => { if (only && (GROUP[name] || (name.startsWith('roads') ? name : name.split('-')[0])) !== only) return; try { await fn(); } catch (e) { ok(name + ': ran to the end', false, String(e.message || e)); } };
 const again = async (p) => { await wait(3000); /* on a busy machine Chrome itself is slow to store things for pages opened from disk */ await p.reload({ waitUntil: 'load' }); await wait(1500); await p.st(() => { const f = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const x = f(k); if (x) return x; } return null; }; window.__app = f(document.getElementById('app').__k); }); };
 
@@ -293,6 +293,28 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
     ok(`roads, ${look}: no page errors`, !q.errs.length, q.errs);
     await q.done();
   }
+});
+
+await part('entry', async () => {
+  const p = await open(WEB); await p.nav('Edit map');
+  await p.st(() => { const m = __app.state.data.movers.find((x) => x.kind === 'car'); __app.setState({ sel: { t: 'm', id: m.id }, extra: [] }); }); await wait(400);
+  const box = await p.evaluateHandle(() => [...document.querySelectorAll('label.fld')].find((l) => /Path length/.test(l.textContent)).querySelector('input'));
+  await box.click({ clickCount: 3 }); await p.keyboard.type('50');
+  ok('a number box takes what is typed', await p.st(() => { const o = __app.findObj(__app.state.sel); return Math.abs(o.len / 3.6 - 50) < 0.1; }), await p.st(() => __app.findObj(__app.state.sel).len / 3.6));
+  await p.keyboard.press('Tab');
+  await p.nav('Traffic and routes'); await p.click1('Route'); for (const q of [[200, 450], [700, 450]]) { await p.mouse.click(...await p.at(...q)); await wait(250); } await p.click1('Finish');
+  const nm = await p.$('input[aria-label="Route name"]');
+  if (nm) { await nm.click({ clickCount: 3 }); await p.keyboard.press('Backspace'); await p.keyboard.type('Bus'); ok('a name box can be emptied and typed in again', await p.st(() => __app.state.data.traffic.routes.some((r) => r.name === 'Bus')), await p.st(() => __app.state.data.traffic.routes.map((r) => r.name))); } else ok('the route name box is there', false);
+  const r = await p.st(() => {
+    const d = __app.state.data, ph = d.phases[0], b = d.buildings.find((x) => x.phaseId === ph.id && x.budget.pos.length), o = b.budget.pos[0], plan = (a) => __app.poPlan(ph, { text: 'Building,PO number,Amount\n' + b.code + ',' + o.ref + ',' + a });
+    return { kept: plan(o.amount + 1).updates[0].po.paid === o.paid, safe: !plan('2.6M').removes.some((x) => x.o.id === o.id) };
+  });
+  ok('a PO file without a Paid column keeps what was paid, and a mistyped row never removes its PO', r.kept && r.safe, r);
+  const map = (n) => JSON.stringify({ kind: 'campus-map', id: n, name: n, mapW: 1000, mapD: 800, buildings: [], roads: [], greens: [], templates: [] });
+  await p.click1('Files'); await p.upload('.modal input[type=file]', [put('m1.json', map('Alpha')), put('m2.json', map('Beta'))]);
+  ok('two map files opened together are both there', await p.st(() => ['Alpha', 'Beta'].every((n) => __app.state.data.maps.some((m) => m.name === n))));
+  ok('entry: no page errors', !p.errs.length, p.errs);
+  await p.done();
 });
 
 await part('suggestions', async () => {

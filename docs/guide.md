@@ -82,7 +82,7 @@ Pick a group on the left, then the object, then click the map where it goes. Hol
 What each object can do in its settings:
 
 - **Building:** name, code, type, floors, logos on walls and roof, two halves with their own progress, state (built, construction, operation), construction template, "Not an IT building".
-- **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch join into one network that the cars follow.
+- **Road:** lanes each way, one-way, a median with a walkway in it. Roads that touch or cross join by themselves: corners are rounded, bends run smoothly into each other, and a lane that ends narrows. Cars follow the whole network and keep to one-way directions. A one-way road shows arrows.
 - **Parking lot:** stall width and length, line thickness, line angle, one or two rows.
 - **Solar parking:** panel size and gap.
 - **Laydown yard:** gravel or not.
@@ -197,7 +197,7 @@ Suggestions are for new objects only. Moving or removing something stays with yo
 | --- | --- |
 | **Save this map as a file** | One map with everything on it: progress, budget, purchase orders, the insides of buildings and the queue. Think about who you send it to |
 | **Open files** | A map, a team's changes, or people's suggestions and votes, several at once. For a map you already have, it asks whether to replace it or keep both |
-| **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking |
+| **Import from OpenStreetMap** | Builds a real place from the free world map: buildings, roads, walkways, parking. One-way directions, lanes, bridges and roundabouts come along where the world map has them |
 | **Back up everything** | All maps, templates, sets and suggestions in one file |
 | **As text** | Copy the data out or paste it in |
 | **Reset to sample data** | Replaces all your maps with the sample. It asks first |
@@ -228,7 +228,7 @@ A phase is a group of buildings with one budget. Each phase has its tranches (pl
 
 ![Purchase requests and orders of one building](pictures/budget-requests.webp)
 
-Under **PO list** in a phase you can upload a list of requests and orders as a CSV file. The **Type** column says PR or PO. A row without a type is an order, or keeps the type it already has on the map. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
+Under **PO list** in a phase you can upload a list of requests and orders as a CSV file. The **Type** column says PR or PO. A row without a type is an order, or keeps the type it already has on the map. A column that your file leaves out stays as it is on the map. You see what will be added, updated and removed before anything is saved, and there is a template to start from. **Waiting to be paid** lists finished work with money still open.
 
 ## What people see
 
