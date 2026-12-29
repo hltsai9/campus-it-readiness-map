@@ -161,7 +161,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       o[field] = n;
       var W = field === 'mapW' ? clamp(n, 400, MAP_MAX) : d.mapW, D = field === 'mapD' ? clamp(n, 400, MAP_MAX) : d.mapD;
       var fit = function (it) { return Object.assign({}, it, { x: clamp(it.x, 0, W), y: clamp(it.y, 0, D) }); };
-      o.buildings = d.buildings.map(fit); o.roads = d.roads.map(fit); o.greens = d.greens.map(fit);
+      o.buildings = d.buildings.map(fit); o.roads = d.roads.map(fit); o.greens = d.greens.map(fit); o.movers = (d.movers || []).map(fit);
       return o;
     });
   }

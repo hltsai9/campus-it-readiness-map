@@ -97,7 +97,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this.inList(to).length && !s.inAsk) { this.setState({ inAsk: true }); return; }
     var made = this.inCopies(items, 0, 0, to).map(normInsideItem);
     this.inPatch(function (l) { return l.filter(function (i) { return i.f !== to; }).concat(made); });
-    this.setState({ toast: 'Copied to floor ' + to + '. Undo takes it back.' }); self.inFloor(to);
+    var room = IN_MAX - (this.inB().inside || []).filter(function (i) { return i.f !== to; }).length, cut = made.length - Math.max(0, room);
+    this.setState({ toast: 'Copied to floor ' + to + '.' + (cut > 0 ? ' ' + cut + ' of its objects didn’t fit: a building holds ' + IN_MAX + '.' : '') + ' Undo takes it back.' }); self.inFloor(to);
   }
   // ---- the view ----
   inWH() { var z = this.state.inSz; return z || [1000, 700]; }

@@ -6,7 +6,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.editPhases(function (list) { return list.map(function (p) { return p.id === phId ? fn(Object.assign({}, p, { tranches: (p.tranches || []).slice() })) : p; }); });
   }
   addPhase() {
-    var d = this.state.data, n = (d.phases || []).length + 1, id = uid('ph');
+    var d = this.state.data, n = (d.phases || []).length + 1, id = uid('ph'), used = {};
+    (d.phases || []).forEach(function (p) { used[String(p.name || '').trim().toLowerCase()] = true; });
+    while (used['phase ' + n]) n++; // PO files find their phase by its name
     this.editPhases(function (list) { return list.concat([{ id: id, name: 'Phase ' + n, leadId: '', tranches: defaultTranches() }]); });
     this.setState({ phEdit: id, listTab: 'phases' });
   }

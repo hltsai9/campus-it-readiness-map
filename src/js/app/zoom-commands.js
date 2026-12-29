@@ -62,6 +62,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this.state.zc) this.setState({ zc: null, marquee: null });
   }
   zcKey(e) {
+    if (this.state.inB) return; // inside a building the map's zoom keys don't work
     var tag = e.target && e.target.tagName, zc = this.state.zc, k = String(e.key || '').toLowerCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || this.state.modal) return;

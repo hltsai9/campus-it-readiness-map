@@ -46,6 +46,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     pack(this.state.data).maps.forEach(function (m) { if (fresh || !all[m.id]) { all[m.id] = teamSnap(t, m); hit = true; } });
     if (hit) this.basePut(t, all);
   }
+  // Back from Admin: what was changed as Admin goes into the starting point, and the team's own unsent work stays unsent.
+  // was: the maps as they were when the team left
+  baseSkip(team, was) {
+    var all = this.baseAll(team), old = {};
+    was.forEach(function (m) { old[m.id] = m; });
+    pack(this.state.data).maps.forEach(function (m) {
+      if (!all[m.id] || !old[m.id]) { all[m.id] = teamSnap(team, m); return; }
+      all[m.id] = teamRebase(team, all[m.id], teamSnap(team, old[m.id]), teamSnap(team, m));
+    });
+    this.basePut(team, all);
+  }
   // Several files can be opened at once: suggestions and votes are added up, the others are asked about one by one.
   openFiles(files) {
     var self = this, list = Array.prototype.slice.call(files || []), texts = [], left = list.length;
@@ -60,7 +71,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   openTexts(texts) {
     var self = this, news = 0, votes = 0, nf = 0, lost = {}, have = {};
     this.state.data.maps.forEach(function (m) { have[m.id] = true; });
-    this._files = [];
+    this._files = []; this._fileBad = '';
     texts.forEach(function (t) {
       var j = null;
       try { j = JSON.parse(t); } catch (e) {}
@@ -78,9 +89,15 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }
     this.nextFile();
   }
-  nextFile() { var t = (this._files || []).shift(); if (t !== undefined) this.openText(t); }
+  // The next file waits until what the last one put in has landed, or it would work on the map from before.
+  nextFile() { var self = this; this.setState({}, function () { var t = (self._files || []).shift(); if (t !== undefined) self.openText(t); else if (self._fileBad) { self.setState({ fileErr: self._fileBad, modal: self.state.modal || 'files' }); self._fileBad = ''; } }); }
+  // A file that can't be opened: go on with the others, then say so
+  badFile(m) {
+    if ((this._fileBad || '').indexOf(m) < 0) this._fileBad = (this._fileBad ? this._fileBad + ' ' : '') + m;
+    this.setState({ fileMsg: '' }); this.nextFile();
+  }
   openText(text) {
-    var j = null, bad = function (m, s) { s.setState({ fileErr: m, fileMsg: '' }); };
+    var j = null, bad = function (m, s) { s.badFile(m); };
     try { j = JSON.parse(text); } catch (e) { j = null; }
     if (!j || typeof j !== 'object') return bad('That isn’t a file saved from this page.', this);
     if (j.kind === LAYER_FILE || j.kind === TEAM_FILE) return this.openTeamFile(j);
@@ -89,7 +106,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     try { n = one ? normalize({ templates: Array.isArray(j.templates) ? j.templates : [], maps: [j] }) : normalize(j); } catch (e) { n = null; }
     if (!n) return bad('That isn’t a map saved from this page.', this);
     var p = pack(n), have = {};
-    p.sug = j.suggestions;
+    p.sug = j.suggestions; p.whole = !one; // a backup of everything
     this.state.data.maps.forEach(function (m) { have[m.id] = true; });
     // An admin's own copy is only replaced after a question. Everyone else opens the admin's latest, and keeps their own work.
     if (this.can('map') && p.maps.some(function (m) { return have[m.id]; })) { this.setState({ modal: 'openmap', openP: p, fileErr: '', fileMsg: '' }); return; }
@@ -119,8 +136,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (at >= 0) maps[at] = m; else maps.push(m);
       if (!first) first = m.id;
     });
-    var tp = {}; cur.templates.forEach(function (t) { tp[t.id] = true; });
-    var out = Object.assign({}, cur, { sample: false, maps: maps, activeMapId: first, updatedAt: new Date().toISOString(), templates: cur.templates.concat(p.templates.filter(function (t) { return !tp[t.id]; })) });
+    // From a backup, an admin who replaces their maps gets the templates and sets back as they were too
+    var tp = {}, tpl = cur.templates, sets = cur.objSets || [], over = admin && !asNew && p.whole, byId = function (l) { var o = {}; (l || []).forEach(function (x) { o[x.id] = x; }); return o; };
+    if (over) { var nt = byId(p.templates); tpl = tpl.map(function (t) { return nt[t.id] || t; }); }
+    if (admin && p.whole) { var ns = byId(p.objSets), hs = byId(sets); sets = sets.map(function (x) { return over && ns[x.id] || x; }).concat((p.objSets || []).filter(function (x) { return !hs[x.id]; })); }
+    tpl.forEach(function (t) { tp[t.id] = true; });
+    var out = Object.assign({}, cur, { sample: false, maps: maps, activeMapId: first, updatedAt: new Date().toISOString(), objSets: sets, templates: tpl.concat(p.templates.filter(function (t) { return !tp[t.id]; })) });
     if (admin) this.histPush();
     else { this._undo = []; this._redo = []; }
     if (!asNew && p.sug) this.sugTake(p.sug, true); // the queue comes along, with what the admin decided
@@ -134,11 +155,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   openTeamFile(raw) {
     var d = this.state.data, to = null, j = teamFileOf(raw);
-    if (!j) { this.setState({ fileErr: 'This file is from a team that this page doesn’t know. A newer version of the page may open it.', fileMsg: '' }); return; }
-    if (!this.can('map')) { this.setState({ fileErr: 'This file is work from the ' + TEAMS[j.team].name + ' for the admin to open. To get the latest map, ask the admin for a map file.', fileMsg: '' }); return; }
+    if (!j) { this.badFile('This file is from a team that this page doesn’t know. A newer version of the page may open it.'); return; }
+    if (!this.can('map')) { this.badFile('This file is work from the ' + TEAMS[j.team].name + ' for the admin to open. To get the latest map, ask the admin for a map file.'); return; }
     d.maps.forEach(function (m) { if (m.id === String(j.mapId)) to = m; });
     if (!to) d.maps.forEach(function (m) { if (!to && m.name === String(j.mapName)) to = m; });
-    if (!to) { this.setState({ fileErr: 'This work is for the map “' + String(j.mapName || 'without a name').slice(0, 80) + '”, which isn’t in this browser. Open that map first.', fileMsg: '' }); return; }
+    if (!to) { this.badFile('This work is for the map “' + String(j.mapName || 'without a name').slice(0, 80) + '”, which isn’t in this browser. Open that map first.'); return; }
     // Only suggestions and votes in it: those are in already, so there is nothing to ask.
     var here = pack(d).maps.filter(function (m) { return m.id === to.id; })[0];
     if (sugList(j.suggestions).length && !teamChanges(j.team, j.base, j.work, teamSnap(j.team, here), here).length) { this.nextFile(); return; }

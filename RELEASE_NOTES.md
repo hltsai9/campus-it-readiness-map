@@ -16,6 +16,20 @@ These changes are on the `easier-editing` branch.
 - Your own saved copy gets the new roads too. Roads you changed, added or removed stay the way you left them.
 - Realistic 3D has less to work out while cars drive on a big map.
 
+**Import from OpenStreetMap**
+- An imported map now keeps one-way directions, the number of lanes each way, bridges and roundabouts.
+
+**Fixed after a check of the whole page**
+- **PO upload:** a column that isn't in the file leaves what is on the map (before, Paid went to $0). A PO with a typing mistake in its row is never removed. One PO number split over two buildings keeps both. Columns such as "Unpaid" and "Paid date" are no longer read as Paid, and minus amounts and Excel's "$ -" are read right. A stray quote mark no longer swallows the rows after it.
+- **Number boxes** show what you type. Before, typing 25 where 11 is the least could turn into 115.
+- **Name boxes** can be emptied while you type a new name.
+- **Opening several files at once** keeps all of them, and a file that can't be opened no longer stops the others.
+- **A backup** brings back your sets and your own templates too.
+- A team member who looks in as Admin and switches back keeps their unsent work in the file for the admin.
+- Opening another map in one tab no longer clears Undo in your other tab.
+- A group moved, pasted or placed at the edge of the map keeps its shape. Making the map smaller also brings cars and people inside.
+- A milestone stays reached when its construction step is removed. Money parts of $0 are never late. "Last update" shows the day where you are.
+
 **Moving objects**
 - **Objects are easier to move.** A dragged object stays exactly under the pointer and moves smoothly, however big it is. Before, it could run ahead of the pointer, or go in jumps.
 - **Objects no longer pull into line with each other.** To have that, click empty ground and tick **Pull objects into line with what is close by** under **Lining things up**. Even then they look only at what is right beside them.

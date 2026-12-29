@@ -9,7 +9,7 @@
                   <div class="tritem">
                     <div style="display: flex; align-items: center; gap: 8px">
                       <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ pg.sw }}"></span>
-                      <input class="inp sm" type="text" aria-label="Group name" value="{{ pg.name }}" onChange="{{ pg.rename }}" style="flex: 1 1 auto; min-width: 0">
+                      <input class="inp sm" type="text" aria-label="Group name" value="{{ pg.name }}" data-keep="1" onChange="{{ pg.rename }}" style="flex: 1 1 auto; min-width: 0">
                       <button type="button" class="btn danger" onClick="{{ pg.del }}" aria-label="Delete this group">Delete</button>
                     </div>
                     <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ pg.swatches }}" as="sw" hint-placeholder-count="7"><button type="button" class="{{ sw.cls }}" aria-label="{{ sw.label }}" aria-pressed="{{ sw.on }}" onClick="{{ sw.pick }}" style="background: {{ sw.c }}"></button></sc-for></div>

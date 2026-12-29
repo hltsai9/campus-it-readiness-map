@@ -97,7 +97,7 @@
 
                 <sc-if value="{{ pc.editing }}" hint-placeholder-val="{{ false }}">
                   <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px">
-                    <label class="fld"><span>Phase name</span><input class="inp" type="text" value="{{ pc.name }}" onChange="{{ pc.rename }}"></label>
+                    <label class="fld"><span>Phase name</span><input class="inp" type="text" value="{{ pc.name }}" data-keep="1" onChange="{{ pc.rename }}"></label>
                     <div>
                       <p class="subh">Buildings in this phase</p>
                       <p class="muted" style="font-size: 12px; margin-top: 2px">A building belongs to one phase. Ticking one that is in another phase moves it here.</p>

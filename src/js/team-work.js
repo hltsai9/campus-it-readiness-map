@@ -162,6 +162,22 @@ function teamChanges(team, B, T, O, data) {
   }
   return out;
 }
+// The starting point B with everything that changed from S to N put into it
+function teamRebase(team, B, S, N) {
+  var out = {}, js = JSON.stringify;
+  TEAMS[team].parts.forEach(function (part) {
+    var by = function (L) { var m = {}; ((L && L[part.k]) || []).forEach(function (i) { m[i.id] = i; }); return m; }, b = by(B), s = by(S), n = by(N), list = [];
+    ((B && B[part.k]) || []).forEach(function (i) { if (!s[i.id] || n[i.id]) list.push(i); });
+    list = list.map(function (i) {
+      var o = s[i.id], w = n[i.id];
+      if (!o || !w || js(o) === js(w)) return i;
+      return part.ticks ? Object.assign({}, i, { done: i.done.filter(function (x) { return o.done.indexOf(x) < 0 || w.done.indexOf(x) >= 0; }).concat(w.done.filter(function (x) { return o.done.indexOf(x) < 0 && i.done.indexOf(x) < 0; })).sort() }) : w;
+    });
+    ((N && N[part.k]) || []).forEach(function (i) { if (!s[i.id] && !b[i.id]) list.push(i); });
+    out[part.k] = list;
+  });
+  return out;
+}
 // Our map with the picked changes put in. take(change) says whether to use their side.
 function teamApply(team, data, changes, take) {
   var pick = {};

@@ -43,6 +43,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!pt) at = this.freeSpotNear(at.x, at.y, st.w / 2, st.d / 2, 0);
     var known = {}; (d.phases || []).forEach(function (p) { known[p.id] = true; });
     var ox = at.x - st.w / 2, oy = at.y - st.d / 2, map = {}, now = new Date().toISOString();
+    var at2 = keepIn(st.buildings.concat(st.roads, st.greens, st.movers), ox, oy, d.mapW, d.mapD); ox = at2[0]; oy = at2[1];
     var place = function (it) { return { x: clamp(r1(Number(it.x) + ox), 0, d.mapW), y: clamp(r1(Number(it.y) + oy), 0, d.mapD) }; };
     var nb = st.buildings.map(function (b) {
       var nid = uid('b'); map[b.id] = nid;

@@ -4,14 +4,15 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var self = this;
     if (!file) return;
     var rd = new FileReader();
-    rd.onload = function () { self.setState({ poUp: { phId: phId, fileName: file.name, text: String(rd.result || ''), removeMissing: false, done: '' } }); };
+    rd.onload = function () { var t = readCsvBytes(rd.result); self.setState({ poUp: { phId: phId, fileName: file.name, text: t.text, oldEnc: t.old, removeMissing: false, done: '' } }); };
     rd.onerror = function () { self.setState({ poUp: { phId: phId, fileName: file.name, text: '', err: 'This file could not be read.', removeMissing: false, done: '' } }); };
-    rd.readAsText(file);
+    rd.readAsArrayBuffer(file);
   }
   poPlan(ph, up) {
     var d = this.state.data;
     var rows = parseCsv(up.text);
     if (up.err) return { err: up.err };
+    if (rows.openQuote) return { err: 'Row ' + rows.openQuote + ' has a quote mark (") that is never closed, so the rows after it can’t be read. Fix that cell, then upload again.' };
     if (rows.length < 1) return { err: 'The file is empty.' };
     var head = rows[0].map(poColKey), col = {};
     head.forEach(function (k, i) { if (k && col[k] === undefined) col[k] = i; });
@@ -23,24 +24,32 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     d.buildings.forEach(function (b) { if (b.code) byCode[b.code.trim().toLowerCase()] = byCode[b.code.trim().toLowerCase()] || b; });
     d.buildings.forEach(function (b) { var k = String(b.name || '').trim().toLowerCase(); if (k && !byCode[k]) byCode[k] = b; });
     (d.phases || []).forEach(function (p) { phByName[String(p.name || '').trim().toLowerCase()] = p; });
-    var existing = {};
-    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = String(o.ref || '').trim().toLowerCase(); if (k) existing[k] = { b: b, o: o }; }); });
     var get = function (r, k) { return col[k] === undefined ? '' : String(r[col[k]] == null ? '' : r[col[k]]).trim(); };
+    // One number can stand on several buildings (a PO split between them). Such a number counts per building.
+    var at = {}, split = {}, note = function (ref, b) { var k = String(ref || '').trim().toLowerCase(); if (!k || !b) return; if (at[k] && at[k] !== b.id) split[k] = true; at[k] = b.id; };
+    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { note(o.ref, b); }); });
+    at = {}; rows.slice(1).forEach(function (r) { note(get(r, 'ref'), byCode[get(r, 'building').toLowerCase()]); });
+    var keyOf = function (ref, b) { var k = String(ref || '').trim().toLowerCase(); return k && split[k] ? k + '|' + b.id : k; };
+    var existing = {}, seen = {};
+    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = keyOf(o.ref, b); if (k) existing[k] = { b: b, o: o }; }); });
     var keep = {}, adds = [], updates = [], flagged = [], other = 0, otherNames = {}, same = 0;
     rows.slice(1).forEach(function (r, i) {
       var line = i + 2, phTxt = get(r, 'phase');
       if (phTxt && phTxt.toLowerCase() !== String(ph.name || '').trim().toLowerCase()) { other++; otherNames[phTxt] = true; return; }
       var ref = get(r, 'ref'), bTxt = get(r, 'building');
       if (!ref) { flagged.push({ line: line, text: 'No PO / PR number, so this row was left out.' }); return; }
+      seen[ref.toLowerCase()] = true; // in the file, even if something in its row can't be read
       var b = byCode[bTxt.toLowerCase()];
       if (!b) { flagged.push({ line: line, text: ref + ': building "' + (bTxt || 'blank') + '" is not on this map.' }); return; }
       if (b.phaseId !== ph.id || b.nonIT) { flagged.push({ line: line, text: ref + ': ' + (b.code || b.name) + ' is not in ' + ph.name + '. Add it to this phase first, then upload again.' }); return; }
-      var amt = parseMoney(get(r, 'amount')), pd = parsePaid(get(r, 'paid'), amt);
+      var key = keyOf(ref, b), was = existing[key] ? existing[key].o : null;
+      var amt = parseMoney(get(r, 'amount')), pd = col.paid === undefined && was ? was.paid || 0 : parsePaid(get(r, 'paid'), amt);
       if (!isFinite(amt) || amt < 0) { flagged.push({ line: line, text: ref + ': the amount "' + get(r, 'amount') + '" is not a number.' }); return; }
       if (!isFinite(pd) || pd < 0) { flagged.push({ line: line, text: ref + ': Paid "' + get(r, 'paid') + '" should be an amount, a percent, or yes / no.' }); return; }
-      var key = ref.toLowerCase();
+      // a column that the file doesn't have leaves what is on the map
+      var txt = function (k) { return col[k] === undefined && was ? String(was[k] || '') : get(r, k); };
       if (keep[key]) flagged.push({ line: line, text: ref + ' appears more than once. The last row is used.' });
-      var po = { pr: col.type === undefined ? (existing[key] && existing[key].o.pr) || undefined : isRequest(get(r, 'type')) || undefined, ref: ref, desc: get(r, 'desc'), amount: amt, paid: pd, source: get(r, 'source'), owner: get(r, 'owner'), supplier: get(r, 'supplier'), notes: get(r, 'notes') };
+      var po = { pr: col.type === undefined ? (was && was.pr) || undefined : isRequest(get(r, 'type')) || undefined, ref: ref, desc: txt('desc'), amount: amt, paid: pd, source: txt('source'), owner: txt('owner'), supplier: txt('supplier'), notes: txt('notes') };
       var ex = existing[key];
       keep[key] = { b: b, po: po, ex: ex, line: line };
     });
@@ -57,15 +66,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       x.changes = ch; updates.push(x);
     });
     var removes = [];
-    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = String(o.ref || '').trim().toLowerCase(); if (!k || !keep[k]) removes.push({ b: b, o: o }); }); });
-    return { adds: adds, updates: updates, removes: removes, flagged: flagged, other: other, otherNames: Object.keys(otherNames), same: same, keep: keep };
+    members.forEach(function (b) { ((b.budget || {}).pos || []).forEach(function (o) { var k = keyOf(o.ref, b); if (!k || (!keep[k] && !(seen[String(o.ref).trim().toLowerCase()] && !split[String(o.ref).trim().toLowerCase()]))) removes.push({ b: b, o: o }); }); });
+    if (up.oldEnc) flagged.unshift({ line: 1, text: 'letters such as ü or 中 may have come in wrong. In Excel, save the file as “CSV UTF-8”.' });
+    return { keyOf: keyOf, adds: adds, updates: updates, removes: removes, flagged: flagged, other: other, otherNames: Object.keys(otherNames), same: same, keep: keep };
   }
   applyPoPlan(ph) {
     var up = this.state.poUp;
     if (!up || up.phId !== ph.id) return;
     var plan = this.poPlan(ph, up);
     if (plan.err) return;
-    var rm = !!up.removeMissing, keep = plan.keep;
+    var rm = !!up.removeMissing, keep = plan.keep, gone = {};
+    plan.removes.forEach(function (x) { gone[x.o.id] = true; });
     var nAdd = plan.adds.length, nUpd = plan.updates.length, nRm = rm ? plan.removes.length : 0;
     var now = new Date().toISOString();
     this.setData(function (d) {
@@ -75,9 +86,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         if (b.phaseId !== ph.id || b.nonIT) return b;
         var pos = ((b.budget || {}).pos || []).slice(), changed = false;
         pos = pos.filter(function (o) {
-          var k = String(o.ref || '').trim().toLowerCase(), x = k ? keep[k] : null;
+          var k = plan.keyOf(o.ref, b), x = k ? keep[k] : null;
           if (x && !x.unchanged) { changed = true; return false; }
-          if (!x && rm) { changed = true; return false; }
+          if (!x && rm && gone[o.id]) { changed = true; return false; }
           return true;
         });
         (add[b.id] || []).forEach(function (x) { pos.push(Object.assign({ id: x.ex ? x.ex.o.id : uid('po') }, x.po)); changed = true; });

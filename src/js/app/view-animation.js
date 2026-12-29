@@ -29,6 +29,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var step = function (now) {
       var k = clamp((now - t0) / D, 0, 1);
       var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      if (k >= 1 && !piv) { self.setState({ view: Object.assign({}, target) }); return; }
       if (piv) self.setState({ view: self.camTurn(from, piv, from.rot + dRot * e, from.tilt + (target.tilt - from.tilt) * e) });
       else self.setState({ view: {
         rot: from.rot + dRot * e,

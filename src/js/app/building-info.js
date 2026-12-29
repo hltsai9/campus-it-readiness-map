@@ -55,7 +55,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var due = !g && lead && lead.b.target ? addMonthsStr(lead.b.target, -t.months) : '';
       planned += t.amount;
       if (t.received) { received += t.amount; recN++; }
-      var late = !t.received && (g ? reached : (!!due && due < today));
+      var late = !t.received && t.amount > 0 && (g ? reached : (!!due && due < today));
       var isEarly = !!t.received && !!g && !reached;
       var x = { t: t, i: i, label: 'T' + (i + 1), gate: g, gateName: g ? g.st.name : '', reached: reached, due: due, late: late, early: isEarly };
       if (late) overdue.push(x);

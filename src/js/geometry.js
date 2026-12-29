@@ -46,3 +46,12 @@ function bridgeGeom(A, B, kw, off) {
   if (len < 2) return null;
   return { x: sx + ux * tA, y: sy + uy * tA, len: len, deg: Math.atan2(dy, dx) * 180 / Math.PI, maxOff: Math.floor(maxOff), off: Math.round(o) };
 }
+// How far a group may really be moved so that all of it stays on the map, keeping its shape: [dx, dy]
+function keepIn(list, dx, dy, W, D) {
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  list.forEach(function (o) { if (!o) return; var x = Number(o.x) || 0, y = Number(o.y) || 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  if (x1 < x0) return [dx, dy];
+  if (x1 - x0 <= W) dx = Math.max(Math.min(dx, W - x1), -x0);
+  if (y1 - y0 <= D) dy = Math.max(Math.min(dy, D - y1), -y0);
+  return [dx, dy];
+}

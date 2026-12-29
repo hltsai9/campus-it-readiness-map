@@ -42,6 +42,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     bs.forEach(function (b) { ids[b.id] = true; });
     var ks = pick('k').concat((d.skybridges || []).filter(function (k) { return ids[k.a] && ids[k.b]; }).map(function (k) { return JSON.parse(JSON.stringify(k)); }));
     var seen = {}; ks = ks.filter(function (k) { if (seen[k.id] || !ids[k.a] || !ids[k.b]) return false; seen[k.id] = true; return true; });
+    if (!list.some(function (o) { return o.t !== 'k'; })) { this.setState({ clipInfo: 'A sky bridge is copied together with its two buildings. Pick those too.' }); return; }
     this.clip = { b: bs, r: pick('r'), g: pick('g'), m: pick('m'), k: ks, n: 0 };
     var n = bs.length + this.clip.r.length + this.clip.g.length + this.clip.m.length;
     this.setState({ clipInfo: n + (n === 1 ? ' object' : ' objects') + ' copied' + (ks.length ? ' with ' + ks.length + (ks.length === 1 ? ' sky bridge' : ' sky bridges') : '') + '. Paste (Ctrl/Cmd+V) lets you click where the copies go.' });
@@ -92,6 +93,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     (d.phases || []).forEach(function (p) { known[p.id] = true; }); // a copy on another map leaves the first map's budget phase behind
     offs.forEach(function (off, k) {
       var map = {};
+      off = keepIn(c.b.concat(c.r, c.g, c.m || []), off[0], off[1], d.mapW, d.mapD);
       var place = function (it) { return { x: clamp(r1(Number(it.x) + off[0]), 0, d.mapW), y: clamp(r1(Number(it.y) + off[1]), 0, d.mapD) }; };
       var tag = dupNames || offs.length === 1 ? ' (copy)' : ' (copy ' + (k + 1) + ')';
       c.b.forEach(function (b) {

@@ -17,7 +17,7 @@
                     <div class="{{ re.cls }}">
                       <div style="display: flex; align-items: center; gap: 8px">
                         <span class="trsw" style="width: 14px; height: 14px; border-radius: 3px; flex: none; background: {{ re.sw }}"></span>
-                        <input class="inp sm" type="text" aria-label="Route name" value="{{ re.name }}" onChange="{{ re.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <input class="inp sm" type="text" aria-label="Route name" value="{{ re.name }}" data-keep="1" onChange="{{ re.rename }}" style="flex: 1 1 auto; min-width: 0">
                         <button type="button" class="btn" onClick="{{ re.pick }}">{{ re.pickLabel }}</button>
                       </div>
                       <sc-if value="{{ re.hasPers }}" hint-placeholder-val="{{ false }}"><span class="trwhen">Used: {{ re.when }}</span></sc-if>
@@ -42,7 +42,7 @@
                     <div class="{{ ce.cls }}">
                       <div style="display: flex; align-items: center; gap: 8px">
                         <span class="clsw"></span>
-                        <input class="inp sm" type="text" aria-label="Closure name" value="{{ ce.name }}" onChange="{{ ce.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <input class="inp sm" type="text" aria-label="Closure name" value="{{ ce.name }}" data-keep="1" onChange="{{ ce.rename }}" style="flex: 1 1 auto; min-width: 0">
                         <button type="button" class="btn" onClick="{{ ce.pick }}">{{ ce.pickLabel }}</button>
                       </div>
                       <span class="trwhen">{{ ce.what }} · {{ ce.counts }}</span>
@@ -86,7 +86,7 @@
                   <sc-for list="{{ trPeriodsEd }}" as="pe" hint-placeholder-count="2">
                     <div class="tritem">
                       <div style="display: flex; align-items: center; gap: 8px">
-                        <input class="inp sm" type="text" aria-label="Time of day name" value="{{ pe.name }}" onChange="{{ pe.rename }}" style="flex: 1 1 auto; min-width: 0">
+                        <input class="inp sm" type="text" aria-label="Time of day name" value="{{ pe.name }}" data-keep="1" onChange="{{ pe.rename }}" style="flex: 1 1 auto; min-width: 0">
                         <button type="button" class="btn danger" onClick="{{ pe.del }}" aria-label="Delete this time of day">Delete</button>
                       </div>
                       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">

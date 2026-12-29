@@ -56,8 +56,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (kind === 'top') put(i, { y: r1(T + i.hd) });
       if (kind === 'vmiddle') put(i, { y: r1((T + B) / 2) });
       if (kind === 'bottom') put(i, { y: r1(B - i.hd) });
-      if (kind === 'samew' && i !== prim && i.t !== 'g' && prim.t !== 'g') put(i, { w: prim.w });
-      if (kind === 'samed' && i !== prim && i.t !== 'g' && prim.t !== 'g') put(i, { d: prim.d });
+      // cars, people and plants have no width; a roundabout stays round, and a curve keeps its bend
+      var sized = function (x) { return x.t !== 'g' && x.t !== 'm' && !(x.t === 'r' && (self.findObj(x) || {}).shape === 'curve'); }, round = i.t === 'r' && (self.findObj(i) || {}).shape === 'round';
+      if (kind === 'samew' && i !== prim && sized(i) && sized(prim)) put(i, round ? { w: prim.w, d: prim.w } : { w: prim.w });
+      if (kind === 'samed' && i !== prim && sized(i) && sized(prim)) put(i, round ? { w: prim.d, d: prim.d } : { d: prim.d });
     });
     if ((kind === 'hdist' || kind === 'vdist') && items.length >= 3) {
       var hz = kind === 'hdist';
@@ -139,8 +141,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   nudge(dx, dy) {
     var self = this, d = this.state.data, upd = {};
-    this.freeSel().forEach(function (o) {
-      if (o.t === 'k') return;
+    var free = this.freeSel().filter(function (o) { return o.t !== 'k'; }), at = keepIn(free.map(function (o) { return self.findObj(o); }), dx, dy, d.mapW, d.mapD);
+    dx = at[0]; dy = at[1];
+    free.forEach(function (o) {
       var it = self.findObj(o);
       upd[o.t + ':' + o.id] = { x: clamp(r1(Number(it.x) + dx), 0, d.mapW), y: clamp(r1(Number(it.y) + dy), 0, d.mapD) };
     });

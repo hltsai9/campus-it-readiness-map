@@ -70,7 +70,7 @@ function normalize(d) {
   } else return null;
   var maps = null;
   if (Array.isArray(d.maps) && d.maps.length) maps = d.maps.map(function (m) { return normMap(m, legacy); }).filter(function (m) { return !!m; });
-  else if (Array.isArray(d.buildings)) maps = [normMap(Object.assign({}, d, { id: 'm1', name: 'Main campus' }), legacy)];
+  else if (Array.isArray(d.buildings)) maps = [normMap(Object.assign({}, d, { id: String(d.id || 'm1'), name: String(d.name || 'Main campus') }), legacy)];
   if (!maps || !maps.length) return null;
   return unpack({
     sample: !!d.sample,

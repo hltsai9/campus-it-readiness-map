@@ -33,9 +33,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var n = null, cur = this.state.data;
     try { n = normalize(JSON.parse(text)); } catch (e) { n = null; }
     if (!n) return;
-    var p = pack(n), mine = pack(cur), same = function (x) { return JSON.stringify([x.maps, x.templates, x.objSets]); };
-    if (same(p) === same(mine)) return;
+    var p = pack(n), same = function (x) { x = pack(normalize(Object.assign({}, x, { activeMapId: x.maps[0].id }))); return JSON.stringify([x.maps, x.templates, x.objSets]); };
     if (p.maps.some(function (m) { return m.id === cur.activeMapId; })) p.activeMapId = cur.activeMapId;
+    if (same(p) === same(pack(cur))) return; // only another map was opened there
     this._undo = []; this._redo = [];
     this.setState({ data: unpack(p), histU: 0, histR: 0, sel: null, extra: [], toast: 'Updated with the changes from your other tab.' });
   }

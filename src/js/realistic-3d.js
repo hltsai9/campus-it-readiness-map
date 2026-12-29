@@ -140,7 +140,7 @@ function makeRealMap(THREE, canvas) {
     white: mat(null, { color: 0xeceeee, r: 0.4, m: 0.2 }), steel: mat(null, { color: 0x8d949a, r: 0.45, m: 0.7 }),
     unit: mat(null, { color: 0xb8bcbf, r: 0.6, m: 0.3 }), black: mat(null, { color: 0x222629, r: 0.7 }),
     water: mat(null, { color: 0x2e4a52, r: 0.1, m: 0.2, env: 1.2 }), pond: mat(null, { color: 0x0b2633, r: 0.3, m: 0, env: 0.5 }),
-    shore: mat(null, { color: 0x5a4832, r: 0.95 }), rock: mat(null, { color: 0x4a443d, r: 0.9 }), edge: mat(null, { color: 0x5f594e, r: 0.9 }), fence: mat(null, { color: 0x2a2f35, r: 0.45, m: 0.7, env: 0.8 }), side: mat(null, { color: 0xb6bcc4, r: 0.9 }),
+    shore: mat(null, { color: 0x5a4832, r: 0.95 }), boulder: mat(null, { color: 0x4a443d, r: 0.9 }), edge: mat(null, { color: 0x5f594e, r: 0.9 }), fence: mat(null, { color: 0x2a2f35, r: 0.45, m: 0.7, env: 0.8 }), side: mat(null, { color: 0xb6bcc4, r: 0.9 }),
     trunk: mat(null, { color: 0x5b4632, r: 1 }), leaf: mat(null, { color: 0x4e6b38, r: 0.95 }), leaf2: mat(null, { color: 0x3f5a31, r: 0.95 }),
     bush: mat(null, { color: 0x5d7a45, r: 0.95 }), cactus: mat(null, { color: 0x6e9a4e, r: 0.7 }), agave: mat(null, { color: 0x7fa6a0, r: 0.75 }),
     pvBark: mat(null, { color: 0x7e9b4f, r: 0.8 }), pvLeaf: mat(null, { color: 0xa8b862, r: 0.95 }), mqBark: mat(null, { color: 0x4d3a2a, r: 1 }), mqLeaf: mat(null, { color: 0x56693a, r: 0.95 }),
@@ -153,7 +153,7 @@ function makeRealMap(THREE, canvas) {
     crane: mat(null, { color: 0xe0ad1f, r: 0.55, m: 0.3 }),
     tankW: mat(null, { color: 0xe8ebed, r: 0.32, m: 0.3, env: 1 }), panel: mat(null, { color: 0x1d2f52, r: 0.22, m: 0.55, env: 1.1 }), dirt: mat(null, { color: 0xb8956a, r: 1 }), rock: mat(T.rock, { r: 1 }), gravel: mat(null, { color: 0x8e8a82, r: 1 }), bridge: mat(T.glass, { r: 0.12, m: 0.65, env: 1.2 }),
     ghost: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9, transparent: true, opacity: 0.32, depthWrite: false }),
-    kerb: mat(null, { color: 0x8d9095, r: 0.95 }), white: new THREE.MeshBasicMaterial({ color: 0xe9e9e4, transparent: true, depthWrite: false }), yellow: new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false })
+    kerb: mat(null, { color: 0x8d9095, r: 0.95 }), paintW: new THREE.MeshBasicMaterial({ color: 0xe9e9e4, transparent: true, depthWrite: false }), paintY: new THREE.MeshBasicMaterial({ color: 0xe3b341, transparent: true, depthWrite: false })
   };
   ['concrete', 'rock', 'pave'].forEach(function (k) { var m = M[k + 'D'] = M[k].clone(); m.side = THREE.DoubleSide; }); // both sides, for medians
 
@@ -353,7 +353,7 @@ function makeRealMap(THREE, canvas) {
       var pr = rnd(hs(r.id)), nR = Math.max(4, Math.round((w + d) / 40));
       for (var q = 0; q < nR; q++) {
         var aa = pr() * Math.PI * 2, rs = 1.6 + pr() * 2.4;
-        var rock = new THREE.Mesh(crownG, M.rock); rock.scale.set(rs * 1.3, rs * 0.7, rs);
+        var rock = new THREE.Mesh(crownG, M.boulder); rock.scale.set(rs * 1.3, rs * 0.7, rs);
         rock.rotation.y = pr() * 3; rock.castShadow = true; rock.receiveShadow = true;
         put(g, rock, Math.cos(aa) * (w / 2 - ins * 0.6), 1, Math.sin(aa) * (d / 2 - ins * 0.6));
       }
@@ -469,7 +469,7 @@ function makeRealMap(THREE, canvas) {
       } else if (a.k === 'arrow') { tri('white', a.pts[0], a.pts[1], a.pts[6], h + 0.9); band('white', [a.pts[2], a.pts[3]], [a.pts[5], a.pts[4]], h + 0.9); }
       else if (a.k === 'line') (a.dash ? dashPieces(a.pts, a.dash[0], a.dash[1]) : [a.pts]).forEach(function (p) { stroke(a.c === 'white' ? 'white' : 'yellow', p, a.w * 0.9, h + 0.9); });
     });
-    var mats = { road: M.asphalt, kerb: M.kerb, edge: M.concrete, white: M.white, yellow: M.yellow };
+    var mats = { road: M.asphalt, kerb: M.kerb, edge: M.concrete, white: M.paintW, yellow: M.paintY };
     Object.keys(B).forEach(function (k) {
       var m = mats[k], n = B[k].length / 3, geo = new THREE.BufferGeometry(), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), t = m.userData.tile || [36, 36];
       for (var i = 0; i < n; i++) { nor[i * 3 + 1] = 1; uv[i * 2] = B[k][i * 3] / t[0]; uv[i * 2 + 1] = -B[k][i * 3 + 2] / t[1]; }

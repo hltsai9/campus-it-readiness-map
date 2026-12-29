@@ -113,11 +113,13 @@ function addMonthsStr(s, n) {
 }
 function shortStep(n) { n = String(n || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); return n.length > 26 ? n.slice(0, 25) + '…' : n; }
 function pctStr(a, b) { return b > 0 ? Math.round(a / b * 100) + '%' : '0%'; }
+// The day of a saved time, where the person is
+function localDay(iso) { var t = new Date(iso), p = function (n) { return (n < 10 ? '0' : '') + n; }; return isNaN(t) ? String(iso).slice(0, 10) : t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
 function money(n, full) {
   n = Number(n) || 0;
   if (full) return '$' + Math.round(n).toLocaleString('en-US');
   var a = Math.abs(n);
-  if (a >= 1e6) return '$' + (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
+  if (a >= 999500) return '$' + (n / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M';
   if (a >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
   return '$' + Math.round(n);
 }

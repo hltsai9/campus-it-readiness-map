@@ -1,7 +1,12 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
+  // A milestone whose step goes away is from then on marked by hand, and stays reached if it was
+  freeMs(b, keep) {
+    return (b.milestones || []).map(function (m) { return !m.stepId || keep[m.stepId] ? m : Object.assign({}, m, { stepId: '', done: (b.parts || []).length > 0 && b.parts.every(function (p) { return p.done.indexOf(m.stepId) >= 0; }) }); });
+  }
   // owner = { k: 't', id } for a template, { k: 'b', id } for a building on the open map
   // fn receives { stages, steps } and returns the new pair
   mutateSop(owner, fn) {
+    var self = this;
     if (owner.k === 't') {
       this.setData(function (d) { return Object.assign({}, d, { templates: d.templates.map(function (t) { return t.id === owner.id ? Object.assign({}, t, fn({ stages: t.stages || [], steps: t.steps || [] })) : t; }) }); });
     } else {
@@ -10,7 +15,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           if (b.id !== owner.id) return b;
           var ns = fn({ stages: b.stages || [], steps: b.steps || [] }), keep = {};
           ns.steps.forEach(function (st) { keep[st.id] = true; });
-          return Object.assign({}, b, ns, { parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
+          return Object.assign({}, b, ns, { milestones: self.freeMs(b, keep), parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
         }) });
       });
     }
@@ -66,7 +71,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.patchObj('b', bid, { milestones: fn(b.milestones || []) }, true);
   }
   applyTemplate(bid, tplId) {
-    var d = this.state.data, tpl = null;
+    var self = this, d = this.state.data, tpl = null;
     d.templates.forEach(function (t) { if (t.id === tplId) tpl = t; });
     var steps = tpl ? JSON.parse(JSON.stringify(tpl.steps)) : [];
     var stages = tpl ? JSON.parse(JSON.stringify(tpl.stages || [])) : DEFAULT_STAGES.map(function (x) { return { id: uid('st'), name: x[1] }; });
@@ -74,7 +79,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       return Object.assign({}, dd, { buildings: dd.buildings.map(function (b) {
         if (b.id !== bid) return b;
         var keep = {}; steps.forEach(function (st) { keep[st.id] = true; });
-        return Object.assign({}, b, { templateId: tpl ? tpl.id : '', stages: stages, steps: steps, parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
+        return Object.assign({}, b, { templateId: tpl ? tpl.id : '', stages: stages, steps: steps, milestones: self.freeMs(b, keep), parts: (b.parts || []).map(function (p) { return Object.assign({}, p, { done: p.done.filter(function (x) { return keep[x]; }) }); }), updatedAt: new Date().toISOString() });
       }) });
     });
     this.setState({ showTplPick: false });

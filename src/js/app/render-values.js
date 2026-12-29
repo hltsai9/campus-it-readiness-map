@@ -448,7 +448,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         code: sb.code, name: sb.name || 'Untitled building', type: sb.type, bstateLabel: BSTATE_LABEL[sb.bstate || 'built'], floors: clamp(Math.round(Number(sb.floors) || 1), 1, 40),
         statusLabel: sst.label, text: sst.text, soft: sst.soft, roof: sst.roof, pct: selInfo.pct, doneN: selInfo.doneN,
         targetText: fmtDay(sb.target) + (selInfo.overdue ? ' · past' : ''), targetColor: selInfo.overdue ? '#B42318' : '#0E1726',
-        ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(String(sb.updatedAt).slice(0, 10)) : '—',
+        ownerText: sb.owner || '—', updatedText: sb.updatedAt ? fmtDay(localDay(sb.updatedAt)) : '—',
         blocked: !!sb.blocked, blockNote: sb.blockNote, blockCls: sb.blocked ? 'blockbox on' : 'blockbox',
         nSteps: selInfo.n, noSteps: !selInfo.n, split: selInfo.split
       };
@@ -507,7 +507,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         }),
         edRows: (sb.milestones || []).map(function (m) {
           return {
-            name: m.name, date: m.date, stepId: m.stepId, done: !!m.done, manual: !m.stepId,
+            name: m.name, date: m.date, stepId: m.stepId, done: !!m.done, manual: !m.stepId || !(sb.steps || []).some(function (st) { return st.id === m.stepId; }),
             setName: function (e) { setMs(m.id, { name: e.target.value }); },
             setDate: function (e) { setMs(m.id, { date: e.target.value }); },
             setStep: function (e) { setMs(m.id, { stepId: e.target.value }); },

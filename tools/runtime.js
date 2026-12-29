@@ -17,6 +17,25 @@ function dcVal(str, scope) {
   if (str.indexOf('{{') < 0) return str;
   return str.replace(DC_PART, function (_, p) { var v = dcGet(scope, p); return v == null || v === false ? '' : String(v); });
 }
+// A box you type in keeps showing what you typed until you leave it, whatever the page makes of it. A number outside its
+// range (such as the 2 of 25, where 11 is the least) waits until you leave the box or press Enter; then the page may round it.
+class DcTyped extends preact.Component {
+  render(p, s) {
+    var self = this, give = p.onInput, num = p.type === 'number', q = Object.assign({}, p);
+    var fits = function (el) { var n = parseFloat(el.value), lo = parseFloat(el.min), hi = parseFloat(el.max); return isFinite(n) && !(n < lo) && !(n > hi); };
+    var end = function (e) { var w = self.wait; self.wait = null; if (w) w({ target: { value: e.target.value } }); self.setState({ txt: null }); };
+    if (s.txt != null) q.value = s.txt;
+    q.onInput = function (e) {
+      var typed = !e.inputType || /^(insert|delete)/.test(e.inputType);
+      if (num && !fits(e.target)) { self.wait = give; self.setState({ txt: e.target.value }); return; }
+      self.wait = null; self.setState({ txt: num && !e.inputType ? null : typed ? e.target.value : null }); // the box's own arrows show the real value
+      give(e);
+    };
+    q.onBlur = function (e) { end(e); if (p.onBlur) p.onBlur(e); };
+    q.onKeyDown = function (e) { if (e.key === 'Enter') end(e); if (p.onKeyDown) p.onKeyDown(e); };
+    return preact.h('input', q);
+  }
+}
 function dcChildren(list, scope, out) {
   for (var i = 0; i < list.length; i++) {
     var n = list[i];
@@ -46,6 +65,7 @@ function dcChildren(list, scope, out) {
     }
     var c = [];
     dcChildren(kids, scope, c);
+    if (tag === 'input' && props.onInput && !props.onBlur && (attrs.type === 'number' || attrs['data-keep'])) tag = DcTyped;
     out.push(preact.h.apply(null, [tag, props].concat(c)));
   }
   return out;
