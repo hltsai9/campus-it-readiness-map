@@ -91,18 +91,17 @@ await part('admin', {}, async (p) => {
   await p.click1('Display'); await p.g('admin-display');
 });
 // Road heights: the 303 over 43rd Avenue on Fab 21, before (bridges without heights) and after
-const lookTo = (p, x, y, v) => p.st((x, y, v) => { const d = __app.state.data; __app.setState({ sel: null, extra: [], view: camHold(Object.assign({ panX: 0, panY: 0, panZ: 0 }, v), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, v);
+// first straight down on the point, then turned and tilted around it: from the side, a far corner of a big map lies behind the camera
+const lookTo = (p, x, y, v) => p.st((x, y, v) => { const d = __app.state.data, deep = __app.camDeep(), at = { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }; __app.setState({ view: camHold(camHold({ rot: 0, tilt: 0, zoom: v.zoom, panX: 0, panY: 0, panZ: 0 }, deep, at, 0, 0, {}), deep, at, 0, 0, { rot: v.rot, tilt: v.tilt }) }); }, x, y, v);
 await part('road-heights', { look: 'real' }, async (p) => {
   await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(4000);
-  await lookTo(p, 7330, 6830, { zoom: 0.62, rot: -30, tilt: 64 }); await wait(5000); await p.g('road-heights');
+  await lookTo(p, 7330, 6830, { zoom: 0.9, rot: -30, tilt: 64 }); await wait(5000); await p.g('road-heights');
   await p.st(() => __app.setData((d) => Object.assign({}, d, { roads: d.roads.map((r) => r.hA == null ? r : Object.assign({}, r, { hA: undefined, hB: undefined, lvl: 1 })) }))); await wait(6000); await p.g('road-heights-before');
 });
 await part('road-ends', {}, async (p) => {
   await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await wait(1500);
   await p.st(() => { __app._fitSoon = false; __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] }); }); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); });
-  await p.st(() => { const d = __app.state.data; __app.setState({ view: camHold({ rot: -20, tilt: 45, zoom: 0.9, panX: 0, panY: 0, panZ: 0 }, __app.camDeep(), { x: 560 - d.mapW / 2, y: 6330 - d.mapD / 2, h: 0 }, 0, 0, {}) }); });
-  const where = async () => JSON.stringify([await p.at(631, 6392), await p.st(() => [__app.state.view, document.querySelector('[data-cam]').style.transform, __app.camDeep(), [...document.querySelectorAll('.httag')].map((e) => { const r = e.firstElementChild.getBoundingClientRect(); return [e.style.transform, Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })])]);
-  await wait(1200); console.log('road-ends after 1 s ' + await where()); await wait(6000); console.log('road-ends after 7 s ' + await where()); // the big map takes a while to be drawn close up
+  await lookTo(p, 631, 6392, { zoom: 0.9, rot: -20, tilt: 45 }); await wait(4000); // the big map takes a while to be drawn close up
   await p.g('admin-road-heights');
 });
 await part('car-area', { storage: { 'campus-it-readiness:tweaks': JSON.stringify({ animation: true }) } }, async (p) => {

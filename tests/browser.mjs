@@ -420,7 +420,7 @@ for (const look of ['current', 'real']) await part(`heights-${look}`, async () =
   const views = { 'm-osm-fab21c': [[7380, 6840, 0.45, -30, 62], [420, 6250, 0.45, 40, 60], [5400, 6850, 0.6, -20, 60], [7380, 6840, 0.9, 60, 70]], 'm-satellite': [[3200, 1950, 0.8, -20, 60]] };
   for (const id in views) for (const [i, [x, y, zoom, rot, tilt]] of views[id].entries()) {
     await p.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); __app.setState({ sel: null, extra: [] }); }, id); await wait(i ? 300 : 2000);
-    await p.st((x, y, v) => { const d = __app.state.data; __app.setState({ view: camHold(Object.assign({ panX: 0, panY: 0, panZ: 0 }, v), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, { zoom, rot, tilt }); await wait(slow ? 2500 : 900);
+    await p.st((x, y, v) => { const d = __app.state.data; const deep = __app.camDeep(), at = { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }; __app.setState({ view: camHold(camHold({ rot: 0, tilt: 0, zoom: v.zoom, panX: 0, panY: 0, panZ: 0 }, deep, at, 0, 0, {}), deep, at, 0, 0, { rot: v.rot, tilt: v.tilt }) }); }, x, y, { zoom, rot, tilt }); await wait(slow ? 2500 : 900);
     await p.shot(`heights-${look}-${id}-${i}`);
   }
   ok(`heights, ${look}: no page errors`, !p.errs.length, p.errs);
