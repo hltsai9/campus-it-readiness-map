@@ -2,9 +2,11 @@
 {
 const $=i=>document.getElementById(i),esc=h;
 /* ---------- drawn camera pictures, in place of real video */
-/* The pictures themselves are drawn in scene.js. This is the sample person, 50 units tall with the feet at 80, 86. */
-const MAN='<symbol id="s-man" viewBox="0 0 160 90"><path d="M69 84h22v3H69z" fill="#000" opacity=".3"/><circle cx="80" cy="40" r="5" fill="#d9a878"/><path d="M74 38a6 6 0 0112 0z" fill="#fff"/><path d="M72 47h16l-1 19h-3l-1 19h-3l0-16-1 16h-3l-1-19h-2z" fill="#23272b"/><path d="M73 47h14v14H73z" fill="#f2c230"/><path d="M73 53h14" stroke="#fff" stroke-width="2"/></symbol>';
+/* The simple pictures are drawn in scene.js. This is their sample person, 50 units tall with the feet at 80, 86. */
+const MAN='<symbol id="s-man" viewBox="0 0 160 90"><path d="M70 85h20v2H70z" fill="#000" opacity=".3"/><path d="M75.4 61h9.4l.6 12-.6 12.5h-3.2L80.4 68l-1.2 17.5H76L74.8 73z" fill="#1b1e23"/><path d="M76.6 45.6q3.4-1.2 6.8 0 3.2.8 3.6 4l1.2 12.2-1.9.3-1.7-9-.1 10.4h-9l-.1-10.4-1.7 9-1.9-.3L73 49.6q.4-3.2 3.6-4z" fill="#2c3a4e"/><path d="M78.6 42h2.8v4.2h-2.8z" fill="#a37b62"/><ellipse cx="80" cy="40" rx="2.9" ry="3.7" fill="#a37b62"/><path d="M77 40.5q-.6-4.8 3-4.8t3 4.8q-1-2.6-3-2.6t-3 2.6z" fill="#1d1a18"/></symbol>';
 /* ---------- rooms and cameras come from the map */
+/* the realistic pictures of footage.js. A browser that can't draw them gets the simple ones of scene.js. */
+const foot=new Footage({paused:()=>document.body.classList.contains('mapping')});foot.start();
 const map=new CamMap($('map'));self.cameraMap=map;
 let cams=[],rooms=[],byId={};
 const floors=()=>mapFloors(map.b).filter(f=>map.b.inside.some(i=>i.f===f));
@@ -15,8 +17,17 @@ function build(){const old=byId;rooms=[];cams=[];byId={};
  floors().forEach(f=>map.floor(f).cams.forEach(c=>{const o=old[c.id]||{moved:0,mv:0,off:false},r=c.room&&rooms.find(r=>r.id===c.room.id);if(r)r.cams++;
   const n={id:c.id,f,r:r||null,l:c.label,v:c.pic,info:c,moved:o.moved,mv:o.mv,off:o.off};cams.push(n);byId[c.id]=n}));
  const ord=r=>r?rooms.indexOf(r):1e3;cams=cams.map((c,i)=>[c,i]).sort((a,b)=>ord(a[0].r)-ord(b[0].r)||a[1]-b[1]).map(x=>x[0]);
- const P={};cams.forEach((c,i)=>{const p=P[c.f]=P[c.f]||scParts(map.b.inside.filter(q=>q.f===c.f),...inWalls(map.b)),s=camScene(p,c.info,'');c.pid='s-c'+i;c.svg=s.svg;c.man=s.man;c.parts=p});
- fill($('defs'),MAN+cams.map(c=>`<symbol id="${c.pid}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${c.svg}</symbol>`).join(''))}
+ const P={};cams.forEach((c,i)=>{const p=P[c.f]=P[c.f]||scParts(map.b.inside.filter(q=>q.f===c.f),...inWalls(map.b));c.parts=p;c.shots={};if(foot.on)return;const s=camScene(p,c.info,'');c.pid='s-c'+i;c.svg=s.svg;c.man=s.man});
+ if(!foot.on)fill($('defs'),MAN+cams.map(c=>`<symbol id="${c.pid}" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${c.svg}</symbol>`).join(''))}
+/* one picture of a camera: which door stands open, with or without someone, small or large. The key follows what is in the picture, so a change elsewhere on the map keeps it. */
+const asks={},hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const x=s.charCodeAt(i);a=a*33^x;b=b*31^x}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+function shot(c,door,man,big){const v=[door||'',man?1:0,big?1:0].join('|');if(c.shots[v])return c.shots[v];const scene=ftScene(c.parts,c.info,door||'',man?1+cams.indexOf(c)%4:0),size=big?FT_BIG:FT_TILE,key=hash(JSON.stringify(scene.views))+(big?'b':'');return c.shots[v]=asks[key]={key,scene,size}}
+/* puts the kept pictures on the page and asks for the missing ones: those on screen first, then the cameras that come next */
+function shots(){if(!foot.on)return;const l=[...document.querySelectorAll('.shot')].map(e=>{const k=e.dataset.k.split(' ');if(k[0]!==e.dataset.is||!e.dataset.on)foot.paint(e,k);return k}),want=[];
+ l.forEach(k=>{if(!k.some(x=>foot.has(x)))want.push(asks[k[k.length-1]])});l.forEach(k=>want.push(asks[k[0]]));
+ const r=rest(),from=page*per;r.map((_,i)=>r[(from+i)%r.length]).concat(cams).forEach(c=>{if(!c.off)want.push({...shot(c),later:true})});foot.want(want)}
+foot.painted=k=>document.querySelectorAll('.shot').forEach(e=>{const l=e.dataset.k.split(' ');if(l.includes(k))foot.paint(e,l)});
+foot.failed=()=>{build();if(!document.body.classList.contains('mapping'))draw()};
 /* the door that stands open in a picture: the alert's own, else the closest one it sees */
 const openDoor=c=>{const a=cur(),l=Object.entries(c.info.doors).sort((p,q)=>p[1]-q[1]).map(x=>x[0]);return a&&l.includes(a.it)?a.it:l[0]};
 const rn=c=>c.r?c.r.n:`Floor ${c.f}`,name=c=>`${rn(c)}, ${c.l}`,room=id=>rooms.find(r=>r.id===id);
@@ -110,8 +121,9 @@ function aroundDevice(a){const out=[],F=map.floor(a.f),it=a.it&&item(a.it),ids=l
  if(!out.length)add(cams.filter(c=>c.f===a.f).sort((p,q)=>dist(p)-dist(q)).slice(0,4),'Closest camera');return out}
 function choose(s){sel=s;back=0;page=0;left=+$('sec').value;const a=cur();if(a){a.seen=true;a.rel=related(a);if(a.f)mf=a.f}else if(s&&s.c&&byId[s.c])mf=byId[s.c].f}
 /* ---------- drawing */
+function film(c,door,man,big){const b=shot(c),k=[...new Set([shot(c,door,man,big),shot(c,door,man),b].map(s=>s.key))];return`<canvas class="shot" width="2" height="2" data-k="${k.join(' ')}" aria-hidden="true"></canvas>${b.scene.near?'<span class="note">A wall is right in front</span>':''}`}
 function pic(c,o={}){const man=o.man??(c.mv>now()),od=o.open&&openDoor(c),m=c.man;
- return`<button class="cam ${o.cls||''}" data-cam="${esc(c.id)}" aria-label="${esc(name(c))}${c.off?', no picture':''}${man?', someone moving':''}">${c.off?'<svg viewBox="0 0 160 90"><path d="M0 0h160v90H0z" fill="#20242f"/><text x="80" y="49" fill="#c9ccd8" font-size="11" text-anchor="middle">No picture</text></svg>':`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${od?camScene(c.parts,c.info,od).svg:`<use href="#${c.pid}"/>`}${man&&m?`<g transform="translate(${m.x} ${m.y}) scale(${m.s/50}) translate(-80 -86)"><g class="walk"><use href="#s-man" width="160" height="90"/></g></g>`:''}</svg>`}${o.why?`<span class="why">${esc(o.why)}</span>`:o.rec?`<span class="rec">${esc(o.rec)}</span>`:man?'<span class="mv">Movement</span>':''}${o.nots?'':'<span class="ts"></span>'}<span class="nm">${esc(o.short?c.l:rn(c)+' · '+c.l)}</span></button>`}
+ return`<button class="cam ${o.cls||''}" data-cam="${esc(c.id)}" aria-label="${esc(name(c))}${c.off?', no picture':''}${man?', someone moving':''}">${c.off?'<span class="none">No picture</span>':foot.on?film(c,od,man,/\bbig\b/.test(o.cls||'')):`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${od?camScene(c.parts,c.info,od).svg:`<use href="#${c.pid}"/>`}${man&&m?`<g transform="translate(${m.x} ${m.y}) scale(${m.s/50}) translate(-80 -86)"><g class="walk"><use href="#s-man" width="160" height="90"/></g></g>`:''}</svg>`}${o.why?`<span class="why">${esc(o.why)}</span>`:o.rec?`<span class="rec">${esc(o.rec)}</span>`:man?'<span class="mv">Movement</span>':''}${o.nots?'':'<span class="ts"></span>'}<span class="nm">${esc(o.short?c.l:rn(c)+' · '+c.l)}</span></button>`}
 function focusCams(){if(!sel)return[];if(sel.c){const c=byId[sel.c];return c?[{c,why:''},...cams.filter(x=>x!==c&&x.r&&x.r===c.r).slice(0,4).map(c=>({c,why:'Same room'}))]:[]}const a=cur();return a?a.rel.slice(0,5):[]}
 function bigPic(){const f=focusCams();if(!f.length)return'';const a=cur(),d=a&&K[a.k];let man,open=false,rec='';
  if(a){const lv=back===0,w=d.who;man=lv?(f[0].c.mv>now()||!!(w&&w[1]===0)):!!(w&&back>=w[0]&&back<=w[1]);open=d.open&&Object.keys(f[0].c.info.doors).length&&(lv||back>=d.ev[0][0]);rec=lv?(a.k==='find'?f[0].why||'Live':'Live'):`Recorded, ${-back} min before the alert`}
@@ -128,7 +140,7 @@ function drawWho(){const el=$('who'),a=cur();if(!el||!a)return;const r=room(a.r)
 const inside=a=>{const r=a.r&&room(a.r);return r?wentIn(r,a.t).list.filter(o=>o.in&&!o.out).length:0};
 function drawFocus(){const el=$('focus'),f=focusCams(),a=cur();
  if(!sel||(!a&&!f.length)){el.hidden=true;fill(el, '');return}el.hidden=false;const d=a&&K[a.k];
- const lead=f.length?bigPic():'';let x=`<div class="fh"><div><h2>${a?(a.k==='find'?`Device ${esc(a.d)}`:`<span class="${d.sev}">${d.sev}:</span> ${esc(d.t)}`):esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> ${a.k==='find'?'':`${hm(a.t)} · ${esc(a.d||d.d)} · `}${esc(how(a))}`:'You opened this camera. The others stay on screen.'}</p></div></div>`;
+ const lead=f.length?bigPic():'';let x=`<div class="fh"><div><h2>${a?(a.k==='find'?`Device ${esc(a.d)}`:`<span class="${d.sev}">${d.sev}<i class="vh">:</i></span> ${esc(d.t)}`):esc(name(f[0].c))}</h2><p class="sm">${a?`<b class="pl">${esc(place(a))}</b> ${a.k==='find'?'':`${hm(a.t)} · ${esc(a.d||d.d)} · `}${esc(how(a))}`:'You opened this camera. The others stay on screen.'}</p></div></div>`;
  const acts=`<div class="acts">${a?'<button id="copy" title="Copy details">Copy</button>':''}${a&&a.k!=='find'?'<button id="done">Close alert</button>':''}<button id="all" aria-label="Back to all cameras">All cameras</button></div>`;
  if(a&&a.k==='smoke')x+='<div class="ask"><b>Follow your emergency procedure first. The cameras only help you see.</b></div>';
  if(a&&a.miss)x+=`<p class="gap">${a.it&&item(a.it).k==='racks'?a.k==='find'?'No working camera sees this rack, so these are the closest ones.':'No working camera sees the front of this rack, so this is the next best view.':'No working camera sees this spot, so this is the closest one.'}</p>`;
@@ -143,7 +155,7 @@ function drawFocus(){const el=$('focus'),f=focusCams(),a=cur();
  on('copy',e=>{const b=e.currentTarget,t=a.k==='find'?`Device: ${a.d}\nPlace: ${place(a)} (${how(a)})\nTime: ${hm(a.t)}\n${whoText(a)}\nCameras to look at: ${a.rel.map(q=>name(q.c)).join('; ')}`:`${d.sev}: ${d.t}\nDevice: ${a.d||d.d}\nPlace: ${place(a)} (${how(a)})\nTime: ${hm(a.t)}\n${d.ev.map(([m,l,p])=>`${hm(a.t+m*6e4)} ${evText(a,l,p)}`).join('\n')||'No door entry or planned work nearby in the last 10 minutes'}\n${whoText(a)}\nCameras to look at: ${f.map(q=>name(q.c)).join('; ')}`;const say=m=>{b.textContent=m;setTimeout(()=>b.textContent='Copy',1800)};try{navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>say('Copy was blocked'))}catch(q){say('Copy was blocked')}});
  if($('back'))$('back').oninput=e=>{back=+e.target.value;upBig()};
  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const r=room(b.dataset.pick);Object.assign(a,{r:r.id,f:r.f,x:r.it.x,y:r.it.y,picked:true});records(a);a.rel=related(a);mf=r.f;draw()})}
-function upBig(){const b=$('big');if(b){fill(b, bigPic());stamp()}drawWho()}
+function upBig(){const b=$('big');if(b){fill(b, bigPic());stamp();shots()}drawWho()}
 /* how many pictures fit, and how large */
 const GAP=4,MIN=150;
 /* columns and rows for n cells in W by H, with cells that come close to a camera's shape. Beside an alert, one cell fewer is fine. */
@@ -158,9 +170,9 @@ function drawWall(){const w=$('wall'),S=$('screen'),list=rest(),N=list.length,W=
  S.style.gridTemplateColumns=`repeat(${g.c},minmax(0,1fr))`;const tiny=g.w<150;
  pages=Math.max(1,Math.ceil(N/Math.max(per,1)));page=(page%pages+pages)%pages;
  shown=[...Array(Math.min(per,N))].map((_,i)=>list[(page*per+i)%N]);
- fill(w, shown.map(c=>pic(c,{cls:(tiny?'tiny':''),short:filter!=='',why:dev()?(dev().rel.find(o=>o.c===c)||{}).why:''})).join(''));stamp();drawStat(N);drawRooms()}
+ fill(w, shown.map(c=>pic(c,{cls:(tiny?'tiny':''),short:filter!=='',why:dev()?(dev().rel.find(o=>o.c===c)||{}).why:''})).join(''));stamp();shots();drawStat(N);drawRooms()}
 function drawStat(N){const rot=pages>1,sec=+$('sec').value,r=filter!==''&&room(filter),where=dev()?'other cameras around this device':!r?(sel&&focusCams().length?'other cameras':'cameras'):`${sel&&focusCams().length?'other ':''}cameras in ${r.n}`;
- fill($('msg'), !cams.length?'<b>There are no cameras on the map yet.</b> Open the map to place them.':!N?(dev()?'These are all the cameras around this device.':'No other cameras here.'):rot?`<b>${shown.length} of ${N} ${esc(where)}</b> on screen. ${paused?'Rotation is paused.':`Every camera comes back within ${pages*sec} seconds.`}`:N===1?`<b>1 ${esc(where.replace('cameras','camera'))}</b> on screen.`:`<b>All ${N} ${esc(where)}</b> on screen.`);
+ fill($('msg'), !cams.length?'<b>There are no cameras on the map yet.</b> Open the map to place them.':!N?(dev()?'These are all the cameras around this device.':'No other cameras here.'):rot?`<b>${shown.length} of ${N} ${esc(where)}</b> on screen. ${paused?'Rotation is paused.':`Every camera comes back within ${pages*sec} seconds.`}`:N===1?`<b>1 ${esc(where.replace('cameras','camera'))}</b> on screen.`:`<b>All ${N} ${esc(where)}</b> on screen.`);if(!foot.on&&cams.length){const s=document.createElement('span');s.className='plain';s.textContent=' Simple pictures: this browser can’t draw the realistic ones.';$('msg').append(s)}
  for(const i of['prev','next','pause'])$(i).hidden=!rot;$('bar').style.visibility=rot?'visible':'hidden';miss()}
 const onNow=()=>new Set(shown.map(c=>c.id).concat(focusCams().map(f=>f.c.id)));
 function miss(){const on=onNow(),m=cams.find(c=>c.mv>now()&&!on.has(c.id)&&(filter===''||(c.r&&c.r.id===filter))),b=$('miss');b.hidden=!m;if(m){b.textContent=`Movement off screen: ${name(m)}. Show`;b.dataset.m=m.id}}
@@ -227,7 +239,7 @@ function fromMap(){build();const has=id=>map.b.inside.some(i=>i.id===id);
  cams.forEach(c=>{if(c.off&&!alerts.some(a=>a.k==='cam'&&a.it===c.id))c.off=false});
  if(filter!==''&&!room(filter))filter='';if(sel&&sel.q&&!openDevice(sel.q.res))choose(null);if(sel&&!cur()&&!(sel.c&&byId[sel.c]))choose(null);hint()}
 function route(){const m=location.hash==='#map';document.body.classList.toggle('mapping',m);for(const[i,v]of[['tcam',!m],['tmap',m]]){if(v)$(i).setAttribute('aria-current','page');else $(i).removeAttribute('aria-current')}
- map.show(m);if(!m){if(dirtyMap){dirtyMap=false;fromMap()}draw()}}
+ map.show(m);if(!m){if(dirtyMap){dirtyMap=false;fromMap()}draw();foot.kick()}}
 addEventListener('hashchange',route);
 /* ---------- time: clock, rotation, sample movement */
 function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classList.contains('mapping'))return;stamp();

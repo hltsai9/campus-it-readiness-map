@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data center camera dashboard</title>
-<meta name="claude:search" content="Interactive prototype of a data center camera wall for first-line support, with a floor plan editor. People draw rooms, racks and cameras on a map, and the wall shows them edge to edge, 16 at a time. A sample alert or a device name brings the cameras that see that rack to the front. White like a clean data hall, or dark, with yellow and black floor tape as the accent. Similar to a CCTV video wall or NOC monitor.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<meta name="claude:search" content="Interactive prototype of a data center camera wall for first-line support, with a floor plan editor. People draw rooms, racks and cameras on a map, and each camera gets a realistic picture of its room, worked out in the browser. A sample alert or a device name brings the cameras that see that rack to the front, with who was in the room. Quiet, neutral look in dark or light, similar to a video management system or NOC monitor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="tool.css"><link rel="stylesheet" href="page.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <header class="w"><h1>Data center cameras</h1><form id="find"><label class="vh" for="dev">Find a device</label><textarea id="dev" rows="1" maxlength="20000" spellcheck="false" autocomplete="off"></textarea><button id="go">Show cameras</button></form>
@@ -10,7 +10,7 @@
 <p id="fmsg" class="w" role="status" hidden></p>
 <div id="body" class="w"><aside id="aside" aria-label="Alerts and small map"><section id="asec"><div class="row"><h2>Alerts</h2><span class="sm" id="acount"></span></div><div class="chips" id="src"></div><div id="alerts"></div>
 <div class="try"><label for="kind">Try a sample alert</label><select id="kind"></select><button id="send">Send alert</button></div></section>
-<section id="rsec"><div class="row"><h2>Map</h2><span class="sm">Yellow = on screen now</span><span id="fl"></span></div><div id="mini"></div><div id="rooms"></div></section></aside>
+<section id="rsec"><div class="row"><h2>Map</h2><span class="sm">Filled = on screen now</span><span id="fl"></span></div><div id="mini"></div><div id="rooms"></div></section></aside>
 <main><div id="screen"><div id="focus" hidden></div><div id="wall"></div></div>
 <div id="stat"><div id="bar"><i></i></div><p id="msg"></p><button id="miss" hidden></button><button id="prev" aria-label="Previous cameras">Back</button><button id="pause" aria-pressed="false">Pause</button><button id="next" aria-label="Next cameras">Next</button>
 <label for="per">On screen<select id="per" autocomplete="off"><option value="auto">All if they fit, or rotate</option><option value="all">Always all, however small</option><option value="4">4 at a time</option><option value="9">9 at a time</option><option value="16" selected>16 at a time</option><option value="25">25 at a time</option></select></label>
@@ -20,5 +20,5 @@
 <div id="say" class="vh" aria-live="polite"></div>
 <!-- your own map, if there is one: see maps/README.md --><script src="maps/room-map.js" onload="self.cameraMapError=!self.CAMERA_MAP"></script>
 <!-- your own device website, if there is one: see maps/README.md --><script src="maps/device-lookup.js"></script>
-<script src="dom.js"></script><script src="drawing.js"></script><script src="cameras.js"></script><script src="lookup.js"></script><script src="scene.js"></script><script src="view3d.js"></script><script src="map.js"></script><script src="wall.js"></script>
+<script src="dom.js"></script><script src="drawing.js"></script><script src="cameras.js"></script><script src="lookup.js"></script><script src="scene.js"></script><script src="footage.js"></script><script src="view3d.js"></script><script src="map.js"></script><script src="wall.js"></script>
 </body></html>

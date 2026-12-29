@@ -12,6 +12,10 @@ nothing is connected to a real system.
 The camera wall fills the screen. **Dark view** and **Light view** at the top switch between the two looks, and the page
 remembers the choice in that browser. **Alerts** opens the list of alerts, the small map and the sample alerts.
 
+The camera pictures are made up, but they follow your map. The browser works them out with the computer's graphics card, so
+they start grainy and get clearer. Each one is kept, so a camera that comes back is not worked out again until the map
+changes or the page is opened again. A browser that can't do this shows simple drawings instead, and says so.
+
 ## Use your own room map
 
 1. Open **Map** at the top, then press **Start empty** in the panel. Set the width and depth, and the number of the
@@ -47,7 +51,8 @@ out of it there too.
 | `maps/` | The folder for your own map, `room-map.js`, and your device website, `device-lookup.js`, with made-up samples beside them |
 | `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
-| `scene.js` | Draws each camera's sample picture from the map: the walls, doors, racks and units in front of it |
+| `footage.js` | Works out each camera's realistic picture from the map, on the graphics card |
+| `scene.js` | What stands in each room, and the simple drawings for a browser that can't show the realistic pictures |
 | `drawing.js`, `tool.css`, `view3d.js` | The drawing tool, copied from the inside view of the campus map (branch `easier-editing`) |
 | `three.min.js`, `RoomEnvironment.js`, `three-LICENSE` | three.js (MIT), for the 3D view |
 
