@@ -1,6 +1,6 @@
 // Opens the built page in Chrome, checks that it works, and saves pictures of it in tests/out/.
 //   cd tests && npm install && CHROME=/path/to/chrome npm test
-// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, inside or screens (saved work, phone, desktop).
+// A word after it runs one part: web, disk, people (editing, roles, files, suggestions), moves, moves3d (clicks and drags), big, bigclose, bigsat, bigfab, bigfabclose, big3d (the same for the biggest buildings), teams, inside or screens (saved work, phone, desktop).
 // Uses the demo maps only. The page is opened from a small web server and straight from disk.
 import { open, wait, pickBuilding, stop, put, demo, WEB, DISK } from './lib.mjs';
 
@@ -87,12 +87,12 @@ for (const [name, look] of [['moves', 'current'], ['moves3d', 'real']]) await pa
   await p.done();
 });
 
-for (const [name, look, at, close, n] of [['big', 'current', 0, 1, 4], ['bigclose', 'current', 0, 3, 4], ['bigfab', 'current', 2, 1, 2], ['bigfabclose', 'current', 2, 3, 2], ['big3d', 'real', 0, 1, 2]]) await part(name, async () => {
+for (const [name, look, at, close, n] of [['big', 'current', 0, 1, 4], ['bigclose', 'current', 0, 3, 4], ['bigsat', 'current', 2, 1, 2], ['bigfab', 'current', 3, 1, 2], ['bigfabclose', 'current', 3, 3, 2], ['big3d', 'real', 0, 1, 2]]) await part(name, async () => {
   const p = await open(WEB, { look }); await p.nav('Edit map');
   // The biggest objects, at the usual size and close up, taken at several places: what is drawn follows in even steps
   const seen = () => p.st(() => { const v = document.querySelector('.viewport'), g = document.querySelector('.ground').getBoundingClientRect(); return JSON.stringify([v.scrollLeft, v.scrollTop, document.scrollingElement.scrollTop, Math.round(g.left), Math.round(g.top), Math.round(g.width), Math.round(g.height), Math.round(v.getBoundingClientRect().width)]); });
   const roof = (id) => p.st((id) => { const r = document.querySelector(`[data-obj="b:${id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
-  const maps = await p.st(() => __app.state.data.maps.map((m) => m.id)), m = maps[at];
+  const maps = await p.st(() => __app.state.data.maps.map((m) => m.id)), m = maps[at]; if (!m) throw new Error('no such map');
   {
     await p.st((m) => { __app.switchMap(m); }, m); await wait(300); await p.st(() => { __app.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(300);
     const ids = await p.st((n) => __app.state.data.buildings.slice().sort((a, b) => b.w * b.d - a.w * a.d).slice(0, n).map((b) => b.id), n); let moved = [], hop = 0, away = 0, tried = 0;
@@ -104,7 +104,7 @@ for (const [name, look, at, close, n] of [['big', 'current', 0, 1, 4], ['bigclos
         const s0 = await seen(), r0 = await roof(id); await p.mouse.click(...q); await wait(120); const s1 = await seen(), r1 = await roof(id);
         if (s0 !== s1 || Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.6) moved.push([id, close, q.map(Math.round), s0, s1, r0, r1]);
         await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60); await p.mouse.move(...q); await p.mouse.down(); let last = null, first = null;
-        for (let k = 1; k <= 14; k++) { await p.mouse.move(q[0] - k * 3, q[1] - k * 2); if (k < 5) continue; await wait(20); const r = await roof(id), e = [r[0] + k * 3, r[1] + k * 2]; if (last) hop = Math.max(hop, Math.hypot(r[0] - last[0] + 3, r[1] - last[1] + 2)); if (first) away = Math.max(away, Math.hypot(e[0] - first[0], e[1] - first[1])); else first = e; last = r; }
+        for (let k = 1; k <= 14; k++) { await p.mouse.move(q[0] - k * 3, q[1] - k * 2); if (k < 5) continue; await p.st(() => new Promise((ok) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(ok)), 40))); const r = await roof(id), e = [r[0] + k * 3, r[1] + k * 2]; if (last) hop = Math.max(hop, Math.hypot(r[0] - last[0] + 3, r[1] - last[1] + 2)); if (first) away = Math.max(away, Math.hypot(e[0] - first[0], e[1] - first[1])); else first = e; last = r; }
         await p.mouse.up(); await wait(60); if (await p.st(() => __app._undo.length > 0)) await p.click1('Undo');
       }
       if (id === ids[0]) { await p.st((id) => __app.setState({ sel: { t: 'b', id }, extra: [] }), id); await p.shot(`${name}-${m}-${close}`); }
