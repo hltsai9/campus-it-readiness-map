@@ -1,6 +1,6 @@
 // The camera pictures: a small light simulation of the room each camera hangs in, taken from the map and worked out by the graphics card.
 // Nothing is loaded for it. Each picture is worked out once, kept, and shown again when its camera comes back.
-var FT_VERSION = '2026-12-29.1131';
+var FT_VERSION = '2026-12-29.1210';
 var FT_EYE = 2.5, FT_CEIL = 3.2, FT_MAX = 56;
 var FT_HEAD = 'precision highp float;\n#define NB ' + FT_MAX + '\n';
 var FT_TRACE = FT_HEAD + [
@@ -143,12 +143,61 @@ function ftScene(P, o, open, person) {
   return { views: V, person: had, near: n === 1 && V[0].near };
 }
 var FT_TILE = [512, 340], FT_BIG = [1024, 680];
-// One graphics context works out every picture, a strip at a time, so the page stays quick. gl and frame can be handed in for a test.
+// Pictures worked out by the processor are a little smaller, and each starts as a small soft one, so the wall fills quickly.
+var FT_SMALL = [[200, 133, 4], [400, 266, 12], [400, 266, 32], [400, 266, 64]], FT_LARGE = [[400, 266, 4], [800, 531, 12], [800, 531, 32], [800, 531, 64]];
+// Works out the pictures without the graphics card, with a few background workers, or bit by bit on the page itself where workers aren't allowed.
+function FootageCpu(o) {
+  var self = this, queue = [], jobs = {}, crew = [], wait = {}, ids = 0, on = false, slot = null; this.level = {};
+  var src = function () { return ftTracer + '\n' + ftServe + '\n(' + ftWorker + ')();'; }, cores = navigator.hardwareConcurrency || 4, many = o.crew || Math.max(1, Math.min(6, cores - 2));
+  var hire = function (make, then) { // the first worker has to answer before more are started
+    var w, done = false, no = function () { if (done) return; done = true; try { w && w.terminate(); } catch (e) {} then(null); };
+    try { w = make(); } catch (e) { return no(); } w.onerror = no; w.onmessage = function () { if (!done) { done = true; then(w); } }; w.postMessage('hello'); setTimeout(no, 5000);
+  };
+  var join = function (w) { var c = { w: w, id: 0 }; w.onmessage = function (e) { if (e.data === 'hello') return; c.id = 0; got(e.data); }; w.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); crew = crew.filter(function (x) { return x !== c; }); var t = wait[c.id]; delete wait[c.id]; if (t) t.j.todo.unshift(t.q); if (!crew.length) alone(); else give(); }; crew.push(c); };
+  var alone = function () { var T = ftTracer(); slot = T; tick(); };
+  var tick = function () { if (!on || !slot || slot.busy) return; slot.busy = true; setTimeout(function () { slot.busy = false; if (!on || (o.paused && o.paused())) return; var t0 = Date.now(), t; try { while (Date.now() - t0 < 24 && (t = take(true))) got(ftServe(slot, t)); } catch (e) { return self.failed(String(e && e.message || e)); } if (t) tick(); }, 12); };
+  this.start = function () {
+    if (on) return; on = true; if (typeof ftTracer !== 'function') return self.failed('no tracer');
+    var ways = [function () { return o.spawn ? o.spawn(src()) : new Worker(URL.createObjectURL(new Blob([src()], { type: 'text/javascript' }))); }, function () { return new Worker(document.querySelector('script[src*="tracer.js"]').src); }], go = function (i) { if (i >= ways.length || (o.spawn && i)) return alone(); hire(ways[i], function (w) { if (!w) return go(i + 1); if (!on) return w.terminate(); join(w); for (var k = 1; k < many; k++) join(ways[i]()); give(); }); }; if (o.alone) alone(); else go(0);
+  };
+  this.stop = function () { on = false; crew.forEach(function (c) { c.w.terminate(); }); crew = []; slot = null; jobs = {}; wait = {}; };
+  var steps = function (r) { return r.size[0] > FT_TILE[0] ? FT_LARGE : FT_SMALL; };
+  var next = function (skip) { // the next picture to work on: every camera on screen gets its first one before any gets a clearer one
+    var i, r, l, s; for (s = 0; s < 4; s++) for (i = 0; i < queue.length; i++) { r = queue[i]; l = self.level[r.key] || 0; if (!r.later && l === s && !skip[r.key]) return r; }
+    for (i = 0; i < queue.length; i++) { r = queue[i]; if (r.later && (self.level[r.key] || 0) < 3 && !skip[r.key]) return r; } return null;
+  };
+  var open = function (r) {
+    var l = self.level[r.key] || 0, p = steps(r)[l], q = l ? steps(r)[l - 1] : null, j = jobs[r.key], w = p[0], h = p[1];
+    if (!j || j.w !== w) { q = null; j = jobs[r.key] = { r: r, w: w, h: h, n: 0, acc: new Float32Array(w * h * 3) }; } j.to = p[2]; j.level = l; j.todo = []; j.left = 0; var rows = slot ? Math.max(1, Math.round(1600 / w)) : Math.ceil(h / Math.max(1, Math.round(w * h * (j.to - j.n) / 320000))), each = slot ? 1 : j.to - j.n;
+    for (var n = j.n; n < j.to; n += each) for (var y = 0; y < h; y += rows) { j.todo.push({ y0: y, y1: Math.min(h, y + rows), n0: n, n1: n + each }); j.left++; } return j;
+  };
+  var take = function () { // the next piece of work
+    var skip = {}, r, j, q; while ((r = next(skip))) { j = jobs[r.key]; if (!j || (!j.todo.length && !j.left)) j = open(r); if (j.todo.length) { q = j.todo.shift(); var t = q.look ? { look: 1, acc: j.acc, w: j.w, h: j.h, n: j.n, open: ftLight(j.r.scene.views[0].room) } : { views: j.r.scene.views, w: j.w, h: j.h, y0: q.y0, y1: q.y1, n0: q.n0, n1: q.n1 }; t.id = ++ids; wait[t.id] = { j: j, q: q }; return t; } skip[r.key] = 1; } return null;
+  };
+  var got = function (m) {
+    var t = wait[m.id], j, a, i, k; delete wait[m.id]; if (!t) return give(); j = t.j; if (jobs[j.r.key] !== j) return give();
+    if (m.band) { a = t.q.y0 * j.w * 3; for (i = 0, k = m.band.length; i < k; i++) j.acc[a + i] += m.band[i]; if (!--j.left) { j.n = j.to; j.left = 1; j.todo.unshift({ look: 1 }); } }
+    else { j.left = 0; self.level[j.r.key] = j.level + 1; if (j.level >= 3) delete jobs[j.r.key]; self.ready(j.r, j.w, j.h, j.n, m.px); } give();
+  };
+  var give = function () { if (!on || (o.paused && o.paused())) return; if (slot) return tick(); crew.forEach(function (c) { if (c.id) return; var t = take(); if (t) { c.id = t.id; c.w.postMessage(t); } }); };
+  this.kick = give; this.want = function (l) { queue = l; var k = {}; l.forEach(function (r) { k[r.key] = 1; }); Object.keys(jobs).forEach(function (q) { if (!k[q]) delete jobs[q]; }); give(); };
+  this.forget = function (k) { delete self.level[k]; delete jobs[k]; }; this.busy = function () { return !!next({}); }; this.crew = function () { return slot ? 0 : crew.length; };
+}
+// a narrow room has fewer lamps, so its camera takes in more light, as a real one does
+function ftLight(R) { var w = Math.min(R[2] - R[0], R[3] - R[1]); return 1.1 * (w < 3.6 ? 1.4 : w < 5 ? 1.15 : 1); }
+// Keeps the pictures, and has them worked out by the graphics card, a strip at a time, or by the processor where that is safer. gl and frame can be handed in for a test.
 function Footage(o) {
-  o = o || {}; var self = this, gl = null, cv = null, tr, lk, par, ready = false, store = {}, jobs = {}, queue = [], spare = {}, rows = 24, running = false, lost = 0, born = Date.now(), slow = false, passMs = 0, px = new Float32Array(4);
+  o = o || {}; var self = this, gl = null, cv = null, tr, lk, par, ready = false, store = {}, jobs = {}, queue = [], spare = {}, rows = 4, running = false, lost = 0, born = Date.now(), slow = false, passMs = 0, px = new Float32Array(4), cpu = null, card = false;
   this.on = false; this.shown = 0; this.painted = function () {}; this.failed = function () {};
   var clock = o.clock || function () { return performance.now(); }, frame = o.frame || function (f) { requestAnimationFrame(f); };
-  var fail = function (why) { if (!self.on) return; self.on = false; self.why = why; queue = []; jobs = {}; self.failed(why); };
+  var note = function (v) { try { if (v) localStorage.setItem('cam-draw', v); else return localStorage.getItem('cam-draw'); } catch (e) {} return null; };
+  var end = function (why) { if (!self.on) return; self.on = false; self.why = why; queue = []; jobs = {}; if (cpu) cpu.stop(); self.failed(why); };
+  // the graphics card can't do it: the processor takes over, and this computer starts that way from now on
+  var fail = function (why) { if (!self.on) return; self.why = why; note('cpu'); card = false; jobs = {}; hand(); };
+  var hand = function () { if (cpu) return; cpu = new FootageCpu(o); cpu.failed = end; cpu.ready = function (r, w, h, n, px) { var s = store[r.key]; if (s && s.n > n && card) return; var x = place(r.key, w, h), d = x.createImageData(w, h); d.data.set(px); x.putImageData(d, 0, 0); done(r.key, w, h, n, r.scene.views.length, x, r.size[0] > FT_TILE[0]); }; cpu.start(); cpu.want(queue); };
+  var place = function (k, w, h) { var s = store[k] = store[k] || { c: document.createElement('canvas'), n: 0 }; if (s.c.width !== w) s.c.width = w; if (s.c.height !== h) s.c.height = h; return s.c.getContext('2d'); };
+  var done = function (k, w, h, n, views, x, big) { var s = store[k]; if (views > 1) { x.fillStyle = '#0c0e10'; x.fillRect(w / 2 - 1, 0, 2, h); if (views > 2) x.fillRect(0, h / 2 - 1, w, 2); } s.n = n; s.t = Date.now(); s.big = big; self.shown++; var bigs = Object.keys(store).filter(function (q) { return store[q].big && !queue.some(function (r) { return r.key === q; }); }).sort(function (p, q) { return store[p].t - store[q].t; }); while (bigs.length > 8) forget(bigs.shift()); self.painted(k); };
+  var forget = function (k) { delete store[k]; if (cpu) cpu.forget(k); };
   var shader = function (type, text) { var s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
   var prog = function (fs) { var p = gl.createProgram(), u = {}; p.fs = shader(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, shader(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(p, p.fs); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p: p, u: function (n) { return n in u ? u[n] : u[n] = gl.getUniformLocation(p, n); } }; };
   var setup = function () {
@@ -156,10 +205,15 @@ function Footage(o) {
     tr = prog(FT_TRACE); lk = prog(FT_LOOK); var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); return true;
   };
   this.start = function () {
+    self.on = true; var was = note(), win = /Windows/.test(navigator.userAgent); // on Windows the browser first translates this drawing for the graphics driver, which can take minutes and leave the screen black
+    if (!o.gl && (o.cpu || was === 'cpu' || was === 'try' || (win && was !== 'card'))) { hand(); return true; } if (!o.gl) { note('try'); addEventListener('pagehide', function () { if (!proved && card && Date.now() - born < 3000) note('new'); }); } card = begin(); if (!card) { note('cpu'); hand(); } return true;
+  };
+  this.how = function () { return !self.on ? 'none' : card && proved ? 'card' : cpu ? 'cpu' : 'wait'; };
+  var begin = function () {
     try {
       if (o.gl) gl = o.gl; else { cv = document.createElement('canvas'); cv.width = FT_BIG[0]; cv.height = FT_BIG[1]; gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
         cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; jobs = {}; if (++lost > 2) fail('lost'); }); cv.addEventListener('webglcontextrestored', function () { if (self.on && !setup()) fail('no float'); else kick(); }); }
-      if (!gl || !setup()) return false; var t = target(8, 8); drop(t); self.on = true; return true;
+      if (!gl || !setup()) return false; var t = target(8, 8); drop(t); return true;
     } catch (e) { return false; }
   };
   var target = function (w, h) {
@@ -177,11 +231,11 @@ function Footage(o) {
     f('uDir', new Float32Array(S.dir)); f('uRoom', new Float32Array(S.room)); f('uM', new Float32Array(S.man)); f('uA[0]', d.A); f('uH[0]', d.H); f('uD[0]', d.D); f('uT[0]', d.T); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
     j.y += n; if (j.y >= h) { j.y = 0; if (++j.v >= j.data.length) { j.v = 0; var q = j.a; j.a = j.b; drop(q); j.b = null; j.n++; return true; } } return false;
   };
-  var light = function (R) { var w = Math.min(R[2] - R[0], R[3] - R[1]); return 1.1 * (w < 3.6 ? 1.4 : w < 5 ? 1.15 : 1); }; // a narrow room has fewer lamps, so its camera takes in more light, as a real one does
+  var proved = false, blank = function (x, w, h) { var d, m = 0, i; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { return false; } for (i = 0; i < d.length; i += 404) m = Math.max(m, d[i], d[i + 1], d[i + 2]); return m < 24; }; // a card that gives only black can't be used
   var show = function (j) {
-    gl.useProgram(lk.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, j.w, j.h); gl.bindTexture(gl.TEXTURE_2D, j.a.t); gl.uniform1i(lk.u('uOld'), 0); gl.uniform2f(lk.u('uRes'), j.w, j.h); gl.uniform1f(lk.u('uExp'), light(j.r.scene.views[0].room)); gl.uniform1f(lk.u('uN'), j.n); gl.uniform1f(lk.u('uSeed'), j.data.length + j.w % 7); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    var s = store[j.r.key]; if (!s) { s = store[j.r.key] = { c: document.createElement('canvas'), n: 0 }; s.c.width = j.w; s.c.height = j.h; } var x = s.c.getContext('2d'); if (o.grab) o.grab(j, x); else x.drawImage(cv, 0, FT_BIG[1] - j.h, j.w, j.h, 0, 0, j.w, j.h);
-    if (j.data.length > 1) { x.fillStyle = '#0c0e10'; x.fillRect(j.w / 2 - 1, 0, 2, j.h); if (j.data.length > 2) x.fillRect(0, j.h / 2 - 1, j.w, 2); } s.n = j.n; s.t = Date.now(); s.big = j.w > FT_TILE[0]; self.shown++; var bigs = Object.keys(store).filter(function (k) { return store[k].big && !queue.some(function (r) { return r.key === k; }); }).sort(function (p, q) { return store[p].t - store[q].t; }); while (bigs.length > 8) delete store[bigs.shift()]; self.painted(j.r.key);
+    gl.useProgram(lk.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, j.w, j.h); gl.bindTexture(gl.TEXTURE_2D, j.a.t); gl.uniform1i(lk.u('uOld'), 0); gl.uniform2f(lk.u('uRes'), j.w, j.h); gl.uniform1f(lk.u('uExp'), ftLight(j.r.scene.views[0].room)); gl.uniform1f(lk.u('uN'), j.n); gl.uniform1f(lk.u('uSeed'), j.data.length + j.w % 7); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    var x = place(j.r.key, j.w, j.h); if (o.grab) o.grab(j, x); else x.drawImage(cv, 0, FT_BIG[1] - j.h, j.w, j.h, 0, 0, j.w, j.h);
+    if (!proved) { if (blank(x, j.w, j.h)) { delete store[j.r.key]; return fail('black'); } proved = true; note('card'); if (cpu) { cpu.stop(); cpu = null; } } done(j.r.key, j.w, j.h, j.n, j.data.length, x, j.w > FT_TILE[0]);
   };
   var goal = function () { return slow ? 96 : 128; }, FIRST = 8;
   var next = function () { // first a grainy picture for every camera on screen, then clearer ones, then the cameras that come next
@@ -189,24 +243,24 @@ function Footage(o) {
     for (i = 0; i < queue.length; i++) { r = queue[i]; if (r.later && !(store[r.key] && store[r.key].n >= g)) return r; } return null;
   };
   var work = function () {
-    running = false; if (!self.on || (o.paused && o.paused())) return;
+    running = false; if (!self.on || !card || (o.paused && o.paused())) return;
     try {
       if (!gl.isContextLost()) {
-        if (!ready) { if (par && !(gl.getProgramParameter(tr.p, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(lk.p, par.COMPLETION_STATUS_KHR))) { if (Date.now() - born > 90000) return fail('slow'); return kick(); } if (!gl.getProgramParameter(tr.p, gl.LINK_STATUS) || !gl.getProgramParameter(lk.p, gl.LINK_STATUS)) return fail('shader: ' + gl.getShaderInfoLog(tr.p.fs)); ready = true; }
+        if (!ready) { if (par && !(gl.getProgramParameter(tr.p, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(lk.p, par.COMPLETION_STATUS_KHR))) { if (Date.now() - born > 90000) return fail('slow'); if (Date.now() - born > 3000) hand(); return kick(); } if (!gl.getProgramParameter(tr.p, gl.LINK_STATUS) || !gl.getProgramParameter(lk.p, gl.LINK_STATUS)) return fail('shader: ' + gl.getShaderInfoLog(tr.p.fs)); ready = true; }
         var r = next(), t0 = clock(), t = t0, j, full; if (!r) { Object.keys(jobs).forEach(function (k) { close(jobs[k]); }); return; } j = jobs[r.key] || open(r);
         do { var h0 = j.data[j.v].at[3], w0 = j.data[j.v].at[2], did = Math.min(rows, h0 - j.y); full = strip(j); gl.bindFramebuffer(gl.FRAMEBUFFER, (j.b || j.a).f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px); var now = clock(), ms = Math.max(0.05, now - t); t = now; var per = ms / (did * w0); passMs = passMs ? passMs * 0.9 + per * 0.1 : per; rows = Math.max(2, Math.min(340, Math.round(rows * Math.max(0.4, Math.min(2, 9 / ms)))));
-          if (full && (j.n === FIRST || j.n === 32 || j.n >= goal())) { show(j); if (j.n >= goal()) close(j); break; } } while (t - t0 < 13);
+          if (full && (j.n === FIRST || j.n === 32 || j.n >= goal())) { show(j); if (!card) return; if (j.n >= goal()) close(j); break; } } while (t - t0 < 13);
         slow = passMs * FT_TILE[0] * FT_TILE[1] > 35;
       }
     } catch (e) { return fail(String(e && e.message || e)); }
     kick();
   };
-  var kick = function () { if (!running && self.on) { running = true; frame(work); } };
+  var kick = function () { if (cpu) cpu.kick(); if (!running && self.on && card) { running = true; frame(work); } };
   this.kick = kick;
-  this.want = function (list) { var k = {}; queue = list.filter(function (r) { if (k[r.key]) return false; k[r.key] = 1; return true; }); Object.keys(jobs).forEach(function (q) { if (!k[q]) close(jobs[q]); }); kick(); };
-  this.keep = function (test) { Object.keys(store).forEach(function (k) { if (!test(k)) delete store[k]; }); };
+  this.want = function (list) { var k = {}; queue = list.filter(function (r) { if (k[r.key]) return false; k[r.key] = 1; return true; }); Object.keys(jobs).forEach(function (q) { if (!k[q]) close(jobs[q]); }); if (cpu) cpu.want(queue); kick(); };
+  this.keep = function (test) { Object.keys(store).forEach(function (k) { if (!test(k)) forget(k); }); };
   this.has = function (k) { return store[k] ? store[k].n : 0; };
-  this.busy = function () { return !!next(); };
+  this.busy = function () { return cpu ? cpu.busy() : !!next(); };
   // Puts a kept picture on the page: the first of these keys that is ready
   this.paint = function (el, keys) { var b = null; keys.forEach(function (k) { var s = store[k]; if (s && (!b || (b.n < 32 && s.n > b.n))) b = s; }); if (!b) return false; if (el.width !== b.c.width) el.width = b.c.width; if (el.height !== b.c.height) el.height = b.c.height; el.getContext('2d').drawImage(b.c, 0, 0); el.setAttribute('data-on', b.n); return true; };
 }

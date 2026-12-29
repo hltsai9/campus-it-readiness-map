@@ -27,7 +27,7 @@ function shots(){if(!foot.on)return;const l=[...document.querySelectorAll('.shot
  l.forEach(k=>{if(!k.some(x=>foot.has(x)))want.push(asks[k[k.length-1]])});l.forEach(k=>want.push(asks[k[0]]));
  const r=rest(),from=page*per;r.map((_,i)=>r[(from+i)%r.length]).concat(cams).forEach(c=>{if(!c.off)want.push({...shot(c),later:true})});foot.want(want)}
 foot.painted=k=>document.querySelectorAll('.shot').forEach(e=>{const l=e.dataset.k.split(' ');if(l.includes(k))foot.paint(e,l)});
-const SIMPLE='These are the simple pictures, because this browser can’t draw the realistic ones. Turning on graphics acceleration in the browser’s settings usually helps.',cams0=()=>map.b.inside.some(i=>i.k==='cam'||i.k==='camera');
+const SIMPLE='These are the simple pictures, because this browser stopped while it worked out the realistic ones. Closing other tabs and opening the page again usually helps.',cams0=()=>map.b.inside.some(i=>i.k==='cam'||i.k==='camera');
 foot.failed=()=>{note(SIMPLE);build();if(!document.body.classList.contains('mapping'))draw()};
 /* the door that stands open in a picture: the alert's own, else the closest one it sees */
 const openDoor=c=>{const a=cur(),l=Object.entries(c.info.doors).sort((p,q)=>p[1]-q[1]).map(x=>x[0]);return a&&l.includes(a.it)?a.it:l[0]};
@@ -276,7 +276,7 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
 if(map.fileError){const p=document.createElement('p');p.className='gap w';p.textContent=map.fileError;$('body').before(p)}
 /* which version this is, and whether all files are from the same one */
-const VERSION='2026-12-29.1131',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
+const VERSION='2026-12-29.1210',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
 $('ver').textContent=`Version ${VERSION}`;
 function note(t){const n=$('note');n.hidden=!t;fill(n,t?`${esc(t)}<button type="button" id="gotit">Hide</button>`:'');if(t)$('gotit').onclick=()=>note('')}
 if(vers.some(v=>v!==VERSION))note('Some files of this page are from an older version. Reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac). If this stays, replace the whole folder and keep only your maps folder.');

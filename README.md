@@ -19,9 +19,10 @@ When an alert is open, the pictures that belong to it are numbered, and the map 
 cameras hang, with what each one sees. Point at any picture to light up its camera on the map, or at a camera to light up its
 picture. The small map in the side panel stays away until you're back at all cameras.
 
-The camera pictures are made up, but they follow your map. The browser works them out with the computer's graphics card, so
-they start grainy and get clearer. Each one is kept, so a camera that comes back is not worked out again until the map
-changes or the page is opened again. A browser that can't do this shows simple drawings instead, and says so.
+The camera pictures are made up, but they follow your map. The browser works them out itself, so they start grainy and
+get clearer. On Windows it uses the processor, because the graphics card can turn the screen black there. Elsewhere it uses
+the graphics card, and changes to the processor when the card can't do it. Each one is kept, so a camera that comes back is not worked out again until the map
+changes or the page is opened again. A browser that can do neither shows simple drawings instead, and says so.
 
 ## Use your own room map
 
@@ -69,7 +70,8 @@ out of it there too.
 | `maps/` | The folder for your own map, `room-map.js`, and your device website, `device-lookup.js`, with made-up samples beside them |
 | `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
-| `footage.js` | Works out each camera's realistic picture from the map, on the graphics card |
+| `footage.js` | Works out each camera's realistic picture from the map, on the graphics card, and keeps the pictures |
+| `tracer.js` | Works out the same pictures on the processor, in the background |
 | `scene.js` | What stands in each room, and the simple drawings for a browser that can't show the realistic pictures |
 | `drawing.js`, `tool.css`, `view3d.js` | The drawing tool, copied from the inside view of the campus map (branch `easier-editing`) |
 | `three.min.js`, `RoomEnvironment.js`, `three-LICENSE` | three.js (MIT), for the 3D view |
