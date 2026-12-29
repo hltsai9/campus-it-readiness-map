@@ -100,13 +100,18 @@ function roadNet(roads, mapW, mapD) {
   // the stop of a piece at s: one of its ends when s is close to it
   var hit = function (p, s, tol) { return s <= tol ? p.e0 : s >= p.L - tol ? p.e1 : stop(p, s); };
   // Two pieces that cross at a point: joined on the same level, else the lower one runs under the other.
-  // A road that ends at another one always meets it, such as a slip road that climbs to a bridge.
+  // A road that ends at another one meets it whatever its level, such as a slip road that climbs to a bridge.
+  // onEnd: is s at an end of p where nothing goes on from it?
+  var onEnd = function (p, s, tol) {
+    var k = s <= tol ? p.e0 : s >= p.L - tol ? p.e1 : null; if (k == null) return false;
+    return !all.some(function (o) { return o !== p && o.lvl === p.lvl && (find(o.e0) === find(k) || find(o.e1) === find(k)); });
+  };
   var cross = function (P, sp, Q, sq) {
     var hp = at(P, clamp(sp, 0, P.L)), hq = at(Q, clamp(sq, 0, Q.L)), sin = Math.abs(hp.hx * hq.hy - hp.hy * hq.hx);
     if (sin < 0.17) return; // about 10 degrees: nearly parallel roads don't cross here
     var tp = Q.w / 2 + 6, tq = P.w / 2 + 6;
     if (sp < -tp || sp > P.L + tp || sq < -tq || sq > Q.L + tq) return;
-    if (P.lvl !== Q.lvl && sp > tp && sp < P.L - tp && sq > tq && sq < Q.L - tq) {
+    if (P.lvl !== Q.lvl && !onEnd(P, sp, tp) && !onEnd(Q, sq, tq)) {
       var lo = P.lvl < Q.lvl, half = (lo ? Q : P).w / 2 / sin;
       (lo ? P : Q).under.push([(lo ? sp : sq) - half, (lo ? sp : sq) + half]);
       return;
@@ -150,6 +155,7 @@ function roadNet(roads, mapW, mapD) {
       var q = anc[k];
       all.forEach(function (o) {
         if (o === p || q.x < o.bx[0] - p.w || q.x > o.bx[2] + p.w || q.y < o.bx[1] - p.w || q.y > o.bx[3] + p.w) return;
+        if (o.lvl !== p.lvl && !onEnd(p, k === p.e0 ? 0 : p.L, 0)) return;
         var n = near(o, q);
         if (n.s <= o.w || n.s >= o.L - o.w || n.off > (p.w + o.w) / 2 * 0.7 + 4) return;
         // a slip road that runs beside this one: it joins where it reaches it, not where it is only close
@@ -193,9 +199,9 @@ function roadNet(roads, mapW, mapD) {
       addE(e);
     }
   });
-  // roads so short that they lie inside one junction: nothing to drive along, but still drawn
+  // roads so short that nothing drives along them: drawn as they are, or left to the bend or junction they lie in
   var driven = {}, bits = []; edges.forEach(function (e) { driven[e.id] = 1; });
-  all.forEach(function (p) { if (!driven[p.id]) bits.push({ id: p.id, lvl: p.lvl, w: p.w, pts: [0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = at(p, p.L * t); return [q.x, q.y]; }) }); });
+  all.forEach(function (p) { if (!driven[p.id]) bits.push({ id: p.id, inside: nodes[nk(p.e0)].edges.length + nodes[nk(p.e1)].edges.length > 0, lvl: p.lvl, w: p.w, pts: [0, 0.25, 0.5, 0.75, 1].map(function (t) { var q = at(p, p.L * t); return [q.x, q.y]; }) }); });
   // roundabouts: one-way ring, counterclockwise on the map (the angle goes down)
   rings.forEach(function (g) {
     var st = g.stops.map(function (o) { return { th: o.th, n: nk(o.k) }; });

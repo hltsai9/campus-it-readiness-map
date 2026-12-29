@@ -254,7 +254,7 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
     if (look === 'current') {
       const r = await p.st(() => {
         const d = __app.state.data, net = __app.roadNetFor(d), art = __app.roadArtFor(d), drawn = new Set(), dark = roadPaint(art).filter((o) => o.fill === '#5B6370').map((o) => new Path2D(o.d)), c = document.createElement('canvas').getContext('2d'); c.lineWidth = 8; // a car may touch the kerb by 1 m
-        art.forEach((a) => (a.ids || []).forEach((i) => drawn.add(i)));
+        art.forEach((a) => (a.ids || []).forEach((i) => drawn.add(i))); net.bits.forEach((b) => { if (b.inside) drawn.add(b.id); });
         const missing = d.roads.filter((r) => ['road', 'curve'].includes(r.shape || 'road') && !drawn.has(r.id)).map((r) => r.id), bad = { still: 0, off: 0, wrong: 0, side: 0 }, seen = new Set();
         let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, where = {};
         net.edges.filter((e, i) => i % Math.ceil(net.edges.length / 60) === 0).forEach((e, i) => {
@@ -286,7 +286,7 @@ for (const look of ['current', 'real']) await part(`roads-${look}`, async () => 
   for (const page of [WEB, ...(await have('before/index.html') ? [WEB.replace('index.html', 'before/index.html')] : [])]) {
     const q = page === WEB ? p : await open(page, { look });
     for (const id in views) for (const [i, [x, y, z]] of views[id].entries()) {
-      await q.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(700);
+      await q.st((id) => { if (__app.state.data.activeMapId !== id) __app.switchMap(id); }, id); await wait(i ? 300 : 2000);
       await q.st((x, y, z) => { const d = __app.state.data; __app.setState({ leftHidden: true, view: camHold(Object.assign({}, __app.state.view, { rot: 0, tilt: 28, zoom: z, panX: 0, panY: 0, panZ: 0 }), __app.camDeep(), { x: x - d.mapW / 2, y: y - d.mapD / 2, h: 0 }, 0, 0, {}) }); }, x, y, z); await wait(look === 'real' ? 2500 : 900);
       await q.shot(`roads-${look}-${id}-${i}${page === WEB ? '' : '-before'}`);
     }

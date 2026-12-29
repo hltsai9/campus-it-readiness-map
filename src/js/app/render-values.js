@@ -913,7 +913,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       camTf: (this.camDeep() ? 'translate3d(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px, ' + r1(v.panZ || 0) + 'px) scale3d(' + [v.zoom, v.zoom, v.zoom].map(function (z) { return z.toFixed(4); }).join(', ') + ')'
         : 'translate(' + r1(v.panX) + 'px, ' + r1(v.panY) + 'px) scale(' + v.zoom.toFixed(4) + ')') + ' rotateX(' + r1(v.tilt) + 'deg) rotateZ(' + r1(v.rot) + 'deg)',
       gLeft: -mapW / 2, gTop: -mapD / 2, mapW: mapW, mapD: mapD,
-      roads: this.flatOn() && !isEdit ? [] : roads, blds: blds, greens: greens, labels: labels,
+      // paved ground lies under the roads' drawing, everything else on top of it
+      paved: this.flatOn() && !isEdit ? [] : roads.filter(function (r) { return r.isYard || r.isLot || r.isSolar; }), roads: this.flatOn() && !isEdit ? [] : roads.filter(function (r) { return !(r.isYard || r.isLot || r.isSolar); }), blds: blds, greens: greens, labels: labels,
       compassTf: 'rotate(' + r1(v.rot + ((d.geo && d.geo.north) || 0)) + 'deg)',
       hint: hint,
       zoomIn: function () { self.zoomBy(1.2); },

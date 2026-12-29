@@ -185,7 +185,7 @@ function roadArt(net) {
       }
     }
   });
-  (net.bits || []).forEach(function (b) { var l = plOff(b.pts, -b.w / 2), r = plOff(b.pts, b.w / 2); out.push({ k: 'road', lvl: b.lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: [b.id] }); });
+  (net.bits || []).forEach(function (b) { if (b.inside) return; var l = plOff(b.pts, -b.w / 2), r = plOff(b.pts, b.w / 2); out.push({ k: 'road', lvl: b.lvl, pts: r.concat(l.slice().reverse()), strip: [l, r], ids: [b.id] }); });
   (net.rings || []).forEach(function (g) { out.push({ k: 'disc', lvl: 0, x: g.cx, y: g.cy, ro: g.ro, ri: 2 * g.R - g.ro }); });
   // junctions
   net.nodes.forEach(function (N) {
