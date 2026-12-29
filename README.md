@@ -9,8 +9,11 @@ nothing is connected to a real system.
 1. On this branch, press **Code**, then **Download ZIP**, and unzip it.
 2. Open `camera-dashboard/index.html` in a browser. It needs no installation and no server.
 
-The camera wall fills the screen. **Dark view** and **Light view** at the top switch between the two looks, and the page
-remembers the choice in that browser. **Alerts** opens the list of alerts, the small map and the sample alerts.
+The camera wall fills the screen, and the controls are icons. Rest the pointer on one, move to it with the Tab key, or hold
+a finger on it to read what it does. A camera's name shows the same way. For a wall screen that nobody touches, open the
+settings (the sliders at the top right) and turn on **Always show camera names**. The settings also hold how many cameras
+show at once, how often they change, and the wall screen. The bell opens the alerts and the small map, and the flask in
+there sends a sample alert. The sun or moon switches between light and dark.
 
 The camera pictures are made up, but they follow your map. The browser works them out with the computer's graphics card, so
 they start grainy and get clearer. Each one is kept, so a camera that comes back is not worked out again until the map
@@ -18,7 +21,7 @@ changes or the page is opened again. A browser that can't do this shows simple d
 
 ## Use your own room map
 
-1. Open **Map** at the top, then press **Start empty** in the panel. Set the width and depth, and the number of the
+1. Open the map with the map icon at the top, then press **Start empty** in the panel. Set the width and depth, and the number of the
    floor your map is on. Floors without a map are left out, so it can be floor 3 alone.
 2. Draw the rooms first, then racks and doors, then place the cameras. **Suggest cameras for this floor** places a first set.
 3. Press **Save as a file**. The browser saves `room-map.js` in your downloads.
@@ -46,6 +49,7 @@ out of it there too.
 | --- | --- |
 | `index.html`, `page.css` | The page and its look |
 | `dom.js` | Puts everything on the page as plain elements and text, so no markup from a map or a name can run |
+| `icons.js` | The icons, and the labels that show on hover, on focus or while held |
 | `wall.js` | The camera wall, sample alerts and sample badge records |
 | `lookup.js` | Finds the device name in a text, asks for its room and rack, and finds them on the map |
 | `maps/` | The folder for your own map, `room-map.js`, and your device website, `device-lookup.js`, with made-up samples beside them |

@@ -2,7 +2,7 @@
 
 The page opens the map in **`room-map.js`** from this folder. Without that file it shows a made-up sample.
 
-1. Open `index.html`, go to **Map**, and draw your rooms, racks, doors and cameras.
+1. Open `index.html`, open the map with the map icon at the top, and draw your rooms, racks, doors and cameras.
 2. Press **Save as a file**. The browser saves `room-map.js` in your downloads.
 3. Move it into this folder, keep the name `room-map.js`, and reload the page.
 

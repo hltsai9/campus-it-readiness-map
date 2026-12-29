@@ -93,10 +93,11 @@ var FT_TRACE = FT_HEAD + [
 '  gl_FragColor = vec4(c, 1.) + texture2D(uOld, gl_FragCoord.xy / uFull); }'].join('\n');
 // The camera's own part: exposure, a soft lens, sharpening, grain
 var FT_LOOK = FT_HEAD + [
-'uniform vec2 uRes; uniform sampler2D uOld; uniform float uExp, uSeed;',
+'uniform vec2 uRes; uniform sampler2D uOld; uniform float uExp, uSeed, uN;',
 'vec3 at(vec2 p){ vec4 c = texture2D(uOld, (p + .5) / uRes); return c.rgb / max(c.w, 1.); }',
 'float lum(vec3 c){ return dot(c, vec3(.25, .65, .1)); }',
-'vec3 clean(vec2 p){ vec3 m = at(p), s = m; float w = 1., l = lum(m); for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { if (x == 0 && y == 0) continue; vec3 c = at(clamp(p + vec2(x, y), vec2(0), uRes - 1.)); float d = (lum(c) - l) / (.03 + .09 * l), g = exp(-float(x * x + y * y) * .22 - d * d); s += c * g; w += g; } return s / w; }',
+// evens out the grain. The fewer passes a picture has had, the more it smooths, so an early picture is soft, not noisy.
+'vec3 clean(vec2 p){ float few = clamp(1. - uN / 96., 0., 1.), k = 1. + 2.6 * few * few; vec3 m = at(p), s = vec3(0); float w = 0.; vec3 g3 = vec3(0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) g3 += at(clamp(p + vec2(x, y), vec2(0), uRes - 1.)); float l = mix(lum(m), lum(g3) / 9., few); for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) { float r2 = float(x * x + y * y); vec3 c = at(clamp(p + vec2(x, y), vec2(0), uRes - 1.)); float d = (lum(c) - l) / ((.03 + .09 * l) * k), g = exp(-r2 * mix(.22, .1, few) - d * d); s += c * g; w += g; } return w > 0. ? s / w : m; }',
 'float hh(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031 + uSeed * .17); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
 'vec3 film(vec3 x){ x *= uExp; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }',
 'void main(){ vec2 p = floor(gl_FragCoord.xy); vec3 c = clean(p), b = (at(p + vec2(1.5, 0)) + at(p - vec2(1.5, 0)) + at(p + vec2(0, 1.5)) + at(p - vec2(0, 1.5))) * .25; ',
@@ -175,11 +176,11 @@ function Footage(o) {
     j.y += n; if (j.y >= h) { j.y = 0; if (++j.v >= j.data.length) { j.v = 0; var q = j.a; j.a = j.b; drop(q); j.b = null; j.n++; return true; } } return false;
   };
   var show = function (j) {
-    gl.useProgram(lk.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, j.w, j.h); gl.bindTexture(gl.TEXTURE_2D, j.a.t); gl.uniform1i(lk.u('uOld'), 0); gl.uniform2f(lk.u('uRes'), j.w, j.h); gl.uniform1f(lk.u('uExp'), 0.8); gl.uniform1f(lk.u('uSeed'), j.data.length + j.w % 7); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.useProgram(lk.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, j.w, j.h); gl.bindTexture(gl.TEXTURE_2D, j.a.t); gl.uniform1i(lk.u('uOld'), 0); gl.uniform2f(lk.u('uRes'), j.w, j.h); gl.uniform1f(lk.u('uExp'), 0.8); gl.uniform1f(lk.u('uN'), j.n); gl.uniform1f(lk.u('uSeed'), j.data.length + j.w % 7); gl.drawArrays(gl.TRIANGLES, 0, 3);
     var s = store[j.r.key]; if (!s) { s = store[j.r.key] = { c: document.createElement('canvas'), n: 0 }; s.c.width = j.w; s.c.height = j.h; } var x = s.c.getContext('2d'); if (o.grab) o.grab(j, x); else x.drawImage(cv, 0, FT_BIG[1] - j.h, j.w, j.h, 0, 0, j.w, j.h);
     if (j.data.length > 1) { x.fillStyle = '#0c0e10'; x.fillRect(j.w / 2 - 1, 0, 2, j.h); if (j.data.length > 2) x.fillRect(0, j.h / 2 - 1, j.w, 2); } s.n = j.n; s.t = Date.now(); s.big = j.w > FT_TILE[0]; self.shown++; var bigs = Object.keys(store).filter(function (k) { return store[k].big && !queue.some(function (r) { return r.key === k; }); }).sort(function (p, q) { return store[p].t - store[q].t; }); while (bigs.length > 8) delete store[bigs.shift()]; self.painted(j.r.key);
   };
-  var goal = function () { return slow ? 40 : 128; }, FIRST = 8;
+  var goal = function () { return slow ? 96 : 128; }, FIRST = 8;
   var next = function () { // first a grainy picture for every camera on screen, then clearer ones, then the cameras that come next
     var g = goal(), i, r, n, steps = [FIRST, 32, g]; for (var s = 0; s < 3; s++) for (i = 0; i < queue.length; i++) { r = queue[i]; if (r.later) continue; n = store[r.key] ? store[r.key].n : 0; if (n < steps[s] && n < g) return r; }
     for (i = 0; i < queue.length; i++) { r = queue[i]; if (r.later && !(store[r.key] && store[r.key].n >= g)) return r; } return null;
