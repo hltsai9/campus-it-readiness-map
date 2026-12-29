@@ -854,7 +854,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       addLogo: function (e) { var f = e.target.files && e.target.files[0]; if (lgB) self.addLogoFile(lgB.id, f); try { e.target.value = ''; } catch (err) {} },
       onKey: this.onKey,
       mapName: mapName, mapTabs: mapTabs, mapPct: (mapTabs.filter(function (m) { return m.on; })[0] || { pct: 0 }).pct,
-      ddMapOpen: ddOpen === 'map', toggleDDMap: function () { self.setState({ dd: self.state.dd === 'map' ? null : 'map' }); },
+      ddMapOpen: s.dd === 'map', toggleDDMap: function () { self.setState({ dd: self.state.dd === 'map' ? null : 'map' }); },
       addMapBlank: function () { self.addMap(false); },
       addMapDup: function () { self.addMap(true); },
       renameMap: function (e) { self.renameMap(e.target.value); },
