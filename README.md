@@ -11,7 +11,8 @@ nothing is connected to a real system.
 
 ## Use your own room map
 
-1. Open **Map** at the top, then press **Start empty** in the panel. Set the width, depth and number of floors.
+1. Open **Map** at the top, then press **Start empty** in the panel. Set the width and depth, and the number of the
+   floor your map is on. Floors without a map are left out, so it can be floor 3 alone.
 2. Draw the rooms first, then racks and doors, then place the cameras. **Suggest cameras for this floor** places a first set.
 3. Press **Save as a file**. The browser saves `room-map.js` in your downloads.
 4. Move it into `camera-dashboard/maps/` and reload the page. From then on, `index.html` opens with your map.

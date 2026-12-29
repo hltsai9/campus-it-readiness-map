@@ -2,6 +2,12 @@
 // (files inside.js, inside-demo.js and app/inside.js). New here: cameras (kind "camera": ang = where it looks, 0 north and
 // clockwise, fov = degrees wide, reach = metres), a building size kept in metres, and no campus around it.
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+// The floors a map has, lowest first. A number stands for all floors up to it, a list for just those: [3] is floor 3 alone.
+function mapFloors(b) {
+  var l = Array.isArray(b.floors) ? b.floors : [], n, i; if (!l.length) for (n = clamp(Math.round(Number(b.floors) || 1), 1, 60), i = 1; i <= n; i++) l.push(i);
+  l = l.map(function (f) { return Math.round(Number(f)); }).filter(function (f, i, a) { return f >= 1 && f <= 60 && a.indexOf(f) === i; }).sort(function (p, q) { return p - q; }); return l.length ? l : [1];
+}
+function floorList(l) { l = mapFloors({ floors: l }); return l[l.length - 1] === l.length ? l.length : l; } // as it is kept: 2 for floors 1 and 2, else the list
 function r1(v) { return Math.round(v * 10) / 10; }
 var uidN = 0;
 function uid(p) { return p + Date.now().toString(36) + (++uidN).toString(36) + Math.random().toString(36).slice(2, 5); }
@@ -642,7 +648,7 @@ class Drawer extends Host {
       Object.assign(o, { rows: rows, none: !rows.length, find: s.inFind || '', setFind: function (e) { self.setState({ inFind: e.target.value }); }, listHint: ed ? 'Pick a building here or on the map to draw what is inside.' : 'Pick a building here or on the map to look inside.' });
     }
     if (!b) return o;
-    var W = inWalls(b), items = this.inList(), f = s.inF, nf = inFloors(b), sz = this.inWH(), v = this.inView(), z = v.z, sel = this.inPicked(), one = sel.length === 1 ? sel[0] : null, picked = {}, ph = sz[0] < 620;
+    var W = inWalls(b), items = this.inList(), f = s.inF, FL = mapFloors(b), nf = FL.length, sz = this.inWH(), v = this.inView(), z = v.z, sel = this.inPicked(), one = sel.length === 1 ? sel[0] : null, picked = {}, ph = sz[0] < 620;
     sel.forEach(function (i) { picked[i.id] = true; });
     o.plan = !s.in3; o.is3 = !!s.in3; o.segPlan = s.in3 ? '' : 'on'; o.seg3 = s.in3 ? 'on' : ''; o.show2 = function () { self.inShow3(false); }; o.show3 = function () { self.inShow3(true); };
     o.name = b.name || b.code || 'Building'; o.sub = nf + (nf === 1 ? ' floor · ' : ' floors · ') + W[0] + ' × ' + W[1] + ' m'; o.floorText = 'Floor ' + f; 
@@ -650,11 +656,11 @@ class Drawer extends Host {
     o.cls = 'inview' + (s.inPlace ? ' placing' : s.inHand || s.spaceHand || !ed || s.in3 ? ' hand' : '') + (ed && !s.in3 ? ' ed' : '');
     o.down = function (e) { self.inDown(e); }; o.move = function (e) { self.inMove(e); }; o.up = function (e) { self.inUp(e); }; o.dbl = function () { if (s.inPlace === 'tray') self.inTrayEnd(); };
     // floors, the highest first; one that has a drawing but isn't in the building any more stays reachable
-    var fl = [], extra = {}, i; for (i = nf; i >= 1; i--) fl.push(i);
-    (b.inside || []).forEach(function (x) { if (x.f > nf) extra[x.f] = true; });
+    var fl = [], extra = {}, i; fl = FL.slice().reverse();
+    (b.inside || []).forEach(function (x) { if (FL.indexOf(x.f) < 0) extra[x.f] = true; });
     var ex = Object.keys(extra).map(Number).sort(function (p, q) { return q - p; }); fl = ex.concat(fl);
     if (fl.indexOf(f) < 0) fl.unshift(f);
-    o.floors = (ph ? fl.slice().reverse() : fl).map(function (n) { return { n: n, on: n === f, cls: (n === f ? 'on' : '') + (n > nf ? ' lost' : ''), title: n > nf ? 'Floor ' + n + ': has a drawing, but the building has only ' + nf + (nf === 1 ? ' floor' : ' floors') : 'Floor ' + n, pick: function () { self.inFloor(n); } }; });
+    o.floors = (ph ? fl.slice().reverse() : fl).map(function (n) { return { n: n, on: n === f, cls: (n === f ? 'on' : '') + (FL.indexOf(n) < 0 ? ' lost' : ''), title: 'Floor ' + n, pick: function () { self.inFloor(n); } }; });
     o.fewFloors = fl.length <= (ph ? 3 : 7); o.manyFloors = !o.fewFloors; o.floor = String(f); o.setFloor = function (e) { self.inFloor(Number(e.target.value)); };
     o.zin = function () { self.inZoom(1.3); }; o.zout = function () { self.inZoom(1 / 1.3); }; o.zfit = function () { self.setState({ inV: null, inCam: null }); };
     o.handCls = s.inHand ? 'on' : ''; o.arrowCls = s.inHand ? '' : 'on'; o.setHand = function () { self.setState({ inHand: true, inPlace: null, inDraft: null }); }; o.setArrow = function () { self.setState({ inHand: false }); };
@@ -752,10 +758,10 @@ class Drawer extends Host {
     } else if (!sel.length) {
       o.sum = this.inSum(items); o.hasSum = o.sum.length > 0;
       o.rooms = items.filter(function (i) { return i.k === 'room'; }).map(function (i) { var q = inBox(i), inn = items.filter(function (j) { return j.k !== 'room' && j.x >= q.l && j.x <= q.r && j.y >= q.t && j.y <= q.b; }), c = inCounts(inn), t = [c.racks ? c.racks + (c.racks === 1 ? ' rack' : ' racks') : '', c.cams ? c.cams + (c.cams === 1 ? ' camera' : ' cameras') : '', c.power ? c.power + ' power' : '', c.cooling ? c.cooling + ' cooling' : ''].filter(Boolean).slice(0, 2).join(', '); return { name: inName(i), t: t, sw: 'background:' + IN_USE[i.use][1] + ';border:1px solid ' + IN_USE[i.use][2], pick: function () { self.setState({ inSel: [i.id] }); } }; }); o.hasRooms = o.rooms.length > 0;
-      o.copyOn = ed && items.length > 0 && fl.length > 1; o.copyTo = s.inCopy || ''; o.copyOpts = fl.filter(function (n) { return n !== f && n <= nf; }).map(function (n) { return { id: String(n), label: 'Floor ' + n + (self.inList(n).length ? ' (has a drawing)' : '') }; }); o.setCopy = function (e) { self.setState({ inCopy: e.target.value, inAsk: false }); }; o.noCopy = !s.inCopy; o.doCopy = function () { self.inCopyFloor(); }; o.copyLabel = s.inAsk ? 'Replace floor ' + s.inCopy : 'Copy'; o.copyAsk = !!s.inAsk; o.copyAskText = 'Floor ' + s.inCopy + ' already has a drawing. Copying replaces it.'; o.copyCls = 'btn' + (s.inAsk ? ' danger' : '');
+      o.copyOn = ed && items.length > 0 && fl.length > 1; o.copyTo = s.inCopy || ''; o.copyOpts = fl.filter(function (n) { return n !== f && FL.indexOf(n) >= 0; }).map(function (n) { return { id: String(n), label: 'Floor ' + n + (self.inList(n).length ? ' (has a drawing)' : '') }; }); o.setCopy = function (e) { self.setState({ inCopy: e.target.value, inAsk: false }); }; o.noCopy = !s.inCopy; o.doCopy = function () { self.inCopyFloor(); }; o.copyLabel = s.inAsk ? 'Replace floor ' + s.inCopy : 'Copy'; o.copyAsk = !!s.inAsk; o.copyAskText = 'Floor ' + s.inCopy + ' already has a drawing. Copying replaces it.'; o.copyCls = 'btn' + (s.inAsk ? ' danger' : '');
     }
     o.lostOn = o.lost > 0; o.lostText = o.lost + (o.lost === 1 ? ' object is' : ' objects are') + ' outside the building’s walls, shown in red. Move them in, or make the building larger.';
-    o.tooHigh = f > nf; o.tooHighText = 'This building has ' + nf + (nf === 1 ? ' floor' : ' floors') + ' now, so floor ' + f + ' is kept here but isn’t part of it.';
+    o.tooHigh = false;
     o.hist = ed; 
     return o;
   }

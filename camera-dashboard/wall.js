@@ -7,9 +7,9 @@ const MAN='<symbol id="s-man" viewBox="0 0 160 90"><path d="M69 84h22v3H69z" fil
 /* ---------- rooms and cameras come from the map */
 const map=new CamMap($('map'));self.cameraMap=map;
 let cams=[],rooms=[],byId={};
-const floors=()=>[...new Set(map.b.inside.map(i=>i.f))].filter(f=>f<=map.b.floors).sort((a,b)=>a-b);
+const floors=()=>mapFloors(map.b).filter(f=>map.b.inside.some(i=>i.f===f));
 const item=id=>map.b.inside.find(i=>i.id===id);
-function build(){const old=byId,many=map.b.floors>1;rooms=[];cams=[];byId={};
+function build(){const old=byId;rooms=[];cams=[];byId={};
  floors().forEach(f=>{map.b.inside.filter(i=>i.f===f&&i.k==='room').forEach(i=>rooms.push({id:i.id,f,it:i,n:inName(i),cams:0}))});
  const cnt={};rooms.forEach(r=>(cnt[r.n]=cnt[r.n]||[]).push(r));Object.values(cnt).forEach(l=>{if(l.length>1){const fl=new Set(l.map(r=>r.f)).size===l.length;l.forEach((r,i)=>r.n+=fl?`, floor ${r.f}`:` ${i+1}`)}});
  floors().forEach(f=>map.floor(f).cams.forEach(c=>{const o=old[c.id]||{moved:0,mv:0,off:false},r=c.room&&rooms.find(r=>r.id===c.room.id);if(r)r.cams++;
@@ -41,7 +41,7 @@ const RANK={Critical:3,Major:2,Minor:1};
 let alerts=[],aid=0,sel=null,hold=false,paused=false,page=0,left=10,filter='',srcF='',back=0,shown=[],per=1,pages=1,turn=0,mf=1;
 const now=()=>Date.now(),hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),hms=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const pick=a=>a[Math.floor(Math.random()*a.length)],cur=()=>sel&&sel.a?alerts.find(x=>x.id===sel.a):null;
-const live=l=>{const s=l.filter(i=>i.f<=map.b.floors),r=s.filter(i=>{const m=inRoomAt(map.b.inside.filter(q=>q.f===i.f),i.x,i.y);return m});return r.length?r:s};
+const live=l=>{const s=l,r=s.filter(i=>{const m=inRoomAt(map.b.inside.filter(q=>q.f===i.f),i.x,i.y);return m});return r.length?r:s};
 /* ---------- badge records of the access control system (made up here). One record: t time, door the door's id on the map, who, team, d in, out or no (refused).
    A door on the map is matched to the access system by its name, so a room's records are those of the doors in its walls. */
 const PEOPLE=[['Sample person A','Network team'],['Sample person B','Facilities'],['Sample person C','Contractor'],['Sample person D','Server team'],['Sample person E','Security']];
@@ -141,7 +141,7 @@ const rest=()=>{const pin=new Set(focusCams().map(f=>f.c.id));return cams.filter
 function drawWall(){const w=$('wall'),list=rest(),N=list.length,W=w.clientWidth||1000,small=matchMedia('(max-width:899px)').matches,mode=$('per').value;
  let H=small?1e5:Math.max(170,w.clientHeight),g;
  if(small){const c=Math.max(2,Math.floor((W+GAP)/(190+GAP)));per=mode==='all'?N:mode==='auto'?Math.min(N,c*4):Math.min(N,+mode);g={c:Math.min(c,Math.max(per,2)),w:(W-(c-1)*GAP)/c}}
- else{if(mode==='all')per=N;else if(mode==='auto'){per=N;while(per>1&&fit(per,W,H).w<MIN)per--}else per=Math.min(N,+mode);g=fit(Math.max(per,1),W,H)}
+ else{if(mode==='all')per=N;else if(mode==='auto'){per=N;while(per>1&&fit(per,W,H).w<MIN)per--}else{per=Math.min(N,+mode);if(sel)while(per>1&&fit(per,W,H).w<MIN)per--}g=fit(Math.max(per,1),W,H)} // beside an alert, fewer rather than tiny ones
  pages=Math.max(1,Math.ceil(N/Math.max(per,1)));page=(page%pages+pages)%pages;
  shown=[...Array(Math.min(per,N))].map((_,i)=>list[(page*per+i)%N]);
  w.style.gridTemplateColumns=`repeat(${g.c},${Math.floor(g.w)}px)`;const tiny=g.w<150;
@@ -153,7 +153,7 @@ const onNow=()=>new Set(shown.map(c=>c.id).concat(focusCams().map(f=>f.c.id)));
 function miss(){const on=onNow(),m=cams.find(c=>c.mv>now()&&!on.has(c.id)&&(filter===''||(c.r&&c.r.id===filter))),b=$('miss');b.hidden=!m;if(m){b.textContent=`Movement off screen: ${name(m)}. Show`;b.dataset.m=m.id}}
 /* the small floor map, and the rooms under it */
 function drawRooms(){const on=onNow(),a=cur(),fl=floors();if(!fl.includes(mf))mf=fl[0]||1;const W=inWalls(map.b),F=map.floor(mf),l=map.b.inside.filter(i=>i.f===mf),fc=focusCams(),box=(i,c,x='')=>`<path class="${c}" ${x}d="${inRect(-inSize(i)[0]/2,-inSize(i)[1]/2,...inSize(i))}" transform="translate(${i.x} ${i.y})${i.ang?` rotate(${i.ang})`:''}"/>`,lead=fc[0]&&fc[0].c.f===mf?fc[0].c:null;
- fill($('fl'), fl.length>1?fl.map(f=>`<button data-f="${f}" aria-pressed="${f===mf}" aria-label="Floor ${f}">${f}</button>`).join(''):'');
+ fill($('fl'), fl.length>1?fl.map(f=>`<button data-f="${f}" aria-pressed="${f===mf}" aria-label="Floor ${f}">${f}</button>`).join(''):fl[0]>1?`<span class="sm one">Floor ${fl[0]}</span>`:'');
  fill($('mini'), `<svg viewBox="-1 -1 ${W[0]+2} ${W[1]+2}" role="group" aria-label="Floor ${mf}: cameras and rooms"><path class="out" d="${inRect(0,0,W[0],W[1])}"/>`
  +l.filter(i=>i.k==='room').map(i=>box(i,'r'+(filter===i.id?' pick':'')+(alerts.some(q=>q.r===i.id)?' hit':''),`data-r="${esc(i.id)}" `)).join('')+l.filter(i=>i.k==='racks').map(i=>box(i,'k')).join('')+l.filter(i=>CAM_UNIT[i.k]&&i.k!=='desk').map(i=>box(i,'u')).join('')
  +(lead?`<path class="cone" d="${F.shape(lead.info.it)}"/>`:'')

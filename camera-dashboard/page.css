@@ -55,7 +55,7 @@ body.wallmode #band,body.wallmode aside,body.wallmode nav{display:none}body.wall
 body.mapping #map{display:flex;flex:1;min-height:0}body.mapping :is(#band,#body,.wo){display:none}
 #map .inview:focus-visible{outline:0}#map .panel{flex:0 0 350px;overflow-y:auto;border-left:1px solid #d5dae1;background:#fff}
 #map .hd{font:600 20px/1.2 'Source Serif 4',Georgia,serif;margin:0;overflow-wrap:anywhere}#map .muted{font-size:13.5px}#map .ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#map .infields.three{grid-template-columns:repeat(3,minmax(0,1fr))}#map .infields.three .wide{grid-column:1/-1}#map .sh{margin:0 0 4px}#map .sees{font-size:14px;margin:4px 0;line-height:1.45}
+#map .sh{margin:0 0 4px}#map .sees{font-size:14px;margin:4px 0;line-height:1.45}
 #map .chk{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}#map .chk input{width:18px;height:18px;accent-color:#1b2e4b}#map .full{width:100%;margin-top:8px}#map .mrow{display:flex;gap:8px}#map .wrap{flex-wrap:wrap;margin-top:8px}#map .btn:disabled{opacity:.5;cursor:default}
 #map .fbtn{position:relative}#map .fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}#map .fbtn:focus-within{outline:3px solid #1d4ed8;outline-offset:2px}
 #map .key{display:inline-block;width:18px;height:4px;background:#d97706;vertical-align:middle;margin-right:2px}

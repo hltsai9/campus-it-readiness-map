@@ -55,12 +55,19 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
   var mid = clear.slice(n * 0.3 | 0, n * 0.7 | 0).sort(function (a, b) { return b - a; })[2] || 5, hy = clamp(ph * 0.84 - F * SC_EYE / mid, -F * 2.2, ph * 0.27);
   var at = function (q, h) { return [pw / 2 + F * q[0] / q[1], hy + F * (SC_EYE - h) / q[1]]; };
   var cut = function (pts) { var o = [], m = pts.length; pts.forEach(function (a, e) { var b = pts[(e + 1) % m]; if (a[1] >= NEAR) o.push(a); if ((a[1] >= NEAR) !== (b[1] >= NEAR)) { var s = (NEAR - a[1]) / (b[1] - a[1]); o.push([a[0] + (b[0] - a[0]) * s, NEAR]); } }); return o; };
-  var cap = function (v) { return scN(clamp(v, -900, 900)); };
-  var d = function (pts, h) { var o = cut(pts); return o.length < 3 ? '' : 'M' + o.map(function (q) { var p = at(q, h); return cap(p[0]) + ' ' + cap(p[1]); }).join('L') + 'z'; }; // lying flat at a height
-  var up = function (a, b, h0, h1) { // standing on the line from a to b
-    if (a[1] < NEAR && b[1] < NEAR) return ''; var s; if (a[1] < NEAR) { s = (NEAR - a[1]) / (b[1] - a[1]); a = [a[0] + (b[0] - a[0]) * s, NEAR]; } else if (b[1] < NEAR) { s = (NEAR - b[1]) / (a[1] - b[1]); b = [b[0] + (a[0] - b[0]) * s, NEAR]; }
-    var p = at(a, h0), q = at(b, h0), u = at(b, h1), v = at(a, h1); if (Math.max(p[0], q[0]) < -2 || Math.min(p[0], q[0]) > pw + 2) return '';
-    return 'M' + cap(p[0]) + ' ' + cap(p[1]) + 'L' + cap(q[0]) + ' ' + cap(q[1]) + 'L' + cap(u[0]) + ' ' + cap(u[1]) + 'L' + cap(v[0]) + ' ' + cap(v[1]) + 'z';
+  // Only what falls in the picture, cut off a little outside its edges, so that lines close to the camera keep their direction
+  var M = 6, edges = [[1, 0, M], [-1, 0, pw + M], [0, 1, M], [0, -1, ph + M]];
+  var shape = function (o) {
+    edges.forEach(function (g) { var now = []; o.forEach(function (a, e) { var b = o[(e + 1) % o.length], u = a[0] * g[0] + a[1] * g[1] + g[2], v = b[0] * g[0] + b[1] * g[1] + g[2]; if (u >= 0) now.push(a); if ((u >= 0) !== (v >= 0)) now.push([a[0] + (b[0] - a[0]) * u / (u - v), a[1] + (b[1] - a[1]) * u / (u - v)]); }); o = now; });
+    return o.length < 3 ? '' : 'M' + o.map(function (p) { return scN(p[0]) + ' ' + scN(p[1]); }).join('L') + 'z';
+  };
+  var ahead = function (a, b) { var s; if (a[1] < NEAR && b[1] < NEAR) return null; if (a[1] < NEAR) { s = (NEAR - a[1]) / (b[1] - a[1]); a = [a[0] + (b[0] - a[0]) * s, NEAR]; } else if (b[1] < NEAR) { s = (NEAR - b[1]) / (a[1] - b[1]); b = [b[0] + (a[0] - b[0]) * s, NEAR]; } return [a, b]; };
+  var d = function (pts, h) { return shape(cut(pts).map(function (q) { return at(q, h); })); }; // lying flat at a height
+  var up = function (a, b, h0, h1) { var q = ahead(a, b); return q ? shape([at(q[0], h0), at(q[1], h0), at(q[1], h1), at(q[0], h1)]) : ''; }; // standing on the line from a to b
+  var line2 = function (a, b, h0, h1) { // a line from a at one height to b at another
+    var q = ahead(a, b), p, t0 = 0, t1 = 1; if (!q) return ''; p = [at(q[0], h0), at(q[1], h1)];
+    edges.forEach(function (g) { var u = p[0][0] * g[0] + p[0][1] * g[1] + g[2], v = p[1][0] * g[0] + p[1][1] * g[1] + g[2]; if (u < 0 && v < 0) t1 = -1; else if (u < 0) t0 = Math.max(t0, u / (u - v)); else if (v < 0) t1 = Math.min(t1, u / (u - v)); });
+    if (t0 >= t1) return ''; p = [t0, t1].map(function (t) { return scN(p[0][0] + (p[1][0] - p[0][0]) * t) + ' ' + scN(p[0][1] + (p[1][1] - p[0][1]) * t); }); return 'M' + p[0] + 'L' + p[1];
   };
   var path = function (d, fill, x) { if (d) out += '<path d="' + d + '" fill="' + fill + '"' + (x || '') + '/>'; };
   var on = function (a, b, s) { return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; };
@@ -69,15 +76,15 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
   out += '<path d="M0 0h' + pw + 'v' + ph + 'H0z" fill="' + (SC_FLOOR[use] || SC_FLOOR.other) + '"/>'; if (hy > 0) out += '<path d="M0 0h' + pw + 'v' + scN(hy) + 'H0z" fill="#f7f9fb"/>';
   P.floor.forEach(function (o) { path(d(o.pts.map(cs), 0), o.c); });
   var near = function (x, y, l) { var q = cs([x, y]); return q[1] > -1 && q[1] < l && Math.abs(q[0]) < q[1] * pw / 2 / F + 2.5; };
-  for (x = Math.ceil(B.l / step) * step; x < B.r; x += step) for (y = Math.ceil(B.t / step) * step; y < B.b; y += step) if (near(x, y, 9)) { tiles += up(cs([x, y]), cs([Math.min(B.r, x + step), y]), 0, 0) + up(cs([x, y]), cs([x, Math.min(B.b, y + step)]), 0, 0); }
-  if (tiles) out += '<path d="' + tiles.replace(/L[^L]*L[^L]*z/g, '') + '" fill="none" stroke="#a9b4c2" stroke-width=".35"/>';
+  for (x = Math.ceil(B.l / step) * step; x < B.r; x += step) for (y = Math.ceil(B.t / step) * step; y < B.b; y += step) if (near(x, y, 9)) { tiles += line2(cs([x, y]), cs([Math.min(B.r, x + step), y]), 0, 0) + line2(cs([x, y]), cs([x, Math.min(B.b, y + step)]), 0, 0); }
+  if (tiles) out += '<path d="' + tiles + '" fill="none" stroke="#a9b4c2" stroke-width=".35"/>';
   // walls with their doors, and everything that stands in the room
   order.forEach(function (t) {
     var q = t.q, m = q.length, e, a, b, s, w, k, x;
     if (t.wall) {
       a = q[0]; b = q[1]; var L = Math.hypot(t.pts[1][0] - t.pts[0][0], t.pts[1][1] - t.pts[0][1]), ux = (t.pts[1][0] - t.pts[0][0]) / L, uy = (t.pts[1][1] - t.pts[0][1]) / L, seam = '';
       path(up(a, b, 0, SC_CEIL), Math.abs(ux * f[0] + uy * f[1]) > 0.7 ? '#d3dce5' : '#e5ebf1', ' stroke="#9aa7b8" stroke-width=".4"');
-      for (s = 1.2; s < L; s += 1.2) { x = on(a, b, s / L); if (x[1] > NEAR && x[1] < 14) seam += up(x, x, 0.1, SC_CEIL); }
+      for (s = 1.2; s < L; s += 1.2) { x = on(a, b, s / L); if (x[1] > NEAR && x[1] < 14) seam += line2(x, x, 0.1, SC_CEIL); }
       if (seam) out += '<path d="' + seam + '" fill="none" stroke="#bcc7d4" stroke-width=".35"/>';
       path(up(a, b, 0, 0.12), '#8a97a9');
       P.doors.forEach(function (o) {
@@ -101,7 +108,7 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
       if (rk) for (k = 0; k < rk; k++) {
         c0 = on(a, b, (k + 0.5) / rk); if (c0[1] < 0.4 || c0[1] > 22 || Math.abs(c0[0]) > c0[1] * pw / 2 / F + 1) continue;
         var g0 = on(a, b, (k + 0.1) / rk), g1 = on(a, b, (k + 0.9) / rk), nr = c0[1] < 9;
-        line += up(on(a, b, k / rk), on(a, b, k / rk), 0, t.h);
+        line += line2(on(a, b, k / rk), on(a, b, k / rk), 0, t.h);
         if (e === 0) { // the front: equipment behind the door, with lights
           for (j = 0; j < (nr ? 5 : 2); j++) { var h0 = nr ? 0.18 + j * 0.37 : 0.18 + j * 0.92; dark += up(g0, g1, h0, h0 + (nr ? 0.26 : 0.75)); }
           for (j = 0; j < (nr ? 5 : 3); j++) { var l0 = on(a, b, (k + 0.68) / rk), l1 = on(a, b, (k + 0.84) / rk), hh = (nr ? 0.29 : 0.4) + j * (nr ? 0.37 : 0.6); if ((k * 7 + j * 3) % 5 === 4) led2 += up(l0, l1, hh, hh + 0.07); else led += up(l0, l1, hh, hh + 0.07); }
@@ -110,12 +117,12 @@ function scPane(P, c, ang, fov, pw, ph, room, open) {
       else if (it.k === 'ups' || it.k === 'panel' || it.k === 'switchgear' || it.k === 'generator' || it.k === 'cooling' || it.k === 'chiller' || it.k === 'battery') {
         var nn = Math.max(1, Math.round(w / (it.k === 'battery' ? 0.5 : it.k === 'cooling' || it.k === 'chiller' ? 1.3 : 0.8)));
         for (k = 0; k < nn && !far; k++) {
-          var q0 = on(a, b, (k + 0.18) / nn), q1 = on(a, b, (k + 0.82) / nn); if (q0[1] < 0.3 || q1[1] < 0.3) continue; line += up(on(a, b, k / nn), on(a, b, k / nn), 0, t.h);
+          var q0 = on(a, b, (k + 0.18) / nn), q1 = on(a, b, (k + 0.82) / nn); if (q0[1] < 0.3 || q1[1] < 0.3) continue; line += line2(on(a, b, k / nn), on(a, b, k / nn), 0, t.h);
           if (it.k === 'battery') { for (j = 0; j < 3; j++) { dark += up(q0, q1, 0.12 + j * 0.4, 0.38 + j * 0.4); led2 += up(on(q0, q1, 0.1), on(q0, q1, 0.3), 0.38 + j * 0.4, 0.43 + j * 0.4); } }
           else if (it.k === 'cooling' || it.k === 'chiller') { for (j = 0; j < 5; j++) dark += up(q0, q1, 0.3 + j * 0.16, 0.38 + j * 0.16); led += up(on(q0, q1, 0.35), on(q0, q1, 0.65), t.h - 0.4, t.h - 0.25); }
-          else { dark += up(q0, q1, t.h - 0.6, t.h - 0.3); led += up(on(q0, q1, 0.35), on(q0, q1, 0.6), t.h - 0.85, t.h - 0.75); for (j = 0; j < 3; j++) line += up(q0, q1, 0.25 + j * 0.13, 0.25 + j * 0.13); }
+          else { dark += up(q0, q1, t.h - 0.6, t.h - 0.3); led += up(on(q0, q1, 0.35), on(q0, q1, 0.6), t.h - 0.85, t.h - 0.75); for (j = 0; j < 3; j++) line += line2(q0, q1, 0.25 + j * 0.13, 0.25 + j * 0.13); }
         }
-      } else if (it.k === 'shelf') for (j = 1; j < 4; j++) { line += up(a, b, j * 0.6, j * 0.6); for (k = 0; k < Math.floor(w / 0.9); k++) if ((k + j) % 3) led2 += up(on(a, b, (k * 0.9 + 0.1) / w), on(a, b, (k * 0.9 + 0.7) / w), j * 0.6 - 0.55, j * 0.6 - 0.15); }
+      } else if (it.k === 'shelf') for (j = 1; j < 4; j++) { line += line2(a, b, j * 0.6, j * 0.6); for (k = 0; k < Math.floor(w / 0.9); k++) if ((k + j) % 3) led2 += up(on(a, b, (k * 0.9 + 0.1) / w), on(a, b, (k * 0.9 + 0.7) / w), j * 0.6 - 0.55, j * 0.6 - 0.15); }
       path(dark, rk ? (e === 0 ? '#66758b' : '#c9d2dc') : it.k === 'cooling' || it.k === 'chiller' ? '#93a9bd' : '#4b5b70');
       if (line) out += '<path d="' + line + '" fill="none" stroke="' + (rk ? '#a9b5c5' : '#8a97a9') + '" stroke-width=".3"/>';
       path(led, '#58e0a0'); path(led2, it.k === 'shelf' ? '#e3c79d' : it.k === 'battery' ? '#d0574f' : e === 0 ? '#6cc6ff' : '#e58a3c');
