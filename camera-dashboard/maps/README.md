@@ -13,9 +13,29 @@ If the browser named it something like `room-map (1).js`, rename it to `room-map
 - **To see what a map file looks like**, open `sample-map.js`. It is made up.
 - **Drew it on the claude.ai page?** Press **Copy as text** there, and save the text as `room-map.js` here.
 
-## Connect your device website
+## Add your device list
 
-**Find a device** answers from a made-up list until this folder holds a file named **`device-lookup.js`**.
+**Find a device** answers from a made-up list until this folder holds a file named **`devices.csv`**. In Excel, save your list
+as CSV under that name, put it in this folder and reload the page. No code is needed.
+
+| Device | Rack |
+| --- | --- |
+| sample-switch-01 | Data hall 1-C07 |
+| sample-server-02 | Network room-M03 |
+
+- **Two columns:** the device name, and the room and rack in one value. The rack is what follows the last dash.
+- **Three columns also work:** `Device`, `Room` and `Rack`. Other columns are ignored.
+- **Room and rack names have to match the map.** Capitals, spaces and leading zeros don't matter, so `C07` finds `C-7`.
+- **The page has to come from a web server or your platform.** A page opened by double-clicking `index.html` can't read the
+  file by itself. Look up a device, and it offers a button to choose the file.
+- **To change the list**, replace the file and reload the page. Everyone who opens the page can read it.
+
+`sample-devices.csv` shows the format. It is made up.
+
+## Or connect your device website
+
+Instead of a list, or for devices that aren't in it, the page can ask your device website. It does so when this folder holds a
+file named **`device-lookup.js`**.
 
 1. Copy `sample-device-lookup.js` to `device-lookup.js` in this folder.
 2. Put in your website's address, with `{name}` where the device name goes, and where the room and rack stand in its answer.
@@ -28,5 +48,5 @@ If the browser named it something like `room-map (1).js`, rename it to `room-map
 - **Room and rack names have to match the map.** Capitals, spaces and leading zeros don't matter, so `Rack C7` finds `C-07`.
 - **Never put a password or an access key in the file.** Everyone who opens the page can read it.
 
-**This repository is public.** Git ignores `room-map.js` and `device-lookup.js`, so your real map and website aren't committed
+**This repository is public.** Git ignores `room-map.js`, `devices.csv` and `device-lookup.js`, so your real map, devices and website aren't committed
 by accident. That doesn't stop an upload through GitHub's website, so please don't upload them there.

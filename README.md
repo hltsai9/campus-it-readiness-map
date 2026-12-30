@@ -40,8 +40,9 @@ More in [camera-dashboard/maps](camera-dashboard/maps/README.md).
 Type a device name in **Find a device**, or paste a whole alert, and press Enter. The page takes the device name out of the
 text, looks up its room and rack, and shows the cameras that see the rack, the ways in and the rest of the room.
 
-Until you connect your own device website, the answers come from a made-up list with two devices in every rack of the map,
-such as `sample-switch-c07` and `sample-server-c07`. [camera-dashboard/maps](camera-dashboard/maps/README.md) says how to connect yours.
+Until you add your own device list, `maps/devices.csv`, the answers come from a made-up list with two devices in every rack of the map,
+such as `sample-switch-c07` and `sample-server-c07`. [camera-dashboard/maps](camera-dashboard/maps/README.md) says how to add
+yours, or how to connect a device website.
 
 ## If you still see an old look
 
@@ -55,8 +56,8 @@ The settings (the sliders at the top right) show the version of the page.
 
 ## Keep real data out of here
 
-**This repository is public.** Git ignores `maps/room-map.js` and `maps/device-lookup.js`, so your real map and your device
-website's address aren't committed by accident. That doesn't stop an upload through GitHub's website, so please keep them
+**This repository is public.** Git ignores `maps/room-map.js`, `maps/devices.csv` and `maps/device-lookup.js`, so your real map, your
+devices and your device website's address aren't committed by accident. That doesn't stop an upload through GitHub's website, so please keep them
 out of it there too.
 
 ## Files, in `camera-dashboard/`
@@ -68,7 +69,7 @@ out of it there too.
 | `icons.js` | The icons, and the labels that show on hover, on focus or while held |
 | `wall.js` | The camera wall, sample alerts and sample badge records |
 | `lookup.js` | Finds the device name in a text, asks for its room and rack, and finds them on the map |
-| `maps/` | The folder for your own map, `room-map.js`, and your device website, `device-lookup.js`, with made-up samples beside them |
+| `maps/` | The folder for your own map, `room-map.js`, and your device list, `devices.csv`, with made-up samples beside them |
 | `map.js` | The map view: its panel, reading and saving the map |
 | `cameras.js` | What each camera sees, worked out from the map |
 | `footage.js` | Works out each camera's realistic picture from the map, on the graphics card, and keeps the pictures |

@@ -218,22 +218,23 @@ for(const t of['pointerover','focusin'])$('body').addEventListener(t,e=>{const b
 /* ---------- find a device: from the text to a name, from the name to a room and rack, from there to the cameras */
 let asked=0;
 function findMsg(t,bad,more){const p=$('fmsg');p.hidden=!t;p.className=bad?'bad':'';fill(p,esc(t)+(more||''))}
-function openDevice(r){const L=self.DEVICE_LOOKUP,p=placeDevice(map.b.inside,r),said=[r.room,r.rack&&'rack '+r.rack].filter(Boolean).join(', '),a={k:'find',id:0,t:now(),d:r.name,res:r,r:null,it:null,f:null,src:L?'Room and rack from your device website':'Room and rack from the made-up list'};
+function openDevice(r){const L=self.DEVICE_LOOKUP,p=placeDevice(map.b.inside,r),said=[r.room,r.rack&&'rack '+r.rack].filter(Boolean).join(', '),a={k:'find',id:0,t:now(),d:r.name,res:r,r:null,it:null,f:null,src:r.src?`Room and rack from ${r.src}`:L?'Room and rack from your device website':'Room and rack from the made-up list'};
  if(p.none){findMsg(p.manyRooms?`${r.name} is in ${said}, but more than one place on the map has that name.`:`${r.name} is in ${said}, but the map has no such place. Check the names on the map.`,true);return false}
  if(p.it)spot(a,p.it,p.no);else Object.assign(a,{r:p.room.id,f:p.room.f,x:p.room.x,y:p.room.y});
  records(a);filter='';choose({q:a});
  findMsg(p.noRack?`The map has no rack ${r.rack} in ${inName(p.room)}, so these are the cameras of the whole room.`:p.noRoom?`The map has no room called ${r.room}, so this is the only rack ${r.rack} on it.`:p.many?`More than one rack ${r.rack} is drawn in that room. This is the first.`:'');return true}
-async function find(){const n=++asked,l=deviceNames($('dev').value,self.DEVICE_LOOKUP&&self.DEVICE_LOOKUP.names);
+async function find(){const n=++asked;await devicesReady;if(n!==asked)return;const l=deviceNames($('dev').value,self.DEVICE_LOOKUP&&self.DEVICE_LOOKUP.names,deviceList.map);
  if(!l.length){findMsg($('dev').value.trim()?'There is no device name in this text. Type the name on its own.':'Type a device name, or paste an alert.',true);return}
  $('go').disabled=true;findMsg(`Looking for ${l[0]}`);let r=null,err='';try{r=await findDevice(l,map.b.inside)}catch(e){err=e.message||'The lookup did not work.'}
  if(n!==asked)return;$('go').disabled=false;
  if(err)findMsg(err,true);
- else if(!r)findMsg(l.length>1?`None of these is a known device: ${l.join(', ')}.`:`${l[0]} is not a known device.`,true);
+ else if(!r){const own=location.protocol==='file:'&&!deviceList.map&&!self.DEVICE_LOOKUP;findMsg((l.length>1?`None of these is a known device: ${l.join(', ')}.`:`${l[0]} is not a known device.`)+(deviceList.error?' '+deviceList.error:'')+(own?' A page opened straight from a folder can’t read devices.csv by itself.':''),true,own?'<button type="button" data-csv>Choose devices.csv</button>':'')}
  else if(openDevice(r)){const o=l.filter(x=>x!==r.name&&x.split('.')[0]!==r.name);if(o.length&&$('fmsg').hidden)findMsg('Also in the text:',false,o.map(x=>`<button type="button" data-dev="${esc(x)}">${esc(x)}</button>`).join(''));$('say').textContent=`${r.name}: ${place(cur())}`;draw()}}
 $('find').onsubmit=e=>{e.preventDefault();find()};
 $('dev').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();find()}};
-$('fmsg').onclick=e=>{const b=e.target.closest('[data-dev]');if(b){$('dev').value=b.dataset.dev;find()}};
-function hint(){const i=map.b.inside.find(i=>i.k==='racks'&&i.name)||map.b.inside.find(i=>i.k==='racks');$('dev').placeholder='Device or alert';$('dev').dataset.tip='Type a device name, or paste an alert'+(!self.DEVICE_LOOKUP&&i?`, like ${sampleDevice(i,inRackNo(i,Math.min(6,i.n-1)),'switch')}`:'')}
+$('fmsg').onclick=e=>{const b=e.target.closest('[data-dev]');if(b){$('dev').value=b.dataset.dev;find()}
+ if(e.target.closest('[data-csv]')){const i=document.createElement('input');i.type='file';i.accept='.csv,.txt';i.onchange=async()=>{const f=i.files[0];if(!f)return;useDevices(await f.text());hint();if(deviceList.error)findMsg(deviceList.error,true,'<button type="button" data-csv>Choose another file</button>');else find()};i.click()}};
+function hint(){const i=map.b.inside.find(i=>i.k==='racks'&&i.name)||map.b.inside.find(i=>i.k==='racks');$('dev').placeholder='Device or alert';$('dev').dataset.tip='Type a device name, or paste an alert'+(!self.DEVICE_LOOKUP&&!deviceList.map&&i?`, like ${sampleDevice(i,inRackNo(i,Math.min(6,i.n-1)),'switch')}`:'')}
 $('per').onchange=()=>{page=0;drawWall()};$('sec').onchange=()=>{left=+$('sec').value;drawWall()};
 const go=n=>{page+=n;left=+$('sec').value;drawWall()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('pause').onclick=()=>{paused=!paused;iconOn($('pause'),paused?'play':'pause',paused?'Start changing cameras again':'Stop changing cameras');showTip($('pause'));drawWall()};
@@ -279,12 +280,12 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
 if(map.fileError){const p=document.createElement('p');p.className='gap w';p.textContent=map.fileError;$('body').before(p)}
 /* which version this is, and whether all files are from the same one */
-const VERSION='2026-12-30.1147',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
+const VERSION='2026-12-30.1425',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
 $('ver').textContent=`Version ${VERSION}`;
 function note(t){const n=$('note');n.hidden=!t;fill(n,t?`${esc(t)}<button type="button" id="gotit">Hide</button>`:'');if(t)$('gotit').onclick=()=>note('')}
 if(vers.some(v=>v!==VERSION))note('Some files of this page are from an older version. Reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac). If this stays, replace the whole folder and keep only your maps folder.');
 else if(!foot.on&&cams0())note(SIMPLE);
-build();hint();alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
+build();hint();devicesReady.then(hint);alerts=[{id:++aid,k:'soft',t:now()-11*6e4,seen:true,r:null,it:null,f:null}];
 route();$('clock').textContent=hms(now());setInterval(tick,1000);
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.body.classList.contains('mapping'))drawWall()},60)});ro.observe($('screen'));
 }

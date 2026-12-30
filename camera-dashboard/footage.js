@@ -1,6 +1,6 @@
 // The camera pictures: a small light simulation of the room each camera hangs in, taken from the map and worked out by the graphics card.
 // Nothing is loaded for it. Each picture is worked out once, kept, and shown again when its camera comes back.
-var FT_VERSION = '2026-12-30.1147';
+var FT_VERSION = '2026-12-30.1425';
 var FT_EYE = 2.5, FT_CEIL = 3.2, FT_MAX = 56;
 var FT_HEAD = 'precision highp float;\n#define NB ' + FT_MAX + '\n';
 var FT_TRACE = FT_HEAD + [

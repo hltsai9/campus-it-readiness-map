@@ -1,10 +1,15 @@
-// Finds a device's room and rack from what a person types or pastes. The real lookup is described in maps/device-lookup.js
-// (see maps/sample-device-lookup.js). Without that file the answers come from a made-up list.
+// Finds a device's room and rack from what a person types or pastes. The real devices come from the list maps/devices.csv, or
+// from a website described in maps/device-lookup.js. Without either file the answers come from a made-up list. See maps/README.md.
 var LOOKUP_MAX = 5; // names tried from one text
 // The device names in a text, the likeliest first: those after a word like "host", then anything that looks like a name
-function deviceNames(text, pattern) {
+function deviceNames(text, pattern, known) {
   text = String(text || '').slice(0, 20000).trim(); if (!text) return [];
   var out = [], add = function (n) { n = String(n || '').replace(/^[\s"'([<]+|[\s"')\]>.,;:]+$/g, ''); if (n && n.length < 120 && !out.some(function (o) { return o.toLowerCase() === n.toLowerCase(); })) out.push(n); };
+  if (known && /\s/.test(text)) { // names from the device list come first, whatever they look like
+    if (known.has(text.toLowerCase())) return [text];
+    text.split(/[\s,;=()[\]<>"'|]+/).forEach(function (w) { w = w.replace(/^[.:]+|[.:]+$/g, ''); if (out.length < LOOKUP_MAX && w && (known.has(w.toLowerCase()) || known.has(w.split('.')[0].toLowerCase()) || known.has(w.replace(/^[^:]*:/, '').toLowerCase()))) add(known.has(w.toLowerCase()) || w.indexOf(':') < 0 ? w : w.replace(/^[^:]*:/, '')); });
+    if (out.length) return out;
+  }
   if (pattern) { // the person's own pattern, over and over through the text
     for (var rest = text, m; rest && (m = rest.match(pattern)) && out.length < LOOKUP_MAX;) { if (pattern.global) { m.forEach(add); break; } add(m[1] || m[0]); rest = rest.slice(m.index + Math.max(1, m[0].length)); }
     if (out.length) return out.slice(0, LOOKUP_MAX);
@@ -28,6 +33,41 @@ function sampleLookup(list, name) {
   list.forEach(function (it) { if (it.k !== 'racks' || hit) return; for (var i = 0; i < it.n; i++) { var no = inRackNo(it, i); if (sampleSlug(it, no) === m[2].toLowerCase()) { var r = inRoomAt(list.filter(function (q) { return q.f === it.f; }), it.x, it.y); hit = { room: r ? inName(r) : '', rack: inRackTag(it, no) }; return; } } });
   return hit;
 }
+// ---- the list in maps/devices.csv ----
+var DEVICE_FILE = 'maps/devices.csv', deviceList = { map: null, error: '' }; // map: device name in small letters -> { name, room, rack }
+function csvRows(text) { // the cells of every row. Reads commas, semicolons or tabs, and cells in quotes.
+  text = String(text).replace(/^\uFEFF/, ''); var top = text.split(/\r?\n/, 1)[0], sep = ['\t', ';', ','].reduce(function (a, b) { return top.split(b).length > top.split(a).length ? b : a; }), rows = [], row = [], cell = '', q = false, i, c;
+  for (i = 0; i <= text.length; i++) { c = text[i];
+    if (q && c !== undefined) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else q = false; }
+    else if (c === '"' && !cell.trim()) { q = true; cell = ''; }
+    else if (c === sep || c === '\n' || c === undefined) { row.push(cell.trim()); cell = ''; if (c !== sep) { if (row.some(Boolean)) rows.push(row); row = []; } }
+    else cell += c;
+  } return rows;
+}
+function splitPlace(v) { // "xxx-DC1-R1-A01" is rack A01 in room xxx-DC1-R1, and "A-01" is only a rack
+  var m = /^(?:(.+)[-_\/\s])?([A-Za-z]{1,3}[-_ ]?\d{1,3})$/.exec(v); if (m) return { room: m[1] || '', rack: m[2] };
+  var cut = v.lastIndexOf('-'); return cut > 0 ? { room: v.slice(0, cut), rack: v.slice(cut + 1) } : { room: '', rack: v };
+}
+function readDevices(text) { // gives the map, or throws a sentence that says what is wrong with the file
+  var rows = csvRows(text), head = (rows[0] || []).map(function (s) { return /\d/.test(s) ? '' : s.toLowerCase().replace(/[^a-z]+/g, ' ').trim(); }), col = function (l) { for (var i = 0; i < l.length; i++) { var k = head.indexOf(l[i]); if (k >= 0) return k; } return -1; }, out = new Map();
+  var name = col(['device name', 'device', 'devicename', 'hostname', 'host name', 'host', 'server name', 'server', 'ci name', 'ci', 'asset name', 'asset', 'name']), room = col(['room', 'room name', 'room id', 'data hall', 'hall']), rack = col(['rack', 'rack number', 'rack no', 'rack name', 'rack id', 'cabinet']), place = col(['room rack', 'roomrack', 'rack location', 'location', 'place', 'position']);
+  if (name >= 0 || room >= 0 || rack >= 0 || place >= 0) { rows.shift(); if (name < 0) throw new Error('has no column called Device'); if (rack < 0) rack = place; if (rack < 0 && room < 0) throw new Error('has no column called Rack'); }
+  else { name = 0; if ((rows[0] || []).length > 2) { room = 1; rack = 2; } else rack = 1; }
+  rows.forEach(function (r) {
+    var n = r[name], a = room >= 0 ? r[room] || '' : '', b = rack >= 0 ? r[rack] || '' : '', p; if (!n || !(a || b) || out.has(n.toLowerCase())) return;
+    if (!a) { p = splitPlace(b); a = p.room; b = p.rack; } else if (b.toLowerCase().indexOf(a.toLowerCase()) === 0) b = b.slice(a.length).replace(/^[-_\/\s]+/, '');
+    out.set(n.toLowerCase(), { name: n, room: a, rack: b });
+  });
+  if (!out.size) throw new Error('has no devices in it'); return out;
+}
+function useDevices(text) { try { deviceList = { map: readDevices(text), error: '' }; } catch (e) { deviceList = { map: null, error: 'The file devices.csv ' + e.message + '.' }; } return deviceList; }
+// Asks for the file once, when the page opens. No such file is fine.
+var devicesReady = (async function () {
+  if (typeof fetch !== 'function' || !/^https?:$/.test(location.protocol)) return;
+  try { var res = await fetch(DEVICE_FILE, { cache: 'no-cache', credentials: 'same-origin' }), text = res.ok ? await res.text() : ''; if (/^\s*</.test(text)) text = ''; // a page in place of the file means that there is none
+    if (text.trim()) useDevices(text); else if (res.ok || res.status === 404) return; else deviceList.error = 'The file devices.csv could not be opened (' + res.status + ').'; } catch (e) {}
+})();
+function listedDevice(n) { return deviceList.map ? deviceList.map.get(n.toLowerCase()) || null : null; }
 // ---- the real lookup ----
 function lookupPart(how, json, text) { // how: "data.room" in a JSON answer, or a pattern to find in a page's text
   if (!how) return ''; if (typeof how === 'function') return how(json, text) || '';
@@ -52,10 +92,10 @@ async function askLookup(L, name) {
 }
 // The first of the names that the lookup knows. A name like switch-07.example.com is also tried without what follows the first dot.
 async function findDevice(names, list) {
-  var L = window.DEVICE_LOOKUP, ask = L ? function (n) { return askLookup(L, n); } : async function (n) { return sampleLookup(list, n); };
+  var L = window.DEVICE_LOOKUP, ask = async function (n) { var r = listedDevice(n); return r ? { room: r.room, rack: r.rack, src: 'devices.csv' } : L ? askLookup(L, n) : deviceList.map ? null : sampleLookup(list, n); };
   for (var i = 0; i < names.length; i++) {
     var n = names[i], r = await ask(n), dot = n.indexOf('.'); if (!r && dot > 0 && /[A-Za-z]/.test(n.slice(0, dot))) { r = await ask(n.slice(0, dot)); if (r) n = n.slice(0, dot); }
-    if (r) return { name: n, room: r.room, rack: r.rack };
+    if (r) return { name: n, room: r.room, rack: r.rack, src: r.src || '' };
   }
   return null;
 }
