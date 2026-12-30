@@ -14,10 +14,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: webkit, map: fab21, look: current, on: macos-15, part: flights }
-          - { browser: webkit, map: fab21, look: current, on: macos-15, part: flights2 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: flights }
-          - { browser: chromium, map: fab21, look: current, on: ubuntu-latest, part: flights }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full0 }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full1 }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full2 }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full3 }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full4 }
+          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full5 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full0 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full1 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full2 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full3 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full4 }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full5 }
+          - { browser: webkit, map: fab21, look: current, on: macos-15, part: full }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 18
     env: { LOOK: "${{ matrix.look }}", PART: "${{ matrix.part }}" }

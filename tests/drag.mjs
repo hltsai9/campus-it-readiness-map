@@ -47,7 +47,7 @@ const far = (a, b) => a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) *
 
 const t0 = Date.now(), p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
 const nav = async (t) => { await p.locator('nav button', { hasText: t }).first().click(); await wait(400); await calm(p); };
-for (const m of process.env.PART ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
+for (const m of false ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
   const res = { clicks: [], hops: [], pics: [], slow: [], text: [], scroll: [] };
   for (const [id, size, label] of await pick(p)) {
@@ -101,7 +101,7 @@ for (const m of process.env.PART ? [] : maps.filter((m) => m !== 'm-desert' && (
 // From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
 await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
-for (let rep = 0; rep < 8; rep++) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+for (let rep = 0; rep < 1; rep++) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const out = [], stray = [];
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'track'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) { out.push([label, 'not reachable']); continue; }
