@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-version="2026-12-30.1441"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-version="2026-12-30.1451"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data center camera dashboard</title>
 <meta name="claude:search" content="Interactive prototype of a data center camera wall for first-line support, with a floor plan editor. People draw rooms, racks and cameras on a map, and each camera gets a realistic picture of its room, worked out in the browser. A sample alert or a device name brings the cameras that see that rack to the front, with who was in the room. Quiet, neutral look in dark or light, similar to a video management system or NOC monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="tool.css?v=202612301441"><link rel="stylesheet" href="page.css?v=202612301441"></head><body>
+<link rel="stylesheet" href="tool.css?v=202612301451"><link rel="stylesheet" href="page.css?v=202612301451"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <header class="w"><h1>Data center cameras</h1><form id="find"><button id="go" class="ib" data-i="search" aria-label="Show the cameras around this device"></button><label class="vh" for="dev">Find a device</label><textarea id="dev" rows="1" maxlength="20000" spellcheck="false" autocomplete="off"></textarea></form>
 <div id="turn" class="wo" role="group" aria-label="Cameras on screen"><button type="button" id="miss" class="ib" data-i="walk" aria-label="Movement off screen" hidden></button><button type="button" id="prev" class="ib" data-i="prev" aria-label="Previous cameras"></button><span id="pg"></span><button type="button" id="next" class="ib" data-i="next" aria-label="Next cameras"></button><button type="button" id="pause" class="ib" data-i="pause" aria-label="Stop changing cameras"></button></div>
@@ -14,12 +14,12 @@
 <p id="note" class="w" role="status" hidden></p>
 <p id="fmsg" class="w" role="status" hidden></p>
 <div id="body" class="w"><aside id="aside" aria-label="Alerts and small map"><section id="asec"><div class="row"><div class="chips" id="src"></div><button type="button" id="try" class="ib" data-i="test" aria-label="Try a sample alert" aria-expanded="false" aria-controls="tryit"></button></div><div id="tryit" class="try" hidden><label class="vh" for="kind">Sample alert</label><select id="kind"></select><button type="button" id="send" class="ib" data-i="send" aria-label="Send this sample alert"></button></div><div id="alerts"></div></section>
-<section id="rsec"><div class="row"><span id="fl"></span><button type="button" id="rl" class="ib" data-i="list" aria-label="List of rooms" aria-expanded="false" aria-controls="rooms"></button></div><div id="mini"></div><div id="rooms" hidden></div></section></aside>
+<section id="rsec"><div class="row"><span id="fl"></span><button type="button" id="nums" class="ib" data-i="hash" data-nums aria-label="Show row and rack numbers" aria-pressed="false"></button><button type="button" id="rl" class="ib" data-i="list" aria-label="List of rooms" aria-expanded="false" aria-controls="rooms"></button></div><div id="mini"></div><div id="rooms" hidden></div></section></aside>
 <main><div id="screen"><div id="focus" hidden></div><div id="wall"></div></div></main></div>
 <div id="off" class="w"><button type="button" id="unwall" class="ib" data-i="small" aria-label="Leave wall screen"></button></div>
 <div id="map"></div>
 <div id="say" class="vh" aria-live="polite"></div>
 <!-- your own map, if there is one: see maps/README.md --><script src="maps/room-map.js" onload="self.cameraMapError=!self.CAMERA_MAP"></script>
 <!-- your own device website, if there is one: see maps/README.md --><script src="maps/device-lookup.js"></script>
-<script src="dom.js?v=202612301441"></script><script src="icons.js?v=202612301441"></script><script src="drawing.js?v=202612301441"></script><script src="cameras.js?v=202612301441"></script><script src="lookup.js?v=202612301441"></script><script src="scene.js?v=202612301441"></script><script src="tracer.js?v=202612301441"></script><script src="footage.js?v=202612301441"></script><script src="view3d.js?v=202612301441"></script><script src="map.js?v=202612301441"></script><script src="wall.js?v=202612301441"></script>
+<script src="dom.js?v=202612301451"></script><script src="icons.js?v=202612301451"></script><script src="drawing.js?v=202612301451"></script><script src="cameras.js?v=202612301451"></script><script src="lookup.js?v=202612301451"></script><script src="scene.js?v=202612301451"></script><script src="tracer.js?v=202612301451"></script><script src="footage.js?v=202612301451"></script><script src="view3d.js?v=202612301451"></script><script src="map.js?v=202612301451"></script><script src="wall.js?v=202612301451"></script>
 </body></html>

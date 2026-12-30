@@ -2,7 +2,7 @@
 // such as a script, an event handler or a link to another place, is left out, and all text goes in as plain text.
 var DOM_TAGS = {}, DOM_ATTRS = {}, DOM_VOID = { br: 1, input: 1 };
 'b br button canvas div em h2 h3 i input label optgroup option p section select small span textarea svg g path circle rect text title use symbol defs'.split(' ').forEach(function (t) { DOM_TAGS[t] = 1; });
-'class id role hidden style title type value for width height viewBox preserveAspectRatio fill stroke opacity d x y cx cy r transform tabindex disabled checked selected placeholder maxlength min max step rows readonly spellcheck accept label text-anchor font-size font-family font-weight stroke-width stroke-linecap stroke-linejoin stroke-dasharray'.split(' ').forEach(function (a) { DOM_ATTRS[a] = 1; });
+'class id role hidden style title type value for width height viewBox preserveAspectRatio fill stroke opacity d x y cx cy r rx transform tabindex disabled checked selected placeholder maxlength min max step rows readonly spellcheck accept label text-anchor font-size font-family font-weight stroke-width stroke-linecap stroke-linejoin stroke-dasharray'.split(' ').forEach(function (a) { DOM_ATTRS[a] = 1; });
 function domText(s) { return s.indexOf('&') < 0 ? s : s.replace(/&#(\d+);/g, function (m, n) { return String.fromCodePoint(Number(n)); }).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); }
 function domFrom(markup, inSvg) { // inSvg: the elements go inside a drawing
   var out = document.createDocumentFragment(), at = out, svg = inSvg ? 1 : 0, last = 0, m, a, el;
