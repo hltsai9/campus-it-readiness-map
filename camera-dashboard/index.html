@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-version="2026-12-30.1425"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-version="2026-12-30.1441"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Data center camera dashboard</title>
 <meta name="claude:search" content="Interactive prototype of a data center camera wall for first-line support, with a floor plan editor. People draw rooms, racks and cameras on a map, and each camera gets a realistic picture of its room, worked out in the browser. A sample alert or a device name brings the cameras that see that rack to the front, with who was in the room. Quiet, neutral look in dark or light, similar to a video management system or NOC monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="tool.css?v=202612301425"><link rel="stylesheet" href="page.css?v=202612301425"></head><body>
+<link rel="stylesheet" href="tool.css?v=202612301441"><link rel="stylesheet" href="page.css?v=202612301441"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <header class="w"><h1>Data center cameras</h1><form id="find"><button id="go" class="ib" data-i="search" aria-label="Show the cameras around this device"></button><label class="vh" for="dev">Find a device</label><textarea id="dev" rows="1" maxlength="20000" spellcheck="false" autocomplete="off"></textarea></form>
 <div id="turn" class="wo" role="group" aria-label="Cameras on screen"><button type="button" id="miss" class="ib" data-i="walk" aria-label="Movement off screen" hidden></button><button type="button" id="prev" class="ib" data-i="prev" aria-label="Previous cameras"></button><span id="pg"></span><button type="button" id="next" class="ib" data-i="next" aria-label="Next cameras"></button><button type="button" id="pause" class="ib" data-i="pause" aria-label="Stop changing cameras"></button></div>
@@ -21,5 +21,5 @@
 <div id="say" class="vh" aria-live="polite"></div>
 <!-- your own map, if there is one: see maps/README.md --><script src="maps/room-map.js" onload="self.cameraMapError=!self.CAMERA_MAP"></script>
 <!-- your own device website, if there is one: see maps/README.md --><script src="maps/device-lookup.js"></script>
-<script src="dom.js?v=202612301425"></script><script src="icons.js?v=202612301425"></script><script src="drawing.js?v=202612301425"></script><script src="cameras.js?v=202612301425"></script><script src="lookup.js?v=202612301425"></script><script src="scene.js?v=202612301425"></script><script src="tracer.js?v=202612301425"></script><script src="footage.js?v=202612301425"></script><script src="view3d.js?v=202612301425"></script><script src="map.js?v=202612301425"></script><script src="wall.js?v=202612301425"></script>
+<script src="dom.js?v=202612301441"></script><script src="icons.js?v=202612301441"></script><script src="drawing.js?v=202612301441"></script><script src="cameras.js?v=202612301441"></script><script src="lookup.js?v=202612301441"></script><script src="scene.js?v=202612301441"></script><script src="tracer.js?v=202612301441"></script><script src="footage.js?v=202612301441"></script><script src="view3d.js?v=202612301441"></script><script src="map.js?v=202612301441"></script><script src="wall.js?v=202612301441"></script>
 </body></html>

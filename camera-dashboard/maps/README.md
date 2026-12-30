@@ -28,6 +28,7 @@ as CSV under that name, put it in this folder and reload the page. No code is ne
 - **Room and rack names have to match the map.** Capitals, spaces and leading zeros don't matter, so `C07` finds `C-7`.
 - **The page has to come from a web server or your platform.** A page opened by double-clicking `index.html` can't read the
   file by itself. Look up a device, and it offers a button to choose the file.
+- **If a device isn't found**, the page says whether it read the file, how many devices are in it, and which names come close.
 - **To change the list**, replace the file and reload the page. Everyone who opens the page can read it.
 
 `sample-devices.csv` shows the format. It is made up.

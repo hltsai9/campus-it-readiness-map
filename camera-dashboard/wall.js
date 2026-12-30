@@ -228,12 +228,12 @@ async function find(){const n=++asked;await devicesReady;if(n!==asked)return;con
  $('go').disabled=true;findMsg(`Looking for ${l[0]}`);let r=null,err='';try{r=await findDevice(l,map.b.inside)}catch(e){err=e.message||'The lookup did not work.'}
  if(n!==asked)return;$('go').disabled=false;
  if(err)findMsg(err,true);
- else if(!r){const own=location.protocol==='file:'&&!deviceList.map&&!self.DEVICE_LOOKUP;findMsg((l.length>1?`None of these is a known device: ${l.join(', ')}.`:`${l[0]} is not a known device.`)+(deviceList.error?' '+deviceList.error:'')+(own?' A page opened straight from a folder can’t read devices.csv by itself.':''),true,own?'<button type="button" data-csv>Choose devices.csv</button>':'')}
+ else if(!r){const like=l.length>1?[]:likeDevice(l[0]),st=lookupState(),bt=(d,t)=>`<button type="button" ${d}>${esc(t)}</button>`;findMsg((l.length>1?`None of these is a known device: ${l.join(', ')}.`:`${l[0]} is not a known device.`)+(st?' '+st:'')+(like.length?' Close to it:':''),true,like.map(x=>bt(`data-dev="${esc(x)}"`,x)).join('')+(location.protocol==='file:'&&!deviceList.map?bt('data-csv','Choose devices.csv'):''))}
  else if(openDevice(r)){const o=l.filter(x=>x!==r.name&&x.split('.')[0]!==r.name);if(o.length&&$('fmsg').hidden)findMsg('Also in the text:',false,o.map(x=>`<button type="button" data-dev="${esc(x)}">${esc(x)}</button>`).join(''));$('say').textContent=`${r.name}: ${place(cur())}`;draw()}}
 $('find').onsubmit=e=>{e.preventDefault();find()};
 $('dev').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();find()}};
 $('fmsg').onclick=e=>{const b=e.target.closest('[data-dev]');if(b){$('dev').value=b.dataset.dev;find()}
- if(e.target.closest('[data-csv]')){const i=document.createElement('input');i.type='file';i.accept='.csv,.txt';i.onchange=async()=>{const f=i.files[0];if(!f)return;useDevices(await f.text());hint();if(deviceList.error)findMsg(deviceList.error,true,'<button type="button" data-csv>Choose another file</button>');else find()};i.click()}};
+ if(e.target.closest('[data-csv]')){const i=document.createElement('input');i.type='file';i.accept='.csv,.txt';i.onchange=async()=>{const f=i.files[0];if(!f)return;useDevices(fileText(await f.arrayBuffer()));hint();if(deviceList.error)findMsg(deviceList.error,true,'<button type="button" data-csv>Choose another file</button>');else find()};i.click()}};
 function hint(){const i=map.b.inside.find(i=>i.k==='racks'&&i.name)||map.b.inside.find(i=>i.k==='racks');$('dev').placeholder='Device or alert';$('dev').dataset.tip='Type a device name, or paste an alert'+(!self.DEVICE_LOOKUP&&!deviceList.map&&i?`, like ${sampleDevice(i,inRackNo(i,Math.min(6,i.n-1)),'switch')}`:'')}
 $('per').onchange=()=>{page=0;drawWall()};$('sec').onchange=()=>{left=+$('sec').value;drawWall()};
 const go=n=>{page+=n;left=+$('sec').value;drawWall()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
@@ -280,7 +280,7 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
 if(map.fileError){const p=document.createElement('p');p.className='gap w';p.textContent=map.fileError;$('body').before(p)}
 /* which version this is, and whether all files are from the same one */
-const VERSION='2026-12-30.1425',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
+const VERSION='2026-12-30.1441',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
 $('ver').textContent=`Version ${VERSION}`;
 function note(t){const n=$('note');n.hidden=!t;fill(n,t?`${esc(t)}<button type="button" id="gotit">Hide</button>`:'');if(t)$('gotit').onclick=()=>note('')}
 if(vers.some(v=>v!==VERSION))note('Some files of this page are from an older version. Reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac). If this stays, replace the whole folder and keep only your maps folder.');
