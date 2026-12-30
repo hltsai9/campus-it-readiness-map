@@ -1,4 +1,4 @@
-.panel{flex:0 0 400px;min-width:0;min-height:0;max-width:440px;transition:flex-basis .25s ease,max-width .25s ease;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto;overscroll-behavior:contain}
+.panel{flex:0 0 400px;min-width:0;min-height:0;max-width:440px;background:#FFFFFF;border-left:1px solid #D5DAE1;overflow-y:auto;overscroll-behavior:contain}
 .brow{display:block;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #E4E7EC;background:#FFFFFF;cursor:pointer;text-align:left}
 .brow:hover{background:#F7F8FA}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#344054;white-space:nowrap}

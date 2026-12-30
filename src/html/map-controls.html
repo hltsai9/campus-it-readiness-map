@@ -1,5 +1,5 @@
     <div class="brctl" data-ov="1" onPointerDown="{{ stop }}">
-      <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}"><div class="card hintcard">{{ hint }}</div></sc-if>
+      <sc-if value="{{ hintOpen }}" hint-placeholder-val="{{ false }}"><div class="card hintcard">{{ hint }}<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}"><p class="hinttr"><button type="button" class="link-btn" data-tip="For finding out why something moved. It holds positions, clicks and your browser’s version, no names" onClick="{{ copyTrail }}">Copy what the mouse did</button><span role="status">{{ trailMsg }}</span></p></sc-if></div></sc-if>
       <div class="card strip" role="toolbar" aria-label="Map view" aria-orientation="vertical">
         <sc-if value="{{ histTrack }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ histAny }}" hint-placeholder-val="{{ false }}">
           <button type="button" class="ib" data-tip="{{ undoTitle }}" aria-label="Undo" disabled="{{ cantUndo }}" onClick="{{ doUndo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>

@@ -1142,7 +1142,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       lblCardsCls: s.labelMode !== 'names' ? 'on' : '', lblNamesCls: s.labelMode === 'names' ? 'on' : '',
       setLblCards: function () { self.setState({ labelMode: 'cards' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'cards'); } catch (e) {} },
       setLblNames: function () { self.setState({ labelMode: 'names' }); try { window.localStorage.setItem('campus-it-readiness:labels', 'names'); } catch (e) {} },
-      hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen }); },
+      hintOpen: !!s.hintOpen, toggleHint: function () { self.setState({ hintOpen: !self.state.hintOpen, trailMsg: '' }); }, copyTrail: function () { self.copyTrail(); }, trailMsg: s.trailMsg || '',
       toggleStepEdit: function () { self.setState({ stepEdit: !self.state.stepEdit, showTplPick: false }); },
       showTplPick: !!s.showTplPick, toggleTplPick: function () { self.setState({ showTplPick: !self.state.showTplPick }); },
 

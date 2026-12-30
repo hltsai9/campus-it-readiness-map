@@ -1,6 +1,11 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   onDown(e) {
     this.slideEnd(this.drag);
+    this._pid = e.pointerId;
+    this.pressed(e);
+    if (this.state.mode === 'edit') this.trail('press', e);
+  }
+  pressed(e) {
     this._hTok = null; this._fitSoon = false;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     if (this._fol) { this.state.view = this.folView(); this.setState({ view: this.state.view }); } // count from what is on screen
@@ -143,10 +148,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!dr) return;
     // The button was let go where the page couldn't see it: stop here, or the object would follow the pointer around
     if (e.pointerType === 'mouse' && e.buttons === 0 && !dr.wait) { this.onUp(e); return; }
+    if (this.state.mode === 'edit') this.trail('move', e);
+    if (this.steady(dr, e)) this.onMoveTo(dr, e);
+  }
+  onMoveTo(dr, e) {
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
     // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
-    if (!dr.moved && Math.abs(dx) + Math.abs(dy) < (dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6)) return;
-    if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.moved = true; dr.x0 = e.clientX; dr.y0 = e.clientY; return; } // starts from here, so it doesn't jump
+    var far = Math.abs(dx) + Math.abs(dy), hold = dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6;
+    if (!dr.moved && far < hold) return;
+    // It starts from where the hand went past that distance, so it doesn't jump. On a slow page the first news of the pointer comes from
+    // much farther on: starting from there would leave the object behind by all of that.
+    if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.x0 += dx * hold / far; dr.y0 += dy * hold / far; dx = e.clientX - dr.x0; dy = e.clientY - dr.y0; }
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
@@ -212,7 +224,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   onUp(e) {
     var dr = this.drag;
+    if (dr) this.steadyEnd(dr, e);
     this.slideEnd(dr);
+    if (dr && this.state.mode === 'edit') this.trail(e.type === 'pointercancel' ? 'broken off' : 'let go', e);
     this.drag = null;
     if (!dr) return;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}

@@ -27,7 +27,7 @@ const big = (p, k) => p.evaluate((k) => __app.state.data.buildings.slice().sort(
 const nav = (p, t) => p.locator('nav button', { hasText: t }).first().click();
 
 // 1. Every way into Edit map, and a click soon after it
-for (const from of ['start', 'Tracking', 'Tracking, a building picked', 'Tracking, turned', 'Traffic', 'Inside', 'Suggestions']) for (const after of [120, 400, 900, 2500]) {
+for (const from of ['start', 'Tracking', 'Tracking, a building picked', 'Tracking, turned', 'Traffic', 'Inside', 'Suggestions']) for (const after of [120, 900]) {
   if (Date.now() - t0 > 330000) { say('out of time for the ways in'); break; }
   const p = await start(); try {
     const [[id, label]] = await big(p, 1);

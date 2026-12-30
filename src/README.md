@@ -65,6 +65,7 @@ the build puts the parts back into one class. Give each method a name no other p
 | `traffic-render`; also in `ground`, `parking` | The same, for those layers |
 | `pointer`, `keyboard-and-paste`, `zoom-commands` | Mouse, touch and keys |
 | `slide` | A drag of buildings or plants moves only those on the page; the map data follows when the pointer rests or lets go |
+| `steady-pointer` | A wrong report of the pointer can't throw a dragged object across the map; keeps the last pointer reports for "Copy what the mouse did" |
 | `camera`, `view-animation`, `looks` | Moving the view, Current / Realistic 3D |
 | `selection`, `objects`, `add-objects`, `object-sets`, `save-and-undo` | Editing the map |
 | `roles`, `files`, `suggestions` | Working as, saving and opening files, the review queue |

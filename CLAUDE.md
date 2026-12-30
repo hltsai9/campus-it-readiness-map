@@ -192,6 +192,11 @@ is on the screen; call `slideEnd(this.drag)` before anything that needs the data
 (`src/js/camera.js`), which keeps one point on a straight way across the screen: never mix pan and zoom separately. Whatever draws at the
 size of the map area has to be drawn again when that size changes, not at the next click (`attachWheel` does it for the page).
 
+**Pointer reports.** Every pointer move goes through `steady` (`src/js/app/steady-pointer.js`) before it moves anything: a leap of more than 80
+pixels has to be borne out by the next report. The place a drag counts from is always within a few pixels of the press, never wherever the first
+move happened to be: with that wrong once, one stray report sent buildings to a corner of the map.
+The panel beside the map changes its width without a transition: the map is centered in what is left, so a slow change slides it under the pointer.
+
 ## Website
 
 `.github/workflows/website.yml` must be the same file in every branch. A push asks the default branch to rebuild the whole site; only main's copy

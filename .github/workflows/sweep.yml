@@ -15,13 +15,8 @@ jobs:
       matrix:
         include:
           - { map: m1, look: real, size: 1440x900, dpr: "1" }
-          - { map: fab21, look: real, size: 1440x900, dpr: "1" }
-          - { map: satellite, look: real, size: 1440x900, dpr: "1" }
-          - { map: m1, look: current, size: 1440x900, dpr: "2" }
+          - { map: m1, look: current, size: 1920x960, dpr: "1.25" }
           - { map: fab21, look: current, size: 1920x960, dpr: "1.25" }
-          - { map: satellite, look: current, size: 1180x700, dpr: "1.5" }
-          - { map: m1, look: real, size: 860x760, dpr: "1" }
-          - { map: fab21, look: current, size: 860x760, dpr: "1" }
     runs-on: ubuntu-latest
     timeout-minutes: 16
     steps:

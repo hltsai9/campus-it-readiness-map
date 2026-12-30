@@ -98,6 +98,23 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   console.log(`     time for one step, [building, steps, middle, slowest 5%] in ms: ${JSON.stringify(res.slow)} ${JSON.stringify(ev)}`);
   await paint(p, ''); console.log('     ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
+// One wrong report of the pointer during a click or a drag (another pointing device, a remote screen): it moves nothing, and a click soon after coming from Tracking neither
+if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+  await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map'); const out = [];
+  const stray = (x, y, id = 1) => p.evaluate(([x, y, id]) => { document.querySelector('.viewport').dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: id, pointerType: 'mouse', buttons: 1, bubbles: true })); }, [x, y, id]);
+  for (const [id, size, label] of await pick(p)) {
+    await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) continue;
+    for (const [how, bad, end, D] of [['a stray in the middle of a click', [0, 0], false, 0], ['a stray at the end of a click', [2, 3], true, 0], ['a stray at the lower right', [1430, 890], false, 0], ['a stray in a drag', [0, 0], false, 40]]) {
+      await p.evaluate(() => __app.setState({ sel: null, extra: [] })); await wait(60); const a = await look(p, id); await p.mouse.move(...q); await p.mouse.down();
+      for (let k = 1; k <= 10; k++) { await p.mouse.move(q[0] + (D ? D * k / 10 : k % 2), q[1]); if (k === 6) { await stray(...bad); if (!end) await p.mouse.move(q[0] + (D ? D * 0.62 : 1), q[1]); else { await wait(150); break; } } }
+      await p.mouse.move(q[0] + D, q[1] + (D ? 0 : 1)); await p.mouse.up(); await wait(350); const b = await look(p, id), off = Math.hypot(b.roof[0] - a.roof[0] - D, b.roof[1] - a.roof[1]);
+      if (off > (D ? 16 : 1) || (!D && String(a.at) !== String(b.at))) out.push([label, size, how, a, b]); await p.evaluate(() => { if (__app.state.histU) __app.undo(); }); await wait(100);
+    }
+  }
+  ok(`${m}: a stray pointer report moves nothing`, !out.length, out.slice(0, 2));
+  await nav('Tracking'); await wait(600); await p.locator('nav button', { hasText: 'Edit map' }).first().click(); await wait(60); const [id, , label] = (await pick(p))[0], q = (await spots(p, id))[0];
+  if (q) { await p.mouse.move(...q); await p.mouse.down(); await wait(30); const a = await look(p, id); await p.mouse.up(); await wait(1200); const b = await look(p, id); ok(`${m}: a click right after coming from Tracking leaves the map where it is`, far(a.roof, b.roof) < 1 && String(a.area) === String(b.area), [label, a, b]); }
+}
 // From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
 await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
