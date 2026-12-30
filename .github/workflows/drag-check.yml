@@ -2,7 +2,7 @@
 name: Drag check
 on:
   push:
-    branches: [cleaner-interface]
+    branches: [easier-editing]
     paths: ["index.html", "tests/**", ".github/workflows/drag-check.yml"]
   workflow_dispatch:
 concurrency: { group: "drag-${{ github.ref }}", cancel-in-progress: true }
@@ -14,19 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full0 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full1 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full2 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full3 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full4 }
-          - { browser: webkit, map: fab21, look: current, on: ubuntu-latest, part: full5 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full0 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full1 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full2 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full3 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full4 }
-          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest, part: full5 }
-          - { browser: webkit, map: fab21, look: current, on: macos-15, part: full }
+          - { browser: chromium, map: "", look: current, on: ubuntu-latest, part: clicks }
+          - { browser: chromium, map: m1, look: real, on: ubuntu-latest, part: clicks }
+          - { browser: chromium, map: m1, look: current, on: ubuntu-latest }
+          - { browser: firefox, map: fab21, look: current, on: ubuntu-latest }
+          - { browser: webkit, map: m1, look: real, on: macos-15 }
+          - { browser: webkit, map: fab21, look: current, on: macos-15 }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 18
     env: { LOOK: "${{ matrix.look }}", PART: "${{ matrix.part }}" }

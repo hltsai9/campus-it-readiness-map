@@ -47,7 +47,7 @@ const far = (a, b) => a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) *
 
 const t0 = Date.now(), p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
 const nav = async (t) => { await p.locator('nav button', { hasText: t }).first().click(); await wait(400); await calm(p); };
-for (const m of false ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
+for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
   const res = { clicks: [], hops: [], pics: [], slow: [], text: [], scroll: [] };
   for (const [id, size, label] of await pick(p)) {
@@ -101,16 +101,14 @@ for (const m of false ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.
 // From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
 await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
-for (let rep = 0; rep < 1; rep++) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const out = [], stray = [];
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'track'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) { out.push([label, 'not reachable']); continue; }
     await p.evaluate((id) => { const el = document.querySelector(`[data-obj="${id}"] .roof`), log = window.__path = []; window.__go = true; const t0 = performance.now(), tick = () => { if (!window.__go) return; const v = document.querySelector('.viewport').getBoundingClientRect(), r = (el.isConnected ? el : document.querySelector(`[data-obj="${id}"] .roof`)).getBoundingClientRect(); log.push([performance.now() - t0, v.width, r.left + r.width / 2 - v.left, r.top + r.height / 2 - v.top].map(Math.round)); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }, id);
-    const was = await p.evaluate((q) => { const f = (b) => b && [b.id, b.name, b.x, b.y, b.w, b.d]; window.__fly = []; if (!__app._ff) { __app._ff = __app.flyTo; __app.flyTo = function (b) { window.__fly.push(['fly', f(b), JSON.stringify(__app.state.view), __app._wheelEl.clientWidth, __app._wheelEl.clientHeight]); return __app._ff.call(this, b); }; const A = __app.animateTo; __app.animateTo = function (t) { window.__fly.push(['to', JSON.stringify(t), (new Error().stack || '').split('\n').slice(1, 5).join('|').slice(0, 300)]); return A.apply(this, arguments); }; } const h = document.elementFromPoint(...q); return [q, h && h.closest('[data-obj]') && h.closest('[data-obj]').getAttribute('data-obj'), JSON.stringify(__app.state.view)]; }, q);
     await p.mouse.click(...q); await p.waitForFunction(() => { const l = window.__path; return l.length > 1 && l[l.length - 1][0] - l[0][0] > 1100; }, null, { timeout: 90000 }); await calm(p);
     const path = await p.evaluate(() => { window.__go = false; return window.__path; }), a = path[0], z = path[path.length - 1]; let off = 0, pic = []; // how far it strays from the straight way there
     for (const c of path) { const lx = z[2] - a[2], ly = z[3] - a[3], l = Math.hypot(lx, ly) || 1, u = Math.max(0, Math.min(1, ((c[2] - a[2]) * lx + (c[3] - a[3]) * ly) / l / l)); off = Math.max(off, Math.hypot(c[2] - a[2] - lx * u, c[3] - a[3] - ly * u)); if (!pic.length || c[0] - pic[pic.length - 1][0] > 70) pic.push(c); }
-    console.log('     PROBE ' + JSON.stringify([was, await p.evaluate(() => [window.__fly, __app.state.sel, JSON.stringify(__app.state.view)])]));
     stray.push([label, size, Math.round(off)]);
     console.log(`     ${label} (${size}) strays ${Math.round(off)} px; [ms, map area's width, x, y]: ${JSON.stringify(pic.slice(0, 16))}`);
     out.push([label, size, await p.evaluate((id) => { const v = document.querySelector('.viewport').getBoundingClientRect(), r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - v.left - v.width / 2), Math.round(r.top + r.height / 2 - v.top - v.height / 2), Math.round(r.width / v.width * 100), Math.round(r.height / v.height * 100)]; }, id)]);
