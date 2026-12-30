@@ -99,10 +99,11 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   await paint(p, ''); console.log('     ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
 // One wrong report of the pointer during a click or a drag (another pointing device, a remote screen): it moves nothing, and a click soon after coming from Tracking neither
+const half = process.env.HALF; // '1' or '2': this part in two jobs, where every picture takes long to draw
 if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map'); const out = [];
   const stray = (x, y, id = 1) => p.evaluate(([x, y, id]) => { document.querySelector('.viewport').dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: id, pointerType: 'mouse', buttons: 1, bubbles: true })); }, [x, y, id]);
-  for (const [id, size, label] of await pick(p)) {
+  for (const [id, size, label] of half === '2' ? [] : await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) continue;
     for (const [how, bad, end, D] of [['a stray in the middle of a click', [0, 0], false, 0], ['a stray at the end of a click', [2, 3], true, 0], ['a stray at the lower right', [1430, 890], false, 0], ['a stray in a drag', [0, 0], false, 40]]) {
       await p.evaluate(() => __app.setState({ sel: null, extra: [] })); await wait(60); const a = await look(p, id); await p.mouse.move(...q); await p.mouse.down();
@@ -111,10 +112,10 @@ if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-d
       if (off > (D ? 16 : 1) || (!D && String(a.at) !== String(b.at))) out.push([label, size, how, a, b]); await p.evaluate(() => { if (__app.state.histU) __app.undo(); }); await wait(100);
     }
   }
-  ok(`${m}: a stray pointer report moves nothing`, !out.length, out.slice(0, 2));
+  if (half !== '2') ok(`${m}: a stray pointer report moves nothing`, !out.length, out.slice(0, 2));
 // Every way into Edit map: from the first picture on, nothing glides any more, also with a click right away
   const slid = []; let ways = 0;
-  for (const from of ['Presentation', 'Tracking', 'Tracking, a building picked', 'Tracking, still moving', 'Traffic', 'Inside', 'Suggestions']) for (const click of [false, true]) {
+  for (const from of ['Presentation', 'Tracking', 'Tracking, a building picked', 'Tracking, still moving', 'Traffic', 'Inside', 'Suggestions']) for (const click of half ? [half === '2'] : [false, true]) {
     const [id, , label] = (await pick(p))[0]; await p.locator('nav button', { hasText: 'Presentation' }).first().click(); await wait(300); await p.evaluate(() => __app.fitView(null, true)); await wait(200);
     if (from !== 'Presentation') { await p.locator('nav button', { hasText: from.split(',')[0] }).first().click(); await wait(from.includes('moving') ? 80 : 1000); }
     if (from.includes('picked')) { const q = (await spots(p, id))[0]; if (q) { await p.mouse.click(...q); await wait(1300); } }
@@ -130,7 +131,7 @@ if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-d
 // From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
 await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });
 // a click in Tracking: the camera goes to the building, which ends up whole and in the middle
-for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+if (half !== '1') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const out = [], stray = [];
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(() => { __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'track'); }); await wait(300); const q = (await spots(p, id))[0]; if (!q) { out.push([label, 'not reachable']); continue; }
@@ -146,7 +147,7 @@ for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only
   ok(`${m}, Tracking: a clicked building goes straight to the middle, without a swing to the far side`, stray.every((x) => x[2] < 20), stray);
 }
 // From Tracking, with the view turned by hand, to editing: the map area gets wider. The picture has to follow it at once, not at the next click.
-if (real) for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
+if (real && half !== '1') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const [id, , label] = (await pick(p))[0];
   await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 0.9 }) })); }); await paint(p, ''); await wait(200); await nav('Edit map'); await wait(1500);
   const size = () => p.evaluate(() => { const c = document.querySelector('[data-realcv]'), v = document.querySelector('.viewport'); return { picture: Math.round(c.width / devicePixelRatio), area: v.clientWidth }; });

@@ -1,6 +1,6 @@
 // A browser that has used older versions: their saved map and settings (a coarse step, the pull into line), and their tab still open.
 // Clicks and drags in the newest page must do only what the hand does. Older pages are in out/old/<commit>.html (see saved.yml).
-//   node saved.mjs real 3b2b406 df05d53
+//   node saved.mjs real 3b2b406 df05d53     (two older pages, one after the other)
 import fs from 'node:fs';
 import * as pw from 'playwright';
 import { WEB, close } from './serve.mjs';
