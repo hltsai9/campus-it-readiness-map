@@ -268,7 +268,10 @@ function route(){const m=location.hash==='#map';document.body.classList.toggle('
  map.show(m);if(!m){if(dirtyMap){dirtyMap=false;fromMap()}draw();foot.kick()}}
 addEventListener('hashchange',route);
 /* ---------- time: clock, rotation, sample movement */
-function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classList.contains('mapping'))return;stamp();
+/* the demo: with the wall open and no alert on it for this many seconds, a sample alert comes in by itself. The next one waits until this one is closed. 0 turns it off. */
+const DEMO=20,DEMOS=['dev','temp','pow','door','leak','smoke','call','many'];let demoFor=0,demoNo=0;
+function demo(){if(!DEMO||!cams.length||hold||sel||!$('menu').hidden||$('dev').value.trim()||alerts.some(a=>K[a.k].m!=='soft')){demoFor=0;return}if(++demoFor>=DEMO){demoFor=0;fire(DEMOS[demoNo++%DEMOS.length])}}
+function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classList.contains('mapping')){demoFor=0;return}stamp();demo();
  if(turn%9===2){const c=pick(cams.filter(c=>!c.off));if(c){c.mv=now()+12e3;c.moved=now()}}
  let dirty=false;cams.forEach(c=>{const m=c.mv>now();if(m!==!!c.was){c.was=m;dirty=true}});
  if(pages>1&&!paused){left--;if(left<=0){left=+$('sec').value;page++;dirty=true}}
@@ -276,7 +279,7 @@ function tick(){turn++;$('clock').textContent=hms(now());if(document.body.classL
  if(dirty){const f=document.activeElement&&document.activeElement.closest?document.activeElement.closest('main [data-cam]'):null,k=f&&f.dataset.cam;drawWall();if(back===0&&$('big')&&sel)upBig();if(k){const b=[...document.querySelectorAll('main [data-cam]')].find(q=>q.dataset.cam===k);if(b)b.focus()}}else miss()}
 if(map.fileError){const p=document.createElement('p');p.className='gap w';p.textContent=map.fileError;$('body').before(p)}
 /* which version this is, and whether all files are from the same one */
-const VERSION='2026-12-29.1210',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
+const VERSION='2026-12-30.1147',verOf=v=>String(v||'').replace(/["'\s]/g,''),vers=[root.dataset.version,typeof FT_VERSION==='undefined'?'':FT_VERSION,getComputedStyle(root).getPropertyValue('--version')].map(verOf);
 $('ver').textContent=`Version ${VERSION}`;
 function note(t){const n=$('note');n.hidden=!t;fill(n,t?`${esc(t)}<button type="button" id="gotit">Hide</button>`:'');if(t)$('gotit').onclick=()=>note('')}
 if(vers.some(v=>v!==VERSION))note('Some files of this page are from an older version. Reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac). If this stays, replace the whole folder and keep only your maps folder.');

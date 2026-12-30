@@ -13,7 +13,8 @@ The camera wall fills the screen, and the controls are icons. Rest the pointer o
 a finger on it to read what it does. A camera's name shows the same way. For a wall screen that nobody touches, open the
 settings (the sliders at the top right) and turn on **Always show camera names**. The settings also hold how many cameras
 show at once, how often they change, and the wall screen. The bell opens the alerts and the small map, and the flask in
-there sends a sample alert. The sun or moon switches between light and dark.
+there sends a sample alert. After 20 seconds with no alert open, a sample alert also comes in by itself, to show how the view
+changes. The next one comes 20 seconds after you close it. To turn this off, set `DEMO` to 0 in `wall.js`. The sun or moon switches between light and dark.
 
 When an alert is open, the pictures that belong to it are numbered, and the map beside the alert has the same numbers where those
 cameras hang, with what each one sees. Point at any picture to light up its camera on the map, or at a camera to light up its
