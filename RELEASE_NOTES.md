@@ -7,6 +7,12 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**Nothing snaps any more**
+- **An object goes only where you drag it.** The steps (**Snap to grid**) and the pull into line with what is close by are gone, for buildings, roads, plants, areas and resizing. Your browser may have remembered one of them from an older version, so that big jumps came back every time. What it remembered no longer counts.
+- **Lining up is yours to ask for.** Shift-click several objects, and the buttons to line them up are in the panel as before.
+- **A drag starts sooner,** also on a building you had not picked yet, and it keeps up on a slow computer or a remote screen.
+- **Dragging works on screens that never report a pressed mouse button,** as some remote screens do. Before, every drag ended there at once.
+
 **Buildings that went to a corner of the map**
 - **A click in Edit map leaves the building where it is, also when the browser gets one wrong mouse position.** Before, a single wrong position during a click sent the building toward the lower right edge of the map. A sudden leap now has to be borne out by the next position.
 - **Edit map opens with the map standing still.** Before, the panel and the view took most of a second to settle: the map slid to the right and down under the mouse, from Presentation a little and from Tracking by up to 280 pixels in a wide window. Another map you pick is there at once, too.

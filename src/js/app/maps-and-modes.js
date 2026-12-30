@@ -81,7 +81,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (m === 'present') sel = null;
     if (m === 'track' || m === 'inside') sel = null;
     this._fitNow = null;
-    this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, carBox: null, fly: '', viewOpen: false });
+    this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, carBox: null, fly: '', viewOpen: false });
     // The tools and the panel take room: show the whole map again beside them, unless you had moved the view. In Edit map that happens at
     // once, before the screen shows anything: a map that glides there takes the building away under the mouse.
     var back = (wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB);

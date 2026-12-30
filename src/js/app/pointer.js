@@ -1,7 +1,7 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   onDown(e) {
     this.slideEnd(this.drag);
-    this._pid = e.pointerId;
+    this._pid = e.pointerId; this._btn = e.buttons !== 0;
     this.pressed(e);
     if (this.state.mode === 'edit') this.trail('press', e);
   }
@@ -107,24 +107,11 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       if (!this.findObj(obj)) dr.kind = 'orbit';
       else {
         var list = this.selList();
-        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; dr.fresh = true; this.setState({ sel: obj, extra: [] }); }
+        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
         dr.h = obj.t === 'b' ? this.touchHeight(this.findObj(obj), e.clientX, e.clientY) : 0; // where it was touched stays under the pointer
         list = list.filter(function (o) { return !self.isLocked(o); });
         if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
-        dr.group = list.map(function (o) { var it = self.findObj(o), ex = self.ext(o.t, it); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y), hw: ex.hw, hd: ex.hd }; });
-        var gl = Infinity, gr = -Infinity, gt = Infinity, gb = -Infinity;
-        dr.group.forEach(function (g) { gl = Math.min(gl, g.ox - g.hw); gr = Math.max(gr, g.ox + g.hw); gt = Math.min(gt, g.oy - g.hd); gb = Math.max(gb, g.oy + g.hd); });
-        dr.gb = { l: gl, r: gr, t: gt, b: gb };
-        var d0 = this.state.data, solid = list.some(function (o) { return o.t === 'b' || o.t === 'r'; }), W0 = Number(d0.mapW), D0 = Number(d0.mapD);
-        // What it can line up with: buildings and roads with each other and the map's edges, plants with plants. Cars and people with nothing.
-        dr.lines = solid ? [{ l: 0, r: W0, t: 0, b: D0, only: 'edge' }] : [];
-        (solid ? [['buildings', 'b'], ['roads', 'r']] : list.some(function (o) { return o.t === 'g'; }) ? [['greens', 'g']] : []).forEach(function (kv) {
-          d0[kv[0]].forEach(function (it) {
-            if (self.isInSel(list, kv[1], it.id) || (Number(it.ang) || 0) % 90 !== 0) return; // a turned road has no straight edge to line up with
-            var ex = self.ext(kv[1], it), x = Number(it.x), y = Number(it.y);
-            dr.lines.push({ l: x - ex.hw, r: x + ex.hw, t: y - ex.hd, b: y + ex.hd, only: solid ? '' : 'mid' });
-          });
-        });
+        dr.group = list.map(function (o) { var it = self.findObj(o); return { t: o.t, id: o.id, ox: Number(it.x), oy: Number(it.y) }; });
       }
     }
     cancelAnimationFrame(this._anim);
@@ -146,15 +133,16 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onMove(e) {
     var dr = this.drag;
     if (!dr) return;
-    // The button was let go where the page couldn't see it: stop here, or the object would follow the pointer around
-    if (e.pointerType === 'mouse' && e.buttons === 0 && !dr.wait) { this.onUp(e); return; }
+    // The button was let go where the page couldn't see it: stop here, or the object would follow the pointer around.
+    // Some remote screens and drivers never say that a button is down (_btn): there the end is the pointerup alone.
+    if (e.pointerType === 'mouse' && e.buttons === 0 && this._btn && !dr.wait) { this.onUp(e); return; }
     if (this.state.mode === 'edit') this.trail('move', e);
     if (this.steady(dr, e)) this.onMoveTo(dr, e);
   }
   onMoveTo(dr, e) {
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
-    // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
-    var far = Math.abs(dx) + Math.abs(dy), hold = dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 12 : 6;
+    // A click with an unsteady hand picks an object and leaves it where it is
+    var far = Math.abs(dx) + Math.abs(dy), hold = dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : 6;
     if (!dr.moved && far < hold) return;
     // It starts from where the hand went past that distance, so it doesn't jump. On a slow page the first news of the pointer comes from
     // much farther on: starting from there would leave the object behind by all of that.
@@ -183,11 +171,10 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       this.gaPatch(gi[0], function (g) { var gp = g.pts.slice(); gp.splice(gi[1] + 1, 0, [dr.ox, dr.oy]); return { pts: gp }; });
     }
     if (dr.kind === 'trh') {
-      var gm = this.dragBy(dr, e, 0) || this.screenToMap(dx, dy), grd = e.altKey ? 0 : this.state.snap || 0;
+      var gm = this.dragBy(dr, e, 0) || this.screenToMap(dx, dy);
       var gq = dr.gp0 && this.groundAt(e.clientX, e.clientY); // ground areas: stay right under the pointer, however far it moves
       if (gq) gm = [gq[0] - dr.gp0[0], gq[1] - dr.gp0[1]];
       var nx = dr.ox + gm[0], ny = dr.oy + gm[1];
-      if (grd > 0) { nx = Math.round(nx / grd) * grd; ny = Math.round(ny / grd) * grd; }
       this.trMoveHandle(dr.trh, nx, ny);
       return;
     }
@@ -202,23 +189,15 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
         this.setState({ view: Object.assign({}, this.state.view, { panX: v.panX + dx / pk, panY: v.panY + dy / pk, panZ: (v.panZ || 0) + dy / pk * Math.tan(v.tilt * Math.PI / 180) }) });
       }
     } else if (dr.kind === 'move') {
-      // The object stays under the pointer: it goes as far on the ground as the pointer went on the screen.
-      var d = this.state.data, lead = dr.group.filter(function (g) { return g.t === dr.obj.t && g.id === dr.obj.id; })[0] || dr.group[0];
-      var by = this.dragBy(dr, e, dr.h);
+      // The object stays under the pointer: it goes as far on the ground as the pointer went on the screen. Nothing else moves it:
+      // no steps, no pull toward what is close by.
+      var d = this.state.data, by = this.dragBy(dr, e, dr.h);
       if (!by) return; // over the sky
-      var gx = by[0], gy = by[1], grid = e.altKey ? 0 : this.state.snap || 0, b = dr.gb, hit = { x: null, y: null };
-      if (this.state.smart && !e.altKey) {
-        var px = Math.max(0.05, this.state.view.zoom * camSee(this.state.view, this.camDeep(), by[2]).k); // screen pixels to one map unit, there
-        hit = lineUp({ l: b.l + gx, r: b.r + gx, t: b.t + gy, b: b.b + gy }, dr.lines, 90 / px, 3 / px);
-      }
-      if (hit.x) gx += hit.x.d; else if (grid > 0) gx = Math.round((lead.ox + gx) / grid) * grid - lead.ox;
-      if (hit.y) gy += hit.y.d; else if (grid > 0) gy = Math.round((lead.oy + gy) / grid) * grid - lead.oy;
+      var gx = by[0], gy = by[1];
       // Everything picked stops together at the map's edge. A big one whose middle is past it already doesn't jump back.
       dr.group.forEach(function (g) { gx = clamp(gx, Math.min(0, -g.ox), Math.max(0, d.mapW - g.ox)); gy = clamp(gy, Math.min(0, -g.oy), Math.max(0, d.mapD - g.oy)); });
       var upd = {};
       dr.group.forEach(function (g) { upd[g.t + ':' + g.id] = { x: r1(g.ox + gx), y: r1(g.oy + gy) }; });
-      var gd = this.state.guides, lx = hit.x ? hit.x.at : null, ly = hit.y ? hit.y.at : null;
-      if (gd ? gd.x !== lx || gd.y !== ly : lx !== null || ly !== null) this.setState({ guides: { x: lx, y: ly } });
       if (!this.slide(dr, upd)) this.applyUpdates(upd);
     }
   }
@@ -231,7 +210,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!dr) return;
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
     if (dr.trh || dr.kind === 'garect') { if (this.gaTab()) { this.drag = dr; var gaDone = this.gaUp(dr, e); this.drag = null; if (gaDone) return; } }
-    if (this.state.guides) this.setState({ guides: null });
     if (dr.moved && (dr.kind === 'handle' || dr.kind === 'move')) this.setState({ sizing: false }); // draws the toolbar again
     if (dr.kind === 'handle') return;
     if (dr.kind === 'carbox') { if (dr.moved && e.type !== 'pointercancel') this.areaDone(); return; }

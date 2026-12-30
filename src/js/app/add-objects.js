@@ -59,8 +59,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var d = this.state.data;
     // New objects appear in the middle of what you see on screen.
     // If something is already there, it goes to the closest spot nearby that overlaps nothing.
-    var at = pt ? { x: pt[0], y: pt[1] } : this.viewCenterOnMap(), grid = this.state.snap || 0;
-    if (pt && grid > 0) at = { x: clamp(Math.round(at.x / grid) * grid, 0, d.mapW), y: clamp(Math.round(at.y / grid) * grid, 0, d.mapD) };
+    var at = pt ? { x: pt[0], y: pt[1] } : this.viewCenterOnMap();
+    if (pt) at = { x: r1(clamp(at.x, 0, d.mapW)), y: r1(clamp(at.y, 0, d.mapD)) };
     var size = { building: [70, 50], road: [150, 14], roundabout: [55, 55], lot: [100, 30], solar: [120, 60], yard: [110, 80], pond: [80, 55], walk: [100, 7], fence: [80, 3], person: [6, 6] }[kind];
     // A person walks along the nearest walkway when the map has one.
     var walkSnap = kind === 'person' ? this.roadLane(at.x, at.y, false, true) : null;

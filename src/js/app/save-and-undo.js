@@ -97,7 +97,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       for (var i = 0; i < arr.length; i++) if (arr[i].id === o.id) return true;
       return false;
     });
-    this.setState(Object.assign({ data: nd, histU: this._undo.length, histR: this._redo.length, sel: mapChanged ? null : keep[0] || null, extra: mapChanged ? [] : keep.slice(1), guides: null, setDelAsk: '', confirmDelMap: false, confirmReset: false }, jump));
+    this.setState(Object.assign({ data: nd, histU: this._undo.length, histR: this._redo.length, sel: mapChanged ? null : keep[0] || null, extra: mapChanged ? [] : keep.slice(1), setDelAsk: '', confirmDelMap: false, confirmReset: false }, jump));
     this.queueSave();
     if (mapChanged) this.resetMapUi();
   }

@@ -25,12 +25,11 @@ function handlesFor(t, it, gap) {
   }
   return out;
 }
-// The new size, place and angle when handle k is dragged to map point (px, py). grid = snap step, 0 = off.
-function handleDrag(t, it, k, px, py, grid) {
+// The new size, place and angle when handle k is dragged to map point (px, py).
+function handleDrag(t, it, k, px, py) {
   var b = objBox(t, it), a = k.split(':'), rad = 180 / Math.PI;
   if (!b) return null;
   var na = function (v) { v = ((Math.round(v * 10) / 10) % 360 + 540) % 360 - 180; return v === -180 ? 180 : v; };
-  var snap = function (v) { return grid > 0 ? Math.round(v / grid) * grid : v; };
   var lo = t === 'b' ? 20 : it.shape === 'fence' || it.shape === 'median' ? 2 : 10, hi = t === 'b' ? 1200 : 4000;
   if (a[0] === 't') {
     var g = Math.atan2(py - b.y, px - b.x) * rad - (b.kind === 'curve' ? b.sweep / 2 : 0), near = Math.round(g / 15) * 15;
@@ -38,7 +37,6 @@ function handleDrag(t, it, k, px, py, grid) {
   }
   if (a[0] === 'r') {
     var w = clamp(2 * Math.hypot(px - b.x, py - b.y), 40, 4000);
-    if (grid > 0) w = Math.max(40, Math.round(w / grid) * grid);
     w = r1(w);
     if (b.kind === 'curve') return { w: Math.max(w, 2 * (Number(it.d) || 28) + 12) };
     w = clamp(w, 40, 600);
@@ -46,7 +44,7 @@ function handleDrag(t, it, k, px, py, grid) {
   }
   if (a[0] === 'e') {
     // the other end stays where it is; the dragged end follows the pointer, so the road turns with it
-    var s = Number(a[1]), o = boxPt(b, -s * b.w / 2, 0), qx = snap(px), qy = snap(py), dx = (qx - o[0]) * s, dy = (qy - o[1]) * s, L = Math.hypot(dx, dy), g2 = L > 1 ? Math.atan2(dy, dx) * rad : b.ang;
+    var s = Number(a[1]), o = boxPt(b, -s * b.w / 2, 0), dx = (px - o[0]) * s, dy = (py - o[1]) * s, L = Math.hypot(dx, dy), g2 = L > 1 ? Math.atan2(dy, dx) * rad : b.ang;
     var n15 = Math.round(g2 / 15) * 15; if (Math.abs(g2 - n15) < 2) g2 = n15;
     L = clamp(L, Math.max(t === 'm' ? 20 : 10, t === 'm' ? 0 : b.d + 1), 4000);
     var r = g2 / rad, p = { x: r1(o[0] + s * L / 2 * Math.cos(r)), y: r1(o[1] + s * L / 2 * Math.sin(r)), ang: na(g2) };
@@ -55,7 +53,6 @@ function handleDrag(t, it, k, px, py, grid) {
   }
   // a corner: the opposite corner stays where it is
   var sx = Number(a[1]), sy = Number(a[2]), op = boxPt(b, -sx * b.w / 2, -sy * b.d / 2), th = b.ang / rad;
-  if (Math.abs(b.ang % 90) < 0.01) { px = snap(px); py = snap(py); }
   var vx = px - op[0], vy = py - op[1], u = (vx * Math.cos(th) + vy * Math.sin(th)) * sx, v = (-vx * Math.sin(th) + vy * Math.cos(th)) * sy;
   var W = r1(clamp(u, lo, hi)), D = r1(clamp(v, lo, hi)), c = { x: op[0], y: op[1], ang: b.ang }, m2 = boxPt(c, sx * W / 2, sy * D / 2);
   return { w: W, d: D, x: r1(m2[0]), y: r1(m2[1]) };

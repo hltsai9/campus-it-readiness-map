@@ -19,10 +19,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var pts = this.state.trDraft || [];
     if (pts.length < 3) this.trCancel(); else this.gaAdd(pts);
   }
-  gaSnap(p) {
-    var gr = this.state.snap || 0, d = this.state.data;
-    return !p || !(gr > 0) ? p : [clamp(Math.round(p[0] / gr) * gr, 0, d.mapW), clamp(Math.round(p[1] / gr) * gr, 0, d.mapD)];
-  }
   gaHit(p) {
     var hit = null;
     if (p) (this.state.data.ground || emptyGround()).areas.forEach(function (a) { if (gaInside(a.pts, p[0], p[1])) hit = a; });
@@ -30,7 +26,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   gaClickAt(c) {
     if (this.state.trTool === 'garea') {
-      var p = this.gaSnap(c.gp), dp = this.state.trDraft || [];
+      var p = c.gp, dp = this.state.trDraft || [];
       if (!p) return;
       if (dp.length > 2 && Math.hypot(c.gp[0] - dp[0][0], c.gp[1] - dp[0][1]) < 14 / Math.max(this.state.view.zoom, 0.15)) { this.gaFinish(); return; } // back at the first corner
       this.setState({ trDraft: dp.concat([p]) });
@@ -57,10 +53,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   gaDrag(dr, e) {
     var p = this.groundAt(e.clientX, e.clientY);
     if (!p) return;
-    if (dr.kind === 'garect') { this.setState({ gaRect: [this.gaSnap(dr.gp0), this.gaSnap(p)] }); return; }
-    var d = this.state.data, gr = this.state.snap || 0, dx = p[0] - dr.gp0[0], dy = p[1] - dr.gp0[1];
+    if (dr.kind === 'garect') { this.setState({ gaRect: [dr.gp0, p] }); return; }
+    var d = this.state.data, dx = p[0] - dr.gp0[0], dy = p[1] - dr.gp0[1];
     var xs = dr.gaPts.map(function (q) { return q[0]; }), ys = dr.gaPts.map(function (q) { return q[1]; }), x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
-    if (gr > 0) { dx = Math.round((x0 + dx) / gr) * gr - x0; dy = Math.round((y0 + dy) / gr) * gr - y0; }
     dx = clamp(dx, Math.min(0, -x0), Math.max(0, d.mapW - Math.max.apply(null, xs))); dy = clamp(dy, Math.min(0, -y0), Math.max(0, d.mapD - Math.max.apply(null, ys)));
     this.gaPatch(dr.gaId, function () { return { pts: dr.gaPts.map(function (q) { return [r1(q[0] + dx), r1(q[1] + dy)]; }) }; });
   }

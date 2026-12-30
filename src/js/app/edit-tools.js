@@ -43,7 +43,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       dr.off = g0 && h0 ? [h0.x - (Number(d.mapW) || 1400) / 2 - g0.x, h0.y - (Number(d.mapD) || 900) / 2 - g0.y] : [0, 0];
     }
     g = { x: g.x + dr.off[0], y: g.y + dr.off[1] };
-    var W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, p = handleDrag(dr.obj.t, dr.it0, dr.hk, clamp(g.x + W / 2, 0, W), clamp(g.y + D / 2, 0, D), e.altKey ? 0 : this.state.snap || 0);
+    var W = Number(d.mapW) || 1400, D = Number(d.mapD) || 900, p = handleDrag(dr.obj.t, dr.it0, dr.hk, clamp(g.x + W / 2, 0, W), clamp(g.y + D / 2, 0, D));
     if (!p) return;
     if (dr.sug) this.sugDraftSet(p); else this.patchObj(dr.obj.t, dr.obj.id, p, dr.obj.t === 'b');
     if (!this.state.sizing) this.setState({ sizing: true });

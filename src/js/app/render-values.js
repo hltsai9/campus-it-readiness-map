@@ -591,11 +591,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var selMulti = isEdit && selL.length > 1;
     var al = {};
     ['left', 'hcenter', 'right', 'top', 'vmiddle', 'bottom', 'hdist', 'vdist', 'samew', 'samed'].forEach(function (k) { al[k] = function () { self.alignSel(k); }; });
-    var gd = s.guides, guidesX = [], guidesY = [];
-    if (isEdit && gd && gd.x !== null && gd.x !== undefined) guidesX.push({ x: gd.x - 1, h: mapD });
-    if (isEdit && gd && gd.y !== null && gd.y !== undefined) guidesY.push({ y: gd.y - 1, w: mapW });
-    var snapN = Number(s.snap) || 0;
-    var gridBg = isEdit ? (snapN >= 9 ? snapN : 18) : 36;
+    var gridBg = isEdit ? 18 : 36;
     var selIsB = !!selObj && sel.t === 'b', selIsR = !!selObj && sel.t === 'r', selIsG = !!selObj && sel.t === 'g', selIsK = !!selObj && sel.t === 'k', selIsM = !!selObj && sel.t === 'm';
     var edM = selIsM ? selObj : { kind: 'car', len: 0, ang: 0, speed: 'normal', rev: false, color: '#2F5D9C' };
     var mvPatch = function (p) { if (selIsM) self.patchObj('m', sel.id, p); };
@@ -617,11 +613,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var typeOpts = TYPE_LIST.map(function (t) {
       var on = t.label === curType;
       return { label: t.label, hint: t.hint, on: on, cls: 'ddopt' + (on ? ' on' : ''), sw: 'tysw ty-' + TYPE_KEY[t.label], pick: function () { if (selIsB) self.patchObj('b', sel.id, { type: t.label }); self.setState({ dd: null }); } };
-    });
-    var snapCur = Number(s.snap) || 0, snapLabel = 'Off';
-    var snapOpts = SNAP_LIST.map(function (o) {
-      var on = o[0] === snapCur; if (on) snapLabel = o[1];
-      return { label: o[1], on: on, cls: 'ddopt' + (on ? ' on' : ''), pick: function () { keepSnap({ grid: o[0] }); self.setState({ snap: o[0], dd: null }); } };
     });
     var edB = selIsB ? selObj : { code: '', name: '', type: 'Office', w: 0, d: 0, floors: 0, owner: '', target: '' };
     var rShape = selIsR ? (selObj.shape || 'road') : 'road';
@@ -862,9 +853,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       askDelMap: function () { self.setState({ confirmDelMap: true }); },
       cancelDelMap: function () { self.setState({ confirmDelMap: false }); },
       doDelMap: function () { self.deleteMap(); },
-      guidesX: guidesX, guidesY: guidesY, gridBg: gridBg,
-      snapVal: String(snapN), setSnap: function (e) { self.setState({ snap: Number(e.target.value) || 0 }); },
-      smartOn: !!s.smart, toggleSmart: function (e) { keepSnap({ smart: !!e.target.checked }); self.setState({ smart: !!e.target.checked }); },
+      gridBg: gridBg,
       sizePct: s.sizePct, sizeNote: (s.sizeNote && s.sizeFor === (selMulti ? this.selKey() : '')) ? s.sizeNote : '', sizeText: 'Each object grows or shrinks around its own centre. 100% keeps today\'s size, 50% halves it, 200% doubles it.',
       setSizePct: function (e) { var n = parseFloat(e.target.value); if (isFinite(n)) self.setState({ sizePct: clamp(Math.round(n), 10, 1000) }); },
       sizeApply: function () { self.scaleSel(s.sizePct); }, sizeDown: function () { self.scaleSel(90, '10% smaller'); }, sizeUp: function () { self.scaleSel(110, '10% larger'); },
@@ -886,8 +875,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       typeOpts: typeOpts, ddTypeOpen: ddOpen === 'type', typeBtnCls: 'ddbtn' + (ddOpen === 'type' ? ' open' : ''),
       edTypeSw: 'tysw ty-' + (TYPE_KEY[curType] || 'sup'),
       toggleDDType: function () { self.setState({ dd: self.state.dd === 'type' ? null : 'type' }); },
-      snapOpts: snapOpts, snapLabel: snapLabel, ddSnapOpen: ddOpen === 'snap', snapBtnCls: 'ddbtn' + (ddOpen === 'snap' ? ' open' : ''),
-      toggleDDSnap: function () { self.setState({ dd: self.state.dd === 'snap' ? null : 'snap' }); },
       closeDD: function () { self.setState({ dd: null }); },
       selPos: selObj ? { x: selObj.x, y: selObj.y } : { x: 0, y: 0 },
       setPosX: function (e) { var n = parseFloat(e.target.value); if (!isFinite(n) || !selObj) return; self.patchObj(sel.t, sel.id, { x: clamp(n, 0, mapW) }); },

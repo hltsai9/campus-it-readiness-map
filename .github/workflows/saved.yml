@@ -1,0 +1,31 @@
+# Opens the newest page in a browser that has used older versions, and clicks and drags big buildings there.
+name: Saved maps check
+on:
+  push:
+    branches: [easier-editing]
+    paths: ["index.html", "tests/saved.mjs", ".github/workflows/saved.yml"]
+  workflow_dispatch:
+concurrency: { group: "saved-${{ github.ref }}", cancel-in-progress: true }
+permissions:
+  contents: read
+jobs:
+  saved:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { look: current, old: "751a79c 3167830 0496701 25a42e9" }
+          - { look: current, old: "4f5baba 5450514 3b2b406 df05d53 36b9782 e421081" }
+          - { look: real, old: "0496701" }
+          - { look: real, old: "e421081" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p tests/out/old && for h in ${{ matrix.old }}; do git show $h:index.html > tests/out/old/$h.html; done
+      - run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - run: cd tests && node saved.mjs ${{ matrix.look }} ${{ matrix.old }}
+        timeout-minutes: 11
