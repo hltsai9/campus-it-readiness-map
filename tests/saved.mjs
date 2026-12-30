@@ -14,7 +14,7 @@ for (const old of olds) {
   const c = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
   await c.addInitScript((look) => { if (localStorage.getItem('t:s')) return; localStorage.setItem('t:s', '1'); localStorage.setItem('campus-it-readiness:role', 'admin'); localStorage.setItem('campus-it-readiness:snap', '{"grid":90,"smart":true}'); }, look);
   const o = await c.newPage(); await o.goto(WEB.replace(/[^/]*$/, `tests/out/old/${old}.html`)); await o.waitForSelector('[data-obj^="b:"]'); await app(o);
-  await o.evaluate((look) => { __app.setLook({ look }); __app.setMode('edit'); __app.setData((d) => Object.assign({}, d, { buildings: d.buildings.map((b) => b.id === 'b1' ? Object.assign({}, b, { x: b.x + 7.3, y: b.y + 5.1 }) : b) })); }, look); await wait(900);
+  await o.evaluate((look) => { __app.setLook({ look }); __app.setMode('edit'); __app.setData((d) => Object.assign({}, d, { buildings: d.buildings.map((b) => b.id === 'b1' ? Object.assign({}, b, { x: b.x + 7.3, y: b.y + 5.1 }) : b) })); }, look); await o.waitForFunction(() => Object.keys(localStorage).some((k) => /"x":(337|337\.3)[,}]/.test(localStorage.getItem(k) || '')), null, { timeout: 30000 }).catch(() => {}); await wait(300);
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(WEB); await p.waitForSelector('[data-obj^="b:"]'); await app(p); await wait(1500);
   ok(`${look}, after ${old}: the saved map is there`, await p.evaluate(() => Math.abs(__app.findObj({ t: 'b', id: 'b1' }).x % 1 - 0.3) < 0.01), await at(p, 'b1'));
   await p.locator('nav button', { hasText: 'Edit map' }).first().click(); await wait(500);
