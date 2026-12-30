@@ -10,7 +10,7 @@ These changes are on the `easier-editing` branch.
 **Nothing snaps any more**
 - **An object goes only where you drag it.** The steps (**Snap to grid**) and the pull into line with what is close by are gone, for buildings, roads, plants, areas and resizing. Your browser may have remembered one of them from an older version, so that big jumps came back every time. What it remembered no longer counts.
 - **Lining up is yours to ask for.** Shift-click several objects, and the buttons to line them up are in the panel as before.
-- **A drag starts sooner,** also on a building you had not picked yet, and it keeps up on a slow computer or a remote screen.
+- **A drag starts a little sooner,** and it keeps up on a slow computer or a remote screen.
 - **Dragging works on screens that never report a pressed mouse button,** as some remote screens do. Before, every drag ended there at once.
 
 **Buildings that went to a corner of the map**

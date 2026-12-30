@@ -9765,7 +9765,7 @@ class Component extends DCLogic {
       if (!this.findObj(obj)) dr.kind = 'orbit';
       else {
         var list = this.selList();
-        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; this.setState({ sel: obj, extra: [] }); }
+        if (!this.isInSel(list, obj.t, obj.id)) { list = [obj]; dr.fresh = true; this.setState({ sel: obj, extra: [] }); }
         dr.h = obj.t === 'b' ? this.touchHeight(this.findObj(obj), e.clientX, e.clientY) : 0; // where it was touched stays under the pointer
         list = list.filter(function (o) { return !self.isLocked(o); });
         if (!list.length) { this.drag = null; return; } // locked: picked, but it stays where it is
@@ -9799,8 +9799,8 @@ class Component extends DCLogic {
   }
   onMoveTo(dr, e) {
     var dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
-    // A click with an unsteady hand picks an object and leaves it where it is
-    var far = Math.abs(dx) + Math.abs(dy), hold = dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : 6;
+    // A click with an unsteady hand picks an object and leaves it where it is, most of all one that wasn't picked yet
+    var far = Math.abs(dx) + Math.abs(dy), hold = dr.kind !== 'move' && dr.kind !== 'handle' ? 4 : e.pointerType === 'touch' ? 14 : dr.fresh ? 10 : 6;
     if (!dr.moved && far < hold) return;
     // It starts from where the hand went past that distance, so it doesn't jump. On a slow page the first news of the pointer comes from
     // much farther on: starting from there would leave the object behind by all of that.
