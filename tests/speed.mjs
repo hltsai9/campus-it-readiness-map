@@ -22,7 +22,7 @@ await wait(2500); say('at rest, cars driving', await p.evaluate(() => run()));
 await p.evaluate(() => { const a = window.__app; a.setState({ mode: 'edit', editTab: 'layout', sel: null, extra: [] }); }); await wait(2500);
 for (const near of [false, true]) {
   const w = near ? 'close up, ' : 'whole map, ';
-  const id = await p.evaluate((near) => { const a = window.__app, d = a.state.data, b = d.buildings.slice().sort((x, y) => y.w * y.d - x.w * x.d)[0]; a._fitSoon = false; a.fitView(null, true, 'edit'); if (near) a.setState((st) => ({ view: a.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, 2.5, [40, 0]) })); return b.id; }, near); await wait(2000);
+  const id = await p.evaluate((near) => { const a = window.__app, d = a.state.data, b = d.buildings.slice().sort((x, y) => y.w * y.d - x.w * x.d)[0]; a.fitView(null, true, 'edit'); if (near) a.setState((st) => ({ view: a.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, 2.5, [40, 0]) })); return b.id; }, near); await wait(2000);
   say(w + 'at rest', await p.evaluate(() => run()));
   say(w + 'the camera moves', await p.evaluate(() => { const v = window.__app.state.view, el = document.querySelector('[data-cam]'); return run((k) => { el.style.transform = window.__app.camCss(Object.assign({}, v, { panX: v.panX + k })); }); })); await p.evaluate(() => window.__app.forceUpdate());
   for (const kind of near ? ['big', 'small'] : ['big', 'small', 'road', 'lot', 'plant']) {

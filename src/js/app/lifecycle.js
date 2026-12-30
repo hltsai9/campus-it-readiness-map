@@ -148,7 +148,9 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     }, 20000);
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
+    this.attachWheel();
+    if (this._fitNow) { var f = this._fitNow; this._fitNow = null; this.fitView(f.angles, true, this.state.mode); } // the map area has its new size now
+    this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {

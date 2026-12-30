@@ -9,7 +9,7 @@ These changes are on the `easier-editing` branch.
 
 **Buildings that went to a corner of the map**
 - **A click in Edit map leaves the building where it is, also when the browser gets one wrong mouse position.** Before, a single wrong position during a click sent the building toward the lower right edge of the map. A sudden leap now has to be borne out by the next position.
-- **From Tracking to Edit map, the panel takes its new width at once.** Before, it slid there, and a click on a building meanwhile left the whole map sliding to the right under the mouse, by 280 pixels in a wide window.
+- **Edit map opens with the map standing still.** Before, the panel and the view took most of a second to settle: the map slid to the right and down under the mouse, from Presentation a little and from Tracking by up to 280 pixels in a wide window. Another map you pick is there at once, too.
 - **Let go where you pressed, and nothing has moved.**
 - **On a slow page** a building no longer falls behind when you start a quick drag.
 - **Copy what the mouse did** is under the round question mark at the bottom right in Edit map. If something still moves by itself, it copies the last mouse positions, so the cause can be found. Nothing is sent anywhere.

@@ -51,7 +51,7 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
   const res = { clicks: [], hops: [], pics: [], slow: [], text: [], scroll: [] };
   for (const [id, size, label] of await pick(p)) {
-    await p.evaluate(([id, close]) => { const d = __app.state.data, b = __app.findObj({ t: 'b', id: id.slice(2) }); __app._fitSoon = false; __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); if (close > 1) __app.setState((st) => ({ view: __app.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, close, [40, 0]) })); }, [id, close]); await wait(400); await paint(p, id); await wait(100);
+    await p.evaluate(([id, close]) => { const d = __app.state.data, b = __app.findObj({ t: 'b', id: id.slice(2) }); __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); if (close > 1) __app.setState((st) => ({ view: __app.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, close, [40, 0]) })); }, [id, close]); await wait(400); await paint(p, id); await wait(100);
     for (const q of await spots(p, id)) {
       const tag = `${label} (${size})`, tiny = await p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return r.width * r.height < 250; }, id); // too small to find on a picture
       // a click
@@ -112,8 +112,20 @@ if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-d
     }
   }
   ok(`${m}: a stray pointer report moves nothing`, !out.length, out.slice(0, 2));
-  await nav('Tracking'); await wait(600); await p.locator('nav button', { hasText: 'Edit map' }).first().click(); await wait(60); const [id, , label] = (await pick(p))[0], q = (await spots(p, id))[0];
-  if (q) { await p.mouse.move(...q); await p.mouse.down(); await wait(30); const a = await look(p, id); await p.mouse.up(); await wait(1200); const b = await look(p, id); ok(`${m}: a click right after coming from Tracking leaves the map where it is`, far(a.roof, b.roof) < 1 && String(a.area) === String(b.area), [label, a, b]); }
+// Every way into Edit map: from the first picture on, nothing glides any more, also with a click right away
+  const slid = []; let ways = 0;
+  for (const from of ['Presentation', 'Tracking', 'Tracking, a building picked', 'Tracking, still moving', 'Traffic', 'Inside', 'Suggestions']) for (const click of [false, true]) {
+    const [id, , label] = (await pick(p))[0]; await p.locator('nav button', { hasText: 'Presentation' }).first().click(); await wait(300); await p.evaluate(() => __app.fitView(null, true)); await wait(200);
+    if (from !== 'Presentation') { await p.locator('nav button', { hasText: from.split(',')[0] }).first().click(); await wait(from.includes('moving') ? 80 : 1000); }
+    if (from.includes('picked')) { const q = (await spots(p, id))[0]; if (q) { await p.mouse.click(...q); await wait(1300); } }
+    await p.evaluate((id) => {
+      const log = window.__in = []; window.__go = true; const t0 = performance.now(), tick = () => { if (!window.__go) return; const e = document.querySelector(`[data-obj="${id}"] .roof`); if (e && __app.state.mode === 'edit' && document.querySelector('.mode-edit')) { const r = e.getBoundingClientRect(); log.push([performance.now() - t0, r.left + r.width / 2, r.top + r.height / 2, r.width].map((n) => Math.round(n * 10) / 10)); } requestAnimationFrame(() => setTimeout(tick)); }; // after the page has drawn
+      document.querySelectorAll('nav button').forEach((b) => { if (b.textContent.includes('Edit map')) b.click(); }); requestAnimationFrame(() => setTimeout(tick)); }, id);
+    await wait(60); if (click) { const q = (await spots(p, id))[0]; if (q) await p.mouse.click(...q); } await wait(1100);
+    const l = await p.evaluate(() => { window.__go = false; return window.__in; }), f = l[0]; ways++;
+    const off = l.length > 1 ? Math.max(...l.map((x) => Math.hypot(x[1] - f[1], x[2] - f[2]) + Math.abs(x[3] - f[3]))) : 999; console.log(`     into Edit map from ${from}${click ? ', a click' : ''}: ${l.length} pictures, moved ${Math.round(off * 10) / 10} px, first ${f}`); if (off > 1.5) slid.push([from, click ? 'with a click' : '', label, Math.round(off), f, l[l.length - 1], l.length]);
+  }
+  ok(`${m}: nothing glides once Edit map is open, from every tab, with a click right away or not (${ways})`, !slid.length, slid.slice(0, 4));
 }
 // From here on the page's clock goes 40 ms for each frame, however long a frame takes here: so a flight is seen in as many steps as on a fast computer
 await p.evaluate(() => { const R = window.requestAnimationFrame.bind(window), N = performance.now.bind(performance); let t = N(); performance.now = () => t; window.requestAnimationFrame = (f) => R(() => f(t)); const go = () => { t += 40; R(go); }; R(go); });

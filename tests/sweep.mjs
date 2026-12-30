@@ -55,7 +55,7 @@ for (const close of [1, 2.2]) for (const [id, label] of [...await big(p, 4)]) fo
       await p.mouse.down(); await wait(30);
       if (how === 'shaky') { await p.mouse.move(s[0] + 3, s[1] + 2); await p.mouse.move(s[0] - 2, s[1] + 3); }
       const D = { 'drag right down': [60, 40], 'drag left up': [-60, -40], quick: [50, 30] }[how];
-      if (D) { const st = how === 'quick' ? 2 : 24; for (let k = 1; k <= st; k++) { await p.mouse.move(s[0] + D[0] * k / st, s[1] + D[1] * k / st); if (st > 2) await wait(8); } mv = how === 'quick' ? [D[0] / 2, D[1] / 2] : D; }
+      if (D) { const st = how === 'quick' ? 2 : 24; for (let k = 1; k <= st; k++) { await p.mouse.move(s[0] + D[0] * k / st, s[1] + D[1] * k / st); if (st > 2) await wait(8); } mv = D; }
       await wait(30); await p.mouse.up();
     }
     await wait(450); const b = await now(p, id); report(`${how}, ${close > 1 ? 'close up' : 'whole map'}, ${s[2]}`, label, diff(a, b, mv)); await p.evaluate(() => { if (__app.state.histU) __app.undo(); }); await wait(60);

@@ -195,7 +195,8 @@ size of the map area has to be drawn again when that size changes, not at the ne
 **Pointer reports.** Every pointer move goes through `steady` (`src/js/app/steady-pointer.js`) before it moves anything: a leap of more than 80
 pixels has to be borne out by the next report. The place a drag counts from is always within a few pixels of the press, never wherever the first
 move happened to be: with that wrong once, one stray report sent buildings to a corner of the map.
-The panel beside the map changes its width without a transition: the map is centered in what is left, so a slow change slides it under the pointer.
+The panel beside the map changes its width without a transition: the map is centered in what is left, so a slow change slides it under the pointer. Entering
+Edit map fits the view in the same update (`_fitNow`, `componentDidUpdate`), never with a flight.
 
 ## Website
 

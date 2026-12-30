@@ -76,17 +76,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   setMode(m, area) {
     if (m === 'edit' && area !== 'suggest' && !this.can('layers')) return;
     this.zcEnd();
-    var self = this, whole = m === 'edit' && this.atFit(), prev = this.state.mode, sel = this.state.sel;
+    var self = this, whole = m === 'edit' && (this.atFit() || performance.now() < (this._fitEnd || 0)), prev = this.state.mode, sel = this.state.sel;
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track' || m === 'inside') sel = null;
+    this._fitNow = null;
     this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, carBox: null, fly: '', viewOpen: false });
-    // The tools and the panel take room: show the whole map again beside them, unless you had moved the view.
-    this._fitSoon = m === 'edit' && (whole || !!wasFocused); // the panel is still changing its width: fit once more when it is done, unless you click first
-    if (whole) requestAnimationFrame(function () { self.fitView(self._fitAngles, false, 'edit'); });
-    else if ((wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB)) {
-      requestAnimationFrame(function () { self.fitView(null, false, m); });
-    }
+    // The tools and the panel take room: show the whole map again beside them, unless you had moved the view. In Edit map that happens at
+    // once, before the screen shows anything: a map that glides there takes the building away under the mouse.
+    var back = (wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB);
+    if (m === 'edit') { cancelAnimationFrame(this._anim); this._zGoal = null; if (whole || back) this._fitNow = { angles: whole ? this._fitAngles : null }; }
+    else if (back) requestAnimationFrame(function () { self.fitView(null, false, m); });
   }
 
 }

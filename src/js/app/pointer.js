@@ -6,7 +6,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this.state.mode === 'edit') this.trail('press', e);
   }
   pressed(e) {
-    this._hTok = null; this._fitSoon = false;
+    this._hTok = null; this._fitEnd = 0;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     if (this._fol) { this.state.view = this.folView(); this.setState({ view: this.state.view }); } // count from what is on screen
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
@@ -261,7 +261,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onWheel(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
-    cancelAnimationFrame(this._anim); this._zGoal = null;
+    cancelAnimationFrame(this._anim); this._zGoal = null; this._fitEnd = 0;
     var self = this, s = this.screenPt(e.clientX, e.clientY) || [0, 0], f = Math.exp(-e.deltaY * 0.0015);
     if (this._fol) { this._fol.goal = clamp(this._fol.goal * f, 0.05, 6); return; }
     this.setState(function (st) { return { view: self.camZoom(st.view, self.camPick(st.view, s[0], s[1]), f) }; });

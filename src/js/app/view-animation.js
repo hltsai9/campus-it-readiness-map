@@ -85,7 +85,6 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
           last = now;
           self.forceUpdate(); // Realistic 3D draws at the size of the map area: without this its picture stayed stretched until the next click, and then jumped
           if (self.atFit()) self.fitView(self._fitAngles, true);
-          else if (self._fitSoon) { clearTimeout(self._fitT); self._fitT = setTimeout(function () { if (self._fitSoon && self.state.mode === 'edit') self.fitView(self._fitAngles, false, 'edit'); self._fitSoon = false; }, 80); }
         });
         this._ro.observe(el);
       }
@@ -113,7 +112,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.lookNow() === 'real' || cssDepth(d.mapW, d.mapD) < 1 ? true : 1 });
     var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
     this._fitView = target; this._fitAngles = angles || null;
-    if (instant) this.setState({ view: target });
+    this._fitEnd = instant ? 0 : performance.now() + 650; // on its way there until then
+    if (instant) { cancelAnimationFrame(this._anim); this.setState({ view: target }); }
     else this.animateTo(target, 650);
   }
 

@@ -100,7 +100,7 @@ await part('road-heights', { look: 'real' }, async (p) => {
 });
 await part('road-ends', {}, async (p) => {
   await p.st(() => __app.switchMap('m-osm-fab21c')); await wait(1500); await p.nav('Edit map'); await wait(1500);
-  await p.st(() => { __app._fitSoon = false; __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] }); }); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); });
+  await p.st(() => { __app.setState({ sel: { t: 'r', id: 'r72' }, extra: [] }); }); await wait(900); await p.st(() => { const h = [...document.querySelectorAll('.panel .lnh')].find((x) => x.textContent.trim() === 'Height above the ground'); if (h) h.scrollIntoView({ block: 'center' }); });
   await lookTo(p, 631, 6392, { zoom: 0.9, rot: -20, tilt: 45 }); await wait(4000); // the big map takes a while to be drawn close up
   await p.g('admin-road-heights');
 });

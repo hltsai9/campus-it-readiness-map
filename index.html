@@ -6361,7 +6361,9 @@ class Component extends DCLogic {
     }, 20000);
   }
   componentDidUpdate() {
-    this.attachWheel(); this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
+    this.attachWheel();
+    if (this._fitNow) { var f = this._fitNow; this._fitNow = null; this.fitView(f.angles, true, this.state.mode); } // the map area has its new size now
+    this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
     else if (this._leftOn !== leftOn) {
@@ -6821,7 +6823,6 @@ class Component extends DCLogic {
           last = now;
           self.forceUpdate(); // Realistic 3D draws at the size of the map area: without this its picture stayed stretched until the next click, and then jumped
           if (self.atFit()) self.fitView(self._fitAngles, true);
-          else if (self._fitSoon) { clearTimeout(self._fitT); self._fitT = setTimeout(function () { if (self._fitSoon && self.state.mode === 'edit') self.fitView(self._fitAngles, false, 'edit'); self._fitSoon = false; }, 80); }
         });
         this._ro.observe(el);
       }
@@ -6849,7 +6850,8 @@ class Component extends DCLogic {
     var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.lookNow() === 'real' || cssDepth(d.mapW, d.mapD) < 1 ? true : 1 });
     var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
     this._fitView = target; this._fitAngles = angles || null;
-    if (instant) this.setState({ view: target });
+    this._fitEnd = instant ? 0 : performance.now() + 650; // on its way there until then
+    if (instant) { cancelAnimationFrame(this._anim); this.setState({ view: target }); }
     else this.animateTo(target, 650);
   }
 
@@ -7813,7 +7815,7 @@ class Component extends DCLogic {
     var self = this;
     this.zcEnd(); this.followStop();
     this.setState({ carBox: null, inB: null, inSel: [], inPlace: null, inDraft: null, sel: null, extra: [], guides: null, filter: null, confirmDelMap: false, pastePick: false, pasteAt: null, trTool: null, trDraft: null, trSel: null, trView: 'cur', trCmp: '', trHide: {}, pkFor: '', pkHide: {}, placing: null, fly: '', szDraft: null, sugDraft: null, sugSel: null, sugAsk: '' });
-    requestAnimationFrame(function () { self.fitView(); });
+    requestAnimationFrame(function () { self.fitView(null, true); }); // at once: another map, so there is nothing to keep in sight on the way
   }
   switchMap(id, sure) {
     var d = this.state.data;
@@ -8435,17 +8437,17 @@ class Component extends DCLogic {
   setMode(m, area) {
     if (m === 'edit' && area !== 'suggest' && !this.can('layers')) return;
     this.zcEnd();
-    var self = this, whole = m === 'edit' && this.atFit(), prev = this.state.mode, sel = this.state.sel;
+    var self = this, whole = m === 'edit' && (this.atFit() || performance.now() < (this._fitEnd || 0)), prev = this.state.mode, sel = this.state.sel;
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track' || m === 'inside') sel = null;
+    this._fitNow = null;
     this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], guides: null, modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, carBox: null, fly: '', viewOpen: false });
-    // The tools and the panel take room: show the whole map again beside them, unless you had moved the view.
-    this._fitSoon = m === 'edit' && (whole || !!wasFocused); // the panel is still changing its width: fit once more when it is done, unless you click first
-    if (whole) requestAnimationFrame(function () { self.fitView(self._fitAngles, false, 'edit'); });
-    else if ((wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB)) {
-      requestAnimationFrame(function () { self.fitView(null, false, m); });
-    }
+    // The tools and the panel take room: show the whole map again beside them, unless you had moved the view. In Edit map that happens at
+    // once, before the screen shows anything: a map that glides there takes the building away under the mouse.
+    var back = (wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB);
+    if (m === 'edit') { cancelAnimationFrame(this._anim); this._zGoal = null; if (whole || back) this._fitNow = { angles: whole ? this._fitAngles : null }; }
+    else if (back) requestAnimationFrame(function () { self.fitView(null, false, m); });
   }
 
   // ---- traffic layer ----
@@ -9678,7 +9680,7 @@ class Component extends DCLogic {
     if (this.state.mode === 'edit') this.trail('press', e);
   }
   pressed(e) {
-    this._hTok = null; this._fitSoon = false;
+    this._hTok = null; this._fitEnd = 0;
     if (e.button === 2 || e.button === 1) e.preventDefault();
     if (this._fol) { this.state.view = this.folView(); this.setState({ view: this.state.view }); } // count from what is on screen
     var tgt = e.target && e.target.closest ? e.target.closest('[data-obj]') : null;
@@ -9933,7 +9935,7 @@ class Component extends DCLogic {
   onWheel(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
-    cancelAnimationFrame(this._anim); this._zGoal = null;
+    cancelAnimationFrame(this._anim); this._zGoal = null; this._fitEnd = 0;
     var self = this, s = this.screenPt(e.clientX, e.clientY) || [0, 0], f = Math.exp(-e.deltaY * 0.0015);
     if (this._fol) { this._fol.goal = clamp(this._fol.goal * f, 0.05, 6); return; }
     this.setState(function (st) { return { view: self.camZoom(st.view, self.camPick(st.view, s[0], s[1]), f) }; });
