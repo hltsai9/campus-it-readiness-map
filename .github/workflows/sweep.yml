@@ -1,0 +1,33 @@
+# Clicks big buildings in Edit map in every way people do, and lists what moved. Started by hand, or when the check itself changes.
+name: Click sweep
+on:
+  push:
+    branches: [easier-editing]
+    paths: ["tests/sweep.mjs", ".github/workflows/sweep.yml"]
+  workflow_dispatch:
+concurrency: { group: "sweep-${{ github.ref }}", cancel-in-progress: true }
+permissions:
+  contents: read
+jobs:
+  sweep:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { map: m1, look: real, size: 1440x900, dpr: "1" }
+          - { map: fab21, look: real, size: 1440x900, dpr: "1" }
+          - { map: satellite, look: real, size: 1440x900, dpr: "1" }
+          - { map: m1, look: current, size: 1440x900, dpr: "2" }
+          - { map: fab21, look: current, size: 1920x960, dpr: "1.25" }
+          - { map: satellite, look: current, size: 1180x700, dpr: "1.5" }
+          - { map: m1, look: real, size: 860x760, dpr: "1" }
+          - { map: fab21, look: current, size: 860x760, dpr: "1" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - run: cd tests && node sweep.mjs chromium ${{ matrix.map }} ${{ matrix.look }} ${{ matrix.size }} ${{ matrix.dpr }}
+        timeout-minutes: 13
