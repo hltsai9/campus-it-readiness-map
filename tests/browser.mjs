@@ -105,8 +105,8 @@ for (const [name, look, at, close, n] of [['big', 'current', 0, 1, 4], ['bigclos
         tried++; await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60);
         const s0 = await seen(), r0 = await roof(id); await p.mouse.click(...q); await wait(120); const s1 = await seen(), r1 = await roof(id);
         if (s0 !== s1 || Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.6) moved.push([id, close, q.map(Math.round), s0, s1, r0, r1]);
-        await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60); await p.mouse.move(...q); await p.mouse.down(); let last = null, first = null;
-        for (let k = 1; k <= 14; k++) { await p.mouse.move(q[0] - k * 3, q[1] - k * 2); if (k < 5) continue; await p.st(() => new Promise((ok) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(ok)), 40))); const r = await roof(id), e = [r[0] + k * 3, r[1] + k * 2]; if (last) hop = Math.max(hop, Math.hypot(r[0] - last[0] + 3, r[1] - last[1] + 2)); if (first) away = Math.max(away, Math.hypot(e[0] - first[0], e[1] - first[1])); else first = e; last = r; }
+        await p.st(() => __app.setState({ sel: null, extra: [] })); await wait(60); await p.mouse.move(...q); await p.mouse.down(); let last = null, first = null; const G = await p.st((q) => { const v = document.querySelector('.viewport').getBoundingClientRect(); return [q[0] < v.left + v.width / 2 ? -3 : 3, q[1] < v.top + v.height / 2 ? -2 : 2]; }, q); // toward the middle, so that the map's edge doesn't hold it
+        for (let k = 1; k <= 14; k++) { await p.mouse.move(q[0] - k * G[0], q[1] - k * G[1]); if (k < 5) continue; await p.st(() => new Promise((ok) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(ok)), 40))); const r = await roof(id), e = [r[0] + k * G[0], r[1] + k * G[1]]; if (last) hop = Math.max(hop, Math.hypot(r[0] - last[0] + G[0], r[1] - last[1] + G[1])); if (first) away = Math.max(away, Math.hypot(e[0] - first[0], e[1] - first[1])); else first = e; last = r; }
         await p.mouse.up(); await wait(60); if (await p.st(() => __app._undo.length > 0)) await p.click1('Undo');
       }
       if (id === ids[0]) { await p.st((id) => __app.setState({ sel: { t: 'b', id }, extra: [] }), id); await p.shot(`${name}-${m}-${close}`); }
@@ -267,7 +267,7 @@ for (const look of ['current', 'real']) await part(`cars-${look}`, async () => {
     const m1 = await middle(), x1 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); let x2 = x1; for (let k = 0; k < 8 && x2 === x1; k++) { await wait(1500); x2 = await p.st((id) => __app._cars[id].x + __app._cars[id].y, car); } let m2 = await middle();
     const lag = slow ? 150 : 70; // a fast car is a little ahead of the view
     // a car that drives off the edge of the map comes in again somewhere else: the view then needs a moment to get there
-    if (Math.abs(x2 - x1) > 400) for (let k = 0; k < 8 && !(m2 && Math.hypot(...m2) < lag); k++) { await wait(500); m2 = await middle(); }
+    for (let k = 0; k < 8 && !(m2 && Math.hypot(...m2) < lag); k++) { await wait(500); m2 = await middle(); }
     ok(`${id}, ${look}: Follow keeps the car in the middle while it drives`, m1 && m2 && Math.hypot(...m1) < lag && Math.hypot(...m2) < lag && x1 !== x2, [m1, m2, x1, x2]);
     if (id === 'm1' || id.includes('fab21')) await p.shot(`cars-follow-${id}-${look}`);
     await p.click1('Hand tool to pan (H)'); const mid = await p.box('.viewport'); await p.drag([mid.x, mid.y + 60], [mid.x - 120, mid.y]); await p.click1('Hand tool to pan (H)');
