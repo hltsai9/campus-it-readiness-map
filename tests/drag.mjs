@@ -23,7 +23,7 @@ const open = async (storage = {}) => {
   if (real) { // in Realistic 3D the picture is a canvas: the picked building gets a pink outline on the ground there, and the others are left out
     await p.waitForFunction(() => !!__app._real || __app.state.realErr, null, { timeout: 60000 });
     console.log('Realistic 3D is ' + (await p.evaluate(() => __app._real ? 'on' : 'NOT ON')));
-    await p.evaluate(() => { const r = __app._real, f = r.sync; r.sync = (sd) => f(window.__pink ? Object.assign({}, sd, { blds: sd.blds.filter((b) => 'b:' + b.id === window.__pink).map((b) => Object.assign({}, b, { ring: '#ff00ff', dim: false })), greens: [], bridges: [] }) : sd); });
+    await p.evaluate(() => { const r = __app._real, f = r.sync; r.finest(); /* a thin line on a coarser picture can't be measured this well; its own check is below */ r.sync = (sd) => f(window.__pink ? Object.assign({}, sd, { blds: sd.blds.filter((b) => 'b:' + b.id === window.__pink).map((b) => Object.assign({}, b, { ring: '#ff00ff', dim: false })), greens: [], bridges: [] }) : sd); });
   }
   await wait(900); return p;
 };
@@ -47,6 +47,14 @@ const far = (a, b) => a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) *
 
 const t0 = Date.now(), p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
 const nav = async (t) => { await p.locator('nav button', { hasText: t }).first().click(); await wait(400); await calm(p); };
+// Realistic 3D gets coarser on a slow computer. Everything has to stay in its place then, and the picture must never be empty.
+if (real && half !== '2') {
+  await p.evaluate((m) => { __app.switchMap(m); }, maps.find((m) => !only || m.includes(only))); await wait(700); await nav('Edit map');
+  const id = (await pick(p))[0][0]; await paint(p, id); await wait(300);
+  const box = async () => { const png = (await p.screenshot({ animations: 'allow', caret: 'initial' })).toString('base64'); return p.evaluate(async (src) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, b = [1e9, 1e9, -1, -1]; for (let k = 0; k < d.length; k += 4) if (d[k] > 150 && d[k + 2] > 150 && d[k + 1] < Math.min(d[k], d[k + 2]) * 0.7) { const x = k / 4 % c.width, y = Math.floor(k / 4 / c.width); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } return b; }, png); };
+  const n = await p.evaluate(() => __app._real.fineness(99)), got = []; for (let k = n - 1; k >= 0; k--) { await p.evaluate((k) => { __app._real.fineness(k); }, k); await wait(150); got.push(await box()); }
+  ok(`a coarser picture shows the building in the same place (${n} steps)`, n > 1 && got.every((b) => b[2] > 0 && b.every((v, i) => Math.abs(v - got[n - 1][i]) <= 4)), got); await paint(p, '');
+}
 for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
   const res = { clicks: [], hops: [], pics: [], slow: [], text: [], scroll: [] };

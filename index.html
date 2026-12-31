@@ -3144,7 +3144,7 @@ function makeRealMap(THREE, canvas) {
   // ms = how long the last screen picture took to come. Where they come slower than about 22 a second for a while, the picture gets coarser,
   // a step at a time. A step that doesn't help is taken back: then something else is slow.
   var pc = { n: 0, sum: 0, from: performance.now() + 3000, was: 0, off: false };
-  function setRatio(k) { ratioAt = k; renderer.setPixelRatio(RATIOS[k]); vw = 0; setView(lastView); pc.from = performance.now() + 800; }
+  function setRatio(k) { ratioAt = k; renderer.setPixelRatio(RATIOS[k]); vw = 0; setView(lastView); render(); pc.from = performance.now() + 800; }
   api.pace = function (ms) {
     if (pc.off || !lastView || performance.now() < pc.from || !(ms > 0) || ms > 1500) return;
     pc.n++; pc.sum += ms; if (pc.n < 24 && pc.sum < 2500) return;
@@ -3153,6 +3153,7 @@ function makeRealMap(THREE, canvas) {
     if (mean > 45 && ratioAt < RATIOS.length - 1) { pc.was = mean; setRatio(ratioAt + 1); }
   };
   api.ratio = function () { return RATIOS[ratioAt]; };
+  api.fineness = function (k) { pc.off = true; if (k < RATIOS.length) setRatio(k); return RATIOS.length; }; // for the tests
   api.finest = function () { pc.off = true; if (ratioAt) setRatio(0); render(); }; // for the pictures in the guides
   api.frame = function () {
     if (api.dead || api.frameReq) return;
