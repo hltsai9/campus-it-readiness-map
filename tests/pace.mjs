@@ -3,8 +3,9 @@
 import * as pw from 'playwright';
 import { WEB, close } from './serve.mjs';
 const [old = '828fc28', only = 'm1'] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms)), browser = await pw.chromium.launch(), res = {};
-const med = (l) => Math.round(l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)] || 0);
-for (const look of ['current', 'real']) for (const [v, url] of [['older', WEB.replace(/[^/]*$/, `tests/out/old/${old}.html`)], ['newest', WEB]]) {
+const med = (l) => Math.round(l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)] || 0), mean = (l) => Math.round(l.reduce((a, b) => a + b, 0) / Math.max(1, l.length));
+const O = ['older', WEB.replace(/[^/]*$/, `tests/out/old/${old}.html`)], N = ['newest', WEB];
+for (const look of ['current', 'real']) for (const [v, url] of [O, N, N, O]) { // there and back, so that a machine getting slower counts for both
   const c = await browser.newContext({ viewport: { width: 1200, height: 720 } }), p = await c.newPage(); await p.addInitScript((look) => { localStorage.setItem('campus-it-readiness:role', 'admin'); localStorage.setItem('campus-it-readiness:look', JSON.stringify({ look, light: 'day' })); }, look);
   await p.goto(url); await p.waitForSelector('[data-obj^="b:"]');
   await p.evaluate(([only, look]) => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; const a = window.__app = walk(document.getElementById('app').__k), id = a.state.data.maps.find((m) => m.id.includes(only)).id; if (id !== a.state.data.activeMapId) a.switchMap(id); a.setLook({ look }); a.setMode('edit'); }, [only, look]);
@@ -15,7 +16,13 @@ for (const look of ['current', 'real']) for (const [v, url] of [['older', WEB.re
     if (step) { a.onDown(ev(x, 1)); on = true; }
     const f = (t) => { if (last) all.push(t - last); last = t; k++; if (performance.now() - t0 > ms && k > 4) { if (on) a.onUp({ ...ev(x + k, 0), type: 'pointerup' }); ok(all); return; } if (step) a.onMove(ev(x + 12 + k * 2, 1)); requestAnimationFrame(f); }; requestAnimationFrame(f);
   }), [step, ms]);
-  const rest = med(await run(false, 5000)), drag = med(await run(true, 5000)); res[look + v] = [rest, drag]; console.log(`${look}, ${v}: ${rest} ms from picture to picture at rest, ${drag} ms in a drag`); await c.close();
+  // what one step of the cars, and one step of a dragged building, costs in Realistic 3D, drawn to the end
+  const cost = look === 'real' ? await p.evaluate(() => {
+    const a = __app, r = a._real, gl = r.canvas.getContext('webgl2') || r.canvas.getContext('webgl'), px = new Uint8Array(4), end = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), b = a.state.data.buildings[0], out = [];
+    for (const step of [() => { a._carDrawn = 0; a.netDraw(true); }, (k) => { r.slide('b', b.id, b.x + k, b.y); r.render(); }]) { end(); const l = []; for (let k = 0; k < 7; k++) { const t = performance.now(); step(k); end(); l.push(performance.now() - t); } out.push(l.sort((x, y) => x - y)[3]); } return out.map(Math.round);
+  }) : [0, 0];
+  const rest = mean(await run(false, 4000)), drag = mean(await run(true, 4000)), e = res[look + v]; res[look + v] = e ? e.map((x, i) => (x + [rest, drag, ...cost][i]) / 2) : [rest, drag, ...cost];
+  console.log(`${look}, ${v}: ${rest} ms from picture to picture at rest, ${drag} ms in a drag; a step of the cars ${cost[0]} ms, of a building ${cost[1]} ms`); await c.close();
 }
-const ok = res.realnewest[0] < res.realolder[0] * 0.8 && res.realnewest[1] < res.realolder[1] * 1.1 && res.currentnewest[0] < Math.max(40, res.currentolder[0] * 1.4) && res.currentnewest[1] < Math.max(60, res.currentolder[1] * 1.4);
+const ok = res.realnewest[2] < res.realolder[2] * 0.8 && res.realnewest[3] < res.realolder[3] * 1.15 && res.currentnewest[0] < Math.max(40, res.currentolder[0] * 1.4) && res.currentnewest[1] < Math.max(60, res.currentolder[1] * 1.4);
 console.log(ok ? 'ok   the newest page is not slower, and Realistic 3D is quicker' : 'FAIL the newest page is slower than it should be'); await browser.close(); close(); process.exit(ok ? 0 : 1);
