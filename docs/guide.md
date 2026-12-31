@@ -127,6 +127,22 @@ Click empty ground to see the map's own settings: name, width and depth, and ico
 
 ![The settings of the map](pictures/admin-map-settings.webp)
 
+### A camera route before the presentation
+
+The camera can fly through a few views of the map before each presentation, and then show the whole map. Every map has its own route.
+
+1. In **Edit map**, click empty ground. **Camera route** is at the bottom of the panel.
+2. Turn, move and zoom the map until you like the view, then press **Add this view**. Do the same for the next ones, up to 12.
+3. Set the **Length** with the slider, and press the play icon to see it.
+
+![The camera route of a map](pictures/admin-camera-route.webp)
+
+- **Change it:** click a view to go to it. The icons beside it put the view on the screen in its place, move it up, or remove it.
+- **When it plays:** when you open Presentation, open the page, or pick another map in Presentation. The play icon at the bottom right plays it again. It also plays when **Animation** is off.
+- **End it early:** press **Skip** or Esc, or click the map.
+- **For everyone else:** the route is saved with the map, in your browser and in the map file. Others see it once they open that file, or once the file is in the `demomap/` folder of the website.
+- A computer that is set to show less motion plays it only with the play icon.
+
 ### Construction templates
 
 **Templates** holds the lists of stages and steps that buildings use. Each building keeps its own copy, so changing a template doesn't change buildings that already have it.

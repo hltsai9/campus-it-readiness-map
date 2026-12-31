@@ -122,3 +122,11 @@ header.top nav{display:flex;gap:2px;margin:0 auto}
   .viewcard{width:min(376px,calc(100vw - 24px))}
   .brctl{right:8px;bottom:8px}.intop,.ed .intop{top:8px}.ed .intop{left:62px}.infl,.ed .infl{top:56px}.ed .infl{left:62px}.inseg{top:8px;right:8px}
 }
+/* the camera route */
+.rtlist{display:flex;flex-direction:column;gap:2px;margin:0 -6px}
+.rtrow{display:flex;align-items:center;border-radius:6px}.rtrow:hover{background:#F4F5F7}.rtrow.on{background:#EEF1F5}
+.rtgo{flex:1 1 0;min-width:0;height:36px;padding:0 6px;border:0;border-radius:6px;background:none;font:inherit;font-size:13.5px;text-align:left;color:#0E1726;cursor:pointer}
+.rtrow.on .rtgo{font-weight:600}
+.rtend{margin:4px 0 0;font-size:13px;color:#667085}
+.flying [data-ov]:not(.flyskip):not(.mapmsg){visibility:hidden}
+.flyskip{position:absolute;right:14px;bottom:14px;z-index:9}

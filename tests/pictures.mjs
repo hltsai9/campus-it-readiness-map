@@ -121,6 +121,11 @@ await part('review-traffic', { role: 'security', storage: TR }, async (p) => {
   await a.click1('Files'); await a.upload('.modal input[type=file]', [put('layers.json', l.t)]);
   await a.shot(G + 'admin-review-traffic'); await a.done();
 });
+await part('camera-route', { role: 'admin' }, async (p) => {
+  await p.nav('Edit map');
+  for (const [name, rot, tilt, span] of [['Fab 1', 30, 64, 420], ['Data Center', -40, 58, 380], ['Fab 2', -80, 50, 520]]) { await p.st((name, rot, tilt, span) => { const b = __app.state.data.buildings.find((x) => x.name === name), d = __app.state.data; __app.setState({ view: shotView({ x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, rot, tilt, span, sx: 0, sy: 0 }, __app.camDeep(), ...__app.introSize()) }); }, name, rot, tilt, span); await wait(300); await p.click1('Add this view'); }
+  await p.st(() => document.querySelector('.rtlist').scrollIntoView({ block: 'center' })); await p.g('admin-camera-route');
+});
 // The budget and construction teams, and the admin going through what they send
 const toText = (p, sel, re) => p.st((sel, src) => { const e = [...document.querySelectorAll(sel)].find((x) => new RegExp(src).test(x.textContent)); if (e) e.scrollIntoView({ block: 'start' }); return !!e; }, sel, re);
 await part('teams', { role: 'budget' }, async (p) => {

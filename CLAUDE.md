@@ -192,6 +192,10 @@ is on the screen; call `slideEnd(this.drag)` before anything that needs the data
 (`src/js/camera.js`), which keeps one point on a straight way across the screen: never mix pan and zoom separately. Whatever draws at the
 size of the map area has to be drawn again when that size changes, not at the next click (`attachWheel` does it for the page).
 
+**Camera route.** `map.intro = { views, secs }` (`src/js/camera-route.js`, cleaned by `normIntro`). A view is kept by its ground point, angles and how
+much of the map it shows, so it is right in both looks and on any screen. `_fly` is the flight; everything else that moves the view has to call
+`introStop()` first. Checked by `node browser.mjs route`.
+
 **Web and disk start differently.** `config.json` is read over HTTP only: there the page starts in Realistic 3D with animation on, from a folder in the
 Current look with animation off. Always test speed and dragging as on the web. Everything that moves waits during a drag (`held`).
 

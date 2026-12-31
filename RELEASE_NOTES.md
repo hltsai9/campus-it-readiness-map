@@ -7,7 +7,13 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
-**The page on GitHub is as quick to edit as the file on your computer**
+**A camera route before the presentation**
+- **Each map can have its own opening.** In Edit map, click empty ground and find **Camera route** at the bottom of the panel. Move the map to a view, press **Add this view**, and go on to the next one.
+- **The camera flies through your views when Presentation opens,** and ends on the whole map. It also plays when the page opens and when you pick another map there. Set how long it takes, from 3 to 60 seconds.
+- **Skip,** Esc or a click on the map ends it. The play icon at the bottom right plays it again.
+- **It's saved with the map,** also in the map file. It looks the same in both looks and on every screen size.
+
+**The page on GitHub is quicker to edit**
 - **Why it was slower there:** only a page on the web reads the settings file, `config.json`, and that turns on Realistic 3D and everything that moves. `index.html` opened from a folder starts in the Current look with nothing moving.
 - **Everything that moves waits while you drag.** Cars, people and cranes stand still from the moment you move a building or turn the map until you let go.
 - **Cars step less often on a slow computer** outside Presentation, so the mouse gets most of its time.

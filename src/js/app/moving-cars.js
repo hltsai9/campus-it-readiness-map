@@ -79,12 +79,12 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
       var now = Date.now();
       // About 25 frames a second in the 3D look, more while the view moves along. Outside Presentation a slow computer draws the cars less
       // often, so that more than half of its time stays free for the mouse.
-      var gap = fol ? 24 : Math.max(40, this.state.mode === 'present' ? 0 : Math.min(500, (this._carCost || 0) * 2.5));
+      var gap = fol || this._fly ? 24 : Math.max(40, this.state.mode === 'present' ? 0 : Math.min(500, (this._carCost || 0) * 2.5));
       if (moving && this._carDrawn && now - this._carDrawn < gap) return;
       this._carDrawn = now; this._carDid = true;
       this.folDraw(); this.ringDraw();
       this._real.setCars(ids.filter(function (id) { return !cars[id].low; }).map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color, up: c.lvl, z: c.z || 0, tip: c.tip || 0 }; }));
-      this._real.render();
+      if (!this._fly) this._real.render(); // on a camera flight every step of the camera draws the map anyway
       return;
     }
     this.folDraw(); this.ringDraw();

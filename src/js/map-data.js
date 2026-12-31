@@ -20,7 +20,7 @@ function unpack(p) {
 function pack(d) {
   return {
     sample: !!d.sample, updatedAt: d.updatedAt, templates: d.templates, objSets: d.objSets || [], activeMapId: d.activeMapId,
-    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking(), ground: d.ground || emptyGround(), geo: d.geo || undefined, locks: d.locks && Object.keys(d.locks).length ? d.locks : undefined } : m; })
+    maps: d.maps.map(function (m) { return m.id === d.activeMapId ? { id: m.id, name: m.name, mapW: d.mapW, mapD: d.mapD, buildings: d.buildings, roads: d.roads, greens: d.greens, skybridges: d.skybridges || [], movers: d.movers || [], phases: d.phases || [], traffic: d.traffic || emptyTraffic(), parking: d.parking || emptyParking(), ground: d.ground || emptyGround(), geo: d.geo || undefined, locks: d.locks && Object.keys(d.locks).length ? d.locks : undefined, intro: m.intro } : m; })
   };
 }
 function safeUrl(u) {
@@ -112,6 +112,7 @@ function normMapBase(d, legacy) {
     mapD: clamp(num(d.mapD, 900), 400, MAP_MAX),
     geo: normGeo(d.geo),
     locks: normLocks(d.locks),
+    intro: normIntro(d.intro),
     buildings: (Array.isArray(d.buildings) ? d.buildings : []).filter(function (b) { return b && b.id; }).map(function (b) {
       var bSop = Array.isArray(b.steps) ? fixSop(normStages(b.stages), normSteps(b.steps)) : (legacy ? JSON.parse(JSON.stringify(legacy)) : { stages: [], steps: [] });
       return {

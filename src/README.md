@@ -45,6 +45,7 @@ Order matters in `css/` (a later rule wins) and in `html/` (some files open an e
 | `road-network` | Joins roads into one network with their heights, moves the cars along it, and keeps a car in its area |
 | `road-shapes` | The drawing of the joined roads: rounded corners, bends, lanes that end or begin, lane lines, arrows. The Current look, the flat canvas for phones and Realistic 3D all use it |
 | `geometry`, `big-maps-and-fit`, `camera` | Overlaps and bridges, fitting the map in view, large maps on phones, zoom and orbit |
+| `camera-route` | The views of a map's camera route, and the smooth way through them |
 | `osm-import` | Turns OpenStreetMap data into map objects |
 | `inside`, `inside-3d`, `inside-demo` | The inside of buildings: what can be drawn and how, the 3D picture, and the made-up demo floors |
 | `roles` | Who may do what, and where the role comes from |
@@ -67,6 +68,7 @@ the build puts the parts back into one class. Give each method a name no other p
 | `slide` | A drag of buildings or plants moves only those on the page; the map data follows when the pointer rests or lets go |
 | `steady-pointer` | A wrong report of the pointer can't throw a dragged object across the map; keeps the last pointer reports for "Copy what the mouse did" |
 | `camera`, `view-animation`, `looks` | Moving the view, Current / Realistic 3D |
+| `camera-route` | The camera's flight before the presentation, and its list in Edit map |
 | `selection`, `objects`, `add-objects`, `object-sets`, `save-and-undo` | Editing the map |
 | `roles`, `files`, `suggestions` | Working as, saving and opening files, the review queue |
 | `edit-tools` | Tools on the left, placing, handles, locks |

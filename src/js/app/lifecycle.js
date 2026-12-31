@@ -128,7 +128,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._onResize = function () { if (self._real) { self.syncReal(); } };
     window.addEventListener('resize', this._onResize);
     // Undo / redo work wherever the focus is, except while typing in a text box (which has its own undo).
-    this._onUndoKey = function (e) { self.undoKey(e); self.zcKey(e); self.inKey(e); };
+    this._onUndoKey = function (e) { if (self.introKey(e)) return; self.undoKey(e); self.zcKey(e); self.inKey(e); };
     window.addEventListener('keydown', this._onUndoKey);
     this._onSpaceUp = function (e) { if (self.state.mode === 'inside') self.onKeyUp(e); };
     window.addEventListener('keyup', this._onSpaceUp);
@@ -137,7 +137,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     window.addEventListener('pointerdown', this._onHistDown, true);
     this._leftOn = (this.props.leftCards ?? true) !== false;
     this.fitView(null, true); this.sizeArt();
-    requestAnimationFrame(function () { self.fitView(null, true); });
+    requestAnimationFrame(function () { if (self.state.mode !== 'present' || !self.introPlay()) self.fitView(null, true); });
     this.netSync();
     // "Now" routes follow the clock: redraw when the time of day changes
     this._perKey = '';
@@ -150,6 +150,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   componentDidUpdate() {
     this.attachWheel();
     if (this._fitNow) { var f = this._fitNow; this._fitNow = null; this.fitView(f.angles, true, this.state.mode); } // the map area has its new size now
+    if (this._flyNow) { this._flyNow = false; if (this.state.mode === 'present') this.introPlay(); }
     this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;

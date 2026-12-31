@@ -525,6 +525,41 @@ for (const phone of [true, false]) await part(phone ? 'phone' : 'desktop', async
   ok(`${tag}: no page errors`, !p.errs.length, p.errs);
   await p.done();
 });
+// The camera route: made with the buttons in Edit map, played when the presentation opens, ended early in every way there is
+for (const look of ['current', 'real']) await part(`route-${look}`, async () => {
+  const tag = `route-${look}`, p = await open(WEB, { look }), fit = () => p.st(() => { const f = __app.fitTarget(null, __app.state.mode), v = __app.state.view; return Math.abs(f.zoom / v.zoom - 1) < 0.01 && Math.abs(f.rot - v.rot) < 0.5; });
+  await p.nav('Edit map');
+  const go = (id, rot, tilt) => p.st((id, rot, tilt) => { const b = __app.state.data.buildings.find((x) => x.name === id), d = __app.state.data; __app.setState({ view: shotView({ x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, rot, tilt, span: 420, sx: 0, sy: 0 }, __app.camDeep(), ...__app.introSize()) }); }, id, rot, tilt);
+  await go('Fab 1', 30, 66); await wait(300); await p.click1('Add this view'); await go('Data Center', -50, 60); await wait(300); await p.click1('Add this view'); await go('Fab 2', -120, 50); await wait(300); await p.click1('Add this view');
+  ok(`${tag}: three views are in the list`, (await p.st(() => document.querySelectorAll('.rtrow').length)) === 3);
+  await p.st(() => { document.querySelector('.rtlist').scrollIntoView({ block: 'center' }); }); await p.shot(`check-${tag}-panel`);
+  await p.click1('View 1'); await wait(1200); ok(`${tag}: a click on a view goes there`, await p.st(() => document.querySelector('.rtrow').classList.contains('on')));
+  await p.st(() => __app.introVals().setSecs({ target: { value: 6 } })); await wait(200);
+  // to the presentation; every picture of the way is noted
+  const fly = async (start, shots) => {
+    await p.st(() => { window.__way = []; const f = () => { if (!window.__way) return; const a = __app; __way.push([performance.now(), a.state.flying, a.state.view.rot, a.state.view.tilt, camSee(a.state.view, a.camDeep(), { x: 0, y: 0, h: 0 }).x]); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await start(); await wait(300); const began = await p.st(() => !!__app.state.flying), hid = await p.st(() => [...document.querySelectorAll('.brctl, .railbox')].every((e) => getComputedStyle(e).visibility === 'hidden'));
+    if (shots) for (let k = 0; k < 4; k++) { await p.screenshot({ path: `out/check-${tag}-${k + 1}.webp`, type: 'webp', quality: 80 }); await wait(1100); }
+    await p.waitForFunction(() => !__app.state.flying, { timeout: 60000 }); await wait(300); return { began, hid, way: await p.st(() => { const w = window.__way; window.__way = null; return w; }) };
+  };
+  const a = await fly(() => p.st(() => { [...document.querySelectorAll('nav button')].find((x) => x.textContent.trim().startsWith('Presentation')).click(); }), true), w = a.way.filter((x) => x[1]);
+  ok(`${tag}: it plays when the presentation opens, with nothing over the map but Skip`, a.began && a.hid, a);
+  ok(`${tag}: it starts at the first view`, Math.abs(w[0][2] - 30) < 2 && Math.abs(w[0][3] - 66) < 2, w[0]);
+  ok(`${tag}: and ends on the whole map`, await fit()); await p.shot(`check-${tag}-end`);
+  // the turn goes on the same way or stops, and never jumps by more than the time that went by explains
+  const jump = w.slice(1).map((x, i) => Math.abs(x[2] - w[i][2]) / Math.max(16, x[0] - w[i][0]) * 1000); ok(`${tag}: it turns evenly`, Math.max(...jump) < 160, Math.round(Math.max(...jump)));
+  await p.click1('Play the opening again'); await wait(400); await p.click1('Skip'); await wait(1200); ok(`${tag}: Skip ends it on the whole map`, await p.st(() => !__app.state.flying) && await fit());
+  await p.click1('Play the opening again'); await wait(400); await p.keyboard.press('Escape'); await wait(1200); ok(`${tag}: Esc too`, await p.st(() => !__app.state.flying) && await fit());
+  await p.click1('Play the opening again'); await wait(400); await p.mouse.click(600, 500); await wait(1200); ok(`${tag}: and a click on the map`, await p.st(() => !__app.state.flying) && await fit());
+  await p.click1('Play the opening again'); await wait(400); await p.mouse.move(600, 500); for (let k = 0; k < 4; k++) await p.mouse.wheel({ deltaY: 100 }); await wait(1300); ok(`${tag}: and the wheel`, await p.st(() => !__app.state.flying) && await fit());
+  await p.click1('Play the opening again'); await wait(400); await p.nav('Edit map'); ok(`${tag}: Edit map ends it, and shows the whole map`, await p.st(() => !__app.state.flying) && await fit());
+  // saved with the map, in the browser and in a file
+  await p.waitForFunction(() => { const t = localStorage.getItem('campus-it-readiness:v1'); return t && JSON.parse(t).maps.some((m) => m.intro && m.intro.views.length === 3 && m.intro.secs === 6); }, { timeout: 15000 });
+  await p.nav('Presentation'); await p.st(() => __app.introStop(true)); await wait(3000); await p.reload({ waitUntil: 'load' }); await p.waitForSelector('.viewport'); await p.st(() => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; window.__app = walk(document.getElementById('app').__k); });
+  await p.waitForFunction(() => __app.state.flying || (window.__late = (window.__late || 0) + 1) > 200, { timeout: 20000 }); ok(`${tag}: it plays when the page opens`, await p.st(() => !!__app.state.flying));
+  await p.waitForFunction(() => !__app.state.flying, { timeout: 60000 }); await wait(300); ok(`${tag}: and ends on the whole map there too`, await fit());
+  ok(`${tag}: no page errors`, !p.errs.length, p.errs); await p.done();
+});
 await stop();
 console.log(bad ? `${bad} failed` : 'All checks passed');
 process.exit(bad ? 1 : 0);

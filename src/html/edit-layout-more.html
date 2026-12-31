@@ -6,6 +6,26 @@
                 <label class="fld"><span>Depth, N–S (m)</span><input class="inp" type="number" min="111" max="5000" step="10" value="{{ sz.d }}" onChange="{{ sz.typeD }}" onBlur="{{ sz.apply }}" onKeyDown="{{ sz.key }}"></label>
               </div>
             </section>
+            <section>
+              <div class="hrow"><h3 class="sh">Camera route</h3><span class="acts"><sc-if value="{{ rt.any }}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" data-tip="Play the route" onClick="{{ rt.play }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"></path></svg><span class="wd">Play the route</span></button></sc-if><button type="button" class="ib why" data-read="1" data-tip="Move the map to a view you like and add it. When the presentation opens, the camera flies through the views from the top of the list down, and ends on the whole map. A click, Esc or Skip ends it early. The route is saved with this map."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.4h.01"></path></svg><span class="wd">Move the map to a view you like and add it. When the presentation opens, the camera flies through the views from the top of the list down, and ends on the whole map. A click, Esc or Skip ends it early. The route is saved with this map.</span></button></span></div>
+              <sc-if value="{{ rt.none }}" hint-placeholder-val="{{ true }}"><p class="muted">The camera can fly through a few views before each presentation. Move the map to the first view, then add it.</p></sc-if>
+              <div class="rtlist">
+                <sc-for list="{{ rt.rows }}" as="v" hint-placeholder-count="0">
+                  <div class="{{ v.cls }}">
+                    <button type="button" class="rtgo" data-tip="Go to this view" onClick="{{ v.go }}">View {{ v.n }}</button>
+                    <button type="button" class="ib" data-tip="Use the view on the screen instead" onClick="{{ v.put }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3.5L9 6h6l1.5 2.5H20V18H4z"></path><circle cx="12" cy="13" r="3"></circle></svg><span class="wd">Use the view on the screen for view {{ v.n }}</span></button>
+                    <button type="button" class="ib" data-tip="Move up" disabled="{{ v.first }}" onClick="{{ v.up }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg><span class="wd">Move view {{ v.n }} up</span></button>
+                    <button type="button" class="ib" data-tip="Remove" onClick="{{ v.del }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="wd">Remove view {{ v.n }}</span></button>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ rt.any }}" hint-placeholder-val="{{ false }}"><p class="rtend">Then the whole map</p></sc-if>
+              <sc-if value="{{ rt.room }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" style="margin-top: 10px" onClick="{{ rt.add }}">Add this view</button></sc-if>
+              <sc-if value="{{ rt.full }}" hint-placeholder-val="{{ false }}"><p class="muted">12 views is the most a route can have.</p></sc-if>
+              <sc-if value="{{ rt.any }}" hint-placeholder-val="{{ false }}">
+                <label class="fld" style="margin-top: 14px"><span>Length: {{ rt.secsText }}</span><input class="rng" type="range" min="3" max="60" step="1" value="{{ rt.secs }}" onChange="{{ rt.setSecs }}" aria-label="Length of the camera route in seconds"></label>
+              </sc-if>
+            </section>
 
             </sc-if>
           </div>

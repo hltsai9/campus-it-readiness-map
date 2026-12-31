@@ -21,6 +21,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   animateTo(target, dur, piv, eye) {
     var self = this;
     if (!piv) this.followStop();
+    this.introStop();
     cancelAnimationFrame(this._anim);
     if (this.props.animation === false) { this.setState({ view: Object.assign({}, target) }); return; }
     var from = Object.assign({}, this.state.view);
@@ -99,22 +100,26 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs((f.panZ || 0) - (v.panZ || 0)) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
   }
   fitView(angles, instant, modeHint) {
+    this.introStop();
+    var target = this.fitTarget(angles, modeHint || this.state.mode);
+    this._fitView = target; this._fitAngles = angles || null;
+    this._fitEnd = instant ? 0 : performance.now() + 650; // on its way there until then
+    if (instant) { cancelAnimationFrame(this._anim); this.setState({ view: target }); }
+    else this.animateTo(target, 650);
+  }
+  // The view that shows the whole map in the free map area
+  fitTarget(angles, m) {
     var el = this._wheelEl;
     var vw = el ? el.clientWidth : 1100, vh = el ? el.clientHeight : 800;
     var d = this.state.data;
     var a = angles || { rot: -28, tilt: 56 };
-    var m = modeHint || this.state.mode;
     var leftOn = (this.props.leftCards ?? true) !== false;
     var side = (leftOn && m !== 'edit' && vw > 900) ? 330 : m === 'edit' && vw > 620 ? 90 : 0;
     // Center what you see in the free map area, perspective included, so large maps are centered like small ones.
     // In a narrow map area the cards sit above the map instead of beside it: push the map down a little.
     var dy = (leftOn && m !== 'edit' && !side) ? 40 : 0;
     var fit = fitCamera({ mapW: d.mapW, mapD: d.mapD, rot: a.rot, tilt: a.tilt, vw: vw, vh: vh, side: side, dy: dy, depthScale: this.lookNow() === 'real' || cssDepth(d.mapW, d.mapD) < 1 ? true : 1 });
-    var target = { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
-    this._fitView = target; this._fitAngles = angles || null;
-    this._fitEnd = instant ? 0 : performance.now() + 650; // on its way there until then
-    if (instant) { cancelAnimationFrame(this._anim); this.setState({ view: target }); }
-    else this.animateTo(target, 650);
+    return { rot: a.rot, tilt: a.tilt, zoom: fit.zoom, panX: fit.panX, panY: fit.panY };
   }
 
 }

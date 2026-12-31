@@ -1,5 +1,6 @@
 class Component extends DCLogic { // one part of the app class, see src/README.md
   onDown(e) {
+    if (this._fly) { e.preventDefault(); this.introStop(true); return; } // a press ends the camera's flight, and does nothing else
     this.slideEnd(this.drag);
     this._pid = e.pointerId; this._btn = e.buttons !== 0;
     this.pressed(e);
@@ -241,6 +242,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   onWheel(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ov]')) return;
     e.preventDefault();
+    if (this.introStop(true)) return;
+    if (performance.now() - (this._flewAt || -1e4) < 700) return; // the rest of the same turn of the wheel
     cancelAnimationFrame(this._anim); this._zGoal = null; this._fitEnd = 0;
     var self = this, s = this.screenPt(e.clientX, e.clientY) || [0, 0], f = Math.exp(-e.deltaY * 0.0015);
     if (this._fol) { this._fol.goal = clamp(this._fol.goal * f, 0.05, 6); return; }

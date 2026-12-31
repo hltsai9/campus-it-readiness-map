@@ -76,17 +76,17 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   setMode(m, area) {
     if (m === 'edit' && area !== 'suggest' && !this.can('layers')) return;
     this.zcEnd();
-    var self = this, whole = m === 'edit' && (this.atFit() || performance.now() < (this._fitEnd || 0)), prev = this.state.mode, sel = this.state.sel;
+    var self = this, flew = this.introStop(), whole = m === 'edit' && (flew || this.atFit() || performance.now() < (this._fitEnd || 0)), prev = this.state.mode, sel = this.state.sel;
     var wasFocused = prev === 'track' && sel && sel.t === 'b';
     if (m === 'present') sel = null;
     if (m === 'track' || m === 'inside') sel = null;
-    this._fitNow = null;
+    this._fitNow = null; this._flyNow = m === 'present' && prev !== 'present' && !!this.introOf(); // the camera route opens the presentation
     this.setState({ mode: m, inB: null, inSel: [], inPlace: null, inDraft: null, sel: sel, extra: [], modal: null, confirmReset: false, filter: null, poUp: null, pastePick: false, pasteAt: null, placing: null, carBox: null, fly: '', viewOpen: false });
     // The tools and the panel take room: show the whole map again beside them, unless you had moved the view. In Edit map that happens at
     // once, before the screen shows anything: a map that glides there takes the building away under the mouse.
-    var back = (wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB);
+    var back = (wasFocused && m !== 'track') || (prev === 'inside' && this.state.inB) || (flew && m !== 'present');
     if (m === 'edit') { cancelAnimationFrame(this._anim); this._zGoal = null; if (whole || back) this._fitNow = { angles: whole ? this._fitAngles : null }; }
-    else if (back) requestAnimationFrame(function () { self.fitView(null, false, m); });
+    else if (back) requestAnimationFrame(function () { if (!self._fly) self.fitView(null, false, m); });
   }
 
 }

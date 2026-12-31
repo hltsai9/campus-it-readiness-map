@@ -20,6 +20,8 @@ Open `index.html` in any browser, or the link your admin gave you. There is noth
 
 To see the latest map, ask the admin for the map file, then pick **Files** (the folder at the top right) and **Open the latest map**.
 
+If the camera flies over the map first, that's a route your admin made. **Skip**, Esc or a click on the map ends it.
+
 ### Find your way
 
 Most buttons are icons. Point at one and its name shows. On a phone, press and hold it. A round question mark explains what is beside it.
