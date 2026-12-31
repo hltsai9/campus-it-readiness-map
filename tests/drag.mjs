@@ -45,6 +45,7 @@ const pick = (p) => p.evaluate(() => { const b = __app.state.data.buildings.slic
 const spots = (p, id) => p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(), v = document.querySelector('.viewport').getBoundingClientRect(), out = []; for (const [x, y] of [[0.5, 0.5], [0.3, 0.5], [0.65, 0.4]]) { const X = Math.round(r.left + r.width * x), Y = Math.round(r.top + r.height * y), h = document.elementFromPoint(X, Y), o = h && h.closest('[data-obj]'); if (o && o.getAttribute('data-obj') === id && X > v.left + 120 && X < v.right - 60 && Y > v.top + 60 && Y < v.bottom - 60) out.push([X, Y]); } return out.slice(0, 1); }, id);
 const far = (a, b) => a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 10) / 10 : 999;
 
+const half = process.env.HALF; // '1' or '2': this part in two jobs, where every picture takes long to draw
 const t0 = Date.now(), p = await open(), maps = await p.evaluate(() => __app.state.data.maps.map((m) => m.id));
 const nav = async (t) => { await p.locator('nav button', { hasText: t }).first().click(); await wait(400); await calm(p); };
 // Realistic 3D gets coarser on a slow computer. Everything has to stay in its place then, and the picture must never be empty.
@@ -107,7 +108,6 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   await paint(p, ''); console.log('     ' + Math.round((Date.now() - t0) / 1000) + ' s');
 }
 // One wrong report of the pointer during a click or a drag (another pointing device, a remote screen): it moves nothing, and a click soon after coming from Tracking neither
-const half = process.env.HALF; // '1' or '2': this part in two jobs, where every picture takes long to draw
 if (process.env.PART === 'clicks') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map'); const out = [];
   const stray = (x, y, id = 1) => p.evaluate(([x, y, id]) => { document.querySelector('.viewport').dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: id, pointerType: 'mouse', buttons: 1, bubbles: true })); }, [x, y, id]);
