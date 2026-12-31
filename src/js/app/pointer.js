@@ -147,6 +147,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     // It starts from where the hand went past that distance, so it doesn't jump. On a slow page the first news of the pointer comes from
     // much farther on: starting from there would leave the object behind by all of that.
     if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.x0 += dx * hold / far; dr.y0 += dy * hold / far; dx = e.clientX - dr.x0; dy = e.clientY - dr.y0; }
+    if (!dr.moved && this._wheelEl) this._wheelEl.classList.add('held'); // cars, people and cranes stand still until the button is let go
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
@@ -203,6 +204,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   }
   onUp(e) {
     var dr = this.drag;
+    if (this._wheelEl) this._wheelEl.classList.remove('held');
     if (dr) this.steadyEnd(dr, e);
     this.slideEnd(dr);
     if (dr && this.state.mode === 'edit') this.trail(e.type === 'pointercancel' ? 'broken off' : 'let go', e);

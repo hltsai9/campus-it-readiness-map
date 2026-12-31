@@ -192,6 +192,9 @@ is on the screen; call `slideEnd(this.drag)` before anything that needs the data
 (`src/js/camera.js`), which keeps one point on a straight way across the screen: never mix pan and zoom separately. Whatever draws at the
 size of the map area has to be drawn again when that size changes, not at the next click (`attachWheel` does it for the page).
 
+**Web and disk start differently.** `config.json` is read over HTTP only: there the page starts in Realistic 3D with animation on, from a folder in the
+Current look with animation off. Always test speed and dragging as on the web. Everything that moves waits during a drag (`held`).
+
 **Speed of Realistic 3D.** Working the shadows out again (`shade`) costs as much as several pictures: never call it for something that moves
 all the time, such as cars. `pace` makes the picture coarser where pictures come slower than about 22 a second. `tests/pace.mjs` compares the
 newest page with an older one.

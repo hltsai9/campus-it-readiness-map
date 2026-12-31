@@ -7,7 +7,10 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
-**Realistic 3D is much lighter**
+**The page on GitHub is as quick to edit as the file on your computer**
+- **Why it was slower there:** only a page on the web reads the settings file, `config.json`, and that turns on Realistic 3D and everything that moves. `index.html` opened from a folder starts in the Current look with nothing moving.
+- **Everything that moves waits while you drag.** Cars, people and cranes stand still from the moment you move a building or turn the map until you let go.
+- **Cars step less often on a slow computer** outside Presentation, so the mouse gets most of its time.
 - **Driving cars no longer slow the page.** On a small map like Main campus, every step of every car had all shadows of the map worked out again, about 25 times a second. A laptop had little time left for your mouse then, so a dragged building lagged and jumped. Cars have a soft dark patch under them now, and the shadows are worked out again only when something else changes.
 - **On a slower computer the picture gets a little coarser by itself,** instead of the page getting slow. On a quick one it stays as sharp as the screen.
 - **More than one tab with the map** no longer costs anything: a tab nobody looks at takes over changes only when you go back to it.

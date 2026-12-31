@@ -1,2 +1,4 @@
 @media (prefers-reduced-motion: reduce){.trflow,.mrun,.wkrun,.oppl,.waf,.fabglow,.crslew,.crtrolley,.wk .bill-in,.leg{animation:none !important}}
 .still .trflow,.still .mrun,.still .wkrun,.still .oppl,.still .waf,.still .fabglow,.still .crslew,.still .crtrolley,.still .wk .bill-in,.still .leg{animation-play-state:paused !important}
+.held .trflow,.held .mrun,.held .wkrun,.held .oppl,.held .waf,.held .fabglow,.held .crslew,.held .crtrolley,.held .wk .bill-in,.held .leg{animation-play-state:paused !important}
+.look-real .wkrun,.look-real .oppl,.look-real .waf,.look-real .fabglow,.look-real .crslew,.look-real .crtrolley,.look-real .wk .bill-in,.app:not(.mode-edit) .look-real .mrun,.app:not(.mode-edit) .look-real .leg{animation:none !important}

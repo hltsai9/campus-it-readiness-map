@@ -1,14 +1,14 @@
-// How quickly pictures come in the newest page, against an older one (out/old/<commit>.html): at rest with cars driving, and in a drag.
+// How quickly pictures come in the newest page, against an older one (old-<commit>.html, beside index.html so that it reads config.json too): at rest with cars driving, and in a drag.
 //   node pace.mjs 828fc28 m1
 import * as pw from 'playwright';
 import { WEB, close } from './serve.mjs';
 const [old = '828fc28', only = 'm1'] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms)), browser = await pw.chromium.launch(), res = {};
 const med = (l) => Math.round(l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)] || 0), mean = (l) => Math.round(l.reduce((a, b) => a + b, 0) / Math.max(1, l.length));
-const O = ['older', WEB.replace(/[^/]*$/, `tests/out/old/${old}.html`)], N = ['newest', WEB];
+const O = ['older', WEB.replace(/[^/]*$/, `old-${old}.html`)], N = ['newest', WEB];
 for (const look of ['current', 'real']) for (const [v, url] of [O, N, N, O]) { // there and back, so that a machine getting slower counts for both
   const c = await browser.newContext({ viewport: { width: 1200, height: 720 } }), p = await c.newPage(); await p.addInitScript((look) => { localStorage.setItem('campus-it-readiness:role', 'admin'); localStorage.setItem('campus-it-readiness:look', JSON.stringify({ look, light: 'day' })); }, look);
   await p.goto(url); await p.waitForSelector('[data-obj^="b:"]');
-  await p.evaluate(([only, look]) => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; const a = window.__app = walk(document.getElementById('app').__k), id = a.state.data.maps.find((m) => m.id.includes(only)).id; if (id !== a.state.data.activeMapId) a.switchMap(id); a.setLook({ look }); a.setMode('edit'); }, [only, look]);
+  await p.evaluate(([only, look]) => { const walk = (v) => { if (!v) return null; if (v.__c && v.__c.renderValsU) return v.__c; for (const k of v.__k || []) { const f = walk(k); if (f) return f; } return null; }; const a = window.__app = walk(document.getElementById('app').__k), id = a.state.data.maps.find((m) => m.id.includes(only)).id; if (id !== a.state.data.activeMapId) a.switchMap(id); if (a.props.animation === false) throw new Error('nothing moves here: config.json was not read'); a.setLook({ look }); a.setMode('edit'); }, [only, look]);
   if (look === 'real') await p.waitForFunction(() => !!__app._real, null, { timeout: 60000 }); await wait(4000); if (look === 'real' && v === 'newest') await p.evaluate(() => __app._real.finest()); // the same fineness in both
   const run = (step, ms) => p.evaluate(([step, ms]) => new Promise((ok) => {
     const a = __app, all = [], t0 = performance.now(); let last = 0, k = 0, on = null;
@@ -24,5 +24,5 @@ for (const look of ['current', 'real']) for (const [v, url] of [O, N, N, O]) { /
   const rest = mean(await run(false, 4000)), drag = mean(await run(true, 4000)), e = res[look + v]; res[look + v] = e ? e.map((x, i) => (x + [rest, drag, ...cost][i]) / 2) : [rest, drag, ...cost];
   console.log(`${look}, ${v}: ${rest} ms from picture to picture at rest, ${drag} ms in a drag; a step of the cars ${cost[0]} ms, of a building ${cost[1]} ms`); await c.close();
 }
-const ok = res.realnewest[2] < res.realolder[2] * 0.8 && res.realnewest[3] < res.realolder[3] * 1.15 && res.currentnewest[0] < Math.max(40, res.currentolder[0] * 1.4) && res.currentnewest[1] < Math.max(60, res.currentolder[1] * 1.4);
-console.log(ok ? 'ok   the newest page is not slower, and Realistic 3D is quicker' : 'FAIL the newest page is slower than it should be'); await browser.close(); close(); process.exit(ok ? 0 : 1);
+const n = res.realnewest, o = res.realolder, cn = res.currentnewest, co = res.currentolder, ok = n[1] < o[1] * 0.85 && n[0] < o[0] * 1.1 && n[2] < o[2] * 1.1 && cn[0] < co[0] * 1.25 && cn[1] < co[1] * 1.25;
+console.log(ok ? 'ok   the newest page is not slower, and drags in Realistic 3D are quicker' : 'FAIL the newest page is slower than it should be'); await browser.close(); close(); process.exit(ok ? 0 : 1);

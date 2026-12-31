@@ -37,7 +37,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: mkdir -p tests/out/old && git show 828fc28:index.html > tests/out/old/828fc28.html
+      - run: git show 828fc28:index.html > old-828fc28.html
       - run: cd tests && npm ci && npx playwright install --with-deps chromium
       - run: cd tests && node pace.mjs 828fc28 m1
         timeout-minutes: 8

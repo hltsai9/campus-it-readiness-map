@@ -464,6 +464,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cswatch.on{outline:2px solid #1B2E4B;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.trflow,.mrun,.wkrun,.oppl,.waf,.fabglow,.crslew,.crtrolley,.wk .bill-in,.leg{animation:none !important}}
 .still .trflow,.still .mrun,.still .wkrun,.still .oppl,.still .waf,.still .fabglow,.still .crslew,.still .crtrolley,.still .wk .bill-in,.still .leg{animation-play-state:paused !important}
+.held .trflow,.held .mrun,.held .wkrun,.held .oppl,.held .waf,.held .fabglow,.held .crslew,.held .crtrolley,.held .wk .bill-in,.held .leg{animation-play-state:paused !important}
+.look-real .wkrun,.look-real .oppl,.look-real .waf,.look-real .fabglow,.look-real .crslew,.look-real .crtrolley,.look-real .wk .bill-in,.app:not(.mode-edit) .look-real .mrun,.app:not(.mode-edit) .look-real .leg{animation:none !important}
 .roofname{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 .roofname span{display:block;color:#FFFFFF;font-weight:700;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(14,23,38,.55),0 0 6px rgba(14,23,38,.35)}
 .lblseg{display:flex;align-items:center;gap:2px;padding:3px}
@@ -6535,6 +6537,9 @@ class Component extends DCLogic {
     var gone = this._netT ? (t - this._netT) / 1000 : 0, dt = Math.min(gone, 0.1);
     this._netT = t;
     if (this._real && this._real.pace) this._real.pace(gone * 1000);
+    if (this._carDid && gone > 0) this._carCost = (this._carCost || 16) * 0.8 + Math.min(1000, gone * 1000) * 0.2; // how long a picture with the cars in it takes
+    this._carDid = false;
+    if (this.drag && this.drag.moved && !this._fol) { this._netRaf = requestAnimationFrame(function (tt) { self.netTick(tt); }); return; } // the cars wait: all of the computer's time is for the drag
     var still = (this.props.animation ?? true) === false;
     try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) still = true; } catch (e) {}
     if (!still && dt > 0) {
@@ -6555,8 +6560,11 @@ class Component extends DCLogic {
     if (this.lookNow() === 'real') {
       if (!this._real || !this._real.setCars) return;
       var now = Date.now();
-      if (moving && this._carDrawn && now - this._carDrawn < (fol ? 24 : 40)) return; // about 25 frames a second in the 3D look, more while the view moves along
-      this._carDrawn = now;
+      // About 25 frames a second in the 3D look, more while the view moves along. Outside Presentation a slow computer draws the cars less
+      // often, so that more than half of its time stays free for the mouse.
+      var gap = fol ? 24 : Math.max(40, this.state.mode === 'present' ? 0 : Math.min(500, (this._carCost || 0) * 2.5));
+      if (moving && this._carDrawn && now - this._carDrawn < gap) return;
+      this._carDrawn = now; this._carDid = true;
       this.folDraw(); this.ringDraw();
       this._real.setCars(ids.filter(function (id) { return !cars[id].low; }).map(function (id) { var c = cars[id]; return { x: c.x, y: c.y, a: Math.atan2(c.hy, c.hx), color: c.color, up: c.lvl, z: c.z || 0, tip: c.tip || 0 }; }));
       this._real.render();
@@ -9834,6 +9842,7 @@ class Component extends DCLogic {
     // It starts from where the hand went past that distance, so it doesn't jump. On a slow page the first news of the pointer comes from
     // much farther on: starting from there would leave the object behind by all of that.
     if (!dr.moved && (dr.kind === 'move' || dr.kind === 'handle')) { dr.x0 += dx * hold / far; dr.y0 += dy * hold / far; dx = e.clientX - dr.x0; dy = e.clientY - dr.y0; }
+    if (!dr.moved && this._wheelEl) this._wheelEl.classList.add('held'); // cars, people and cranes stand still until the button is let go
     dr.moved = true;
     var v = dr.view;
     if (dr.kind === 'zwin') { this.zcDraw(dr, e); return; }
@@ -9890,6 +9899,7 @@ class Component extends DCLogic {
   }
   onUp(e) {
     var dr = this.drag;
+    if (this._wheelEl) this._wheelEl.classList.remove('held');
     if (dr) this.steadyEnd(dr, e);
     this.slideEnd(dr);
     if (dr && this.state.mode === 'edit') this.trail(e.type === 'pointercancel' ? 'broken off' : 'let go', e);
