@@ -53,6 +53,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (!ids.length || !inp) return;
     var gone = this._netT ? (t - this._netT) / 1000 : 0, dt = Math.min(gone, 0.1);
     this._netT = t;
+    if (this._real && this._real.pace) this._real.pace(gone * 1000);
     var still = (this.props.animation ?? true) === false;
     try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) still = true; } catch (e) {}
     if (!still && dt > 0) {

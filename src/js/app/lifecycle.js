@@ -119,6 +119,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this._onHide = function (e) { self.saveNow(); if (e.type === 'pagehide') { try { window.localStorage.removeItem(OPENING_KEY); } catch (x) {} } };
     window.addEventListener('pagehide', this._onHide);
     document.addEventListener('visibilitychange', this._onHide);
+    this._onSeen = function () { if (!document.hidden && self._tabText) self.takeOtherTab(self._tabText); };
+    document.addEventListener('visibilitychange', this._onSeen);
     // The same page in another tab saved something: take it over, so the two tabs don't overwrite each other.
     this._onStore = function (e) { if (e.key === LS_KEY && e.newValue) self.takeOtherTab(e.newValue); if (e.key === SUG_KEY) self.setState({ sug: self.sugLoad() }); };
     window.addEventListener('storage', this._onStore);

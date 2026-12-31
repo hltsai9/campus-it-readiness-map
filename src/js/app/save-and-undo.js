@@ -29,6 +29,8 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     this.setState({ sug: this.sugLoad() });
   }
   takeOtherTab(text) {
+    if (document.hidden) { this._tabText = text; return; } // nobody looks: taken over when this tab is looked at again, so open tabs don't slow the one in use
+    this._tabText = null;
     if (this._dirty || this.drag) return; // this tab has the newer change, and saves it in a moment
     var n = null, cur = this.state.data;
     try { n = normalize(JSON.parse(text)); } catch (e) { n = null; }

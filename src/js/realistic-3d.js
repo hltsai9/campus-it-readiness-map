@@ -1,7 +1,9 @@
 function makeRealMap(THREE, canvas) {
   var K = 3.6, PERSP = 2200;
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // How fine the picture is, in canvas pixels per page pixel: as fine as the screen, and coarser only where drawing can't keep up (pace)
+  var RATIOS = [Math.min(window.devicePixelRatio || 1, 2)].concat([1.5, 1, 0.75].filter(function (r) { return r < Math.min(window.devicePixelRatio || 1, 2) - 0.1; })), ratioAt = 0;
+  renderer.setPixelRatio(RATIOS[0]);
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -888,7 +890,9 @@ function makeRealMap(THREE, canvas) {
   var mCss = new THREE.Matrix4(), mTmp = new THREE.Matrix4(), mView = new THREE.Matrix4(), mG = new THREE.Matrix4(), mF = new THREE.Matrix4().makeScale(1, -1, 1);
   var mP = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
   var vw = 0, vh = 0;
+  var lastView = null;
   function setView(v) {
+    lastView = v;
     var w = canvas.clientWidth || 800, h = canvas.clientHeight || 600;
     if (w !== vw || h !== vh) { vw = w; vh = h; renderer.setSize(w, h, false); }
     mCss.makeTranslation(v.panX, v.panY, v.panZ || 0)
@@ -909,40 +913,60 @@ function makeRealMap(THREE, canvas) {
   }
   function render() { if (!api.dead) renderer.render(scene, camera); }
   // ---- moving cars on the road network ----
-  var carG = { n: 0, body: null, top: null };
+  // They cast no real shadow: all shadows of the map would have to be worked out again for every step of a car, which made laptops slow.
+  // Each has a soft dark patch under it instead.
+  var carG = { n: 0, body: null, top: null, dark: null };
   var carBodyG = new THREE.BoxGeometry(1.8 * K, 0.8 * K, 4.4 * K), carTopG = new THREE.BoxGeometry(1.6 * K, 0.62 * K, 2.3 * K);
   var carBodyM = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.6, envMapIntensity: 1 });
   var carTopM = new THREE.MeshStandardMaterial({ color: 0x1b2229, roughness: 0.15, metalness: 0.5 });
+  var carDarkM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.55, map: tex(cv(64, 64, function (g, w, h) {
+    var gr = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(10,14,20,1)'); gr.addColorStop(0.55, 'rgba(10,14,20,0.8)'); gr.addColorStop(1, 'rgba(10,14,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  })) }), carDarkG = new THREE.PlaneGeometry(3 * K, 5.8 * K).rotateX(-Math.PI / 2);
+  carDarkM.polygonOffset = true; carDarkM.polygonOffsetFactor = carDarkM.polygonOffsetUnits = -3;
   [carBodyM, carTopM].forEach(function (m) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -4; });
   var cMtx = new THREE.Matrix4(), cQ = new THREE.Quaternion(), cTip = new THREE.Quaternion(), cSide = new THREE.Vector3(1, 0, 0), cUp = new THREE.Vector3(0, 1, 0), cPos = new THREE.Vector3(), cOne = new THREE.Vector3(1, 1, 1), cCol = new THREE.Color();
   function setCars(list) {
     if (list.length > carG.n || !carG.body) {
-      if (carG.body) { root.remove(carG.body); root.remove(carG.top); carG.body.dispose(); carG.top.dispose(); }
+      if (carG.body) [carG.body, carG.top, carG.dark].forEach(function (m) { root.remove(m); m.dispose(); });
       carG.n = Math.max(8, list.length);
-      carG.body = new THREE.InstancedMesh(carBodyG, carBodyM, carG.n); carG.top = new THREE.InstancedMesh(carTopG, carTopM, carG.n);
-      carG.body.castShadow = carG.top.castShadow = true;
-      carG.body.frustumCulled = carG.top.frustumCulled = false;
-      root.add(carG.body); root.add(carG.top);
+      carG.body = new THREE.InstancedMesh(carBodyG, carBodyM, carG.n); carG.top = new THREE.InstancedMesh(carTopG, carTopM, carG.n); carG.dark = new THREE.InstancedMesh(carDarkG, carDarkM, carG.n);
+      carG.body.frustumCulled = carG.top.frustumCulled = carG.dark.frustumCulled = false;
+      root.add(carG.dark); root.add(carG.body); root.add(carG.top);
     }
     list.forEach(function (c, i) {
       var y0 = 0.7 + lift(c.up) + (c.z || 0) * K;
       cQ.setFromAxisAngle(cUp, Math.PI / 2 - c.a); if (c.tip) cQ.multiply(cTip.setFromAxisAngle(cSide, -c.tip)); // nose up on the way up
       cMtx.compose(cPos.set(c.x, 0.55 * K + y0, c.y), cQ, cOne); carG.body.setMatrixAt(i, cMtx);
+      cMtx.compose(cPos.set(c.x, y0 - 0.4, c.y), cQ, cOne); carG.dark.setMatrixAt(i, cMtx);
       var bx = -Math.cos(c.a) * 0.2 * K, bz = -Math.sin(c.a) * 0.2 * K;
       cMtx.compose(cPos.set(c.x + bx, 1.25 * K + y0, c.y + bz), cQ, cOne); carG.top.setMatrixAt(i, cMtx);
       carG.body.setColorAt(i, cCol.set(c.color || '#2F5D9C').convertSRGBToLinear());
     });
-    // on a big map a car's shadow is too small to see, and working all shadows out again for it would slow the page
-    var big = Math.max(mapBox.w, mapBox.d) > BIG_MAP; carG.body.castShadow = carG.top.castShadow = !big; if (!big) shade();
-    carG.body.count = carG.top.count = list.length;
-    carG.body.instanceMatrix.needsUpdate = carG.top.instanceMatrix.needsUpdate = true;
+    carG.body.count = carG.top.count = carG.dark.count = list.length;
+    carG.body.instanceMatrix.needsUpdate = carG.top.instanceMatrix.needsUpdate = carG.dark.instanceMatrix.needsUpdate = true;
     if (carG.body.instanceColor) carG.body.instanceColor.needsUpdate = true;
   }
   // While buildings or plants are dragged only they are moved (see app/slide.js): straight to their new place, bridges made anew
-  api.slide = function (kind, id, x, y) { var c = cache[kind][id]; if (c) { c.obj.position.x = x; c.obj.position.z = y; shade(); } };
-  api.bridge = function (id, k) { var c = cache.k[id]; if (c) { root.remove(c.obj); freeObj(c.obj); delete cache.k[id]; } if (k) { var o = makeBridge(k); root.add(o); cache.k[id] = { sig: kSig(k), obj: o }; } shade(); };
+  // Their shadows go along at every step where that is quick, and a few times a second where it is not.
+  var shadeAt = 0;
+  function shadeSoon() { var n = performance.now(); if (!ratioAt || n - shadeAt > 200) { shadeAt = n; shade(); } }
+  api.slide = function (kind, id, x, y) { var c = cache[kind][id]; if (c) { c.obj.position.x = x; c.obj.position.z = y; shadeSoon(); } };
+  api.bridge = function (id, k) { var c = cache.k[id]; if (c) { root.remove(c.obj); freeObj(c.obj); delete cache.k[id]; } if (k) { var o = makeBridge(k); root.add(o); cache.k[id] = { sig: kSig(k), obj: o }; } shadeSoon(); };
   api.setCars = setCars;
   api.sync = sync; api.setLight = setLight; api.setView = setView; api.render = render;
+  // ms = how long the last screen picture took to come. Where they come slower than about 22 a second for a while, the picture gets coarser,
+  // a step at a time. A step that doesn't help is taken back: then something else is slow.
+  var pc = { n: 0, sum: 0, from: performance.now() + 3000, was: 0, off: false };
+  function setRatio(k) { ratioAt = k; renderer.setPixelRatio(RATIOS[k]); vw = 0; setView(lastView); pc.from = performance.now() + 800; }
+  api.pace = function (ms) {
+    if (pc.off || !lastView || performance.now() < pc.from || !(ms > 0) || ms > 1500) return;
+    pc.n++; pc.sum += ms; if (pc.n < 24 && pc.sum < 2500) return;
+    var mean = api.mean = pc.sum / pc.n; pc.n = pc.sum = 0;
+    if (pc.was) { var help = mean < pc.was * 0.85; pc.was = 0; if (!help) { pc.off = true; setRatio(ratioAt - 1); return; } }
+    if (mean > 45 && ratioAt < RATIOS.length - 1) { pc.was = mean; setRatio(ratioAt + 1); }
+  };
+  api.ratio = function () { return RATIOS[ratioAt]; };
+  api.finest = function () { pc.off = true; if (ratioAt) setRatio(0); render(); }; // for the pictures in the guides
   api.frame = function () {
     if (api.dead || api.frameReq) return;
     api.frameReq = requestAnimationFrame(function () { api.frameReq = 0; render(); });

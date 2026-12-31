@@ -3,7 +3,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._onUndoKey) window.removeEventListener('keydown', this._onUndoKey);
     if (this._onHistDown) window.removeEventListener('pointerdown', this._onHistDown, true);
-    window.removeEventListener('pagehide', this._onHide); document.removeEventListener('visibilitychange', this._onHide); window.removeEventListener('storage', this._onStore);
+    window.removeEventListener('pagehide', this._onHide); document.removeEventListener('visibilitychange', this._onHide); document.removeEventListener('visibilitychange', this._onSeen); window.removeEventListener('storage', this._onStore);
     window.removeEventListener('keyup', this._onSpaceUp);
     if (this._inRo) this._inRo.disconnect();
     if (this._in3d) { this._in3d.dispose(); this._in3d = null; }

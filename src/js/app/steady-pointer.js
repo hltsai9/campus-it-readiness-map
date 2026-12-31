@@ -38,7 +38,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
     var s = this.state, d = s.data, el = this._wheelEl, r = el ? el.getBoundingClientRect() : {}, v = s.view;
     return JSON.stringify({
       browser: navigator.userAgent, window: [window.innerWidth, window.innerHeight, window.outerWidth, window.outerHeight], scale: window.devicePixelRatio, pinch: window.visualViewport ? window.visualViewport.scale : 1, scrolled: [window.scrollX, window.scrollY, el ? el.scrollLeft : 0, el ? el.scrollTop : 0],
-      area: [r.left, r.top, r.width, r.height].map(Math.round), look: this.lookNow(), map: [d.mapW, d.mapD, d.buildings.length], view: [v.rot, v.tilt, v.zoom, v.panX, v.panY, v.panZ || 0].map(function (n) { return Math.round(n * 1000) / 1000; }), page: document.lastModified, role: s.role, picked: this.selList().length, tool: s.tool, tab: s.editTab,
+      area: [r.left, r.top, r.width, r.height].map(Math.round), look: this.lookNow(), map: [d.mapW, d.mapD, d.buildings.length], view: [v.rot, v.tilt, v.zoom, v.panX, v.panY, v.panZ || 0].map(function (n) { return Math.round(n * 1000) / 1000; }), page: document.lastModified, drawing: this._real ? [this._real.ratio(), Math.round(this._real.mean || 0)] : [], role: s.role, picked: this.selList().length, tool: s.tool, tab: s.editTab,
       columns: 'ms, what, x, y, screen x, screen y, went x, went y, buttons, pointer, doing, object', trail: this._trail || []
     });
   }

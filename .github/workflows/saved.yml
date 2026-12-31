@@ -3,7 +3,7 @@ name: Saved maps check
 on:
   push:
     branches: [easier-editing]
-    paths: ["index.html", "tests/saved.mjs", ".github/workflows/saved.yml"]
+    paths: ["index.html", "tests/saved.mjs", "tests/pace.mjs", ".github/workflows/saved.yml"]
   workflow_dispatch:
 concurrency: { group: "saved-${{ github.ref }}", cancel-in-progress: true }
 permissions:
@@ -29,3 +29,15 @@ jobs:
       - run: cd tests && npm ci && npx playwright install --with-deps chromium
       - run: cd tests && node saved.mjs ${{ matrix.look }} ${{ matrix.old }}
         timeout-minutes: 11
+  pace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p tests/out/old && git show 828fc28:index.html > tests/out/old/828fc28.html
+      - run: cd tests && npm ci && npx playwright install --with-deps chromium
+      - run: cd tests && node pace.mjs 828fc28 m1
+        timeout-minutes: 8

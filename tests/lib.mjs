@@ -54,7 +54,7 @@ export async function open(url, { role = 'admin', phone = false, look = 'current
   // the file a button saves, as text
   page.saved = async (go) => { await page.evaluate(() => { window.__file = null; window.__save = window.__save || saveTextFile; saveTextFile = (n, t) => { window.__file = { n, t }; }; }); await go(); await wait(300); return page.evaluate(() => window.__file); };
   page.upload = async (sel, files) => { const el = await page.$(sel); await el.uploadFile(...files); await wait(900); };
-  page.shot = async (name) => { await wait(300); await page.screenshot({ path: path.join(out, name + '.webp'), type: 'webp', quality: 82 }); };
+  page.shot = async (name) => { await wait(300); await page.evaluate(() => { const r = window.__app && __app._real; if (r && r.finest) r.finest(); }).catch(() => {}); await page.screenshot({ path: path.join(out, name + '.webp'), type: 'webp', quality: 82 }); };
   page.st = (fn, ...a) => page.evaluate(fn, ...a);
   page.done = () => (ctx || page).close();
   return page;

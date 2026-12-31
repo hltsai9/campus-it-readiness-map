@@ -150,7 +150,7 @@ if (half !== '1') for (const m of maps.filter((m) => m !== 'm-desert' && (!only 
 if (real && half !== '1') for (const m of maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(500); await nav('Tracking'); const [id, , label] = (await pick(p))[0];
   await p.evaluate(() => { __app.fitView(null, true, 'track'); __app.setState((st) => ({ view: Object.assign({}, st.view, { rot: st.view.rot + 12, zoom: st.view.zoom * 0.9 }) })); }); await paint(p, ''); await wait(200); await nav('Edit map'); await wait(1500);
-  const size = () => p.evaluate(() => { const c = document.querySelector('[data-realcv]'), v = document.querySelector('.viewport'); return { picture: Math.round(c.width / devicePixelRatio), area: v.clientWidth }; });
+  const size = () => p.evaluate(() => { const c = document.querySelector('[data-realcv]'), v = document.querySelector('.viewport'); return { picture: Math.round(c.width / __app._real.ratio()), area: v.clientWidth }; });
   const s0 = await size(); await p.screenshot({ path: `out/area-${name}-${m}-1.png` });
   const q = await p.evaluate((id) => { const r = document.querySelector(`[data-obj="${id}"] .roof`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id); await p.mouse.click(...q); await wait(400);
   ok(`${m}: the picture fits the map area as soon as editing starts, before any click`, Math.abs(s0.picture - s0.area) <= 1, { label, before: s0, 'after a click': await size() });

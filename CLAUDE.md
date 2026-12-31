@@ -192,6 +192,10 @@ is on the screen; call `slideEnd(this.drag)` before anything that needs the data
 (`src/js/camera.js`), which keeps one point on a straight way across the screen: never mix pan and zoom separately. Whatever draws at the
 size of the map area has to be drawn again when that size changes, not at the next click (`attachWheel` does it for the page).
 
+**Speed of Realistic 3D.** Working the shadows out again (`shade`) costs as much as several pictures: never call it for something that moves
+all the time, such as cars. `pace` makes the picture coarser where pictures come slower than about 22 a second. `tests/pace.mjs` compares the
+newest page with an older one.
+
 **Dragging.** A dragged object goes exactly as far as the pointer: no grid steps, no pull into line (the owner asked for that; don't bring
 them back). Until a drag has begun, `steady` (`src/js/app/steady-pointer.js`) wants a leap of more than 80 pixels borne out by the next report;
 after that every report counts at once. The place a drag counts from is always within a few pixels of the press, never wherever the first

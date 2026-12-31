@@ -7,6 +7,11 @@ Dates are in Phoenix time. The `budget-view` branch was merged into `main` on De
 
 These changes are on the `easier-editing` branch.
 
+**Realistic 3D is much lighter**
+- **Driving cars no longer slow the page.** On a small map like Main campus, every step of every car had all shadows of the map worked out again, about 25 times a second. A laptop had little time left for your mouse then, so a dragged building lagged and jumped. Cars have a soft dark patch under them now, and the shadows are worked out again only when something else changes.
+- **On a slower computer the picture gets a little coarser by itself,** instead of the page getting slow. On a quick one it stays as sharp as the screen.
+- **More than one tab with the map** no longer costs anything: a tab nobody looks at takes over changes only when you go back to it.
+
 **Nothing snaps any more**
 - **An object goes only where you drag it.** The steps (**Snap to grid**) and the pull into line with what is close by are gone, for buildings, roads, plants, areas and resizing. Your browser may have remembered one of them from an older version, so that big jumps came back every time. What it remembered no longer counts.
 - **Lining up is yours to ask for.** Shift-click several objects, and the buttons to line them up are in the panel as before.
