@@ -58,7 +58,7 @@ if (real && half !== '2') {
 }
 for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm-desert' && (!only || m.includes(only)))) for (const close of [1, 2.5]) {
   await p.evaluate((m) => { __app.switchMap(m); }, m); await wait(700); await nav('Edit map');
-  const res = { clicks: [], hops: [], pics: [], slow: [], text: [], scroll: [] };
+  let worst = 0; const res = { clicks: [], hops: [], roof: [], pics: [], slow: [], text: [], scroll: [] };
   for (const [id, size, label] of await pick(p)) {
     await p.evaluate(([id, close]) => { const d = __app.state.data, b = __app.findObj({ t: 'b', id: id.slice(2) }); __app.setState({ sel: null, extra: [] }); __app.fitView(null, true, 'edit'); if (close > 1) __app.setState((st) => ({ view: __app.camZoom(st.view, { x: b.x - d.mapW / 2, y: b.y - d.mapD / 2, h: 0 }, close, [40, 0]) })); }, [id, close]); await wait(400); await paint(p, id); await wait(100);
     for (const q of await spots(p, id)) {
@@ -83,7 +83,7 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
         const before = await seen(p, id); await p.mouse.down(); const steps = 40; let start = null, pics = [];
         for (let k = 1; k <= steps; k++) {
           await p.mouse.move(at[0] + D[0] * k, at[1] + D[1] * k); await wait(12);
-          if (k === 8 || k === 40) { await wait(120); const s = await seen(p, id); pics.push([s, k]); }
+          if (k === 8 || k === 40) { await wait(120); const s = await seen(p, id); pics.push([s, k, (await look(p, id)).roof]); }
         }
         const mid = await look(p, id); await p.mouse.up(); await wait(150); const after = await look(p, id), s2 = await seen(p, id);
         const log = await p.evaluate(() => { window.__go = false; removeEventListener('pointermove', window.__mv, true); return window.__log; });
@@ -93,7 +93,10 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
         // and on the pictures, from the first to the last, as far as the pointer
         const [f, l] = pics; const go = (a, b) => a[0] && b[0] ? far([a[0][0] + D[0] * (b[1] - a[1]), a[0][1] + D[1] * (b[1] - a[1])], b[0]) : 999;
         const whole = pics.every((x) => x[0] && before && Math.abs(x[0][2] / before[2] - 1) < 0.12); // not cut off by the edge of the map area
-        const e = whole ? go(f, l) : 0; if (!tiny && (e > 20 || far(l && l[0], s2) > 6)) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
+        // The building itself: the middle of its roof goes exactly as far as the pointer, which took it there
+        const rf = far([f[2][0] + D[0] * (l[1] - f[1]), f[2][1] + D[1] * (l[1] - f[1])], l[2]); worst = Math.max(worst, rf); if (rf > 5) res.roof.push([tag, turn, Math.round(rf * 10) / 10, f[2], l[2], D]);
+        // In Realistic 3D the pictures show a line around the foot of the building. The building hides a part of it, another one as it moves: less exact
+        const e = whole ? go(f, l) : 0; if (!tiny && (e > (real ? 32 : 20) || far(l && l[0], s2) > 6)) res.pics.push([tag, turn, before, pics, s2, mid.at, after.at]);
         if (mid.text || after.text) res.text.push([tag, 'drag ' + turn, mid.text || after.text]); if (mid.scroll || after.scroll) res.scroll.push([tag, 'drag ' + turn, mid.scroll, after.scroll]);
       }
       const cost = await p.evaluate(() => { const c = window.__cost.splice(0).sort((a, b) => a - b); return [c.length, Math.round(c[Math.floor(c.length / 2)] || 0), Math.round(c[Math.floor(c.length * 0.95)] || 0)]; }); res.slow.push([tag, ...cost]);
@@ -102,6 +105,7 @@ for (const m of process.env.PART === 'clicks' ? [] : maps.filter((m) => m !== 'm
   const w = `${m}, ${close === 1 ? 'whole map' : 'close up'}`, ev = await p.evaluate(() => { const e = window.__ev; window.__ev = {}; return e; });
   ok(`${w}: a click leaves everything where it is`, !res.clicks.length, res.clicks.slice(0, 2));
   ok(`${w}: a dragged building never goes back or hops`, !res.hops.length, res.hops.slice(0, 6));
+  ok(`${w}: the building goes exactly as far as the pointer (${worst} px off at most)`, !res.roof.length, res.roof.slice(0, 3));
   ok(`${w}: on pictures it goes as far as the pointer, and stays where it was let go`, !res.pics.length, res.pics.slice(0, 2));
   ok(`${w}: no text gets selected, and the map area never scrolls`, !res.text.length && !res.scroll.length && !ev.dragstart && !ev.pointercancel, [res.text.slice(0, 4), res.scroll.slice(0, 4), ev]);
   console.log(`     time for one step, [building, steps, middle, slowest 5%] in ms: ${JSON.stringify(res.slow)} ${JSON.stringify(ev)}`);
