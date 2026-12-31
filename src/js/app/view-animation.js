@@ -95,7 +95,7 @@ class Component extends DCLogic { // one part of the app class, see src/README.m
   // True while the camera still sits where the last "fit" put it (not moved by hand, no building in focus).
   atFit() {
     var f = this._fitView, v = this.state.view;
-    if (!f || !v || this.state.mode === 'edit') return false;
+    if (!f || !v || this.state.mode === 'edit' || this._fly) return false; // on a camera flight the view belongs to the route, also where the two are the same
     if (this.state.sel && this.state.sel.t === 'b') return false;
     return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs((f.panZ || 0) - (v.panZ || 0)) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
   }

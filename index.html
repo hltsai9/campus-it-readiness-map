@@ -6454,7 +6454,7 @@ class Component extends DCLogic {
   componentDidUpdate() {
     this.attachWheel();
     if (this._fitNow) { var f = this._fitNow; this._fitNow = null; this.fitView(f.angles, true, this.state.mode); } // the map area has its new size now
-    if (this._flyNow) { this._flyNow = false; if (this.state.mode === 'present') this.introPlay(); }
+    if (this._flyNow && this.state.mode === 'present') { this._flyNow = false; this.introPlay(); }
     this.syncReal(); this.syncFlat(); this.sizeArt(); this.netSync(); this.syncInside();
     var leftOn = (this.props.leftCards ?? true) !== false;
     if (this._leftOn === undefined) this._leftOn = leftOn;
@@ -6932,7 +6932,7 @@ class Component extends DCLogic {
   // True while the camera still sits where the last "fit" put it (not moved by hand, no building in focus).
   atFit() {
     var f = this._fitView, v = this.state.view;
-    if (!f || !v || this.state.mode === 'edit') return false;
+    if (!f || !v || this.state.mode === 'edit' || this._fly) return false; // on a camera flight the view belongs to the route, also where the two are the same
     if (this.state.sel && this.state.sel.t === 'b') return false;
     return Math.abs(f.panX - v.panX) < 1 && Math.abs(f.panY - v.panY) < 1 && Math.abs((f.panZ || 0) - (v.panZ || 0)) < 1 && Math.abs(f.zoom - v.zoom) < 0.002 && Math.abs(f.rot - v.rot) < 0.5 && Math.abs(f.tilt - v.tilt) < 0.5;
   }
